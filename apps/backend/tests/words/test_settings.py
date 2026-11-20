@@ -30,3 +30,22 @@ def test_production_ignores_local_dotenv_and_requires_https(monkeypatch, tmp_pat
 def test_invalid_origins_and_inference_device_are_rejected(updates):
     with pytest.raises(ValidationError):
         WordSettings(_env_file=None, **updates)
+
+
+def test_local_mode_can_opt_in_to_hosted_supabase_with_strict_guards():
+    with pytest.raises(ValidationError):
+        WordSettings(_env_file=None, allow_hosted_supabase_in_local=True,
+                     supabase_url="http://127.0.0.1:55431", anon_key="pub", service_role_key="srv")
+    with pytest.raises(ValidationError):
+        WordSettings(_env_file=None, allow_hosted_supabase_in_local=True,
+                     supabase_url="https://example.supabase.co")
+    settings = WordSettings(
+        _env_file=None,
+        allow_hosted_supabase_in_local=True,
+        supabase_url="https://example.supabase.co/",
+        event_store="supabase",
+        anon_key="sb_publishable_synthetic",
+        service_role_key="sb_secret_synthetic",
+    )
+    assert settings.supabase_url == "https://example.supabase.co"
+    assert settings.allowed_origins == ["http://localhost:3000", "http://127.0.0.1:3000"]

@@ -118,3 +118,25 @@ def test_hosted_origins_are_canonical_for_jwt_issuer_and_cors(tmp_path):
                           allowed_origins=["https://Signify.example.com:443/"])
     assert settings.issuer == SUPABASE + "/auth/v1"
     assert settings.allowed_origins == [FRONTEND]
+
+
+def test_local_mode_opt_in_hosted_supabase_guards(tmp_path):
+    with pytest.raises(ValueError):
+        DatasetSettings(
+            _env_file=None,
+            allow_hosted_supabase_in_local=True,
+            supabase_url=SUPABASE,
+            anon_key="sb_publishable_synthetic",
+            service_role_key="sb_secret_synthetic",
+            idempotency_secret="short",
+        )
+    settings = DatasetSettings(
+        _env_file=None,
+        allow_hosted_supabase_in_local=True,
+        supabase_url=SUPABASE + "/",
+        anon_key="sb_publishable_synthetic",
+        service_role_key="sb_secret_synthetic",
+        idempotency_secret="synthetic-idempotency-secret-at-least-32",
+    )
+    assert settings.supabase_url == SUPABASE
+    assert settings.allowed_origins == ["http://localhost:3000"]

@@ -38,4 +38,17 @@ describe("local dataset configuration", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "synthetic-public");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://remote.invalid"); expect(() => getSupabaseConfig()).toThrow();
   });
+  it("allows loopback dataset API with hosted Supabase only in opted-in development without password login", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_DATASET_LOCAL", "false");
+    vi.stubEnv("NEXT_PUBLIC_ALLOW_LOCAL_API_IN_DEV", "true");
+    vi.stubEnv("NEXT_PUBLIC_DATASET_API_URL", "http://127.0.0.1:8000");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co/");
+
+    expect(getDatasetConfig()).toEqual({
+      apiUrl: "http://127.0.0.1:8000",
+      authUrl: "https://project.supabase.co",
+    });
+    expect(developmentLoginEnabled()).toBe(false);
+  });
 });

@@ -48,5 +48,25 @@ describe('getWordApiConfig', () => {
     vi.stubEnv('NEXT_PUBLIC_WORDS_API_URL', 'https://words.example.com');
     vi.stubEnv('NEXT_PUBLIC_DATASET_LOCAL', 'true');
     expect(() => getWordApiConfig()).toThrow(/cannot be used in production/i);
+
+    vi.stubEnv('NEXT_PUBLIC_DATASET_LOCAL', 'false');
+    vi.stubEnv('NEXT_PUBLIC_ALLOW_LOCAL_API_IN_DEV', 'true');
+    expect(() => getWordApiConfig()).toThrow(/cannot be used in production/i);
+  });
+
+  it('allows explicit loopback word backend against hosted Supabase only in opted-in development', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('NEXT_PUBLIC_DATASET_LOCAL', 'false');
+    vi.stubEnv('NEXT_PUBLIC_ALLOW_LOCAL_API_IN_DEV', 'true');
+    vi.stubEnv('NEXT_PUBLIC_WORDS_API_URL', 'http://127.0.0.1:8001');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://project.supabase.co/');
+
+    expect(getWordApiConfig()).toEqual({
+      apiUrl: 'http://127.0.0.1:8001',
+      authUrl: 'https://project.supabase.co',
+    });
+
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:55431');
+    expect(() => getWordApiConfig()).toThrow();
   });
 });
