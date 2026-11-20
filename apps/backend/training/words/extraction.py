@@ -70,19 +70,10 @@ def _initialize_worker(log_path):
     os.close(fd)
 
 
-def extract_video(path, assets):
+def open_video(path):
+    """Open a video and return (capture, width, height, fps) with the contract checks."""
     import cv2
-    import mediapipe as mp
-    from mediapipe.tasks import python
-    from mediapipe.tasks.python import vision
     cv2.setNumThreads(1)
-    base = python.BaseOptions
-    hands_options = vision.HandLandmarkerOptions(
-        base_options=base(model_asset_path=str(Path(assets) / "hand_landmarker.task")),
-        running_mode=vision.RunningMode.VIDEO, num_hands=2)
-    pose_options = vision.PoseLandmarkerOptions(
-        base_options=base(model_asset_path=str(Path(assets) / "pose_landmarker_lite.task")),
-        running_mode=vision.RunningMode.VIDEO, num_poses=1)
     capture = cv2.VideoCapture(str(path))
     if not capture.isOpened():
         raise ValueError("Video cannot be opened.")
@@ -91,51 +82,94 @@ def extract_video(path, assets):
     if not np.isfinite(fps) or fps <= 0:
         capture.release()
         raise ValueError("Video has no usable timestamps/frame rate.")
-    coordinates, masks, times = [], [], []
-    index, next_sample, last_timestamp = 0, 0., -1
-    fallback = False
+    return capture, width, height, fps
+
+
+def sampled_frames(capture, fps, state):
+    """Yield (timestamp_ms, RGB frame) at 15 Hz from decoded PTS.
+
+    Shared by training extraction and the browser parity export so both see
+    exactly the same frames. ``state`` receives decoded_frames/fallback.
+    """
+    import cv2
+    index, next_sample, last_timestamp, count = 0, 0., -1, 0
+    state.update(decoded_frames=0, fallback=False)
+    while True:
+        ok, frame = capture.read()
+        if not ok:
+            break
+        timestamp = float(capture.get(cv2.CAP_PROP_POS_MSEC))
+        if not np.isfinite(timestamp) or (index and timestamp <= last_timestamp):
+            timestamp, state["fallback"] = index * 1000 / fps, True
+        index += 1
+        state["decoded_frames"] = index
+        if timestamp + 0.001 < next_sample:
+            continue
+        stamp = int(round(timestamp))
+        if stamp <= last_timestamp:
+            raise ValueError("Decoded timestamps do not increase.")
+        last_timestamp = stamp
+        next_sample = timestamp + 1000 / 15 - 1
+        if count >= 150:
+            raise ValueError("Raw sequence exceeds frame contract.")
+        count += 1
+        yield stamp, cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+
+def create_landmarkers(assets):
+    """Fresh VIDEO-mode landmarkers. Trackers must be reset per video."""
+    from mediapipe.tasks import python
+    from mediapipe.tasks.python import vision
+    base = python.BaseOptions
+    hands_options = vision.HandLandmarkerOptions(
+        base_options=base(model_asset_path=str(Path(assets) / "hand_landmarker.task")),
+        running_mode=vision.RunningMode.VIDEO, num_hands=2)
+    pose_options = vision.PoseLandmarkerOptions(
+        base_options=base(model_asset_path=str(Path(assets) / "pose_landmarker_lite.task")),
+        running_mode=vision.RunningMode.VIDEO, num_poses=1)
+    hand_model = vision.HandLandmarker.create_from_options(hands_options)
+    try:
+        return hand_model, vision.PoseLandmarker.create_from_options(pose_options)
+    except BaseException:
+        hand_model.close()
+        raise
+
+
+def map_results(hand_result, pose_result):
+    """Map MediaPipe results to the bisindo.xy49.v1 slots and observation mask."""
+    xy, mask = np.zeros((49, 2), np.float32), np.zeros(49, np.uint8)
+    scores = [-1., -1.]
+    for points, categories in zip(hand_result.hand_landmarks, hand_result.handedness):
+        if not categories:
+            continue
+        category = categories[0]
+        slot = 0 if category.category_name == "Left" else 1
+        if category.score <= scores[slot]:
+            continue
+        scores[slot] = category.score
+        xy[slot * 21:(slot + 1) * 21] = [[p.x, p.y] for p in points]
+        mask[slot * 21:(slot + 1) * 21] = 1
+    if pose_result.pose_landmarks:
+        for output, source in enumerate(POSE_INDICES, 42):
+            point = pose_result.pose_landmarks[0][source]
+            if point.visibility >= .5 and point.presence >= .5:
+                xy[output] = [point.x, point.y]
+                mask[output] = 1
+    return xy, mask
+
+
+def extract_video(path, assets):
+    import mediapipe as mp
+    capture, width, height, fps = open_video(path)
+    coordinates, masks, times, state = [], [], [], {}
     try:
         # Reset trackers per video. Never carry tracker state across dataset splits.
-        with vision.HandLandmarker.create_from_options(hands_options) as hand_model, \
-                vision.PoseLandmarker.create_from_options(pose_options) as pose_model:
-            while True:
-                ok, frame = capture.read()
-                if not ok:
-                    break
-                timestamp = float(capture.get(cv2.CAP_PROP_POS_MSEC))
-                if not np.isfinite(timestamp) or (index and timestamp <= last_timestamp):
-                    timestamp, fallback = index * 1000 / fps, True
-                index += 1
-                if timestamp + 0.001 < next_sample:
-                    continue
-                stamp = int(round(timestamp))
-                if stamp <= last_timestamp:
-                    raise ValueError("Decoded timestamps do not increase.")
-                last_timestamp = stamp
-                next_sample = timestamp + 1000 / 15 - 1
-                if len(times) >= 150:
-                    raise ValueError("Raw sequence exceeds frame contract.")
-                image = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-                hand_result = hand_model.detect_for_video(image, stamp)
-                pose_result = pose_model.detect_for_video(image, stamp)
-                xy, mask = np.zeros((49, 2), np.float32), np.zeros(49, np.uint8)
-                scores = [-1., -1.]
-                for points, categories in zip(hand_result.hand_landmarks, hand_result.handedness):
-                    if not categories:
-                        continue
-                    category = categories[0]
-                    slot = 0 if category.category_name == "Left" else 1
-                    if category.score <= scores[slot]:
-                        continue
-                    scores[slot] = category.score
-                    xy[slot * 21:(slot + 1) * 21] = [[p.x, p.y] for p in points]
-                    mask[slot * 21:(slot + 1) * 21] = 1
-                if pose_result.pose_landmarks:
-                    for output, source in enumerate(POSE_INDICES, 42):
-                        point = pose_result.pose_landmarks[0][source]
-                        if point.visibility >= .5 and point.presence >= .5:
-                            xy[output] = [point.x, point.y]
-                            mask[output] = 1
+        hand_model, pose_model = create_landmarkers(assets)
+        with hand_model, pose_model:
+            for stamp, rgb in sampled_frames(capture, fps, state):
+                image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+                xy, mask = map_results(hand_model.detect_for_video(image, stamp),
+                                       pose_model.detect_for_video(image, stamp))
                 coordinates.append(xy)
                 masks.append(mask)
                 times.append(stamp)
@@ -143,7 +177,8 @@ def extract_video(path, assets):
         capture.release()
     return {"landmarks": np.asarray(coordinates), "mask": np.asarray(masks),
             "timestamps_ms": np.asarray(times, dtype=np.float64), "width": width, "height": height,
-            "decoded_frames": index, "timestamp_source": "fps_fallback" if fallback else "decoded_pts"}
+            "decoded_frames": state.get("decoded_frames", 0),
+            "timestamp_source": "fps_fallback" if state.get("fallback") else "decoded_pts"}
 
 
 def _extract_one(row, raw, work, assets, identity):

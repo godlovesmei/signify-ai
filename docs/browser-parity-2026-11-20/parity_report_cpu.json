@@ -1,0 +1,5763 @@
+{
+  "format": 1,
+  "created_at": "2026-11-20T12:45:02.481245+00:00",
+  "split": "validation",
+  "verdict": "pass",
+  "gates": {
+    "input_identity": true,
+    "python_reference_reproducible": true,
+    "decision_agreement": true,
+    "label_agreement": true
+  },
+  "gate_definitions": {
+    "input_identity": "every browser frame RGB SHA-256 and timestamp equals the export",
+    "python_reference_reproducible": "Python re-run on exported frames equals the training cache (timestamps and masks exact, landmarks max abs diff <= 1e-6)",
+    "decision_agreement_min": 0.97,
+    "label_agreement_min": 0.99
+  },
+  "model_version": "baseline-v1",
+  "artifact_hash": "3cc64ff6b06ae66cd90af788f4a5752e6702e72fdcd489f87b832b63fa9abfc8",
+  "python_extractor": {
+    "runtime": "mediapipe-tasks-python",
+    "version": "0.10.21",
+    "assets": {
+      "hand_landmarker.task": {
+        "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+        "bytes": 7819105
+      },
+      "pose_landmarker_lite.task": {
+        "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+        "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+        "bytes": 5777746
+      }
+    },
+    "running_mode": "VIDEO",
+    "num_hands": 2,
+    "num_poses": 1,
+    "min_detection_confidence": 0.5,
+    "min_presence_confidence": 0.5,
+    "min_tracking_confidence": 0.5,
+    "pose_visibility": 0.5,
+    "orientation": "unmirrored",
+    "hand_slots": "MediaPipe handedness Left then Right"
+  },
+  "python_extractor_id": "21aa062c6af6ad7954101a843ae38481681b3a0973551b1c5dbfca0bb10b0366",
+  "browser_runtime": {
+    "browser": "chromium",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/148.0.7778.96 Safari/537.36",
+    "cross_origin_isolated": true,
+    "webgl2": true,
+    "reset_mode": "recreate",
+    "recycle_every": 15
+  },
+  "browser_extractor": {
+    "runtime": "mediapipe-tasks-vision-web",
+    "version": "0.10.21",
+    "delegate": "CPU",
+    "assets": {
+      "hand_landmarker.task": {
+        "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+        "bytes": 7819105
+      },
+      "pose_landmarker_lite.task": {
+        "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+        "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+        "bytes": 5777746
+      }
+    },
+    "running_mode": "VIDEO",
+    "num_hands": 2,
+    "num_poses": 1,
+    "min_detection_confidence": 0.5,
+    "min_presence_confidence": 0.5,
+    "min_tracking_confidence": 0.5,
+    "pose_visibility": 0.5,
+    "pose_presence_available": false,
+    "orientation": "unmirrored",
+    "hand_slots": "MediaPipe handedness Left then Right"
+  },
+  "browser_extractor_id": "49e6d284c71a93f52ca4de8ea994d62ab6ba7b7f3b802666fd022b42901b56df",
+  "fixture_created_at": "2026-11-20T12:26:47.480668+00:00",
+  "pilot_per_class": null,
+  "python_reference": {
+    "videos": 280,
+    "skipped": [],
+    "timestamps_equal": 280,
+    "mask_equal": 280,
+    "landmarks_max_abs_diff": 0.0,
+    "pose_presence_binding_points": 1973,
+    "pose_points_total": 70238,
+    "reproducible": true
+  },
+  "videos": {
+    "fixtures": 280,
+    "compared": 280,
+    "usable_both": 265,
+    "missing_or_mismatched": 0
+  },
+  "decision_agreement": 1.0,
+  "label_agreement": 1.0,
+  "accuracy": {
+    "python": {
+      "recognized_correct": 259,
+      "attempts": 280
+    },
+    "browser": {
+      "recognized_correct": 259,
+      "attempts": 280
+    }
+  },
+  "points": {
+    "frames": 10034,
+    "frames_hash_equal": 10034,
+    "timestamps_equal_videos": 280,
+    "points": 491666,
+    "mask_equal": 488626,
+    "python_only": 449,
+    "browser_only": 2591,
+    "hand_slot_frames": 10034,
+    "hand_slot_equal": 9988,
+    "hand_slot_swaps": 4,
+    "mask_agreement": 0.9938169407687333
+  },
+  "normalized_error_shoulder_widths": {
+    "hand": {
+      "count": 174552,
+      "median": 0.00011375520202255005,
+      "p95": 0.0013770059459325666,
+      "p99": 0.005930506059274663,
+      "max": 1.9410081757421787
+    },
+    "pose": {
+      "count": 65281,
+      "median": 0.0038203331930538264,
+      "p95": 0.021606237121230193,
+      "p99": 0.044115602704312404,
+      "max": 0.4477941833843746
+    }
+  },
+  "max_probability_diff": {
+    "count": 265,
+    "median": 1.4483928680419922e-05,
+    "p95": 0.004695367813110349,
+    "p99": 0.055012433528900256,
+    "max": 0.08198672533035278
+  },
+  "disagreements": [],
+  "per_video": [
+    {
+      "id": "419cb890fb13847d4608a81edfe6112741ebcf78a203fc58c90ad185d44f780c",
+      "label": "Apa Kabar",
+      "frames": 45,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 1,
+      "browser_top1": 1,
+      "max_probability_diff": 1.038402842823416e-05,
+      "mask_agreement": 0.9963718820861678
+    },
+    {
+      "id": "bef54bbbea09eec90b4b685748dfbe194bd95d07d5ebe753abeb10188db99f19",
+      "label": "Apa Kabar",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 1,
+      "browser_top1": 1,
+      "max_probability_diff": 5.245208740234375e-06,
+      "mask_agreement": 0.9960179193628671
+    },
+    {
+      "id": "b68a7db25ecbf511a977f3af662e99c91ecfe188e35585b12280c5592119933f",
+      "label": "Apa Kabar",
+      "frames": 47,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 1,
+      "browser_top1": 1,
+      "max_probability_diff": 7.88569450378418e-05,
+      "mask_agreement": 0.9973947025618758
+    },
+    {
+      "id": "7fea9c65c63fd892a90395eb8f69de17d39a4185d8718e59a8fd4f0147695f8b",
+      "label": "Apa Kabar",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 1,
+      "browser_top1": 1,
+      "max_probability_diff": 1.1742115020751953e-05,
+      "mask_agreement": 0.9938300901756051
+    },
+    {
+      "id": "dec1dda2222ca3b2c184e1e1a56f8136edaece7c3bba2a7193d325b5cd675d74",
+      "label": "Apa Kabar",
+      "frames": 45,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 1,
+      "browser_top1": 1,
+      "max_probability_diff": 6.079673767089844e-06,
+      "mask_agreement": 0.9968253968253968
+    },
+    {
+      "id": "6337c8022bedac279062545e569e55f63c0b77d44eeb24eff1582657f73f0d63",
+      "label": "Apa Kabar",
+      "frames": 51,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 1,
+      "browser_top1": 1,
+      "max_probability_diff": 1.0371208190917969e-05,
+      "mask_agreement": 0.9891956782713085
+    },
+    {
+      "id": "06c6d454a3d44ae39611ec6e5b6c5906646d8d1e3f8ec051594f6b424eaa4500",
+      "label": "Apa Kabar",
+      "frames": 50,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa Kabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 1,
+      "browser_top1": 1,
+      "max_probability_diff": 1.6035046428442001e-06,
+      "mask_agreement": 0.9922448979591837
+    },
+    {
+      "id": "a0f8bd65495e6d87acc8bb6232d7373eea08dc1165cf18f4a10d47aa9f42982f",
+      "label": "Apa",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "decision_equal": true,
+      "python_top1": 0,
+      "browser_top1": 0,
+      "max_probability_diff": 9.059207513928413e-06,
+      "mask_agreement": 0.9947333772218565
+    },
+    {
+      "id": "79adac54fd6a9cb00aba7c7e11d70aeac8ffb5e25ef917d7f2b00a16692bbe45",
+      "label": "Apa",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "decision_equal": true,
+      "python_top1": 0,
+      "browser_top1": 0,
+      "max_probability_diff": 0.0054337382316589355,
+      "mask_agreement": 0.9829931972789115
+    },
+    {
+      "id": "80159fb3e28ea40fef67ccb9738e1ebcfd79d8cb6560b2a240a9875bb938452b",
+      "label": "Apa",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "decision_equal": true,
+      "python_top1": 0,
+      "browser_top1": 0,
+      "max_probability_diff": 1.8938444554805756e-06,
+      "mask_agreement": 0.9962894248608535
+    },
+    {
+      "id": "4dac2b592e197f5d3a5a7a3fa5482a6c441ce23e8971d0cdb6f8b6bbb2ec5502",
+      "label": "Apa",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "decision_equal": true,
+      "python_top1": 0,
+      "browser_top1": 0,
+      "max_probability_diff": 5.304813385009766e-06,
+      "mask_agreement": 0.9950525664811379
+    },
+    {
+      "id": "ebebe323c3351ff9d4d51da7072e7509b1b4016448820d6ec230a0f89582139b",
+      "label": "Apa",
+      "frames": 27,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "UNRECOGNIZED",
+        null
+      ],
+      "browser": [
+        "UNRECOGNIZED",
+        null
+      ],
+      "decision_equal": true,
+      "python_top1": 0,
+      "browser_top1": 0,
+      "max_probability_diff": 0.02463477849960327,
+      "mask_agreement": 0.9947089947089947
+    },
+    {
+      "id": "e80500a405b93553ac189f3919f85c72b6748344c97618677727b4dd8a97f7d5",
+      "label": "Apa",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "decision_equal": true,
+      "python_top1": 0,
+      "browser_top1": 0,
+      "max_probability_diff": 0.0045226216316223145,
+      "mask_agreement": 0.9936224489795918
+    },
+    {
+      "id": "b50e319018f9f2a084adb32755ab567b06977938e791cecbe7cb0bd5c87eb429",
+      "label": "Apa",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Apa"
+      ],
+      "decision_equal": true,
+      "python_top1": 0,
+      "browser_top1": 0,
+      "max_probability_diff": 1.3530254364013672e-05,
+      "mask_agreement": 0.9963985594237695
+    },
+    {
+      "id": "7a1abf1a2c53c276c2ecae1db9cf070e083262db9e10aa62e91130f6de7d57b1",
+      "label": "Bagaimana",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 2,
+      "browser_top1": 2,
+      "max_probability_diff": 3.3994700061157346e-05,
+      "mask_agreement": 0.9835600907029478
+    },
+    {
+      "id": "a4157b87b6e5292e978687f1795e7a7fb82185c33c7d68d4deda7a35ae01771e",
+      "label": "Bagaimana",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 2,
+      "browser_top1": 2,
+      "max_probability_diff": 2.384185791015625e-06,
+      "mask_agreement": 0.992797118847539
+    },
+    {
+      "id": "f5fd7745504822be196658edca933e301b7fea64156052eda0b7a5861a25af07",
+      "label": "Bagaimana",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 2,
+      "browser_top1": 2,
+      "max_probability_diff": 1.3172626495361328e-05,
+      "mask_agreement": 0.9941690962099126
+    },
+    {
+      "id": "7f0290985bddd2a1e06106060b1198fd7f8e0afdb5e43b28f292736b0c76c672",
+      "label": "Bagaimana",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 2,
+      "browser_top1": 2,
+      "max_probability_diff": 2.2721942514181137e-06,
+      "mask_agreement": 0.9935860058309038
+    },
+    {
+      "id": "883ed7091a89aa66c2a5d7bbf9e157e2c9a08d0aeb9867063fb905353f960519",
+      "label": "Bagaimana",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 2,
+      "browser_top1": 2,
+      "max_probability_diff": 0.00022977590560913086,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "cd3baea46fbaa6cf71761a0d5bd822030b8a524906af3ac270c1f5b2da87fcea",
+      "label": "Bagaimana",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 2,
+      "browser_top1": 2,
+      "max_probability_diff": 7.864437066018581e-07,
+      "mask_agreement": 0.9959183673469387
+    },
+    {
+      "id": "0a4d71ed567331e3691bb8b1a82ca1722dd6fc29e4228329a8ae3585a7c9f746",
+      "label": "Bagaimana",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bagaimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 2,
+      "browser_top1": 2,
+      "max_probability_diff": 3.039836883544922e-06,
+      "mask_agreement": 0.9959183673469387
+    },
+    {
+      "id": "f5b872e67761384941ac2ab0ba8e5730012efd63d31bc451b08b50af9151b2c8",
+      "label": "Baik",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "decision_equal": true,
+      "python_top1": 3,
+      "browser_top1": 3,
+      "max_probability_diff": 0.0009289979934692383,
+      "mask_agreement": 0.9958137100994244
+    },
+    {
+      "id": "eddc31ae2d7bfec41913cf7a95b686e60117dee45c993d0681f87050dacdc309",
+      "label": "Baik",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "decision_equal": true,
+      "python_top1": 3,
+      "browser_top1": 3,
+      "max_probability_diff": 7.933378219604492e-05,
+      "mask_agreement": 0.9966905681191396
+    },
+    {
+      "id": "e4c59f99ec2c018b418887c49f5c68afc950b11870e6ece51408fb0e2ca12210",
+      "label": "Baik",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "decision_equal": true,
+      "python_top1": 3,
+      "browser_top1": 3,
+      "max_probability_diff": 2.1457672119140625e-06,
+      "mask_agreement": 0.996031746031746
+    },
+    {
+      "id": "bee0ff009dee9c6486a6671451c44cfd961d23c1eb5df25166b6dfa492191801",
+      "label": "Baik",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "decision_equal": true,
+      "python_top1": 3,
+      "browser_top1": 3,
+      "max_probability_diff": 3.838539123535156e-05,
+      "mask_agreement": 0.9865735767991407
+    },
+    {
+      "id": "783f4792d43a8d10864ae596f4e17be54adf50cbe33e9340cd3dfed3d163bc3a",
+      "label": "Baik",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "decision_equal": true,
+      "python_top1": 3,
+      "browser_top1": 3,
+      "max_probability_diff": 5.781650543212891e-06,
+      "mask_agreement": 0.9875559980089597
+    },
+    {
+      "id": "0846f909f991a6d6f7bfe93fb3a8b3f00e24fd7cb08ab9ea94c3b91444c07d7c",
+      "label": "Baik",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "UNRECOGNIZED",
+        null
+      ],
+      "browser": [
+        "UNRECOGNIZED",
+        null
+      ],
+      "decision_equal": true,
+      "python_top1": 0,
+      "browser_top1": 0,
+      "max_probability_diff": 0.052123844623565674,
+      "mask_agreement": 0.9968602825745683
+    },
+    {
+      "id": "6fdd29a2efacc079852a998072234361dbeebf459a114d900c85af1343ba44df",
+      "label": "Baik",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Baik"
+      ],
+      "decision_equal": true,
+      "python_top1": 3,
+      "browser_top1": 3,
+      "max_probability_diff": 1.9788742065429688e-05,
+      "mask_agreement": 0.9992962702322308
+    },
+    {
+      "id": "dfc086dd3bf0f33f8bc2292cccfe932218e19ca8cdee0844a05f47faf83b7c68",
+      "label": "Belajar",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9987244897959183
+    },
+    {
+      "id": "88d49db62ba3ab770264b9de3e2f6560602ff0fc4ede31948e9af98f25c75098",
+      "label": "Belajar",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "decision_equal": true,
+      "python_top1": 4,
+      "browser_top1": 4,
+      "max_probability_diff": 6.055692210793495e-06,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "b9c13bffecdffcb6a89c53e7bdadb3b04008d14432671515f66061c2f9bd19fe",
+      "label": "Belajar",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "decision_equal": true,
+      "python_top1": 4,
+      "browser_top1": 4,
+      "max_probability_diff": 2.7418136596679688e-06,
+      "mask_agreement": 0.9981447124304267
+    },
+    {
+      "id": "5f4a583901164d4f461a6d17e633d01aecc78c7ad5ad41535044783895c9979d",
+      "label": "Belajar",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "decision_equal": true,
+      "python_top1": 4,
+      "browser_top1": 4,
+      "max_probability_diff": 7.302733138203621e-06,
+      "mask_agreement": 0.9993997599039616
+    },
+    {
+      "id": "81aefae3a4bc809c77755da414e265158dff423638c2419dba94fc174b637d6d",
+      "label": "Belajar",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "decision_equal": true,
+      "python_top1": 4,
+      "browser_top1": 4,
+      "max_probability_diff": 9.133073035627604e-06,
+      "mask_agreement": 0.9987631416202845
+    },
+    {
+      "id": "8078d73e30c050bc70587b7d57f1a893617c479dee487c77298984bcefc58110",
+      "label": "Belajar",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "decision_equal": true,
+      "python_top1": 4,
+      "browser_top1": 4,
+      "max_probability_diff": 4.184246063232422e-05,
+      "mask_agreement": 0.9994629430719656
+    },
+    {
+      "id": "f1639f0eada304441bba73e48588d06d26e6892d1236109f1f0d4fc761dd8cce",
+      "label": "Belajar",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Belajar"
+      ],
+      "decision_equal": true,
+      "python_top1": 4,
+      "browser_top1": 4,
+      "max_probability_diff": 8.869171142578125e-05,
+      "mask_agreement": 0.99860853432282
+    },
+    {
+      "id": "d7c51366a1861e21e4cb2c1f5bcc05c757b602ce4335601b72018d1c151c4f1c",
+      "label": "Berapa",
+      "frames": 27,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "decision_equal": true,
+      "python_top1": 16,
+      "browser_top1": 16,
+      "max_probability_diff": 0.0012620091438293457,
+      "mask_agreement": 0.9947089947089947
+    },
+    {
+      "id": "d78d22bb0dfd27ed2fc838a1c38ffe48b6b60d0a1dcb848337ad3f7baa410f51",
+      "label": "Berapa",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 5,
+      "browser_top1": 5,
+      "max_probability_diff": 3.993511199951172e-06,
+      "mask_agreement": 0.9959183673469387
+    },
+    {
+      "id": "5b8f24cc0a19d5799492329646f45d1476b74f09442b684b49e04b6f92e5ac76",
+      "label": "Berapa",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 5,
+      "browser_top1": 5,
+      "max_probability_diff": 7.68899917602539e-06,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "11b41897cd98de3ddda13959799cce97dfc3a5103e821539850431f78e4741be",
+      "label": "Berapa",
+      "frames": 25,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 5,
+      "browser_top1": 5,
+      "max_probability_diff": 4.649162292480469e-06,
+      "mask_agreement": 0.9942857142857143
+    },
+    {
+      "id": "64941d707cd2dad44bf7d212f6bb9b92e04c6462438894d4ef34c2159e089c9e",
+      "label": "Berapa",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 5,
+      "browser_top1": 5,
+      "max_probability_diff": 4.076579352840781e-05,
+      "mask_agreement": 0.9952380952380953
+    },
+    {
+      "id": "20d59c93263a9c2c8d473fdbe27bb68370b8da3984cf80f62ad425d4dcf1c6c5",
+      "label": "Berapa",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 5,
+      "browser_top1": 5,
+      "max_probability_diff": 3.069150261580944e-05,
+      "mask_agreement": 0.9868334430546412
+    },
+    {
+      "id": "85280f2a38b9e6fc8d0213374abaa956836069df1e582b77b5b043984ec07919",
+      "label": "Berapa",
+      "frames": 28,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 5,
+      "browser_top1": 5,
+      "max_probability_diff": 3.069639205932617e-05,
+      "mask_agreement": 0.9905247813411079
+    },
+    {
+      "id": "6bfc303d9a0e137ec2e64e8f84cb113d5b8198408e528effceb25b698e269322",
+      "label": "Berdiri",
+      "frames": 26,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "decision_equal": true,
+      "python_top1": 6,
+      "browser_top1": 6,
+      "max_probability_diff": 9.715557098388672e-06,
+      "mask_agreement": 0.9968602825745683
+    },
+    {
+      "id": "f9f789f36c355b21c72497eaf094d71ae51b8c23f147555ac5052a23e813bad2",
+      "label": "Berdiri",
+      "frames": 27,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "decision_equal": true,
+      "python_top1": 6,
+      "browser_top1": 6,
+      "max_probability_diff": 7.000664481893182e-06,
+      "mask_agreement": 0.9947089947089947
+    },
+    {
+      "id": "ea30cb3e661772dd43918b73164a5300fdff6bad2c546a4533c83e49310ffc1e",
+      "label": "Berdiri",
+      "frames": 25,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "aab48f5c5c750374e98de8ced14e0da8c2412d4e493f0e8be684c43d38592b79",
+      "label": "Berdiri",
+      "frames": 24,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "decision_equal": true,
+      "python_top1": 6,
+      "browser_top1": 6,
+      "max_probability_diff": 3.2186508178710938e-06,
+      "mask_agreement": 0.9991496598639455
+    },
+    {
+      "id": "0e1653c82f0323dedd170964ac97380825b583a53c6c36cfb8648132f47ac7f7",
+      "label": "Berdiri",
+      "frames": 26,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "decision_equal": true,
+      "python_top1": 6,
+      "browser_top1": 6,
+      "max_probability_diff": 0.00011229515075683594,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "8505ebc53aae51721fbe78fad475939fadf38b2f81cbfc0a2d8ab4e142854249",
+      "label": "Berdiri",
+      "frames": 24,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "decision_equal": true,
+      "python_top1": 6,
+      "browser_top1": 6,
+      "max_probability_diff": 7.569789886474609e-06,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "c2aee02006b8fbe6710df491d9fcb6b8ddf5c966925a96a00e2d423342967055",
+      "label": "Berdiri",
+      "frames": 25,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Berdiri"
+      ],
+      "decision_equal": true,
+      "python_top1": 6,
+      "browser_top1": 6,
+      "max_probability_diff": 0.0001840628683567047,
+      "mask_agreement": 0.9991836734693877
+    },
+    {
+      "id": "7abf8663ee2178540cab826e6fbb7565fa95e8d65679f94a3c14792cab7b0cf6",
+      "label": "Bingung",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "decision_equal": true,
+      "python_top1": 7,
+      "browser_top1": 7,
+      "max_probability_diff": 2.4557113647460938e-05,
+      "mask_agreement": 0.9980867346938775
+    },
+    {
+      "id": "80b1c4ece495828d432cd1ef7b81fd4e30959b1bf1ff3a622d3618f8c87d69dc",
+      "label": "Bingung",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "decision_equal": true,
+      "python_top1": 7,
+      "browser_top1": 7,
+      "max_probability_diff": 4.589557647705078e-06,
+      "mask_agreement": 0.9967776584317938
+    },
+    {
+      "id": "6e73ea65f8ad1039f81119e86284dca582bc331e81ca545c16d13b0c16987a4d",
+      "label": "Bingung",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "decision_equal": true,
+      "python_top1": 7,
+      "browser_top1": 7,
+      "max_probability_diff": 7.392969564534724e-05,
+      "mask_agreement": 0.9723889555822329
+    },
+    {
+      "id": "5cdd5f828df8b9b0dc9a7370f055328f8ded28a5c53014ff5b5701b8ef999e84",
+      "label": "Bingung",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "decision_equal": true,
+      "python_top1": 7,
+      "browser_top1": 7,
+      "max_probability_diff": 8.702278137207031e-06,
+      "mask_agreement": 0.996998799519808
+    },
+    {
+      "id": "b40a1eff5facd5570a09ad24c57bb3b72d9f41fa132c5467cc688efabbb66c96",
+      "label": "Bingung",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "decision_equal": true,
+      "python_top1": 7,
+      "browser_top1": 7,
+      "max_probability_diff": 4.9054622650146484e-05,
+      "mask_agreement": 0.997667638483965
+    },
+    {
+      "id": "48c90c4dcb2f63c33508231502416fc268ef20dd138edcaec3ecfbb7f07dddc7",
+      "label": "Bingung",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "decision_equal": true,
+      "python_top1": 7,
+      "browser_top1": 7,
+      "max_probability_diff": 8.046627044677734e-06,
+      "mask_agreement": 0.9977937120794264
+    },
+    {
+      "id": "aba483f3759d7419241fe8179b2aa6f7f0cf14222135c9621bcc56b6fa9e1e43",
+      "label": "Bingung",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Bingung"
+      ],
+      "decision_equal": true,
+      "python_top1": 7,
+      "browser_top1": 7,
+      "max_probability_diff": 9.253271855413914e-07,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "5d6cc4994df6c313deca7797e7843ebd2bdd0e432111b33a1e937198e10e3d54",
+      "label": "Dia",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "decision_equal": true,
+      "python_top1": 8,
+      "browser_top1": 8,
+      "max_probability_diff": 0.0007497735787183046,
+      "mask_agreement": 0.9919316563834836
+    },
+    {
+      "id": "cf3c7a756fe4fdd255931713eeaf2a94c7f52c47abf59fd117b87264dc6100a3",
+      "label": "Dia",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "decision_equal": true,
+      "python_top1": 8,
+      "browser_top1": 8,
+      "max_probability_diff": 0.0001933574676513672,
+      "mask_agreement": 0.9938157081014224
+    },
+    {
+      "id": "7df38d21e502c083231f36e70006b80ed4813e62d9f1299725ca2ec2ef223f21",
+      "label": "Dia",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "decision_equal": true,
+      "python_top1": 8,
+      "browser_top1": 8,
+      "max_probability_diff": 0.000493466854095459,
+      "mask_agreement": 0.9956709956709957
+    },
+    {
+      "id": "6bbd0c227ddf833f3dda48eb4f40fed78e39dff59653fe61b150c10502164c1a",
+      "label": "Dia",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "decision_equal": true,
+      "python_top1": 8,
+      "browser_top1": 8,
+      "max_probability_diff": 0.0005103945732116699,
+      "mask_agreement": 0.9959183673469387
+    },
+    {
+      "id": "3e4ef1f42cb3710873b0f522d0f83982846e3debfb471c0dac66ce40eb459cb9",
+      "label": "Dia",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "decision_equal": true,
+      "python_top1": 8,
+      "browser_top1": 8,
+      "max_probability_diff": 0.011971890926361084,
+      "mask_agreement": 0.9956709956709957
+    },
+    {
+      "id": "396f7324f938c49253ae44585300714c8ad8676cb68a0f457bf3816c748552ca",
+      "label": "Dia",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "decision_equal": true,
+      "python_top1": 8,
+      "browser_top1": 8,
+      "max_probability_diff": 0.026817798614501953,
+      "mask_agreement": 0.9954648526077098
+    },
+    {
+      "id": "4327ac216931fe4456d4234cf1a6afbdb669826974f535968b3c34e98c1c549f",
+      "label": "Dia",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dia"
+      ],
+      "decision_equal": true,
+      "python_top1": 8,
+      "browser_top1": 8,
+      "max_probability_diff": 0.0005528219044208527,
+      "mask_agreement": 0.9955874241588527
+    },
+    {
+      "id": "5952be8ed179534a7ae7fbd144767b6955d03767092d28a5dedb9f9d32366939",
+      "label": "Dimana",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 9,
+      "browser_top1": 9,
+      "max_probability_diff": 0.00023069418966770172,
+      "mask_agreement": 0.9900717043574186
+    },
+    {
+      "id": "f9ff2b0c7742b70c7460d56b4184b73e5dec8de1612b03ad431077d4ca981088",
+      "label": "Dimana",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 9,
+      "browser_top1": 9,
+      "max_probability_diff": 0.0002752542495727539,
+      "mask_agreement": 0.9926303854875284
+    },
+    {
+      "id": "04c889159c52b9f89f11eb082ad124e511a06b8a8ca392959fb5789645e75fc1",
+      "label": "Dimana",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 9,
+      "browser_top1": 9,
+      "max_probability_diff": 0.0011286735534667969,
+      "mask_agreement": 0.9846938775510204
+    },
+    {
+      "id": "cf38b12b19cb5bba3a066d5b03ec76ffb9a4b7b6e9d8d25f1abf525fe8859161",
+      "label": "Dimana",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 9,
+      "browser_top1": 9,
+      "max_probability_diff": 0.0009801983833312988,
+      "mask_agreement": 0.9887218045112782
+    },
+    {
+      "id": "8839091358b6fc2d95760e1d4ca1e53fb573cff5c1abc7a7be7fa522bead3efc",
+      "label": "Dimana",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 9,
+      "browser_top1": 9,
+      "max_probability_diff": 0.0008795289322733879,
+      "mask_agreement": 0.9871720116618076
+    },
+    {
+      "id": "9e3fd1dea26f1192d35de76403edcfa337cbabfdb979f36964d3b59253d2128c",
+      "label": "Dimana",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 9,
+      "browser_top1": 9,
+      "max_probability_diff": 0.00025065941736102104,
+      "mask_agreement": 0.9942602040816326
+    },
+    {
+      "id": "e6ce5b2cd65a8a3b9bc3af048ba33038263f02efb76f14031516c412c8d6b5ad",
+      "label": "Dimana",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Dimana"
+      ],
+      "decision_equal": true,
+      "python_top1": 9,
+      "browser_top1": 9,
+      "max_probability_diff": 0.00046503543853759766,
+      "mask_agreement": 0.9962894248608535
+    },
+    {
+      "id": "170d6d3148937712d0f428a058bf12e4bae589c259254eea1248e08c35a418a3",
+      "label": "Duduk",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "decision_equal": true,
+      "python_top1": 10,
+      "browser_top1": 10,
+      "max_probability_diff": 0.00011169910430908203,
+      "mask_agreement": 0.957983193277311
+    },
+    {
+      "id": "7b83ca54a27cc10f66403770be309b9552e2968634317e7a66e864b305b88de6",
+      "label": "Duduk",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "decision_equal": true,
+      "python_top1": 10,
+      "browser_top1": 10,
+      "max_probability_diff": 3.2186508178710938e-06,
+      "mask_agreement": 0.9987995198079231
+    },
+    {
+      "id": "b9dfd43e2069c6881554a6292e25bde7bb28a6c5377a8b48f42983cb3d020ee9",
+      "label": "Duduk",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "decision_equal": true,
+      "python_top1": 10,
+      "browser_top1": 10,
+      "max_probability_diff": 3.561144694685936e-07,
+      "mask_agreement": 0.9987631416202845
+    },
+    {
+      "id": "6e70229ec15bbf7813be443c6c2295d4cd561a1eba8a88040c445fdf549538c3",
+      "label": "Duduk",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "decision_equal": true,
+      "python_top1": 10,
+      "browser_top1": 10,
+      "max_probability_diff": 8.606002666056156e-07,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "3854e0123ea61aa8f5a07a58a721ef4a5a3f25d1d9defd244fa24c22221e24d4",
+      "label": "Duduk",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "decision_equal": true,
+      "python_top1": 10,
+      "browser_top1": 10,
+      "max_probability_diff": 5.716085433959961e-05,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "9dce515f182b3e4b2aca3df713956aaadf57fd5a73cb37e7decd2585d6a3558e",
+      "label": "Duduk",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "decision_equal": true,
+      "python_top1": 10,
+      "browser_top1": 10,
+      "max_probability_diff": 4.559755325317383e-05,
+      "mask_agreement": 0.9957035445757251
+    },
+    {
+      "id": "b3163009e1a772308e6d81c504b25287862be302ae80afbd660b86eab3be685d",
+      "label": "Duduk",
+      "frames": 40,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Duduk"
+      ],
+      "decision_equal": true,
+      "python_top1": 10,
+      "browser_top1": 10,
+      "max_probability_diff": 2.1457672119140625e-06,
+      "mask_agreement": 0.9959183673469387
+    },
+    {
+      "id": "44a6a518fb3c633a93d246e28475b1706870d1db7e161fe8b6d177bcc6a58396",
+      "label": "Halo",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "decision_equal": true,
+      "python_top1": 11,
+      "browser_top1": 11,
+      "max_probability_diff": 2.0728912204504013e-06,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "e3ce3b2e952ff344e267b0b9d3e00bcaa11cebe0280df6a5e2f1421229f97a02",
+      "label": "Halo",
+      "frames": 40,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "decision_equal": true,
+      "python_top1": 11,
+      "browser_top1": 11,
+      "max_probability_diff": 0.0029973387718200684,
+      "mask_agreement": 0.9979591836734694
+    },
+    {
+      "id": "77782afef3d261f7e8398dba2f07b072477c170479ad91e6482d83744c4c5546",
+      "label": "Halo",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "decision_equal": true,
+      "python_top1": 11,
+      "browser_top1": 11,
+      "max_probability_diff": 5.8568548411130905e-06,
+      "mask_agreement": 0.9968602825745683
+    },
+    {
+      "id": "851f071cfa413a0c24bae07a6919c8003094bb541fde00285211901c17320173",
+      "label": "Halo",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "decision_equal": true,
+      "python_top1": 11,
+      "browser_top1": 11,
+      "max_probability_diff": 0.0008088946342468262,
+      "mask_agreement": 0.9970134395221503
+    },
+    {
+      "id": "3514b2d9886065e6310b52dfb282515ecd7fa6f6b2c63c703416ab6aff4eb2e2",
+      "label": "Halo",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "decision_equal": true,
+      "python_top1": 11,
+      "browser_top1": 11,
+      "max_probability_diff": 6.8694353103637695e-06,
+      "mask_agreement": 0.9965156794425087
+    },
+    {
+      "id": "9a7bc89b1d20f40233acfac89521bca187dd004a52db0e5a4d9640550007c350",
+      "label": "Halo",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Halo"
+      ],
+      "decision_equal": true,
+      "python_top1": 11,
+      "browser_top1": 11,
+      "max_probability_diff": 0.001370072364807129,
+      "mask_agreement": 0.996203132415757
+    },
+    {
+      "id": "fa4f6677395f964e6b8dd704516899c0fbf2614f6877cc3584c65821dda260a4",
+      "label": "Halo",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "UNRECOGNIZED",
+        null
+      ],
+      "browser": [
+        "UNRECOGNIZED",
+        null
+      ],
+      "decision_equal": true,
+      "python_top1": 20,
+      "browser_top1": 20,
+      "max_probability_diff": 0.061810076236724854,
+      "mask_agreement": 0.9863945578231292
+    },
+    {
+      "id": "721a8acc6a31d35424e3a75e5e5665af6101971b3f19c88bc2c9557d3c6f91aa",
+      "label": "Kalian",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "decision_equal": true,
+      "python_top1": 12,
+      "browser_top1": 12,
+      "max_probability_diff": 0.0001385807991027832,
+      "mask_agreement": 0.9837781266352695
+    },
+    {
+      "id": "4ceb62a76577c899070fb55c51b7a99b962800161087dc059a72cf388af41a9d",
+      "label": "Kalian",
+      "frames": 40,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "decision_equal": true,
+      "python_top1": 12,
+      "browser_top1": 12,
+      "max_probability_diff": 5.293375579640269e-06,
+      "mask_agreement": 0.996938775510204
+    },
+    {
+      "id": "55b7cd42bcf0eca172bdb397749960b14e228dc26d5f1d97dec7ae975f7359f6",
+      "label": "Kalian",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "decision_equal": true,
+      "python_top1": 12,
+      "browser_top1": 12,
+      "max_probability_diff": 1.242013240698725e-06,
+      "mask_agreement": 0.9952904238618524
+    },
+    {
+      "id": "498b58cb494ac727eb2c9feff6079b4cf4cb9d6608a390fed7dce5e3935661e7",
+      "label": "Kalian",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "decision_equal": true,
+      "python_top1": 12,
+      "browser_top1": 12,
+      "max_probability_diff": 1.0848045349121094e-05,
+      "mask_agreement": 0.9962406015037594
+    },
+    {
+      "id": "2bc2dbee35d094daffa3c9ceb9c0d7f4bba5ecdf0126341b8c6496957adb6fb1",
+      "label": "Kalian",
+      "frames": 40,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "decision_equal": true,
+      "python_top1": 12,
+      "browser_top1": 12,
+      "max_probability_diff": 2.5754852686077356e-06,
+      "mask_agreement": 0.9959183673469387
+    },
+    {
+      "id": "22d269397ee99a21452bb88e243c2b16be90fc6ac0c1aaf7724c9133ecacf002",
+      "label": "Kalian",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "decision_equal": true,
+      "python_top1": 12,
+      "browser_top1": 12,
+      "max_probability_diff": 3.49879264831543e-05,
+      "mask_agreement": 0.9909963985594238
+    },
+    {
+      "id": "3293a2e28d49a2d6171f5f00dba6a9b3e2cd7c77fa8ef13209312689302c7933",
+      "label": "Kalian",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kalian"
+      ],
+      "decision_equal": true,
+      "python_top1": 12,
+      "browser_top1": 12,
+      "max_probability_diff": 1.7212587408721447e-05,
+      "mask_agreement": 0.9917264202978489
+    },
+    {
+      "id": "9d850a546819c8eea27783c2c6b013410b865562110516c978dd3ee38cfb2e06",
+      "label": "Kami",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "decision_equal": true,
+      "python_top1": 13,
+      "browser_top1": 13,
+      "max_probability_diff": 2.4377077352255583e-06,
+      "mask_agreement": 0.9925788497217068
+    },
+    {
+      "id": "a0c74820614603f16a90bd98823b73cae660883f0c546b3478066e5381d1c1a2",
+      "label": "Kami",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "decision_equal": true,
+      "python_top1": 13,
+      "browser_top1": 13,
+      "max_probability_diff": 2.682209014892578e-06,
+      "mask_agreement": 0.9945246391239423
+    },
+    {
+      "id": "49aeea3ffa918b70e0e7294b7684aa527a8644810ea27a110658bea2662a5866",
+      "label": "Kami",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "decision_equal": true,
+      "python_top1": 13,
+      "browser_top1": 13,
+      "max_probability_diff": 5.245208740234375e-06,
+      "mask_agreement": 0.9947671376242805
+    },
+    {
+      "id": "e6a62044d872fa0062f4c72f395b5d0e66f8484006aa0b6d8b3a28069a34fc5b",
+      "label": "Kami",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "decision_equal": true,
+      "python_top1": 13,
+      "browser_top1": 13,
+      "max_probability_diff": 6.318092346191406e-05,
+      "mask_agreement": 0.9832548403976975
+    },
+    {
+      "id": "c17a54c46f3c5619afe501893ca295c0925030c6592c0df44c4112f53df33969",
+      "label": "Kami",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "decision_equal": true,
+      "python_top1": 13,
+      "browser_top1": 13,
+      "max_probability_diff": 6.854534149169922e-06,
+      "mask_agreement": 0.9900874635568513
+    },
+    {
+      "id": "a7e081768d3658dfac48507981118391e71f7bef2b71dc51c8b5476be3d832eb",
+      "label": "Kami",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "decision_equal": true,
+      "python_top1": 13,
+      "browser_top1": 13,
+      "max_probability_diff": 6.198883056640625e-06,
+      "mask_agreement": 0.9908700322234156
+    },
+    {
+      "id": "8bc4a68db88014af1f370278abe08ee6f6b0acd0d36fe4cd1726d128da13f9d0",
+      "label": "Kami",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kami"
+      ],
+      "decision_equal": true,
+      "python_top1": 13,
+      "browser_top1": 13,
+      "max_probability_diff": 0.0001087188720703125,
+      "mask_agreement": 0.9994331065759637
+    },
+    {
+      "id": "b136cd0e28a0f0e41bcd370be5f042f9b07bda32a1d41885cefd2664430cdfda",
+      "label": "Kamu",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "decision_equal": true,
+      "python_top1": 14,
+      "browser_top1": 14,
+      "max_probability_diff": 4.0531158447265625e-05,
+      "mask_agreement": 0.9938775510204082
+    },
+    {
+      "id": "0d69b72475a9ace7b67426175fbcf63c72661114b014198adae98d1c70fb8e77",
+      "label": "Kamu",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "decision_equal": true,
+      "python_top1": 14,
+      "browser_top1": 14,
+      "max_probability_diff": 5.007046274840832e-05,
+      "mask_agreement": 0.9953917050691244
+    },
+    {
+      "id": "166cb922a89f7edb6933894c7392e297d25e3b942ee87a1eb990cf8b8e0bbe84",
+      "label": "Kamu",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "decision_equal": true,
+      "python_top1": 14,
+      "browser_top1": 14,
+      "max_probability_diff": 0.0020871758460998535,
+      "mask_agreement": 0.9940750493745886
+    },
+    {
+      "id": "8e28492414ad083ec3bbd88a7e9deb97bc2ede03ee504db2a4a6b719f72c81ab",
+      "label": "Kamu",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "decision_equal": true,
+      "python_top1": 14,
+      "browser_top1": 14,
+      "max_probability_diff": 6.556510925292969e-06,
+      "mask_agreement": 0.9943701618578465
+    },
+    {
+      "id": "18c70bd98d8d599d8e1478e184c5ac193ad2a67de7ae1b77535fa1283c3a1180",
+      "label": "Kamu",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "decision_equal": true,
+      "python_top1": 14,
+      "browser_top1": 14,
+      "max_probability_diff": 2.6226043701171875e-06,
+      "mask_agreement": 0.9925788497217068
+    },
+    {
+      "id": "310d5b1a0f008f866bf7511ab44d5781924f03428ac35cee9b7ed9d5a15abe12",
+      "label": "Kamu",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "decision_equal": true,
+      "python_top1": 14,
+      "browser_top1": 14,
+      "max_probability_diff": 0.0002332925796508789,
+      "mask_agreement": 0.9947333772218565
+    },
+    {
+      "id": "46101f425378599c0b9b70eaf0d4d63e1a45bd5e757ff9a55dc36875dc9b7771",
+      "label": "Kamu",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kamu"
+      ],
+      "decision_equal": true,
+      "python_top1": 14,
+      "browser_top1": 14,
+      "max_probability_diff": 1.609325408935547e-05,
+      "mask_agreement": 0.9903329752953813
+    },
+    {
+      "id": "3bc4506c27f1d39bb5123566371b47427c26cbf6c7c7a69f5a894f2ddbedfc94",
+      "label": "Kapan",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "decision_equal": true,
+      "python_top1": 15,
+      "browser_top1": 15,
+      "max_probability_diff": 9.888410568237305e-05,
+      "mask_agreement": 0.9852607709750567
+    },
+    {
+      "id": "461c2e6335ee05addc75ec0c1e31fa5cdaa1b7a2a46b85fe96c75dc734910a9e",
+      "label": "Kapan",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "decision_equal": true,
+      "python_top1": 15,
+      "browser_top1": 15,
+      "max_probability_diff": 0.08198672533035278,
+      "mask_agreement": 0.989010989010989
+    },
+    {
+      "id": "62a55cf78782644f8b115183c4ba21f8614f29ecdce10570121787e549fa6205",
+      "label": "Kapan",
+      "frames": 40,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "decision_equal": true,
+      "python_top1": 15,
+      "browser_top1": 15,
+      "max_probability_diff": 1.2363801943138242e-05,
+      "mask_agreement": 0.9954081632653061
+    },
+    {
+      "id": "c5dd3f148cf18fa5f3feddd19dc323d1464a290417e3d51b3de1b2c84c667530",
+      "label": "Kapan",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "decision_equal": true,
+      "python_top1": 15,
+      "browser_top1": 15,
+      "max_probability_diff": 2.110004425048828e-05,
+      "mask_agreement": 0.9948979591836735
+    },
+    {
+      "id": "ffac915fe9c1b131ab2fe300ca99d594b93572399c1c599e436a1bbe0f54a6fb",
+      "label": "Kapan",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "decision_equal": true,
+      "python_top1": 15,
+      "browser_top1": 15,
+      "max_probability_diff": 2.1457672119140625e-06,
+      "mask_agreement": 0.9962406015037594
+    },
+    {
+      "id": "ba095a48ec663121f3122a6ebde087d36723718cb1ca798e611325303161e7bf",
+      "label": "Kapan",
+      "frames": 40,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "decision_equal": true,
+      "python_top1": 15,
+      "browser_top1": 15,
+      "max_probability_diff": 1.5735626220703125e-05,
+      "mask_agreement": 0.9979591836734694
+    },
+    {
+      "id": "56bfb4c655f45943e3e0e13b7fd2c2af06c728cdf0f73a751edaf5cfe00e1763",
+      "label": "Kapan",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kapan"
+      ],
+      "decision_equal": true,
+      "python_top1": 15,
+      "browser_top1": 15,
+      "max_probability_diff": 4.351139068603516e-06,
+      "mask_agreement": 0.9939975990396158
+    },
+    {
+      "id": "27a4c377f2649460e7c7c41bb42f04e1a81fbb4e035ff37deaa318aa3061bd2c",
+      "label": "Kemana",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "decision_equal": true,
+      "python_top1": 16,
+      "browser_top1": 16,
+      "max_probability_diff": 0.0005027651786804199,
+      "mask_agreement": 0.9573283858998145
+    },
+    {
+      "id": "e3d94e875dbd49602d702d890628197a2bb759d774b42160b68b06d1a9b4dcbf",
+      "label": "Kemana",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "decision_equal": true,
+      "python_top1": 16,
+      "browser_top1": 16,
+      "max_probability_diff": 2.7358531951904297e-05,
+      "mask_agreement": 0.9963985594237695
+    },
+    {
+      "id": "9e1d21bea9474edd66df5b98a7b8a15ec0809ff69b0c2cd4e45657f55a00deb2",
+      "label": "Kemana",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "decision_equal": true,
+      "python_top1": 16,
+      "browser_top1": 16,
+      "max_probability_diff": 3.159046173095703e-05,
+      "mask_agreement": 0.9921968787515006
+    },
+    {
+      "id": "95b1d0e34daf1020aea7acf797ff9c05ac97488b9927b9f8eba19db2d715429d",
+      "label": "Kemana",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "decision_equal": true,
+      "python_top1": 16,
+      "browser_top1": 16,
+      "max_probability_diff": 4.0531158447265625e-06,
+      "mask_agreement": 0.9961734693877551
+    },
+    {
+      "id": "0b93cdef20e324adbf347fc2378ff4df6d77d692c33b9a67dbd4bdff55350813",
+      "label": "Kemana",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "decision_equal": true,
+      "python_top1": 16,
+      "browser_top1": 16,
+      "max_probability_diff": 4.5299530029296875e-06,
+      "mask_agreement": 0.9925788497217068
+    },
+    {
+      "id": "269a746e5a0cc46246a1e222d26d306a5a53079d40f275fa82501762e5c3bdc3",
+      "label": "Kemana",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "decision_equal": true,
+      "python_top1": 16,
+      "browser_top1": 16,
+      "max_probability_diff": 1.0728836059570312e-06,
+      "mask_agreement": 0.9943701618578465
+    },
+    {
+      "id": "b3bbab9f6f447faaedd0ac8c09375c409520efe14a3afae424a1363f70b8733e",
+      "label": "Kemana",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kemana"
+      ],
+      "decision_equal": true,
+      "python_top1": 16,
+      "browser_top1": 16,
+      "max_probability_diff": 5.9604644775390625e-06,
+      "mask_agreement": 0.9943701618578465
+    },
+    {
+      "id": "41ef89af90141b824a7be9deaffa9fc5e522a71d5ebf04484fb3912200148b70",
+      "label": "Kita",
+      "frames": 42,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "decision_equal": true,
+      "python_top1": 17,
+      "browser_top1": 17,
+      "max_probability_diff": 3.2007694244384766e-05,
+      "mask_agreement": 0.9961127308066083
+    },
+    {
+      "id": "83b90d00746a2cdd4e5d431e55c1cab8eff64c3833b06a87cad88805385c1aec",
+      "label": "Kita",
+      "frames": 50,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "decision_equal": true,
+      "python_top1": 17,
+      "browser_top1": 17,
+      "max_probability_diff": 2.181529998779297e-05,
+      "mask_agreement": 0.9959183673469387
+    },
+    {
+      "id": "babe29a6096671e74a9eeba95bc66719b42a18c7b54f9ad33885e3ce04c08d1c",
+      "label": "Kita",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "decision_equal": true,
+      "python_top1": 17,
+      "browser_top1": 17,
+      "max_probability_diff": 5.811452865600586e-05,
+      "mask_agreement": 0.9940268790443006
+    },
+    {
+      "id": "b90ea3a3fa3af93c0031a8f9831b698064480fc961a237aa98f09a2a564c23ee",
+      "label": "Kita",
+      "frames": 46,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "decision_equal": true,
+      "python_top1": 17,
+      "browser_top1": 17,
+      "max_probability_diff": 4.112720489501953e-06,
+      "mask_agreement": 0.9955634427684117
+    },
+    {
+      "id": "7268f55f6a73d42d9ff26e581af7b14fac37361114a3e2657759bd66b61c3830",
+      "label": "Kita",
+      "frames": 46,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "UNRECOGNIZED",
+        null
+      ],
+      "browser": [
+        "UNRECOGNIZED",
+        null
+      ],
+      "decision_equal": true,
+      "python_top1": 17,
+      "browser_top1": 17,
+      "max_probability_diff": 0.01122748851776123,
+      "mask_agreement": 0.9955634427684117
+    },
+    {
+      "id": "bc993fc01d9ac8a1e9877a1ccafd048734f4c772b5519d5c012e0a9593926c89",
+      "label": "Kita",
+      "frames": 46,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "decision_equal": true,
+      "python_top1": 17,
+      "browser_top1": 17,
+      "max_probability_diff": 4.231929779052734e-06,
+      "mask_agreement": 0.9964507542147294
+    },
+    {
+      "id": "8bb6eb40fa2279e3e421d56c091796a641eb65711fc1801dafef6083b04b176d",
+      "label": "Kita",
+      "frames": 48,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Kita"
+      ],
+      "decision_equal": true,
+      "python_top1": 17,
+      "browser_top1": 17,
+      "max_probability_diff": 7.591734174638987e-06,
+      "mask_agreement": 0.9957482993197279
+    },
+    {
+      "id": "7df35e86c63dce499283e9819fa4c1945e2bf25ec02b14ae6d60391d8f806806",
+      "label": "Makan",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "decision_equal": true,
+      "python_top1": 18,
+      "browser_top1": 18,
+      "max_probability_diff": 8.225440979003906e-06,
+      "mask_agreement": 0.9957035445757251
+    },
+    {
+      "id": "bc10df8af161d182b8da2dcb0b05a47ce9f439f6500e05122f6c3d77646ccfb6",
+      "label": "Makan",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "decision_equal": true,
+      "python_top1": 18,
+      "browser_top1": 18,
+      "max_probability_diff": 0.00010144710540771484,
+      "mask_agreement": 0.9993997599039616
+    },
+    {
+      "id": "6f48857777fa8dbc6a2a4c91d16090bc8412b79f680be052c8cbb383d5d58ac8",
+      "label": "Makan",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "decision_equal": true,
+      "python_top1": 18,
+      "browser_top1": 18,
+      "max_probability_diff": 0.00048547983169555664,
+      "mask_agreement": 0.9841269841269841
+    },
+    {
+      "id": "93d21cbce2a5d38f77d9a4b88a6bd9136a018b84adbe3064cc374df5aff55075",
+      "label": "Makan",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "decision_equal": true,
+      "python_top1": 21,
+      "browser_top1": 21,
+      "max_probability_diff": 0.06014770269393921,
+      "mask_agreement": 0.9983452840595698
+    },
+    {
+      "id": "327bffea56db881c24c41d1005b7f1c47e4dce978c230af9c591f58d491c2250",
+      "label": "Makan",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "decision_equal": true,
+      "python_top1": 18,
+      "browser_top1": 18,
+      "max_probability_diff": 2.8848648071289062e-05,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "840607cf90cd27472cf1a0a5915da55bcdeb9cdd0e5a06ae63a158d2fe23ef64",
+      "label": "Makan",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "decision_equal": true,
+      "python_top1": 18,
+      "browser_top1": 18,
+      "max_probability_diff": 1.9550323486328125e-05,
+      "mask_agreement": 0.9994484280198566
+    },
+    {
+      "id": "4496e29e62b104c613268348c253f34efdcec4cdfd1c6a7849c76f85990b6b61",
+      "label": "Makan",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Makan"
+      ],
+      "decision_equal": true,
+      "python_top1": 18,
+      "browser_top1": 18,
+      "max_probability_diff": 0.0005031824111938477,
+      "mask_agreement": 0.9774436090225563
+    },
+    {
+      "id": "2dbadd040a79c2f0aec43ff21c22ee47b2d077945f9ea0d323d776440877d30b",
+      "label": "Mandi",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9979591836734694
+    },
+    {
+      "id": "0e8f91949d3a45d64fe23f962a16d2cef0d3d971daeda40728aa8a717ee8ce86",
+      "label": "Mandi",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mandi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mandi"
+      ],
+      "decision_equal": true,
+      "python_top1": 19,
+      "browser_top1": 19,
+      "max_probability_diff": 4.094839096069336e-05,
+      "mask_agreement": 0.995777621393385
+    },
+    {
+      "id": "6b833ab30b4b33c9bc55d80e221b16686e0d2b8cc97181a03dbeb0b074e950a9",
+      "label": "Mandi",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9985925404644617
+    },
+    {
+      "id": "cf22cd35fec2d5220445a722a5c33e6a02aaac4eed1d8ef94e7b270858cd6018",
+      "label": "Mandi",
+      "frames": 28,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9963556851311953
+    },
+    {
+      "id": "8050d2f9a49e0dea1f36d89b9fd555d47c7607f6568624e616ef609fb4488d21",
+      "label": "Mandi",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mandi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mandi"
+      ],
+      "decision_equal": true,
+      "python_top1": 19,
+      "browser_top1": 19,
+      "max_probability_diff": 0.00033229589462280273,
+      "mask_agreement": 0.9964813511611541
+    },
+    {
+      "id": "9f045cc0cae8c013fb2798f404cb2c55c96c59c9498d971b21f1196945438230",
+      "label": "Mandi",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "fbb5c11b3fef65a64cff80162f7430e8573b4ffc6a02d19a7fbb013372a84faa",
+      "label": "Mandi",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9973666886109283
+    },
+    {
+      "id": "4ef4a029c4f7c4edaaedc6d6adeb7fea417f3d37ff8313d73959f1ba5a47a836",
+      "label": "Marah",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "decision_equal": true,
+      "python_top1": 20,
+      "browser_top1": 20,
+      "max_probability_diff": 0.0010461807250976562,
+      "mask_agreement": 0.9952539155196962
+    },
+    {
+      "id": "c49cc242626b5432c805a22d4d81bc3ae48bd91cd5609cfd28322f46e7a9ca81",
+      "label": "Marah",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "decision_equal": true,
+      "python_top1": 20,
+      "browser_top1": 20,
+      "max_probability_diff": 0.00023608002811670303,
+      "mask_agreement": 0.9931972789115646
+    },
+    {
+      "id": "4d0c16588b89e332a51649ea8d95dba86016b2ac524360a8cfdd90b4b1166e63",
+      "label": "Marah",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "decision_equal": true,
+      "python_top1": 20,
+      "browser_top1": 20,
+      "max_probability_diff": 5.412101745605469e-05,
+      "mask_agreement": 0.9951980792316927
+    },
+    {
+      "id": "0a788443a3db2bcd1ff2120eed66b1189ace34feaf6dce661e93f6d35ee43f3c",
+      "label": "Marah",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "decision_equal": true,
+      "python_top1": 20,
+      "browser_top1": 20,
+      "max_probability_diff": 6.455183029174805e-05,
+      "mask_agreement": 0.9975262832405689
+    },
+    {
+      "id": "db196f92de7ed867a2e3be924e548de3ab8df25a831ab586fd23eb5823ff0829",
+      "label": "Marah",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "decision_equal": true,
+      "python_top1": 20,
+      "browser_top1": 20,
+      "max_probability_diff": 2.294778823852539e-05,
+      "mask_agreement": 0.996998799519808
+    },
+    {
+      "id": "cac595df7f959b8cbf0a9f73476562467c8afd6976f41c55ebc8d6e800892cc8",
+      "label": "Marah",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "decision_equal": true,
+      "python_top1": 20,
+      "browser_top1": 20,
+      "max_probability_diff": 4.583597183227539e-05,
+      "mask_agreement": 0.9894440534834623
+    },
+    {
+      "id": "e15315532a047e9c201f6a815f8bce51bc15e54c1bb88bd744dc8c55d710dde8",
+      "label": "Marah",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Marah"
+      ],
+      "decision_equal": true,
+      "python_top1": 20,
+      "browser_top1": 20,
+      "max_probability_diff": 0.00011926889419555664,
+      "mask_agreement": 0.9933973589435774
+    },
+    {
+      "id": "d7badbc04a14aed9a4ce7d9a4162b0da2cad279cdb65dca2d97964b53b52716a",
+      "label": "Melihat",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "decision_equal": true,
+      "python_top1": 21,
+      "browser_top1": 21,
+      "max_probability_diff": 7.450580596923828e-06,
+      "mask_agreement": 0.9950525664811379
+    },
+    {
+      "id": "01a4b2c1e2685466e7083eefd2d989f4e9acde344052f229183dd184c9213a6c",
+      "label": "Melihat",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "decision_equal": true,
+      "python_top1": 21,
+      "browser_top1": 21,
+      "max_probability_diff": 4.65993070974946e-06,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "cbcc2f9e2e40e975d2df3ecef2411700fd5345ab068e87e7559e35f38a7db93a",
+      "label": "Melihat",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "decision_equal": true,
+      "python_top1": 21,
+      "browser_top1": 21,
+      "max_probability_diff": 1.0907649993896484e-05,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "231420e7eee47b34c01fcc7f1d24464d54c88a20d5a3c2248fc544970be97817",
+      "label": "Melihat",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "decision_equal": true,
+      "python_top1": 21,
+      "browser_top1": 21,
+      "max_probability_diff": 4.5299530029296875e-06,
+      "mask_agreement": 0.9987244897959183
+    },
+    {
+      "id": "2132f5191b78194939897aaebf125476ab13de9904e6094348bb966c0d5deb51",
+      "label": "Melihat",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "decision_equal": true,
+      "python_top1": 21,
+      "browser_top1": 21,
+      "max_probability_diff": 2.5033950805664062e-06,
+      "mask_agreement": 0.9993416721527321
+    },
+    {
+      "id": "92322b51c393876c20f6d5feb28750594c75a0bd36730727dbc25ee89fd37456",
+      "label": "Melihat",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "decision_equal": true,
+      "python_top1": 21,
+      "browser_top1": 21,
+      "max_probability_diff": 0.0020582079887390137,
+      "mask_agreement": 0.9716919025674786
+    },
+    {
+      "id": "5b5933505b41a81d02b0ca4c3066160bad69da5f5f3d8ca09481106e6967c6e3",
+      "label": "Melihat",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Melihat"
+      ],
+      "decision_equal": true,
+      "python_top1": 21,
+      "browser_top1": 21,
+      "max_probability_diff": 8.881092071533203e-06,
+      "mask_agreement": 0.9979591836734694
+    },
+    {
+      "id": "989ba2864fe32013c7ac86fc25f9063c54530966f46031482db90f0426d7651a",
+      "label": "Membaca",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "decision_equal": true,
+      "python_top1": 22,
+      "browser_top1": 22,
+      "max_probability_diff": 0.005236923694610596,
+      "mask_agreement": 0.9317602040816326
+    },
+    {
+      "id": "d58eaebbfe1bf43293c3fb76154315b78b225ce7cf78348397d9c27b7b3a63ef",
+      "label": "Membaca",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "decision_equal": true,
+      "python_top1": 22,
+      "browser_top1": 22,
+      "max_probability_diff": 0.03632909059524536,
+      "mask_agreement": 0.9606074988134788
+    },
+    {
+      "id": "65da4b6939e421e7cf1163174e053429e2e80d58fcaa0609fd53455fb9c62bd3",
+      "label": "Membaca",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "decision_equal": true,
+      "python_top1": 22,
+      "browser_top1": 22,
+      "max_probability_diff": 0.004732310771942139,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "0663b43a960c05ee7c5ce0333b6ea82f46b0f582be1d68048b2eb651de63338e",
+      "label": "Membaca",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "decision_equal": true,
+      "python_top1": 22,
+      "browser_top1": 22,
+      "max_probability_diff": 0.00032389163970947266,
+      "mask_agreement": 0.9972789115646259
+    },
+    {
+      "id": "a250cb3162a4a7e09befe018e929bf3b7384c90e6990bc25d1ec70f3f26aa9b6",
+      "label": "Membaca",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "decision_equal": true,
+      "python_top1": 22,
+      "browser_top1": 22,
+      "max_probability_diff": 1.1742115020751953e-05,
+      "mask_agreement": 0.9969078540507111
+    },
+    {
+      "id": "d383537b4b5073bf6f3620f0b8fe1ae17fb66fb1a92d878c0c549b3531768a6d",
+      "label": "Membaca",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "decision_equal": true,
+      "python_top1": 22,
+      "browser_top1": 22,
+      "max_probability_diff": 0.00013238191604614258,
+      "mask_agreement": 0.9993416721527321
+    },
+    {
+      "id": "270a9f8494872de7f32aff82b478e50e60f9733534e6707605a6d1d734230f75",
+      "label": "Membaca",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Membaca"
+      ],
+      "decision_equal": true,
+      "python_top1": 22,
+      "browser_top1": 22,
+      "max_probability_diff": 2.3603439331054688e-05,
+      "mask_agreement": 0.9987244897959183
+    },
+    {
+      "id": "8c6e47e56408107815cb8e386d4c96ae4aeebce06340b28b3506420c433eaaca",
+      "label": "Menulis",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "decision_equal": true,
+      "python_top1": 23,
+      "browser_top1": 23,
+      "max_probability_diff": 4.824425559490919e-06,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "016a7052e8c91805f1507cbc735203256e5c3ff3d9549c64959230b7f49176b1",
+      "label": "Menulis",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "decision_equal": true,
+      "python_top1": 23,
+      "browser_top1": 23,
+      "max_probability_diff": 3.528594970703125e-05,
+      "mask_agreement": 0.9993997599039616
+    },
+    {
+      "id": "d9974545ae64e13d9a5f871f460b92deeed2c7b26c11efbe1e605a1880c73c44",
+      "label": "Menulis",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "decision_equal": true,
+      "python_top1": 23,
+      "browser_top1": 23,
+      "max_probability_diff": 1.6808509826660156e-05,
+      "mask_agreement": 0.9987244897959183
+    },
+    {
+      "id": "eedf7bce0aad60ca520e251d785e47b5219ffaa8cdc69fe113874da4f86a2539",
+      "label": "Menulis",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "decision_equal": true,
+      "python_top1": 23,
+      "browser_top1": 23,
+      "max_probability_diff": 2.5033950805664062e-06,
+      "mask_agreement": 0.9993622448979592
+    },
+    {
+      "id": "87b064c7074e24790669b842a6b88e23ad483ca81080b9b4a0a679e43348c3e5",
+      "label": "Menulis",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "decision_equal": true,
+      "python_top1": 23,
+      "browser_top1": 23,
+      "max_probability_diff": 4.291534423828125e-06,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "8d12d3a43d287287698207ae4d1fdb6f8bd66d663123b840d33f028fb9f881dd",
+      "label": "Menulis",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "decision_equal": true,
+      "python_top1": 23,
+      "browser_top1": 23,
+      "max_probability_diff": 2.0265579223632812e-06,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "a64281140e3967d3f3496d74a9251f7f672ae7ced11938404167cbd514d0fba5",
+      "label": "Menulis",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Menulis"
+      ],
+      "decision_equal": true,
+      "python_top1": 23,
+      "browser_top1": 23,
+      "max_probability_diff": 2.5033950805664062e-06,
+      "mask_agreement": 0.9993416721527321
+    },
+    {
+      "id": "7add111d13c1542458f531c911d1ec93dad684f138387ac22397b803845bf6e0",
+      "label": "Mereka",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "decision_equal": true,
+      "python_top1": 24,
+      "browser_top1": 24,
+      "max_probability_diff": 1.1146068572998047e-05,
+      "mask_agreement": 0.9967776584317938
+    },
+    {
+      "id": "42e2204e6b9f94635a41cc04efa8ae209a97ce23a8047e140cd2863bbe9fb8cc",
+      "label": "Mereka",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "decision_equal": true,
+      "python_top1": 24,
+      "browser_top1": 24,
+      "max_probability_diff": 2.2649765014648438e-06,
+      "mask_agreement": 0.9980089596814335
+    },
+    {
+      "id": "85a5c27675266a0a5a8aac6c6b41990d23d20f1bbb8e45567cedc1d6d8b08330",
+      "label": "Mereka",
+      "frames": 49,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "decision_equal": true,
+      "python_top1": 24,
+      "browser_top1": 24,
+      "max_probability_diff": 3.5762786865234375e-07,
+      "mask_agreement": 0.9975010412328197
+    },
+    {
+      "id": "fa717838c90703756141afe4da21f75aa09050a3895855d8cdea641bcd701431",
+      "label": "Mereka",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "decision_equal": true,
+      "python_top1": 24,
+      "browser_top1": 24,
+      "max_probability_diff": 6.417394615709782e-08,
+      "mask_agreement": 0.998953427524856
+    },
+    {
+      "id": "3ec5fafbb8d736e8555e5a4ff7e6d449fc07b41fa9f6f42f4028f196b22e89e5",
+      "label": "Mereka",
+      "frames": 42,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "decision_equal": true,
+      "python_top1": 24,
+      "browser_top1": 24,
+      "max_probability_diff": 3.159046173095703e-06,
+      "mask_agreement": 0.9961127308066083
+    },
+    {
+      "id": "0af87606fc4e8a8f9f5e2c87eaa00253b1ba3b07293dd2ed39e116a915de53e4",
+      "label": "Mereka",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "decision_equal": true,
+      "python_top1": 24,
+      "browser_top1": 24,
+      "max_probability_diff": 3.5762786865234375e-07,
+      "mask_agreement": 0.9955201592832255
+    },
+    {
+      "id": "9a17c8d4e8d7e4120e8761ae14cca729cd57d3f39fd015a8385a4eac0bdda3cf",
+      "label": "Mereka",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Mereka"
+      ],
+      "decision_equal": true,
+      "python_top1": 24,
+      "browser_top1": 24,
+      "max_probability_diff": 0.0008504986763000488,
+      "mask_agreement": 0.9937205651491365
+    },
+    {
+      "id": "24e7c4a2ef2cb69520d0afdfc120b649e2a04437efa2a5b1c82e5b7df62c52a2",
+      "label": "Minum",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "decision_equal": true,
+      "python_top1": 25,
+      "browser_top1": 25,
+      "max_probability_diff": 0.00016498565673828125,
+      "mask_agreement": 0.996998799519808
+    },
+    {
+      "id": "6b978251cb46f9a8a3c01f29236d8babe41455ad583789b153dc0175cd933d6b",
+      "label": "Minum",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "decision_equal": true,
+      "python_top1": 25,
+      "browser_top1": 25,
+      "max_probability_diff": 8.690357208251953e-05,
+      "mask_agreement": 0.9951664876476907
+    },
+    {
+      "id": "b47c770ae1a1f6d355d01006f03df64836a4f333792258f3f6253961b7b0bec0",
+      "label": "Minum",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "decision_equal": true,
+      "python_top1": 25,
+      "browser_top1": 25,
+      "max_probability_diff": 0.0006627440452575684,
+      "mask_agreement": 0.9947521865889213
+    },
+    {
+      "id": "471e991a78fb41030c080d90bf632fc1fec1b8847ada2df5fe63f039fdfb497f",
+      "label": "Minum",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "decision_equal": true,
+      "python_top1": 25,
+      "browser_top1": 25,
+      "max_probability_diff": 0.0005517005920410156,
+      "mask_agreement": 0.9953917050691244
+    },
+    {
+      "id": "5d50dc1c6af0b7c5e19ba00b4499dff46d0614859616e74212d36a2a0368193b",
+      "label": "Minum",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "decision_equal": true,
+      "python_top1": 25,
+      "browser_top1": 25,
+      "max_probability_diff": 4.088878631591797e-05,
+      "mask_agreement": 0.9992962702322308
+    },
+    {
+      "id": "1b99adf885d2de86049e8aeefcb49dff45bcc4ed35a55eef2a0145ee6b81624b",
+      "label": "Minum",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Minum"
+      ],
+      "decision_equal": true,
+      "python_top1": 25,
+      "browser_top1": 25,
+      "max_probability_diff": 0.0001615285873413086,
+      "mask_agreement": 0.9975262832405689
+    },
+    {
+      "id": "34510784184c8bf5aaa10b07a6b17a98cfb15c1cb708fc857b0f29c07be30d4e",
+      "label": "Minum",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9950525664811379
+    },
+    {
+      "id": "424d62f7ba711a673c5a105203d66912d9ca6aeb05aa4f90dfccb0fce83ee9cb",
+      "label": "Pendek",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "decision_equal": true,
+      "python_top1": 26,
+      "browser_top1": 26,
+      "max_probability_diff": 1.3053417205810547e-05,
+      "mask_agreement": 0.9993815708101422
+    },
+    {
+      "id": "32313ed07dde797bab1db5bc2ac6f1562e479498dddfe6bb506d1e2838b95752",
+      "label": "Pendek",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "decision_equal": true,
+      "python_top1": 26,
+      "browser_top1": 26,
+      "max_probability_diff": 7.82012939453125e-05,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "d6b42474eaa77b76a6be10a89b7e31b3dfbd6fbc38b075471d71aad812cdfca6",
+      "label": "Pendek",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "decision_equal": true,
+      "python_top1": 26,
+      "browser_top1": 26,
+      "max_probability_diff": 0.00018531084060668945,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "ee913768fa7bb8f4746b54588e2e14a13b3afbe3601b15c6ab301578a938567e",
+      "label": "Pendek",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "decision_equal": true,
+      "python_top1": 26,
+      "browser_top1": 26,
+      "max_probability_diff": 4.229310434311628e-06,
+      "mask_agreement": 0.9968112244897959
+    },
+    {
+      "id": "83190fe447e30a022845fdfbabe7cea583bfabd429eb75febe0aa54bd30440a4",
+      "label": "Pendek",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Pendek"
+      ],
+      "decision_equal": true,
+      "python_top1": 26,
+      "browser_top1": 26,
+      "max_probability_diff": 1.0669231414794922e-05,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "b85cb6ef92fdbfa2b8e8722fbfb39cc8904e34652f49262637aef0dfdad99d9d",
+      "label": "Pendek",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9955357142857143
+    },
+    {
+      "id": "e50f99fd37acaade1b261b96921be8247b9092ce839fa41ab429024983e237aa",
+      "label": "Pendek",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9956709956709957
+    },
+    {
+      "id": "c57b5cb5a0fcbe425cd0921b20d871c727e85849433d7322b7ce122566b8115a",
+      "label": "Ramah",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "efd494b4c7f2f55ee526a296c34137f4c9723582905aa2f2fbfc89793cf49c0d",
+      "label": "Ramah",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "decision_equal": true,
+      "python_top1": 27,
+      "browser_top1": 27,
+      "max_probability_diff": 9.775161743164062e-06,
+      "mask_agreement": 0.9987995198079231
+    },
+    {
+      "id": "87dfd2e565189ea59d81d3e49ce233a82295fc34dc7decf4f71b082af694b8a1",
+      "label": "Ramah",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "decision_equal": true,
+      "python_top1": 27,
+      "browser_top1": 27,
+      "max_probability_diff": 4.291534423828125e-06,
+      "mask_agreement": 0.9987244897959183
+    },
+    {
+      "id": "f861ec03e56d25ef6f7975af48b139effc9f9ad02be66ce734386b71b35e063e",
+      "label": "Ramah",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "decision_equal": true,
+      "python_top1": 27,
+      "browser_top1": 27,
+      "max_probability_diff": 1.1092415661551058e-06,
+      "mask_agreement": 0.9986833443054641
+    },
+    {
+      "id": "830f74bdb9f9c883c48c51877f37256e14b9280d0a318bc4cc89f827a3a45d2e",
+      "label": "Ramah",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "decision_equal": true,
+      "python_top1": 27,
+      "browser_top1": 27,
+      "max_probability_diff": 1.0626608855091035e-06,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "717e7f18097b613d6b02c9816921b6662eb88af4eec06188c032d57356cd2bf5",
+      "label": "Ramah",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "decision_equal": true,
+      "python_top1": 27,
+      "browser_top1": 27,
+      "max_probability_diff": 9.5367431640625e-07,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "0fd97c9284314f81895d144a03ab4ff0983f71beb506cce3605ad60745f1010f",
+      "label": "Ramah",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Ramah"
+      ],
+      "decision_equal": true,
+      "python_top1": 27,
+      "browser_top1": 27,
+      "max_probability_diff": 3.4928321838378906e-05,
+      "mask_agreement": 0.9848396501457726
+    },
+    {
+      "id": "e581b22880129f1372630179da13cb6a42b1a639bb1bdfa3775395043ba84d1d",
+      "label": "Sabar",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 28,
+      "browser_top1": 28,
+      "max_probability_diff": 1.436471939086914e-05,
+      "mask_agreement": 0.9953917050691244
+    },
+    {
+      "id": "83a4f9c45f178b8a28dc63ef59e99bc9bfb603f1cb8211974289b4b6863ce3aa",
+      "label": "Sabar",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 28,
+      "browser_top1": 28,
+      "max_probability_diff": 2.9802322387695312e-05,
+      "mask_agreement": 0.9962894248608535
+    },
+    {
+      "id": "cf15088dc122a29c3d0cf309fb30e7cffd6e9bdf8084264719a344a104ed192c",
+      "label": "Sabar",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 28,
+      "browser_top1": 28,
+      "max_probability_diff": 8.410215377807617e-05,
+      "mask_agreement": 0.9904336734693877
+    },
+    {
+      "id": "2203261bdb8e384351a01649bc067d26e020d120e96fcc5bf10662ed9cee74e8",
+      "label": "Sabar",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 28,
+      "browser_top1": 28,
+      "max_probability_diff": 1.3113021850585938e-06,
+      "mask_agreement": 0.9973666886109283
+    },
+    {
+      "id": "73a8b93195f3347aff5b7641937af74417d9743697f81cea1c9a1886ba6addb0",
+      "label": "Sabar",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 28,
+      "browser_top1": 28,
+      "max_probability_diff": 1.315603731200099e-05,
+      "mask_agreement": 0.9962406015037594
+    },
+    {
+      "id": "d553a24827f37a8c284ee198edd81b87f554544ce0e47df585aefb54ca252854",
+      "label": "Sabar",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 28,
+      "browser_top1": 28,
+      "max_probability_diff": 1.5497207641601562e-06,
+      "mask_agreement": 0.9960500329163924
+    },
+    {
+      "id": "9e994bd6222c64904ebf7e8b953a8d3b7f947e76c9f099f244988c2e7c33c3fd",
+      "label": "Sabar",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sabar"
+      ],
+      "decision_equal": true,
+      "python_top1": 28,
+      "browser_top1": 28,
+      "max_probability_diff": 4.351139068603516e-06,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "9ea9a0a6dc78bbdd06a097c369e023733886fcc3c6ff2eb964cd91629d18172f",
+      "label": "Saya",
+      "frames": 47,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "decision_equal": true,
+      "python_top1": 29,
+      "browser_top1": 29,
+      "max_probability_diff": 1.5676021575927734e-05,
+      "mask_agreement": 0.993920972644377
+    },
+    {
+      "id": "bb4db03413d6d285e0704c3183a09a1973e81c2e99af2e8e96a9839e546b2cf6",
+      "label": "Saya",
+      "frames": 38,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "decision_equal": true,
+      "python_top1": 29,
+      "browser_top1": 29,
+      "max_probability_diff": 1.1265277862548828e-05,
+      "mask_agreement": 0.9924812030075187
+    },
+    {
+      "id": "624bb662de713bbde005167f1aedbe8c43b1deda37342dafb6aed34faa3053b0",
+      "label": "Saya",
+      "frames": 40,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "decision_equal": true,
+      "python_top1": 29,
+      "browser_top1": 29,
+      "max_probability_diff": 3.4809112548828125e-05,
+      "mask_agreement": 0.9938775510204082
+    },
+    {
+      "id": "249365cea816eeb0e5b657ae7c9b26276ca972408d8b13c90def9734c5ba536f",
+      "label": "Saya",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "decision_equal": true,
+      "python_top1": 29,
+      "browser_top1": 29,
+      "max_probability_diff": 1.4483928680419922e-05,
+      "mask_agreement": 0.9931972789115646
+    },
+    {
+      "id": "7a3dff37fddfeca41d53ae2616e1704dd70cdde02fff3705ea2fadabf9bf718b",
+      "label": "Saya",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "decision_equal": true,
+      "python_top1": 29,
+      "browser_top1": 29,
+      "max_probability_diff": 2.4616718292236328e-05,
+      "mask_agreement": 0.9911748483177054
+    },
+    {
+      "id": "141f9347f3fd7d05f5519591bdc9535d310e7f3c16d9200e5a3454260ef61710",
+      "label": "Saya",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "decision_equal": true,
+      "python_top1": 29,
+      "browser_top1": 29,
+      "max_probability_diff": 1.4841556549072266e-05,
+      "mask_agreement": 0.9937641723356009
+    },
+    {
+      "id": "132da80c3c585eeb9e4f8d95443dbe3f71e35a453e8a7947450b25616c4bd294",
+      "label": "Saya",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Saya"
+      ],
+      "decision_equal": true,
+      "python_top1": 29,
+      "browser_top1": 29,
+      "max_probability_diff": 0.004547595977783203,
+      "mask_agreement": 0.9958137100994244
+    },
+    {
+      "id": "0d21ddcb00a88b1e6215ac927ccbd82b337a840375be71cc29f9db4de9453f3b",
+      "label": "Sedih",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "decision_equal": true,
+      "python_top1": 30,
+      "browser_top1": 30,
+      "max_probability_diff": 7.748603820800781e-07,
+      "mask_agreement": 0.9921000658327848
+    },
+    {
+      "id": "4827c6c7451f8f06513a8010e1c89ab7a18316a266e0f452943f3ccdb4bcd35e",
+      "label": "Sedih",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "decision_equal": true,
+      "python_top1": 30,
+      "browser_top1": 30,
+      "max_probability_diff": 2.9206275939941406e-06,
+      "mask_agreement": 0.9961734693877551
+    },
+    {
+      "id": "707657444fe2e46a784261d8ce3509febe11429c18fc2e0aed8a17b56d9a8ca5",
+      "label": "Sedih",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "decision_equal": true,
+      "python_top1": 30,
+      "browser_top1": 30,
+      "max_probability_diff": 0.00013816356658935547,
+      "mask_agreement": 0.9964813511611541
+    },
+    {
+      "id": "00ea447e098a49a0ce09509eb77cdb54b9b9e4272d950abeb6516967c8ffeb39",
+      "label": "Sedih",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "decision_equal": true,
+      "python_top1": 30,
+      "browser_top1": 30,
+      "max_probability_diff": 1.667812466621399e-05,
+      "mask_agreement": 0.9942602040816326
+    },
+    {
+      "id": "03a74e15868cbc9b8c8e3c49ae556127561e7fc1651be62dc83d223546dac45a",
+      "label": "Sedih",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "decision_equal": true,
+      "python_top1": 30,
+      "browser_top1": 30,
+      "max_probability_diff": 9.119510650634766e-06,
+      "mask_agreement": 0.9895043731778426
+    },
+    {
+      "id": "46165f8e8bbcd9c85eb467097d63d25e58ec53b8ed0548e75f7ce2766d575b99",
+      "label": "Sedih",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "decision_equal": true,
+      "python_top1": 30,
+      "browser_top1": 30,
+      "max_probability_diff": 2.8663314878940582e-05,
+      "mask_agreement": 0.9950525664811379
+    },
+    {
+      "id": "0aced178ca725fca1dcc8d7806ca89053918dd0c4ed6f12b435309bae64a4f63",
+      "label": "Sedih",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Sedih"
+      ],
+      "decision_equal": true,
+      "python_top1": 30,
+      "browser_top1": 30,
+      "max_probability_diff": 2.3245811462402344e-06,
+      "mask_agreement": 0.9918367346938776
+    },
+    {
+      "id": "95b7b7d543252fe82e572fcfe6011c71c88a1c01b714090b4cfec246588590ce",
+      "label": "Selamat Malam",
+      "frames": 46,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "decision_equal": true,
+      "python_top1": 31,
+      "browser_top1": 31,
+      "max_probability_diff": 7.510185241699219e-06,
+      "mask_agreement": 0.9942324755989352
+    },
+    {
+      "id": "0321037186be5907f44e69ebd63786439168e24ef866556766943cff60379dcf",
+      "label": "Selamat Malam",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "decision_equal": true,
+      "python_top1": 31,
+      "browser_top1": 31,
+      "max_probability_diff": 8.479983080178499e-07,
+      "mask_agreement": 0.9966777408637874
+    },
+    {
+      "id": "dde960fe0d8986fbf31206cea913f9248e5535a88371d891ce51a0c58d2d4210",
+      "label": "Selamat Malam",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "decision_equal": true,
+      "python_top1": 31,
+      "browser_top1": 31,
+      "max_probability_diff": 7.3909759521484375e-06,
+      "mask_agreement": 0.9962894248608535
+    },
+    {
+      "id": "196ff06203fb092d61fb536a4aa56074b2d7ca5890a975907043fcdb306bef7e",
+      "label": "Selamat Malam",
+      "frames": 46,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "decision_equal": true,
+      "python_top1": 31,
+      "browser_top1": 31,
+      "max_probability_diff": 5.960464477539062e-07,
+      "mask_agreement": 0.9951197870452528
+    },
+    {
+      "id": "a4fe9eb6f5ee14d6603cdafc1467f58f33a08923876a64ca5179725ca2148fa2",
+      "label": "Selamat Malam",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "decision_equal": true,
+      "python_top1": 31,
+      "browser_top1": 31,
+      "max_probability_diff": 1.1920928955078125e-06,
+      "mask_agreement": 0.9960179193628671
+    },
+    {
+      "id": "8b385f18eee4c3d49a980986162dc5d97c0dd68efc1c51a3064421c06e1812f0",
+      "label": "Selamat Malam",
+      "frames": 42,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "decision_equal": true,
+      "python_top1": 31,
+      "browser_top1": 31,
+      "max_probability_diff": 1.3589859008789062e-05,
+      "mask_agreement": 0.9956268221574344
+    },
+    {
+      "id": "1d7ac605e6cc413d29aabf88f13fed2a6559ad8904be8134a4a467e68ff9d10f",
+      "label": "Selamat Malam",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Malam"
+      ],
+      "decision_equal": true,
+      "python_top1": 31,
+      "browser_top1": 31,
+      "max_probability_diff": 2.664327621459961e-05,
+      "mask_agreement": 0.9976808905380334
+    },
+    {
+      "id": "8b75b3fea21b0002a1565ef8c34fc04babe3851b5660118ad022b9a7947a2866",
+      "label": "Selamat Pagi",
+      "frames": 40,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "decision_equal": true,
+      "python_top1": 32,
+      "browser_top1": 32,
+      "max_probability_diff": 1.5795230865478516e-05,
+      "mask_agreement": 0.996938775510204
+    },
+    {
+      "id": "7e6c400532522ce0f5826a700a0e12de7d479af0f128917788388aab6e9af40b",
+      "label": "Selamat Pagi",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "decision_equal": true,
+      "python_top1": 32,
+      "browser_top1": 32,
+      "max_probability_diff": 8.791685104370117e-05,
+      "mask_agreement": 0.9930426716141002
+    },
+    {
+      "id": "4eeb162a31cfca9a98915d3a95699a03e2a96708c74676f2d77160feb6f00ddf",
+      "label": "Selamat Pagi",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "decision_equal": true,
+      "python_top1": 32,
+      "browser_top1": 32,
+      "max_probability_diff": 3.5762786865234375e-06,
+      "mask_agreement": 0.9955874241588527
+    },
+    {
+      "id": "45e143018639e94dd19044e5bbab1b3b40a8a0aa6c887db9e3d3137ad35a64f0",
+      "label": "Selamat Pagi",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "decision_equal": true,
+      "python_top1": 32,
+      "browser_top1": 32,
+      "max_probability_diff": 9.292364120483398e-05,
+      "mask_agreement": 0.9758812615955473
+    },
+    {
+      "id": "95c762f8c6d6d1876503b9fc84dfcbe21c47d68b572312b654a3389072993275",
+      "label": "Selamat Pagi",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "decision_equal": true,
+      "python_top1": 32,
+      "browser_top1": 32,
+      "max_probability_diff": 0.003989160060882568,
+      "mask_agreement": 0.996203132415757
+    },
+    {
+      "id": "10b876e0cb5416dd4b245c2397cff128acb0a6f0d65e510a5ffa31a4decded79",
+      "label": "Selamat Pagi",
+      "frames": 45,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "decision_equal": true,
+      "python_top1": 32,
+      "browser_top1": 32,
+      "max_probability_diff": 2.384185791015625e-06,
+      "mask_agreement": 0.998639455782313
+    },
+    {
+      "id": "6001f404ca261a634c55339e33a44770c19e9a219217e02cbff32f805fa954c4",
+      "label": "Selamat Pagi",
+      "frames": 45,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Pagi"
+      ],
+      "decision_equal": true,
+      "python_top1": 32,
+      "browser_top1": 32,
+      "max_probability_diff": 3.5196717362850904e-06,
+      "mask_agreement": 0.9950113378684807
+    },
+    {
+      "id": "619217a045a76a39e27451a2597c976e2b0fd6ab73e77ec11821ba27f2aa0bc1",
+      "label": "Selamat Siang",
+      "frames": 47,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "decision_equal": true,
+      "python_top1": 33,
+      "browser_top1": 33,
+      "max_probability_diff": 0.0019662976264953613,
+      "mask_agreement": 0.9934867564046895
+    },
+    {
+      "id": "7d192e9cfb732a0bfb571c0eb51493d2ae6e87a6ca839746e046818118bd8d75",
+      "label": "Selamat Siang",
+      "frames": 48,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "decision_equal": true,
+      "python_top1": 33,
+      "browser_top1": 33,
+      "max_probability_diff": 3.631867002695799e-07,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "aafcfa15f7d4f79801be6ad2d38c85aca71944268c886f383933135aaa6c5cff",
+      "label": "Selamat Siang",
+      "frames": 46,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "decision_equal": true,
+      "python_top1": 33,
+      "browser_top1": 33,
+      "max_probability_diff": 8.344650268554688e-07,
+      "mask_agreement": 0.9946761313220941
+    },
+    {
+      "id": "d31105b00fe1c1b9e41d2efeb438967c7ca1fe931c4bde922eaceec285d05c59",
+      "label": "Selamat Siang",
+      "frames": 45,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "decision_equal": true,
+      "python_top1": 33,
+      "browser_top1": 33,
+      "max_probability_diff": 0.0003504753112792969,
+      "mask_agreement": 0.9954648526077098
+    },
+    {
+      "id": "f8ad579d6dd986d1c528aad08d36bca766da15ae21a1e3f92eca9ab848fa1d7a",
+      "label": "Selamat Siang",
+      "frames": 45,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "decision_equal": true,
+      "python_top1": 33,
+      "browser_top1": 33,
+      "max_probability_diff": 1.8417835235595703e-05,
+      "mask_agreement": 0.9968253968253968
+    },
+    {
+      "id": "a4f8b9838a8eedd22b16b3cf0afb77f7d680a906fab5551e3fcea9f5daed37fc",
+      "label": "Selamat Siang",
+      "frames": 42,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "decision_equal": true,
+      "python_top1": 33,
+      "browser_top1": 33,
+      "max_probability_diff": 2.384185791015625e-07,
+      "mask_agreement": 0.9961127308066083
+    },
+    {
+      "id": "95f1ed5dc0f80c46bcbe2c489fdbbf97101d80e5b893d87adabfbea96cc58e1a",
+      "label": "Selamat Siang",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Siang"
+      ],
+      "decision_equal": true,
+      "python_top1": 33,
+      "browser_top1": 33,
+      "max_probability_diff": 4.291534423828125e-06,
+      "mask_agreement": 0.99860853432282
+    },
+    {
+      "id": "677d95c0663e2008a0fc4646ed76a894e7b3040e931635e2cdb24dc5fb8190a4",
+      "label": "Selamat Sore",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "decision_equal": true,
+      "python_top1": 34,
+      "browser_top1": 34,
+      "max_probability_diff": 0.002940654754638672,
+      "mask_agreement": 0.9965156794425087
+    },
+    {
+      "id": "1ab9e45fe2edb6a668a56b1c23368b743e30df1d42e26cb35105aa55cd79c321",
+      "label": "Selamat Sore",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "decision_equal": true,
+      "python_top1": 34,
+      "browser_top1": 34,
+      "max_probability_diff": 5.78761100769043e-05,
+      "mask_agreement": 0.9948979591836735
+    },
+    {
+      "id": "da1dea5c9079d87c5036d4566d18cbed4dd8a492199c3b6b125ecb4f5cbf9f2d",
+      "label": "Selamat Sore",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "decision_equal": true,
+      "python_top1": 34,
+      "browser_top1": 34,
+      "max_probability_diff": 8.659466402605176e-05,
+      "mask_agreement": 0.9871855719031799
+    },
+    {
+      "id": "3d84154c7613ffe27470d42d20b21173811206c6ca6f0d75966250706bc5644f",
+      "label": "Selamat Sore",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "decision_equal": true,
+      "python_top1": 34,
+      "browser_top1": 34,
+      "max_probability_diff": 4.420406185090542e-06,
+      "mask_agreement": 0.9867109634551495
+    },
+    {
+      "id": "14c3e94c25fef95503c8d0b33ea25f8ea73c5f3166b7ecfe9a0a693d431ceea6",
+      "label": "Selamat Sore",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "decision_equal": true,
+      "python_top1": 34,
+      "browser_top1": 34,
+      "max_probability_diff": 1.5520025044679642e-05,
+      "mask_agreement": 0.9975111996017919
+    },
+    {
+      "id": "cd75a533557900664e23a9264f8fe8a444842bb5f719613c8a19856444dfeafc",
+      "label": "Selamat Sore",
+      "frames": 41,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "decision_equal": true,
+      "python_top1": 34,
+      "browser_top1": 34,
+      "max_probability_diff": 9.874231182038784e-06,
+      "mask_agreement": 0.9985067197610752
+    },
+    {
+      "id": "9d5c975576d13dd02ca3865d4e2dc795a74be7f16f8aa4882fb9acf9bfa8ed5a",
+      "label": "Selamat Sore",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Selamat Sore"
+      ],
+      "decision_equal": true,
+      "python_top1": 34,
+      "browser_top1": 34,
+      "max_probability_diff": 2.4507753551006317e-06,
+      "mask_agreement": 0.9971523493118177
+    },
+    {
+      "id": "b0c7313dcddd04ca9883b1758bc4d3419ca63f71de6aa54c2ab6947e4bb5a49c",
+      "label": "Senang",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "decision_equal": true,
+      "python_top1": 35,
+      "browser_top1": 35,
+      "max_probability_diff": 7.599592208862305e-05,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "011d9b82ca19d0019dcf5f2f3dae76886abb7db602f0164cb0aa54f5b8747d1d",
+      "label": "Senang",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "decision_equal": true,
+      "python_top1": 35,
+      "browser_top1": 35,
+      "max_probability_diff": 2.2649765014648438e-06,
+      "mask_agreement": 0.9977324263038548
+    },
+    {
+      "id": "51e34333e0553534e41672427a1b19d0f3c6475c935c0bb2893522f745d58d05",
+      "label": "Senang",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "decision_equal": true,
+      "python_top1": 35,
+      "browser_top1": 35,
+      "max_probability_diff": 1.3113021850585938e-06,
+      "mask_agreement": 0.9993622448979592
+    },
+    {
+      "id": "2c26b8736b10a9c1b60616cf33751e65684a961484bc322ae7de0a0280984511",
+      "label": "Senang",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "decision_equal": true,
+      "python_top1": 35,
+      "browser_top1": 35,
+      "max_probability_diff": 1.919269561767578e-05,
+      "mask_agreement": 0.9719387755102041
+    },
+    {
+      "id": "7a1fe3c780805b8c7e55cdc86e685d02dd2e82de349cb6165e970c463b2c69f4",
+      "label": "Senang",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "decision_equal": true,
+      "python_top1": 35,
+      "browser_top1": 35,
+      "max_probability_diff": 0.00010204315185546875,
+      "mask_agreement": 0.9975262832405689
+    },
+    {
+      "id": "48caa6c59ef953f11b52d9b20e29f260c6a4f9b49b81552f9b30e36ceca3e1c0",
+      "label": "Senang",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "decision_equal": true,
+      "python_top1": 35,
+      "browser_top1": 35,
+      "max_probability_diff": 3.135204315185547e-05,
+      "mask_agreement": 0.9986833443054641
+    },
+    {
+      "id": "f90003c56b17e9455d8d66493606b897dc6e848fadc901396af910fdf665824b",
+      "label": "Senang",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Senang"
+      ],
+      "decision_equal": true,
+      "python_top1": 35,
+      "browser_top1": 35,
+      "max_probability_diff": 1.5497207641601562e-06,
+      "mask_agreement": 0.998639455782313
+    },
+    {
+      "id": "60994c0b39f0bb4e9d8ff9b1bd6db3d6c0eaf8ba7c04d781c757471a6f23068d",
+      "label": "Siapa",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 36,
+      "browser_top1": 36,
+      "max_probability_diff": 0.0001081228256225586,
+      "mask_agreement": 0.9923469387755102
+    },
+    {
+      "id": "23ebc3d8b2b91ad164e4c45b62410434d12a0d18f7925d6fbfbf54d98b1a5afb",
+      "label": "Siapa",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 36,
+      "browser_top1": 36,
+      "max_probability_diff": 2.8480426408350468e-06,
+      "mask_agreement": 0.9934167215273206
+    },
+    {
+      "id": "f7bbd06af6143c754f78f422860de90c0c9ebd048ff676d350b8b25a3c97e0af",
+      "label": "Siapa",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 36,
+      "browser_top1": 36,
+      "max_probability_diff": 0.00012755393981933594,
+      "mask_agreement": 0.9910714285714286
+    },
+    {
+      "id": "11085c99414cbf5f791d403565350842554e26145effa3c635527bda803898ab",
+      "label": "Siapa",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 36,
+      "browser_top1": 36,
+      "max_probability_diff": 1.4066696166992188e-05,
+      "mask_agreement": 0.9915552427867699
+    },
+    {
+      "id": "8dc80ded204c5b90da3a8bb83f6fdbd6ba31563b34e039e70251e548f912e78b",
+      "label": "Siapa",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 36,
+      "browser_top1": 36,
+      "max_probability_diff": 2.5331974029541016e-05,
+      "mask_agreement": 0.9923469387755102
+    },
+    {
+      "id": "988a5ce48784815f13e2f5b1d14b721b8493ddceb781d42c6de96a5d3e4e92a7",
+      "label": "Siapa",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 36,
+      "browser_top1": 36,
+      "max_probability_diff": 1.1980533599853516e-05,
+      "mask_agreement": 0.995777621393385
+    },
+    {
+      "id": "2943ee205e0d0a2cadbcfdf72b3e800ca5caf060665992805f411a98e0111019",
+      "label": "Siapa",
+      "frames": 30,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Siapa"
+      ],
+      "decision_equal": true,
+      "python_top1": 36,
+      "browser_top1": 36,
+      "max_probability_diff": 1.0967254638671875e-05,
+      "mask_agreement": 0.9938775510204082
+    },
+    {
+      "id": "c10ee0571077ea916b59ab5f939a6da9d7a27e75dc2bf4b13900b66de7560066",
+      "label": "Terima Kasih",
+      "frames": 45,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "decision_equal": true,
+      "python_top1": 37,
+      "browser_top1": 37,
+      "max_probability_diff": 0.022024288773536682,
+      "mask_agreement": 0.9968253968253968
+    },
+    {
+      "id": "8efeef9ba21da77166bd0486dbc770a0c39311be8a882bcead18dd3ce39df38c",
+      "label": "Terima Kasih",
+      "frames": 47,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "decision_equal": true,
+      "python_top1": 37,
+      "browser_top1": 37,
+      "max_probability_diff": 4.172325134277344e-06,
+      "mask_agreement": 0.9960920538428137
+    },
+    {
+      "id": "b0b970da5591e95f8f4cf74eb0f9c7030a51fdc32b24ed89d6943d59c112f0cd",
+      "label": "Terima Kasih",
+      "frames": 52,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "decision_equal": true,
+      "python_top1": 37,
+      "browser_top1": 37,
+      "max_probability_diff": 0.0001366734504699707,
+      "mask_agreement": 0.9980376766091051
+    },
+    {
+      "id": "09ecb0fe708f99845ee15284a1ee6502f7ae526c7d8cd12fd31defd654c24ded",
+      "label": "Terima Kasih",
+      "frames": 43,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "decision_equal": true,
+      "python_top1": 37,
+      "browser_top1": 37,
+      "max_probability_diff": 1.7881393432617188e-06,
+      "mask_agreement": 0.996203132415757
+    },
+    {
+      "id": "a75ef4ec30d059b4a6ad883d92ab95a4b8cad891cc60f69e3bc8a6f0251da4d0",
+      "label": "Terima Kasih",
+      "frames": 47,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "decision_equal": true,
+      "python_top1": 37,
+      "browser_top1": 37,
+      "max_probability_diff": 6.795453373342752e-07,
+      "mask_agreement": 0.996526270082501
+    },
+    {
+      "id": "36001e1879bd447368b3d0cdd276409f6f01823ab184162c013c96330fc4103d",
+      "label": "Terima Kasih",
+      "frames": 48,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "decision_equal": true,
+      "python_top1": 37,
+      "browser_top1": 37,
+      "max_probability_diff": 2.5033950805664062e-06,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "c0b0d9a423bfb379ba6c6b992131d1c8c4cc1d8952c0532e992ee1f3cd053d59",
+      "label": "Terima Kasih",
+      "frames": 44,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Terima Kasih"
+      ],
+      "decision_equal": true,
+      "python_top1": 37,
+      "browser_top1": 37,
+      "max_probability_diff": 2.5033950805664062e-06,
+      "mask_agreement": 0.9967532467532467
+    },
+    {
+      "id": "e1f44715b7cb1c1c874f138e30cde914ed86f5a6f49772e932333c6c1b517b69",
+      "label": "Tidur",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "decision_equal": true,
+      "python_top1": 38,
+      "browser_top1": 38,
+      "max_probability_diff": 8.52346420288086e-06,
+      "mask_agreement": 0.9919604205318491
+    },
+    {
+      "id": "10199cf240855635f6099e9c408000f1d0e68667187c12feec9fe875a2dba0df",
+      "label": "Tidur",
+      "frames": 36,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "decision_equal": true,
+      "python_top1": 38,
+      "browser_top1": 38,
+      "max_probability_diff": 7.033348083496094e-06,
+      "mask_agreement": 0.9965986394557823
+    },
+    {
+      "id": "26bf9e1355002b3bb25b50fe89855bacd0b2ed7b1f40aa3c05def6b78624ec1d",
+      "label": "Tidur",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "decision_equal": true,
+      "python_top1": 38,
+      "browser_top1": 38,
+      "max_probability_diff": 0.002549588680267334,
+      "mask_agreement": 0.9713182570325427
+    },
+    {
+      "id": "95b9f7d1e89bcea2a7f37cc91ad1df16bd5ce3a106405b175ab76982c5c2ad3e",
+      "label": "Tidur",
+      "frames": 35,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "decision_equal": true,
+      "python_top1": 38,
+      "browser_top1": 38,
+      "max_probability_diff": 3.021203156094998e-06,
+      "mask_agreement": 0.9935860058309038
+    },
+    {
+      "id": "20f57f13276adec55448a8a9bb532bc3fbb5f0a4611b001492f3d58de8d23aea",
+      "label": "Tidur",
+      "frames": 39,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "decision_equal": true,
+      "python_top1": 38,
+      "browser_top1": 38,
+      "max_probability_diff": 3.0994415283203125e-06,
+      "mask_agreement": 0.9916274201988488
+    },
+    {
+      "id": "1f04b4644ce9c0c815b4a0f32bfe5988bd9098297934cdfd8667f12515ada8ac",
+      "label": "Tidur",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "decision_equal": true,
+      "python_top1": 38,
+      "browser_top1": 38,
+      "max_probability_diff": 0.00019598007202148438,
+      "mask_agreement": 0.9933973589435774
+    },
+    {
+      "id": "9cf3871b8f1b9e8ebf0d5d1e68adee35763576c039e3885c35574baedd045b18",
+      "label": "Tidur",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tidur"
+      ],
+      "decision_equal": true,
+      "python_top1": 38,
+      "browser_top1": 38,
+      "max_probability_diff": 1.269221684196964e-06,
+      "mask_agreement": 0.9987631416202845
+    },
+    {
+      "id": "0aabdd66701f2b07812f2d7399e7be66f1f0d8049c5ec3dd9ba083788c7731b5",
+      "label": "Tinggi",
+      "frames": 29,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tinggi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tinggi"
+      ],
+      "decision_equal": true,
+      "python_top1": 39,
+      "browser_top1": 39,
+      "max_probability_diff": 7.942202500998974e-06,
+      "mask_agreement": 1.0
+    },
+    {
+      "id": "558f73fea25d9d03cd4aefdb66fcf910a53dcbd40a4b04b9d516c97d04583d48",
+      "label": "Tinggi",
+      "frames": 34,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tinggi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tinggi"
+      ],
+      "decision_equal": true,
+      "python_top1": 39,
+      "browser_top1": 39,
+      "max_probability_diff": 0.0070664286613464355,
+      "mask_agreement": 0.8361344537815126
+    },
+    {
+      "id": "e901b5f5c5101a40f788ba40863c3246b3188138d4598ac63ddb9aec09635e86",
+      "label": "Tinggi",
+      "frames": 33,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9962894248608535
+    },
+    {
+      "id": "c7d1173131b1628281ae269e8b6dc7bdfba7a9a763fe3f9ab0ea5fde570c1618",
+      "label": "Tinggi",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9986833443054641
+    },
+    {
+      "id": "618a18430ffcd3cfcb9254cd1ab9ae0d352aab38b2a5318ec6cb0f1b13202fcc",
+      "label": "Tinggi",
+      "frames": 31,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "RECOGNIZED",
+        "Tinggi"
+      ],
+      "browser": [
+        "RECOGNIZED",
+        "Tinggi"
+      ],
+      "decision_equal": true,
+      "python_top1": 39,
+      "browser_top1": 39,
+      "max_probability_diff": 9.834766387939453e-06,
+      "mask_agreement": 0.9986833443054641
+    },
+    {
+      "id": "52bd00ea97dc57e3c6c267400d5144571d11b986e5a7028a9affa57cc0ebcd23",
+      "label": "Tinggi",
+      "frames": 37,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 0.9988968560397132
+    },
+    {
+      "id": "c38791c87abf07cb92634d318ea23015f15c8e1a7d5cd70f5ac8559bb16d8efc",
+      "label": "Tinggi",
+      "frames": 32,
+      "hash_equal": true,
+      "timestamps_equal": true,
+      "python": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "browser": [
+        "INVALID_INPUT",
+        "missing_frames"
+      ],
+      "decision_equal": true,
+      "python_top1": null,
+      "browser_top1": null,
+      "max_probability_diff": null,
+      "mask_agreement": 1.0
+    }
+  ],
+  "browser_detect_ms": {
+    "count": 10034,
+    "median": 61.822500000000005,
+    "p95": 87.80400000000002,
+    "p99": 147.9617,
+    "max": 273.5
+  },
+  "limitations": [
+    "Validation clips of one signer; not a camera, device or signer-independence result.",
+    "Identical decoded frames isolate the extractor runtime; live camera decoding/lighting is not measured.",
+    "tasks-vision 0.10.21 web does not expose pose presence; the browser mask uses visibility only."
+  ]
+}

@@ -39,6 +39,16 @@ def main():
     evaluate.add_argument("--work", type=Path, default=ROOT / "data/bisindo_kata/temporal_v1")
     evaluate.add_argument("--artifact", type=Path, default=ROOT / "models/words/baseline-v1")
     evaluate.add_argument("--device", default="cuda:0")
+    parity_export = commands.add_parser("parity-export")
+    parity_export.add_argument("--work", type=Path, default=ROOT / "data/bisindo_kata/temporal_v1")
+    parity_export.add_argument("--assets", type=Path, default=ROOT / "models/mediapipe-v1")
+    parity_export.add_argument("--output", type=Path, default=ROOT / "data/bisindo_kata/parity_v1")
+    parity_export.add_argument("--pilot-per-class", type=int)
+    parity_compare = commands.add_parser("parity-compare")
+    parity_compare.add_argument("--fixtures", type=Path, default=ROOT / "data/bisindo_kata/parity_v1")
+    parity_compare.add_argument("--browser-results", type=Path, required=True)
+    parity_compare.add_argument("--artifact", type=Path, default=ROOT / "models/words/baseline-v1")
+    parity_compare.add_argument("--output", type=Path, default=ROOT / "data/bisindo_kata/parity_v1/parity_report.json")
     args = parser.parse_args()
     if args.command == "check-gpu":
         import torch
@@ -66,6 +76,12 @@ def main():
     elif args.command == "evaluate":
         from training.words.training import evaluate_test
         evaluate_test(args.work, args.artifact, args.device)
+    elif args.command == "parity-export":
+        from training.words.parity import export_fixtures
+        print(json.dumps(export_fixtures(args.work, args.assets, args.output, args.pilot_per_class), indent=2))
+    elif args.command == "parity-compare":
+        from training.words.parity import compare
+        print(json.dumps(compare(args.fixtures, args.browser_results, args.artifact, args.output), indent=2))
 
 
 if __name__ == "__main__":

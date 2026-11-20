@@ -29,6 +29,18 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/mediapipe/models/v1/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        source: "/mediapipe/v0.10.21/wasm/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },

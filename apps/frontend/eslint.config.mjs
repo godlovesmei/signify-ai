@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "out/**",
     "playwright-report/**",
+    "public/mediapipe/**",
     "public/ort/**",
     "test-results/**",
     "build/**",
