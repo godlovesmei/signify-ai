@@ -53,7 +53,7 @@ jobs:
         run: |
           cd apps/backend
           python -m pytest tests -q --maxfail=1 --strict-config --strict-markers -W error \
-            --cov=app --cov-branch --cov-report=term-missing --cov-report=json:coverage.json
+            --cov=app --cov=word_main --cov-branch --cov-report=term-missing --cov-report=json:coverage.json
           python scripts/check_coverage.py coverage.json
 
       - name: Upload backend coverage

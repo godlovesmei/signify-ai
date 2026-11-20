@@ -192,6 +192,13 @@ class DatasetGateway:
             if not rows:
                 raise DatasetError(422, "label_unavailable", "Label kontribusi tidak tersedia.")
 
+    def check_recognition_event(self, event_id, user_id, token):
+        rows = self.request("GET", "/rest/v1/word_recognition_events", token=token,
+                            params={"id": "eq." + str(event_id), "user_id": "eq." + str(user_id),
+                                    "select": "id", "limit": "1"}).json()
+        if not isinstance(rows, list) or len(rows) != 1:
+            raise DatasetError(422, "invalid_recognition_context", "Peristiwa pengenalan tidak ditemukan atau bukan milik pengguna.")
+
     def insert(self, row):
         return self.request("POST", "/rest/v1/dataset_contributions", service=True,
                             operation="contribution_insert", json=row)

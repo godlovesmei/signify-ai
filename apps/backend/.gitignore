@@ -1,3 +1,5 @@
 # Private local dataset journals, locks, and development credentials.
 .dataset-runtime/
 .env.dataset.local
+.word-runtime/
+.env.words.local
