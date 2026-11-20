@@ -1,0 +1,11 @@
+{
+  "opencv_version": "4.13.0",
+  "files": 2000,
+  "opened": 2000,
+  "all_samples_read": 2000,
+  "total_decoded_frames": 142023,
+  "decoded_dimensions": {
+    "400x300": 2000
+  },
+  "limitations": "OpenCV frame reads compared to MP4 sample table; no audio, semantic, signer, or FFmpeg strict-error validation"
+}

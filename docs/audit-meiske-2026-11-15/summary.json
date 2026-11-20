@@ -1,0 +1,82 @@
+{
+  "audit_date_jakarta": "2026-11-15",
+  "root": "/home/meiske/pbl-project/signify-ai",
+  "video_root": "data/bisindo_kata/raw_video",
+  "files": 2000,
+  "classes": 40,
+  "per_class_counts": {
+    "Apa": 50,
+    "Apa Kabar": 50,
+    "Bagaimana": 50,
+    "Baik": 50,
+    "Belajar": 50,
+    "Berapa": 50,
+    "Berdiri": 50,
+    "Bingung": 50,
+    "Dia": 50,
+    "Dimana": 50,
+    "Duduk": 50,
+    "Halo": 50,
+    "Kalian": 50,
+    "Kami": 50,
+    "Kamu": 50,
+    "Kapan": 50,
+    "Kemana": 50,
+    "Kita": 50,
+    "Makan": 50,
+    "Mandi": 50,
+    "Marah": 50,
+    "Melihat": 50,
+    "Membaca": 50,
+    "Menulis": 50,
+    "Mereka": 50,
+    "Minum": 50,
+    "Pendek": 50,
+    "Ramah": 50,
+    "Sabar": 50,
+    "Saya": 50,
+    "Sedih": 50,
+    "Selamat Malam": 50,
+    "Selamat Pagi": 50,
+    "Selamat Siang": 50,
+    "Selamat Sore": 50,
+    "Senang": 50,
+    "Siapa": 50,
+    "Terima Kasih": 50,
+    "Tidur": 50,
+    "Tinggi": 50
+  },
+  "total_bytes": 957408451,
+  "unique_sha256": 2000,
+  "identical_byte_groups": {},
+  "header_parse_errors": [],
+  "container_duration_min_s": 1.493333,
+  "container_duration_max_s": 3.84,
+  "container_duration_outside_3_5_s": 1848,
+  "container_duration_outside_3_7_s": 1848,
+  "dimensions": {
+    "400.0x300.0": 2000
+  },
+  "average_sample_fps": {
+    "29.97003": 2000
+  },
+  "tools": {
+    "ffprobe": null,
+    "ffmpeg": null,
+    "pnpm": "/home/meiske/.local/share/pnpm/bin/pnpm",
+    "node": "/home/meiske/.nvm/versions/node/v24.14.0/bin/node"
+  },
+  "limitations": [
+    "MP4 headers only; no frame decoding",
+    "No semantic BISINDO validation",
+    "No signer/session identity inferred from video filenames",
+    "Identical-byte hashes do not detect edited/near-duplicate clips",
+    "No training, split selection, or model performance measurement"
+  ],
+  "alphabet_artifact": {
+    "labels": 26,
+    "architecture": "yolo11n",
+    "sha256_matches_manifest": true
+  },
+  "original_report_sha256": "7b9a382869e04a455848768d2e2a2cb9330a15787fc096901be1f64167d17040"
+}

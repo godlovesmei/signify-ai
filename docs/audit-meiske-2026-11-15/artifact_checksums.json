@@ -1,0 +1,74 @@
+{
+  "docs/audit-meiske-2026-11-15/build_revision.py": {
+    "bytes": 54742,
+    "sha256": "fc9c387f33e307d581b913422a4d52ad2c3435398666ab3e241140f9dea8d6c9"
+  },
+  "docs/audit-meiske-2026-11-15/changes.json": {
+    "bytes": 118707,
+    "sha256": "6120053d63754737eac8fee4d35e06e415100903837018e9fc44d424c723505b"
+  },
+  "docs/audit-meiske-2026-11-15/clarification_revision.py": {
+    "bytes": 31221,
+    "sha256": "1b9380581a6d13bb1a0b64ff18f7e76f66780497a9c177a5782683ef2583771a"
+  },
+  "docs/audit-meiske-2026-11-15/clarifications_2026-11-16.json": {
+    "bytes": 2501,
+    "sha256": "7b3728016d6607e25796eb9e656a134671671a34e58b24820e64233cc30d2e9a"
+  },
+  "docs/audit-meiske-2026-11-15/class_counts.csv": {
+    "bytes": 2138,
+    "sha256": "b41ff6a63c81d73dbc8f6c5c693c1538ac66a5ede81a4a7fcd4dd6226cbc2458"
+  },
+  "docs/audit-meiske-2026-11-15/collect_evidence.py": {
+    "bytes": 9740,
+    "sha256": "00a693639ea5822799327049cf706dbbb51da4ad91370f40faab581806b4cc77"
+  },
+  "docs/audit-meiske-2026-11-15/dataset_inventory.csv": {
+    "bytes": 434802,
+    "sha256": "926f939a0f3d01c0171db49882443579ca2794c15bb37244b61f239e42844690"
+  },
+  "docs/audit-meiske-2026-11-15/decode_inventory.csv": {
+    "bytes": 167597,
+    "sha256": "44af686308c5bb99aa9c55b79fdb64947f40e44171399f15297f183a30f0d19f"
+  },
+  "docs/audit-meiske-2026-11-15/decode_summary.json": {
+    "bytes": 312,
+    "sha256": "3596035f78680efba9e74f4e6bdea67755c651f377e072c9f2b28afca2dec685"
+  },
+  "docs/audit-meiske-2026-11-15/plan-referensi-sebelum-klarifikasi.md": {
+    "bytes": 11401,
+    "sha256": "3110d0169a14c1a8171943a6497dfebd3a0ea06b5699b30df29791fd7f10b25f"
+  },
+  "docs/audit-meiske-2026-11-15/revisi-per-bab.md": {
+    "bytes": 117140,
+    "sha256": "1641fdfa97fcb41211ae9d640786b569816a56e07b58f812b7aff99599d54ba6"
+  },
+  "docs/audit-meiske-2026-11-15/source_inventory.txt": {
+    "bytes": 11890,
+    "sha256": "9b65d2a20e87a35b4c750847b30b03c37e4dd56d9539465b9721c1af96beefe9"
+  },
+  "docs/audit-meiske-2026-11-15/summary.json": {
+    "bytes": 2008,
+    "sha256": "2853c4e6ed8df48b66d2879247a830289391b90cbcf95e31797917daa54c2d06"
+  },
+  "docs/audit-meiske-2026-11-15/update_audit_clarifications.py": {
+    "bytes": 11599,
+    "sha256": "2dc7c541da1dcf491074442e4eed5a361356a0233c5cbfcfa26975fdf870f84c"
+  },
+  "docs/audit-meiske-2026-11-15/verification.md": {
+    "bytes": 5553,
+    "sha256": "e598f04aacf40a70fe9195aaef9507f049e7c6456ae3c29bbbacc68f89efb40b"
+  },
+  "LaporanProyekAkhir_Meiske_3312401001_Revisi_Audit.md": {
+    "bytes": 115725,
+    "sha256": "480137fb8cc68b75ec0ab4fe0ee5d001e4b6588e94f70215b06f8860d9f44725"
+  },
+  "docs/Audit_Revisi_Plan_TA_Meiske_2026-11-15.md": {
+    "bytes": 40050,
+    "sha256": "47aac0ee586147744390058f9cea0f5db5e7d978cc799a31475ca4760769d9a9"
+  },
+  "docs/Keputusan_Scope_Meiske_2026-11-16.md": {
+    "bytes": 17029,
+    "sha256": "7e319aef8a45dbdee908dc279de140f9f14e88058eeed7127f87b732e1ba08b5"
+  }
+}

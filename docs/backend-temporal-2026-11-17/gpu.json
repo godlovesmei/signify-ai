@@ -1,0 +1,10 @@
+{
+  "training_device": "cuda:0",
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "torch_version": "2.11.0+cu130",
+  "cuda_build": "13.0",
+  "kernel_verified": true,
+  "cpu_fallback_allowed": false,
+  "peak_allocated_bytes": 80312832,
+  "training_parameter_device": "cuda:0"
+}

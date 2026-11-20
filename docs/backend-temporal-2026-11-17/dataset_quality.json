@@ -1,0 +1,412 @@
+{
+  "dataset_manifest_hash": "a3c556aa6cc9e54ed693a5c8c827669a421b6b361ae381d74612e5048c000e5c",
+  "split_status": "provisional_same_signer_file_split",
+  "original_by_split": {
+    "train": 1400,
+    "validation": 280,
+    "test": 320
+  },
+  "usable_by_split": {
+    "train": 1346,
+    "validation": 265,
+    "test": 307
+  },
+  "usable_inner_train": {
+    "fit": 1075,
+    "selection": 271
+  },
+  "classes": {
+    "Apa": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "validation": 7,
+        "test": 7
+      },
+      "excluded_by_reason": {
+        "missing_frames": 1
+      }
+    },
+    "Apa Kabar": {
+      "raw": 50,
+      "usable_by_split": {
+        "validation": 7,
+        "test": 8,
+        "train": 35
+      },
+      "excluded_by_reason": {}
+    },
+    "Bagaimana": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 8,
+        "train": 35,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Baik": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Belajar": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 7,
+        "train": 31,
+        "validation": 6
+      },
+      "excluded_by_reason": {
+        "missing_frames": 6
+      }
+    },
+    "Berapa": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "validation": 7,
+        "test": 7
+      },
+      "excluded_by_reason": {
+        "missing_frames": 1
+      }
+    },
+    "Berdiri": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 8,
+        "train": 33,
+        "validation": 6
+      },
+      "excluded_by_reason": {
+        "insufficient_observation": 1,
+        "missing_frames": 2
+      }
+    },
+    "Bingung": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 32,
+        "validation": 7,
+        "test": 8
+      },
+      "excluded_by_reason": {
+        "missing_frames": 3
+      }
+    },
+    "Dia": {
+      "raw": 50,
+      "usable_by_split": {
+        "validation": 7,
+        "train": 35,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Dimana": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Duduk": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 8,
+        "train": 35,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Halo": {
+      "raw": 50,
+      "usable_by_split": {
+        "validation": 7,
+        "train": 34,
+        "test": 7
+      },
+      "excluded_by_reason": {
+        "missing_frames": 2
+      }
+    },
+    "Kalian": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Kami": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "validation": 7,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Kamu": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "validation": 7,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Kapan": {
+      "raw": 50,
+      "usable_by_split": {
+        "validation": 7,
+        "train": 34,
+        "test": 8
+      },
+      "excluded_by_reason": {
+        "missing_frames": 1
+      }
+    },
+    "Kemana": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 8,
+        "train": 35,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Kita": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 33,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {
+        "missing_frames": 2
+      }
+    },
+    "Makan": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 8,
+        "validation": 7,
+        "train": 35
+      },
+      "excluded_by_reason": {}
+    },
+    "Mandi": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 5,
+        "train": 18,
+        "validation": 2
+      },
+      "excluded_by_reason": {
+        "missing_frames": 23,
+        "insufficient_observation": 2
+      }
+    },
+    "Marah": {
+      "raw": 50,
+      "usable_by_split": {
+        "validation": 7,
+        "train": 35,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Melihat": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 8,
+        "train": 34,
+        "validation": 7
+      },
+      "excluded_by_reason": {
+        "missing_frames": 1
+      }
+    },
+    "Membaca": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 8,
+        "train": 35,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Menulis": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Mereka": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Minum": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 34,
+        "validation": 6,
+        "test": 8
+      },
+      "excluded_by_reason": {
+        "missing_frames": 2
+      }
+    },
+    "Pendek": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 7,
+        "train": 21,
+        "validation": 5
+      },
+      "excluded_by_reason": {
+        "missing_frames": 17
+      }
+    },
+    "Ramah": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 33,
+        "test": 7,
+        "validation": 6
+      },
+      "excluded_by_reason": {
+        "missing_frames": 4
+      }
+    },
+    "Sabar": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Saya": {
+      "raw": 50,
+      "usable_by_split": {
+        "validation": 7,
+        "train": 35,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Sedih": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Selamat Malam": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 34,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {
+        "missing_frames": 1
+      }
+    },
+    "Selamat Pagi": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "validation": 7,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Selamat Siang": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "validation": 7,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Selamat Sore": {
+      "raw": 50,
+      "usable_by_split": {
+        "validation": 7,
+        "train": 35,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Senang": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Siapa": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "validation": 7,
+        "test": 8
+      },
+      "excluded_by_reason": {}
+    },
+    "Terima Kasih": {
+      "raw": 50,
+      "usable_by_split": {
+        "test": 8,
+        "train": 35,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Tidur": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 35,
+        "test": 8,
+        "validation": 7
+      },
+      "excluded_by_reason": {}
+    },
+    "Tinggi": {
+      "raw": 50,
+      "usable_by_split": {
+        "train": 30,
+        "validation": 3,
+        "test": 4
+      },
+      "excluded_by_reason": {
+        "missing_frames": 13
+      }
+    }
+  }
+}
