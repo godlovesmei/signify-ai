@@ -1,7 +1,7 @@
 import { stripLocalePrefix } from "@/i18n/config";
 
-export type WorkspaceNavKey = 'translate' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'profile';
-export type WorkspaceNavIcon = 'translate' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'user';
+export type WorkspaceNavKey = 'translate' | 'words' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'profile';
+export type WorkspaceNavIcon = 'translate' | 'words' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'user';
 
 export interface WorkspaceNavItem {
   key: WorkspaceNavKey;
@@ -11,6 +11,7 @@ export interface WorkspaceNavItem {
 
 export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavItem[] = [
   { key: 'translate', href: '/translate', icon: 'translate' },
+  { key: 'words', href: '/words', icon: 'words' },
   { key: 'practice', href: '/practice', icon: 'practice' },
   { key: 'history', href: '/history', icon: 'history' },
   { key: 'reference', href: '/reference', icon: 'reference' },

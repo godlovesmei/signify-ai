@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import {
   BookOpen,
   FileVideo,
+  Hand,
   Video,
   Camera,
   ChevronRight,
@@ -27,6 +28,7 @@ import { AutoAvatar } from "@/components/ui/AutoAvatar";
 
 const ICON_MAP: Record<string, ReactNode> = {
   translate: <Camera className="size-4" />,
+  words: <Hand className="size-4" />,
   practice: <Target className="size-4" />,
   history: <History className="size-4" />,
   reference: <BookOpen className="size-4" />,
@@ -112,7 +114,7 @@ export default function AppSidebar({
                 "group relative isolate flex items-center gap-2.5 overflow-hidden rounded-sm px-3 py-2.5 transition-colors duration-200",
                 active
                   ? "text-cohere-body-muted dark:text-cohere-body-muted"
-                  : "text-cohere-muted hover:bg-cohere-stone hover:text-cohere-ink"
+                  : "text-cohere-body-muted hover:bg-cohere-stone hover:text-cohere-ink"
               )}
             >
               {active && (
@@ -127,7 +129,7 @@ export default function AppSidebar({
                   "relative z-10 shrink-0 transition-colors duration-200",
                   active
                     ? "text-cohere-slate dark:text-cohere-body-muted"
-                    : "text-cohere-muted group-hover:text-cohere-ink"
+                    : "text-cohere-body-muted group-hover:text-cohere-ink"
                 )}
               >
                 {ICON_MAP[item.key]}
@@ -150,7 +152,7 @@ export default function AppSidebar({
         <button
           type="button"
           onClick={onSettingsClick}
-          className="group flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-cohere-muted transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
+          className="group flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-cohere-body-muted transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
         >
           <Settings className="size-4 shrink-0" />
           <span className="text-sm font-medium text-unica-ui">{commonT("settings")}</span>
@@ -186,8 +188,8 @@ export default function AppSidebar({
               </span>
               <span
                 className={cn(
-                  "truncate font-mono text-[10px] lowercase leading-tight text-cohere-muted",
-                  profileActive && "text-cohere-slate dark:text-cohere-muted"
+                  "truncate font-mono text-[10px] lowercase leading-tight text-cohere-body-muted",
+                  profileActive && "text-cohere-slate dark:text-cohere-body-muted"
                 )}
               >
                 {activeUser.email.split("@")[0]}
@@ -201,7 +203,7 @@ export default function AppSidebar({
               e.preventDefault();
               onLogout();
             }}
-            className="flex size-7 shrink-0 items-center justify-center rounded-sm text-cohere-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
+            className="flex size-7 shrink-0 items-center justify-center rounded-sm text-cohere-body-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
             title={commonT("signOut")}
           >
             <LogOut className="size-3.5" />

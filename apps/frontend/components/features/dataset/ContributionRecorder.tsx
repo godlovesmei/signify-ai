@@ -14,18 +14,33 @@ import { useDatasetRecorder } from "@/hooks/useDatasetRecorder";
 import type { DatasetLabel, UploadMetadata, VideoPolicy } from "@/lib/dataset/types";
 
 const normalizeWord = (value: string) => value.trim().replace(/\s+/g, " ").normalize("NFC").toLocaleLowerCase("id");
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function readInitialSearchContext() {
+  if (typeof window === "undefined") {
+    return { word: "", recognitionEventId: null as string | null, returnTo: null as "/words" | null };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const rawWord = params.get("word");
+  const rawEventId = params.get("recognition_event_id")?.trim() ?? "";
+  const rawReturnTo = params.get("returnTo");
+  return {
+    word: rawWord && rawWord.length <= 160 ? rawWord : "",
+    recognitionEventId: UUID_PATTERN.test(rawEventId) ? rawEventId.toLowerCase() : null,
+    returnTo: rawReturnTo === "/words" ? ("/words" as const) : null,
+  };
+}
 
 export default function ContributionRecorder() {
   const t = useTranslations("workspace.contributions");
   const router = useRouter();
   const locale = useLocale();
+  const [initialContext] = useState(readInitialSearchContext);
   const [policy, setPolicy] = useState<VideoPolicy | null>(null);
   const [labels, setLabels] = useState<DatasetLabel[]>([]);
-  const [word, setWord] = useState(() => {
-    if (typeof window === "undefined") return "";
-    const value = new URLSearchParams(window.location.search).get("word");
-    return value && value.length <= 160 ? value : "";
-  });
+  const [word, setWord] = useState(() => initialContext.word);
+  const recognitionEventId = initialContext.recognitionEventId;
+  const returnToWords = initialContext.returnTo === "/words";
   const [loading, setLoading] = useState(true);
   const [policyMissing, setPolicyMissing] = useState(false);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -45,7 +60,7 @@ export default function ContributionRecorder() {
   const validWord = cleanWord.length > 0 && cleanWord.length <= 160 && !/[\u0000-\u001f\u007f]/.test(cleanWord);
   const catalogLabel = labels.find(item => normalizeWord(item.display_name) === normalizeWord(cleanWord));
   const proposal = catalogLabel ? { proposed_label_id: catalogLabel.id } : { proposed_label_text: cleanWord };
-  const proposalKey = JSON.stringify(proposal);
+  const proposalKey = JSON.stringify({ ...proposal, recognitionEventId });
   const activeCamera = ["opening", "ready", "countdown", "recording"].includes(capture.phase);
   const frozen = busy || uncertain || submittedId !== null;
   const currentStep = frozen ? 3 : capture.recording ? 2 : activeCamera ? 1 : 0;
@@ -88,7 +103,12 @@ export default function ContributionRecorder() {
     const controller = new AbortController();
     uploadAbort.current = controller;
     try {
-      const metadata: UploadMetadata = { ...proposal, consent: true, consent_version: approvedConsent.version };
+      const metadata: UploadMetadata = {
+        ...proposal,
+        consent: true,
+        consent_version: approvedConsent.version,
+        ...(recognitionEventId ? { recognition_event_id: recognitionEventId } : {}),
+      };
       const result = await uploadContribution(recording.blob, metadata, operation.current.key, setProgress, controller.signal);
       setUncertain(false);
       setSubmittedId(result.contribution.id);
@@ -108,6 +128,9 @@ export default function ContributionRecorder() {
   }
   if (loading) return <DatasetLoading />;
   return <div className="dataset-surface min-w-0 space-y-5">
+    {recognitionEventId && <p role="status" className="rounded-sm border border-[var(--color-highlight-border)] bg-[var(--color-highlight-bg)] px-4 py-3 text-xs leading-5 text-[var(--color-text-on-highlight)]">
+      {t("recognitionContextBanner")}
+    </p>}
     {loadError != null && <DatasetErrorNotice error={loadError} retry={() => void load()} />}
     {policyMissing && <div role="status" className="rounded-sm border border-cohere-hairline bg-cohere-stone p-5">
       <h2 className="font-medium">{t("policyMissingTitle")}</h2>
@@ -242,6 +265,17 @@ export default function ContributionRecorder() {
       </div>
       <ContributionGuide />
     </div>
-    {submittedId !== null && <DatasetReviewDialog onConfirm={() => router.push("/contributions?submitted=" + encodeURIComponent(submittedId))} />}
+    {submittedId !== null && (
+      <DatasetReviewDialog
+        confirmLabel={returnToWords ? t("reviewConfirmWords") : undefined}
+        onConfirm={() =>
+          router.push(
+            returnToWords
+              ? "/words?contributed=" + encodeURIComponent(submittedId)
+              : "/contributions?submitted=" + encodeURIComponent(submittedId),
+          )
+        }
+      />
+    )}
   </div>;
 }

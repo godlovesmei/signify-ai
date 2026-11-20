@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/middleware';
 
 const PROTECTED_PREFIXES = [
   '/translate',
+  '/words',
   '/practice',
   '/history',
   '/reference',

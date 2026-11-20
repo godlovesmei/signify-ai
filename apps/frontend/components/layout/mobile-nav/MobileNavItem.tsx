@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { BookOpen, FileVideo, Video, Camera, History, Target, User, type LucideIcon } from "lucide-react";
+import { BookOpen, FileVideo, Hand, Video, Camera, History, Target, User, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ interface MobileNavActionItemProps {
 
 const ICON_MAP: Record<WorkspaceNavIcon, LucideIcon> = {
   translate: Camera,
+  words: Hand,
   practice: Target,
   history: History,
   reference: BookOpen,

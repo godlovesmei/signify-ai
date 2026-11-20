@@ -271,11 +271,13 @@ export class WordStreamController {
     });
 
     if (this.activeRequest === null && this.failedAttempt === null) {
+      this.lastDroppedSegment = null;
       this.dispatchPrediction(segment.attemptId, payload, captureGeneration);
       return;
     }
 
     if (this.pendingSegment === null) {
+      this.lastDroppedSegment = null;
       this.pendingSegment = {
         attemptId: segment.attemptId,
         generation: captureGeneration,

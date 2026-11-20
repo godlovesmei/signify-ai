@@ -182,4 +182,29 @@ describe("contribution recording form", () => {
     fireEvent.change(screen.getByLabelText("Word to contribute"), { target: { value: "Synthetic proposal" } });
     expect(screen.getByRole("button", { name: "Enable camera" })).toBeDisabled();
   });
+
+  it("carries validated recognition_event_id and returns to Word Sign when handed off", async () => {
+    const eventId = "90000000-0000-4000-8000-000000000001";
+    window.history.replaceState({}, "", `/contributions/new?word=Makan&recognition_event_id=${eventId}&returnTo=/words`);
+    const view = render(ui());
+    await screen.findByText(/linked to a word recognition event/i);
+    expect(screen.getByLabelText("Word to contribute")).toHaveValue("Makan");
+
+    recorded(view);
+    mocks.upload.mockResolvedValue({ contribution: CONTRIBUTION, replayed: false });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Submit contribution" }));
+
+    await waitFor(() => expect(mocks.upload).toHaveBeenCalledTimes(1));
+    expect(mocks.upload.mock.calls[0][1]).toEqual({
+      proposed_label_text: "Makan",
+      consent: true,
+      consent_version: "synthetic-consent",
+      recognition_event_id: eventId,
+    });
+
+    const dialog = await screen.findByRole("dialog", { name: "Review process and waiting time" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Return to Word Sign" }));
+    expect(mocks.push).toHaveBeenCalledWith("/words?contributed=" + encodeURIComponent(CONTRIBUTION.id));
+  });
 });

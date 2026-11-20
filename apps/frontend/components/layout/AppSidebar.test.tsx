@@ -35,6 +35,7 @@ describe("AppSidebar", () => {
 
     expect(links.map((link) => link.textContent)).toEqual([
       "Translate",
+      "Word Sign",
       "Practice",
       "History",
       "Reference",

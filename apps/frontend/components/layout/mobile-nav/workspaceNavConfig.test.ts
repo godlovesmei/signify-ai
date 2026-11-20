@@ -10,6 +10,8 @@ describe('workspaceNavConfig', () => {
     expect(isWorkspaceNavActive('/translate', '/translate')).toBe(true);
     expect(isWorkspaceNavActive('/translate', '/en/translate')).toBe(true);
     expect(isWorkspaceNavActive('/translate', '/translate?mode=word')).toBe(true);
+    expect(isWorkspaceNavActive('/words', '/words')).toBe(true);
+    expect(isWorkspaceNavActive('/words', '/en/words')).toBe(true);
     expect(isWorkspaceNavActive('/practice', '/practice')).toBe(true);
     expect(isWorkspaceNavActive('/history', '/history')).toBe(true);
     expect(isWorkspaceNavActive('/reference', '/reference')).toBe(true);
@@ -28,6 +30,7 @@ describe('workspaceNavConfig', () => {
   it('TC-026 resolves the active nav item from a pathname', () => {
     expect(getActiveWorkspaceNavItem('/translate')?.key).toBe('translate');
     expect(getActiveWorkspaceNavItem('/translate/session/abc')?.key).toBe('translate');
+    expect(getActiveWorkspaceNavItem('/words')?.key).toBe('words');
     expect(getActiveWorkspaceNavItem('/practice')?.key).toBe('practice');
     expect(getActiveWorkspaceNavItem('/history')?.key).toBe('history');
     expect(getActiveWorkspaceNavItem('/reference')?.key).toBe('reference');
