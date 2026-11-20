@@ -1,8 +1,12 @@
+import json
+from pathlib import Path
 import numpy as np
 import pytest
 from app.words.segmentation import AutomaticSegmenter
 from app.schemas.words import WordSequence
 from helpers import raw_sequence
+
+FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "segmentation_replay.json"
 
 
 def push(segmenter, positions):
@@ -51,3 +55,32 @@ def test_reset_discards_buffer_and_nonmonotonic_frames_are_rejected():
     segmenter.push(100, xy[0], mask[0], 640, 480)
     with pytest.raises(ValueError, match="strictly increase"):
         segmenter.push(100, xy[0], mask[0], 640, 480)
+
+
+def test_shared_replay_fixtures_match_python_segmenter():
+    payload = json.loads(FIXTURE_PATH.read_text())
+    for scenario in payload["scenarios"]:
+        segmenter = AutomaticSegmenter(scenario["config"])
+        emitted = []
+        for step in scenario["steps"]:
+            out = segmenter.push(
+                step["timestamp_ms"],
+                step["landmarks"],
+                step["mask"],
+                scenario["width"],
+                scenario["height"],
+            )
+            assert segmenter.state == step["expected_state"]
+            assert (out is not None) is step["emitted"]
+            if out is not None:
+                emitted.append({
+                    "valid": out.valid,
+                    "reason": out.reason,
+                    "frame_count": len(out.frames),
+                    "timestamps_ms": [round(f.timestamp_ms - out.frames[0].timestamp_ms, 6) for f in out.frames],
+                    "first_frame_timestamp_ms": out.frames[0].timestamp_ms,
+                    "last_frame_timestamp_ms": out.frames[-1].timestamp_ms,
+                    "first_point_0": np.round(out.frames[0].xy[0], 6).tolist(),
+                    "last_point_0": np.round(out.frames[-1].xy[0], 6).tolist(),
+                })
+        assert emitted == scenario["expected_segments"], scenario["name"]
