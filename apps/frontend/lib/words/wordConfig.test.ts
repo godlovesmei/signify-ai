@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getWordApiConfig } from './wordConfig';
+import { getWordApiConfig, getWordInferenceMode } from './wordConfig';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -68,5 +68,20 @@ describe('getWordApiConfig', () => {
 
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:55431');
     expect(() => getWordApiConfig()).toThrow();
+  });
+
+  it('defaults to browser-onnx even if NEXT_PUBLIC_WORDS_API_URL is set unless explicit api mode is opted in', () => {
+    vi.stubEnv('NEXT_PUBLIC_WORDS_INFERENCE_MODE', '');
+    vi.stubEnv('NEXT_PUBLIC_WORDS_API_URL', '');
+    expect(getWordInferenceMode()).toBe('browser-onnx');
+
+    vi.stubEnv('NEXT_PUBLIC_WORDS_API_URL', 'http://127.0.0.1:8001');
+    expect(getWordInferenceMode()).toBe('browser-onnx');
+
+    vi.stubEnv('NEXT_PUBLIC_WORDS_INFERENCE_MODE', 'browser-onnx');
+    expect(getWordInferenceMode()).toBe('browser-onnx');
+
+    vi.stubEnv('NEXT_PUBLIC_WORDS_INFERENCE_MODE', 'api');
+    expect(getWordInferenceMode()).toBe('api');
   });
 });

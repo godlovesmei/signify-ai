@@ -33,6 +33,7 @@ function samplePredictPayload(): WordPredictRequest {
 
 describe('wordApi', () => {
   beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_WORDS_INFERENCE_MODE', 'api');
     vi.stubEnv('NEXT_PUBLIC_DATASET_LOCAL', 'true');
     vi.stubEnv('NEXT_PUBLIC_WORDS_API_URL', 'http://127.0.0.1:8001');
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:55431');

@@ -1,5 +1,14 @@
 import { createClient } from '@/utils/supabase/client';
-import { getWordApiConfig } from './wordConfig';
+import { getWordApiConfig, getWordInferenceMode } from './wordConfig';
+import {
+  loadWordBrowserManifest,
+  manifestToWordConfig,
+  runBrowserWordPrediction,
+} from './wordOnnxSession';
+import {
+  listClientWordEvents,
+  recordClientWordEvent,
+} from './wordSupabaseEvents';
 
 export const DEFAULT_WORD_MAX_BODY_BYTES = 524_288;
 export const DEFAULT_WORD_MAX_FRAMES = 150;
@@ -34,6 +43,8 @@ export interface WordConfigResponse {
   policy: {
     threshold: number;
     margin: number;
+    temperature?: number;
+    energy_threshold?: number | null;
     status: string;
     ood_validated?: boolean;
     origin?: string;
@@ -87,6 +98,7 @@ export interface WordPredictionResponse {
   event_id: string;
   created_at: string;
   replayed: boolean;
+  persisted?: boolean;
   model_version: string;
   feature_version: string;
   policy_status: string;
@@ -96,6 +108,7 @@ export interface WordPredictionResponse {
   class_index: number | null;
   confidence: number | null;
   margin: number | null;
+  energy?: number | null;
   reason: string | null;
   top_k: WordTopKItem[];
   quality: WordSequenceQuality | null;
@@ -223,7 +236,11 @@ async function request<T>(
 }
 
 export const wordApi = {
-  getConfig(signal?: AbortSignal): Promise<WordConfigResponse> {
+  async getConfig(signal?: AbortSignal): Promise<WordConfigResponse> {
+    if (getWordInferenceMode() === 'browser-onnx') {
+      const manifest = await loadWordBrowserManifest(signal);
+      return manifestToWordConfig(manifest);
+    }
     return request<WordConfigResponse>('/api/v1/words/config', { signal });
   },
 
@@ -236,6 +253,10 @@ export const wordApi = {
     }
     const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_WORD_MAX_BODY_BYTES;
     const bodyText = serializedBody(payload, maxBodyBytes);
+    if (getWordInferenceMode() === 'browser-onnx') {
+      const inferred = await runBrowserWordPrediction(payload, options.signal);
+      return recordClientWordEvent(payload, inferred);
+    }
     return request<WordPredictionResponse>('/api/v1/words/predict', {
       method: 'POST',
       bodyText,
@@ -243,11 +264,14 @@ export const wordApi = {
     });
   },
 
-  listEvents(
+  async listEvents(
     limit = 20,
     offset = 0,
     signal?: AbortSignal,
   ): Promise<WordEventsPage> {
+    if (getWordInferenceMode() === 'browser-onnx') {
+      return listClientWordEvents(limit, offset);
+    }
     const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
     const safeOffset = Math.max(0, Math.trunc(offset));
     const params = new URLSearchParams({

@@ -23,6 +23,18 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/models/bisindo-words/manifest.json",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=60, must-revalidate" },
+        ],
+      },
+      {
+        source: "/models/bisindo-words/v2/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         source: "/ort/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },

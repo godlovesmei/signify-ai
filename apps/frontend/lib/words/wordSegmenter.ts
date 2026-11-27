@@ -119,14 +119,24 @@ function toMaskArray(input: Uint8Array | ReadonlyArray<number>): Uint8Array {
   return out;
 }
 
-function observedHand(mask: Uint8Array): boolean {
+export function observeHandAndShoulders(mask: Uint8Array | ReadonlyArray<number>): {
+  hasHands: boolean;
+  hasShoulders: boolean;
+} {
   let left = 0;
   let right = 0;
   for (let i = 0; i < HAND_POINTS; i += 1) {
-    left += mask[i];
-    right += mask[HAND_POINTS + i];
+    left += mask[i] ?? 0;
+    right += mask[HAND_POINTS + i] ?? 0;
   }
-  return Math.max(left, right) >= MIN_HAND_POINTS;
+  return {
+    hasHands: Math.max(left, right) >= MIN_HAND_POINTS,
+    hasShoulders: mask[LEFT_SHOULDER_INDEX] === 1 && mask[RIGHT_SHOULDER_INDEX] === 1,
+  };
+}
+
+function observedHand(mask: Uint8Array): boolean {
+  return observeHandAndShoulders(mask).hasHands;
 }
 
 function computeBodyHands(frame: WordFrame): Float64Array | null {
