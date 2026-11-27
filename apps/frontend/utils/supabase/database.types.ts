@@ -248,6 +248,66 @@ export type Database = {
         };
         Relationships: EmptyRelationships;
       };
+      word_model_versions: {
+        Row: {
+          artifact_hash: string;
+          created_at: string;
+          feature_version: string;
+          labels: Json;
+          model_version: string;
+          preprocess_hash: string;
+          release_stage: string;
+        };
+        Insert: {
+          artifact_hash: string;
+          created_at?: string;
+          feature_version: string;
+          labels: Json;
+          model_version: string;
+          preprocess_hash: string;
+          release_stage: string;
+        };
+        Update: {
+          artifact_hash?: string;
+          created_at?: string;
+          feature_version?: string;
+          labels?: Json;
+          model_version?: string;
+          preprocess_hash?: string;
+          release_stage?: string;
+        };
+        Relationships: EmptyRelationships;
+      };
+      word_recognition_events: {
+        Row: {
+          attempt_id: string;
+          created_at: string;
+          id: string;
+          model_version: string;
+          payload_hash: string;
+          result: Json;
+          user_id: string;
+        };
+        Insert: {
+          attempt_id: string;
+          created_at?: string;
+          id?: string;
+          model_version: string;
+          payload_hash: string;
+          result: Json;
+          user_id: string;
+        };
+        Update: {
+          attempt_id?: string;
+          created_at?: string;
+          id?: string;
+          model_version?: string;
+          payload_hash?: string;
+          result?: Json;
+          user_id?: string;
+        };
+        Relationships: EmptyRelationships;
+      };
     };
     Views: {
       practice_letter_stats: {
@@ -315,6 +375,15 @@ export type Database = {
           p_tts_volume?: number;
         };
         Returns: undefined;
+      };
+      word_record_client_event: {
+        Args: {
+          p_attempt_id: string;
+          p_model_version: string;
+          p_payload_hash: string;
+          p_result: Json;
+        };
+        Returns: Json;
       };
     };
     Enums: Record<PropertyKey, never>;
