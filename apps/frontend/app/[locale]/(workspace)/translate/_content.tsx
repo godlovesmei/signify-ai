@@ -15,6 +15,12 @@ import {
   type TranscriptEntry,
 } from "@/components/features/translation";
 import { useAccessibilityPrefs } from "@/hooks/useAccessibilityPrefs";
+import {
+  classifyCameraError,
+  useCameraStream,
+  type CameraFacing,
+} from "@/hooks/useCameraStream";
+import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { predictFromVideoFrame, type TranslateDetection } from "@/lib/translateApi";
 import {
   createLetterAccumulatorState,
@@ -33,6 +39,8 @@ const VOTE_BUFFER_SIZE = 3;
 const WEIGHTED_VOTE_THRESHOLD = 0.67;
 const FAST_COMMIT_THRESHOLD = 0.92;
 const RELEASE_FRAME_COUNT = 3;
+const TRANSLATION_LANGUAGE = "BISINDO" as const;
+
 const LETTER_ACCUMULATOR_CONFIG: LetterAccumulatorConfig = {
   voteBufferSize: VOTE_BUFFER_SIZE,
   weightedVoteThreshold: WEIGHTED_VOTE_THRESHOLD,
@@ -40,7 +48,6 @@ const LETTER_ACCUMULATOR_CONFIG: LetterAccumulatorConfig = {
   releaseFrameCount: RELEASE_FRAME_COUNT,
 };
 
-type Language = "ASL" | "BISINDO";
 type MobileTab = "hasil" | "kalimat" | "riwayat";
 type TranslateTestApi = {
   showMockDetection: (letter?: string, confidence?: number) => void;
@@ -62,84 +69,75 @@ export default function TranslatePageContent() {
   const localeConfig = getLocaleConfig(locale);
   const t = useTranslations("workspace.translate");
   const prefs = useAccessibilityPrefs();
+  const {
+    selectedDeviceId,
+    facingMode,
+    isMirrored,
+    openStream,
+    stopStream,
+    nextFacingMode,
+  } = useCameraStream();
+  const { isSpeaking, isTtsError, speak, resetTtsState } = useSpeechSynthesis({
+    lang: localeConfig.ttsLang,
+    rate: prefs.ttsSpeed,
+    volume: prefs.ttsVolume,
+  });
+
   const [appState, setAppState] = useState<CameraState>("idle");
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [tokens, setTokens] = useState<string[]>([]);
   const [currentLetter, setCurrentLetter] = useState<string | null>(null);
   const [currentConfidence, setCurrentConfidence] = useState<number | null>(null);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [isTtsError, setIsTtsError] = useState(false);
-  const [language] = useState<Language>("BISINDO");
-  const [voiceEnabled] = useState(false);
-  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
-  const [isMirrored, setIsMirrored] = useState(true);
   const [apiError, setApiError] = useState(false);
   const [detections, setDetections] = useState<TranslateDetection[]>([]);
   const [mobileTab, setMobileTab] = useState<MobileTab>("hasil");
 
   const webcamRef = useRef<WebcamCaptureHandle>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isBusy = useRef(false);
   const captureCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const sessionStartedAtRef = useRef<string | null>(null);
   const letterAccumulatorRef = useRef(createLetterAccumulatorState());
+  const prevDeviceIdRef = useRef(selectedDeviceId);
 
-  const languageRef = useRef(language);
-  const voiceEnabledRef = useRef(voiceEnabled);
+  const commitLetter = useCallback(
+    (letter: string, confidence: number) => {
+      const committedEntry: TranscriptEntry = {
+        id: uid(),
+        text: letter,
+        confidence,
+        timestamp: new Date(),
+        language: TRANSLATION_LANGUAGE,
+      };
 
-  useEffect(() => {
-    languageRef.current = language;
-  }, [language]);
-  useEffect(() => {
-    voiceEnabledRef.current = voiceEnabled;
-  }, [voiceEnabled]);
+      setTokens((prev) => [...prev, letter]);
+      setTranscript((prev) => [...prev.slice(-49), committedEntry]);
 
-  const commitLetter = useCallback((letter: string, confidence: number) => {
-    const committedEntry: TranscriptEntry = {
-      id: uid(),
-      text: letter,
-      confidence,
-      timestamp: new Date(),
-      language: languageRef.current,
-    };
+      const sessionId = sessionIdRef.current ?? crypto.randomUUID();
+      const startedAt =
+        sessionStartedAtRef.current ?? committedEntry.timestamp.toISOString();
+      sessionIdRef.current = sessionId;
+      sessionStartedAtRef.current = startedAt;
 
-    setTokens((prev) => [...prev, letter]);
-    setTranscript((prev) => [...prev.slice(-49), committedEntry]);
-
-    const sessionId = sessionIdRef.current ?? crypto.randomUUID();
-    const startedAt =
-      sessionStartedAtRef.current ?? committedEntry.timestamp.toISOString();
-    sessionIdRef.current = sessionId;
-    sessionStartedAtRef.current = startedAt;
-
-    void appendHistoryEntry({
-      id: committedEntry.id,
-      sessionId,
-      letter: committedEntry.text as AlphabetLetter,
-      confidence: committedEntry.confidence,
-      committedAt: committedEntry.timestamp.toISOString(),
-      startedAt,
-      language: committedEntry.language as Language,
-      commitMethod:
-        confidence >= FAST_COMMIT_THRESHOLD ? "fast_commit" : "weighted_vote",
-    }).catch(() => {
-      toast.error(t("syncError"), {
-        id: "translation-sync-error",
+      void appendHistoryEntry({
+        id: committedEntry.id,
+        sessionId,
+        letter: committedEntry.text as AlphabetLetter,
+        confidence: committedEntry.confidence,
+        committedAt: committedEntry.timestamp.toISOString(),
+        startedAt,
+        language: TRANSLATION_LANGUAGE,
+        commitMethod:
+          confidence >= FAST_COMMIT_THRESHOLD ? "fast_commit" : "weighted_vote",
+      }).catch(() => {
+        toast.error(t("syncError"), {
+          id: "translation-sync-error",
+        });
       });
-    });
-
-    if (voiceEnabledRef.current && "speechSynthesis" in window) {
-      setIsSpeaking(true);
-      const u = new SpeechSynthesisUtterance(letter);
-      u.lang = localeConfig.ttsLang;
-      u.rate = 0.95;
-      u.onend = () => setIsSpeaking(false);
-      u.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(u);
-    }
-  }, [localeConfig.ttsLang, t]);
+    },
+    [t],
+  );
 
   useEffect(() => {
     captureCanvasRef.current = document.createElement("canvas");
@@ -171,7 +169,7 @@ export default function TranslatePageContent() {
             text: letter,
             confidence,
             timestamp: new Date(),
-            language,
+            language: TRANSLATION_LANGUAGE,
           },
         ]);
         setTokens([letter]);
@@ -190,15 +188,18 @@ export default function TranslatePageContent() {
     return () => {
       delete targetWindow.__SIGNIFY_TRANSLATE_TEST_API__;
     };
-  }, [language]);
+  }, []);
+
+  const stopCameraStream = useCallback(() => {
+    stopStream(webcamRef.current?.videoElement);
+  }, [stopStream]);
 
   useEffect(() => {
     return () => {
-      stopStream();
+      stopCameraStream();
       if (timerRef.current) clearInterval(timerRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [stopCameraStream]);
 
   const wasDetectingRef = useRef(false);
   const resumeAfterVisibilityRef = useRef(false);
@@ -220,29 +221,16 @@ export default function TranslatePageContent() {
     return () => document.removeEventListener("visibilitychange", handleVisibility);
   }, [appState]);
 
-  const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    const video = webcamRef.current?.videoElement;
-    if (video) video.srcObject = null;
-  }, []);
-
   const startCamera = useCallback(
-    async (facing: "user" | "environment" = facingMode) => {
+    async (options: { facingMode?: CameraFacing; deviceId?: string } = {}) => {
       setAppState("requesting");
       setApiError(false);
-      stopStream();
+      stopCameraStream();
       try {
-        const videoConstraints: MediaTrackConstraints = {
-          facingMode: facing,
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-        };
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: videoConstraints,
-          audio: false,
+        const stream = await openStream({
+          facingMode: options.facingMode ?? facingMode,
+          deviceId: options.deviceId,
         });
-        streamRef.current = stream;
         const video = webcamRef.current?.videoElement;
         if (video) {
           video.srcObject = stream;
@@ -251,19 +239,14 @@ export default function TranslatePageContent() {
         setAppState("loading");
         setTimeout(() => setAppState("ready"), MODEL_INIT_MS);
       } catch (err: unknown) {
-        const e = err as { name?: string };
-        setAppState(
-          e?.name === "NotAllowedError" || e?.name === "PermissionDeniedError"
-            ? "error-permission"
-            : "error-device"
-        );
+        setAppState(classifyCameraError(err));
       }
     },
-    [facingMode, stopStream]
+    [facingMode, openStream, stopCameraStream],
   );
 
   const handleReset = useCallback(() => {
-    stopStream();
+    stopCameraStream();
     if (timerRef.current) clearInterval(timerRef.current);
     isBusy.current = false;
     setAppState("idle");
@@ -271,14 +254,13 @@ export default function TranslatePageContent() {
     setTokens([]);
     setCurrentLetter(null);
     setCurrentConfidence(null);
-    setIsSpeaking(false);
-    setIsTtsError(false);
+    resetTtsState();
     setApiError(false);
     setDetections([]);
     letterAccumulatorRef.current = createLetterAccumulatorState();
     sessionIdRef.current = null;
     sessionStartedAtRef.current = null;
-  }, [stopStream]);
+  }, [resetTtsState, stopCameraStream]);
 
   const startDetection = useCallback(
     (force = false) => {
@@ -317,14 +299,14 @@ export default function TranslatePageContent() {
             const nextAccumulator = reduceLetterAccumulator(
               letterAccumulatorRef.current,
               { letter: null, confidence: null },
-              LETTER_ACCUMULATOR_CONFIG
+              LETTER_ACCUMULATOR_CONFIG,
             );
             letterAccumulatorRef.current = nextAccumulator.state;
             return;
           }
 
           const topDetection = nextDetections.reduce((best, current) =>
-            current.confidence > best.confidence ? current : best
+            current.confidence > best.confidence ? current : best,
           );
 
           const predictedLetter = topDetection.class;
@@ -336,13 +318,13 @@ export default function TranslatePageContent() {
           const nextAccumulator = reduceLetterAccumulator(
             letterAccumulatorRef.current,
             { letter: predictedLetter, confidence: predictedConfidence },
-            LETTER_ACCUMULATOR_CONFIG
+            LETTER_ACCUMULATOR_CONFIG,
           );
           letterAccumulatorRef.current = nextAccumulator.state;
           if (nextAccumulator.commit) {
             commitLetter(
               nextAccumulator.commit.letter,
-              nextAccumulator.commit.confidence
+              nextAccumulator.commit.confidence,
             );
           }
         } finally {
@@ -350,7 +332,7 @@ export default function TranslatePageContent() {
         }
       }, DETECTION_INTERVAL);
     },
-    [appState, commitLetter]
+    [appState, commitLetter],
   );
 
   useEffect(() => {
@@ -372,71 +354,30 @@ export default function TranslatePageContent() {
     if (appState === "detecting") setAppState("ready");
   }, [appState]);
 
+  useEffect(() => {
+    if (prevDeviceIdRef.current === selectedDeviceId) return;
+    prevDeviceIdRef.current = selectedDeviceId;
+    if ((appState === "ready" || appState === "detecting") && selectedDeviceId) {
+      stopDetection();
+      void startCamera({ deviceId: selectedDeviceId });
+    }
+  }, [appState, selectedDeviceId, startCamera, stopDetection]);
+
   const flipCamera = useCallback(() => {
-    const next = facingMode === "user" ? "environment" : "user";
-    setFacingMode(next);
-    setIsMirrored(next === "user");
+    const next = nextFacingMode();
     stopDetection();
-    startCamera(next);
-  }, [facingMode, stopDetection, startCamera]);
+    void startCamera({ facingMode: next, deviceId: "" });
+  }, [nextFacingMode, stopDetection, startCamera]);
 
   const handleSpeak = useCallback(() => {
-    const sentence = tokens.join("");
-    if (!sentence.trim() || isSpeaking) return;
-    if (!("speechSynthesis" in window)) {
-      setIsTtsError(true);
-      return;
-    }
-    setIsTtsError(false);
-    setIsSpeaking(true);
-    const u = new SpeechSynthesisUtterance(sentence);
-    u.lang = localeConfig.ttsLang;
-    u.rate = prefs.ttsSpeed;
-    u.volume = prefs.ttsVolume;
-    u.onend = () => setIsSpeaking(false);
-    u.onerror = () => {
-      setIsSpeaking(false);
-      setIsTtsError(true);
-    };
-    window.speechSynthesis.speak(u);
-  }, [tokens, isSpeaking, prefs.ttsSpeed, prefs.ttsVolume, localeConfig.ttsLang]);
+    speak(tokens.join(""));
+  }, [speak, tokens]);
 
   const handleSpeakEntry = useCallback(
     (text: string) => {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      setIsSpeaking(true);
-      setIsTtsError(false);
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = localeConfig.ttsLang;
-      u.rate = prefs.ttsSpeed;
-      u.volume = prefs.ttsVolume;
-      u.onend = () => setIsSpeaking(false);
-      u.onerror = () => {
-        setIsSpeaking(false);
-        setIsTtsError(true);
-      };
-      window.speechSynthesis.speak(u);
+      speak(text, { cancelPrevious: true });
     },
-    [prefs.ttsSpeed, prefs.ttsVolume, localeConfig.ttsLang]
-  );
-
-  const renderSentenceBuilder = (
-    variant: "panel" | "sticky" = "panel",
-    className?: string
-  ) => (
-    <SentenceBuilder
-      tokens={tokens}
-      isSpeaking={isSpeaking}
-      onDeleteLast={() => setTokens((prev) => prev.slice(0, -1))}
-      onClearAll={() => setTokens([])}
-      onSpeak={handleSpeak}
-      onAddSpace={() => setTokens((prev) => [...prev, " "])}
-      isTtsError={isTtsError}
-      textScale={prefs.textScale}
-      variant={variant}
-      className={className}
-    />
+    [speak],
   );
 
   const isActive = appState === "detecting";
@@ -453,11 +394,7 @@ export default function TranslatePageContent() {
         className="flex flex-1 flex-col overflow-y-auto lg:min-h-0 lg:flex-row lg:divide-x lg:divide-cohere-hairline lg:overflow-hidden"
         style={{ paddingBottom: "var(--workspace-mobile-nav-offset, 0px)" }}
       >
-        {/* ═══════════════════════════════════════════════════════
-            LEFT COLUMN: Kamera + Panduan
-            Mobile: Full width
-            Desktop: flex-[1.4]
-            ═══════════════════════════════════════════════════════ */}
+        {/* LEFT COLUMN: Kamera + Panduan */}
         <section className="relative flex shrink-0 flex-col bg-cohere-stone lg:min-h-0 lg:flex-[1.4] lg:overflow-hidden">
           <div className="flex flex-col p-2.5 sm:p-4 md:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-6">
             <div className="mx-auto w-full max-w-[960px] space-y-2.5 sm:space-y-3 lg:max-w-[min(820px,calc(100vh_-_184px))]">
@@ -471,7 +408,7 @@ export default function TranslatePageContent() {
                     detections={detections}
                     apiError={apiError}
                     hasMultipleCameras={true}
-                    onRequestCamera={() => startCamera()}
+                    onRequestCamera={() => void startCamera()}
                     onStartDetection={startDetection}
                     onStopDetection={stopDetection}
                     onFlipCamera={flipCamera}
@@ -512,11 +449,7 @@ export default function TranslatePageContent() {
           </div>
         </section>
 
-        {/* ═══════════════════════════════════════════════════════
-            RIGHT COLUMN: Hasil + Kalimat + Riwayat
-            Mobile: Tab-based navigation
-            Desktop: All panels visible
-            ═══════════════════════════════════════════════════════ */}
+        {/* RIGHT COLUMN: Hasil + Kalimat + Riwayat */}
         <section className="flex shrink-0 flex-col bg-cohere-canvas lg:min-h-0 lg:flex-1">
           {/* Mobile Tab Navigation */}
           <div className="sticky top-0 z-20 flex shrink-0 border-b border-cohere-hairline bg-cohere-canvas lg:hidden">
@@ -530,7 +463,7 @@ export default function TranslatePageContent() {
                   "flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors sm:flex-row sm:gap-1.5 sm:py-3 sm:text-[11px]",
                   mobileTab === tab.key
                     ? "border-b-2 border-cohere-ink text-cohere-ink"
-                    : "text-cohere-slate hover:text-cohere-body-muted"
+                    : "text-cohere-slate hover:text-cohere-body-muted",
                 )}
               >
                 <tab.icon className="size-3.5" />
@@ -539,11 +472,16 @@ export default function TranslatePageContent() {
             ))}
           </div>
 
-          {/* ═══════ DESKTOP: All panels visible ═══════ */}
-          <div className="hidden min-h-0 flex-1 flex-col lg:flex">
+          {/* Single responsive panel tree: stacked on desktop, tabbed on mobile */}
+          <div className="flex min-h-0 flex-1 flex-col">
             {/* Hasil Saat Ini */}
-            <div className="border-b border-cohere-hairline p-5 lg:p-6">
-              <div className="flex min-h-[132px] flex-col items-center justify-center">
+            <div
+              className={cn(
+                "p-3 sm:p-4 md:p-5 lg:border-b lg:border-cohere-hairline lg:p-6",
+                mobileTab !== "hasil" && "hidden lg:block",
+              )}
+            >
+              <div className="flex min-h-[148px] flex-col items-center justify-center sm:min-h-[172px] lg:min-h-[132px]">
                 <PredictionBadge
                   letter={currentLetter}
                   confidence={currentConfidence}
@@ -555,20 +493,41 @@ export default function TranslatePageContent() {
             </div>
 
             {/* Susun Kalimat */}
-            <div className="border-b border-cohere-hairline bg-cohere-stone/40 p-5 lg:p-6">
-              <div className="mb-4 flex items-center gap-3">
+            <div
+              className={cn(
+                "p-3 sm:p-4 md:p-5 lg:border-b lg:border-cohere-hairline lg:bg-cohere-stone/40 lg:p-6",
+                mobileTab !== "kalimat" && "hidden lg:block",
+              )}
+            >
+              <div className="mb-3 flex items-center gap-3 lg:mb-4">
                 <Layers className="size-3.5 text-cohere-slate" />
                 <span className="text-mono-label text-[11px] text-cohere-slate">
                   {t("buildSentence")}
                 </span>
                 <div className="h-px flex-1 bg-cohere-hairline" />
               </div>
-              {renderSentenceBuilder("panel")}
+              <SentenceBuilder
+                tokens={tokens}
+                isSpeaking={isSpeaking}
+                onDeleteLast={() => setTokens((prev) => prev.slice(0, -1))}
+                onClearAll={() => setTokens([])}
+                onSpeak={handleSpeak}
+                onAddSpace={() => setTokens((prev) => [...prev, " "])}
+                isTtsError={isTtsError}
+                textScale={prefs.textScale}
+                variant="panel"
+                className="rounded-md lg:rounded-none"
+              />
             </div>
 
             {/* Riwayat */}
-            <div className="flex min-h-0 flex-1 flex-col">
-              <div className="flex items-center justify-between border-b border-cohere-hairline px-5 py-4 lg:px-6">
+            <div
+              className={cn(
+                "min-h-[240px] flex-1 flex-col lg:min-h-0",
+                mobileTab === "riwayat" ? "flex" : "hidden lg:flex",
+              )}
+            >
+              <div className="flex items-center justify-between border-b border-cohere-hairline px-3 py-3 sm:px-4 md:px-5 lg:px-6 lg:py-4">
                 <div className="flex items-center gap-3">
                   <Activity className="size-3.5 text-cohere-slate" />
                   <h3 className="text-mono-label text-[11px] text-cohere-slate">
@@ -582,71 +541,13 @@ export default function TranslatePageContent() {
                   {t("clearSentence")}
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto">
+              <div className="min-h-[220px] flex-1 overflow-y-auto lg:min-h-0">
                 <PredictionDisplay
                   transcript={transcript}
                   onSpeakEntry={handleSpeakEntry}
                 />
               </div>
             </div>
-          </div>
-
-          {/* ═══════ MOBILE: Tab Content ═══════ */}
-          <div className="lg:hidden">
-            {/* Tab: Hasil */}
-            {mobileTab === "hasil" && (
-              <div className="p-3 sm:p-4 md:p-5">
-                <div className="flex min-h-[148px] flex-col items-center justify-center sm:min-h-[172px]">
-                  <PredictionBadge
-                    letter={currentLetter}
-                    confidence={currentConfidence}
-                    isDetecting={isActive}
-                    hasHand={detections.length > 0}
-                    textScale={prefs.textScale}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Tab: Kalimat */}
-            {mobileTab === "kalimat" && (
-              <div className="p-3 sm:p-4 md:p-5">
-                <div className="mb-3 flex items-center gap-3">
-                  <Layers className="size-3.5 text-cohere-slate" />
-                  <span className="text-mono-label text-[11px] text-cohere-slate">
-                    {t("buildSentence")}
-                  </span>
-                  <div className="h-px flex-1 bg-cohere-hairline" />
-                </div>
-                {renderSentenceBuilder("panel", "rounded-md")}
-              </div>
-            )}
-
-            {/* Tab: Riwayat */}
-            {mobileTab === "riwayat" && (
-              <div className="flex min-h-[240px] flex-col">
-                <div className="flex items-center justify-between border-b border-cohere-hairline px-3 py-3 sm:px-4 md:px-5">
-                  <div className="flex items-center gap-3">
-                    <Activity className="size-3.5 text-cohere-slate" />
-                    <h3 className="text-mono-label text-[11px] text-cohere-slate">
-                      {t("historyTab")}
-                    </h3>
-                  </div>
-                  <button
-                    onClick={() => setTranscript([])}
-                    className="text-[11px] font-medium text-cohere-slate transition-colors hover:text-cohere-ink"
-                  >
-                    {t("clearSentence")}
-                  </button>
-                </div>
-                <div className="min-h-[220px] flex-1 overflow-y-auto">
-                  <PredictionDisplay
-                    transcript={transcript}
-                    onSpeakEntry={handleSpeakEntry}
-                  />
-                </div>
-              </div>
-            )}
           </div>
         </section>
       </main>

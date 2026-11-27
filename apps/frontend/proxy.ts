@@ -16,10 +16,6 @@ const PROTECTED_PREFIXES = [
   '/admin',
 ];
 
-// ─── Auth-only routes ─────────────────────────────────────────────────────────
-// Authenticated users visiting these are redirected away (e.g. back to app).
-const AUTH_PREFIXES = ['/auth/signup'];
-
 function matchesPrefix(pathname: string, prefixes: string[]) {
   return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
@@ -123,12 +119,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(
       new URL(buildLoginPath(publicNextPath, locale), request.url),
     );
-  }
-
-  // Redirect authenticated users away from login / signup pages.
-  const isAuthPage = matchesPrefix(unprefixedPathname, AUTH_PREFIXES);
-  if (user && isAuthPage) {
-    return NextResponse.redirect(new URL(localizePathname('/translate', locale), request.url));
   }
 
   // Always return supabaseResponse so refreshed Supabase cookies are forwarded.

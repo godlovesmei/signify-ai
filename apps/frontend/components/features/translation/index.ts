@@ -3,11 +3,9 @@ export { default as PredictionDisplay } from "./PredictionDisplay";
 export { default as PredictionBadge } from "./PredictionBadge";
 export { default as SentenceBuilder } from "./SentenceBuilder";
 export { default as DeleteControls } from "./DeleteControls";
-export { default as DetectionStatus } from "./DetectionStatus";
 
 export * from "./WebcamCapture";
 export * from "./PredictionDisplay";
 export * from "./PredictionBadge";
 export * from "./SentenceBuilder";
 export * from "./DeleteControls";
-export * from "./DetectionStatus";

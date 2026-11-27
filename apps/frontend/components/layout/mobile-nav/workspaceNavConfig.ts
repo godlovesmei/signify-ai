@@ -1,3 +1,14 @@
+import {
+  BookOpen,
+  Camera,
+  FileVideo,
+  Hand,
+  History,
+  Target,
+  User,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
 import { stripLocalePrefix } from "@/i18n/config";
 
 export type WorkspaceNavKey = 'translate' | 'words' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'profile';
@@ -9,6 +20,17 @@ export interface WorkspaceNavItem {
   icon: WorkspaceNavIcon;
 }
 
+export const WORKSPACE_NAV_ICONS: Record<WorkspaceNavIcon, LucideIcon> = {
+  translate: Camera,
+  words: Hand,
+  practice: Target,
+  history: History,
+  reference: BookOpen,
+  contributions: Video,
+  collection: FileVideo,
+  user: User,
+};
+
 export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavItem[] = [
   { key: 'translate', href: '/translate', icon: 'translate' },
   { key: 'words', href: '/words', icon: 'words' },
@@ -19,6 +41,26 @@ export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavItem[] = [
   { key: 'collection', href: '/contributions', icon: 'collection' },
   { key: 'profile', href: '/profile', icon: 'user' },
 ] as const;
+
+export const MOBILE_PRIMARY_NAV_KEYS: readonly WorkspaceNavKey[] = [
+  'translate',
+  'words',
+  'practice',
+  'contributions',
+] as const;
+
+export const MOBILE_OVERFLOW_NAV_KEYS: readonly WorkspaceNavKey[] = [
+  'collection',
+  'history',
+  'reference',
+  'profile',
+] as const;
+
+export const MOBILE_PRIMARY_NAV_ITEMS: readonly WorkspaceNavItem[] =
+  MOBILE_PRIMARY_NAV_KEYS.map((key) => WORKSPACE_NAV_ITEMS.find((item) => item.key === key)!);
+
+export const MOBILE_OVERFLOW_NAV_ITEMS: readonly WorkspaceNavItem[] =
+  MOBILE_OVERFLOW_NAV_KEYS.map((key) => WORKSPACE_NAV_ITEMS.find((item) => item.key === key)!);
 
 function normalizePath(input: string): string {
   const value = input.trim();

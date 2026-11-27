@@ -23,6 +23,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import {
+  classifyCameraError,
+  useCameraStream,
+  type CameraFacing,
+} from "@/hooks/useCameraStream";
 import { predictFromVideoFrame, type TranslateDetection } from "@/lib/translateApi";
 import {
   ALPHABET_LETTERS,
@@ -218,12 +223,20 @@ export default function PracticePageContent() {
   const t = useTranslations("workspace.practice");
 
   // ── Camera state ──────────────────────────────────────────────────
+  const {
+    streamRef,
+    selectedDeviceId,
+    facingMode,
+    isMirrored,
+    openStream,
+    stopStream: releaseCameraStream,
+    nextFacingMode,
+  } = useCameraStream();
   const [appState, setAppState] = useState<CameraState>("idle");
-  const [isMirrored, setIsMirrored] = useState(true);
-  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [apiError, setApiError] = useState(false);
   const [detections, setDetections] = useState<TranslateDetection[]>([]);
   const [currentLetter, setCurrentLetter] = useState<string | null>(null);
+  const prevDeviceIdRef = useRef(selectedDeviceId);
   const [isDesktop, setIsDesktop] = useState(() => {
     if (typeof window === "undefined") return true;
     return window.matchMedia("(min-width: 768px)").matches;
@@ -248,7 +261,6 @@ export default function PracticePageContent() {
 
   // ── Refs ──────────────────────────────────────────────────────────
   const webcamRef = useRef<WebcamCaptureHandle>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const captureCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const isBusy = useRef(false);
@@ -418,7 +430,7 @@ export default function PracticePageContent() {
       video.srcObject = stream;
     }
     video.play().catch(() => {});
-  }, [isDesktop]);
+  }, [isDesktop, streamRef]);
 
   useEffect(() => {
     return () => {
@@ -500,11 +512,8 @@ export default function PracticePageContent() {
   // ── Camera helpers ────────────────────────────────────────────────
 
   const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    const video = webcamRef.current?.videoElement;
-    if (video) video.srcObject = null;
-  }, []);
+    releaseCameraStream(webcamRef.current?.videoElement);
+  }, [releaseCameraStream]);
 
   // ── Success handler ───────────────────────────────────────────────
 
@@ -610,35 +619,35 @@ export default function PracticePageContent() {
     startInferenceLoop();
   }, [startInferenceLoop]);
 
-  const startCamera = useCallback(async (facing: "user" | "environment" = facingMode) => {
-    setAppState("requesting");
-    setApiError(false);
-    stopStream();
-    isSucceeding.current = false;
-    holdProgressRef.current = 0;
-    setHoldProgress(0);
+  const startCamera = useCallback(
+    async (options: { facingMode?: CameraFacing; deviceId?: string } = {}) => {
+      setAppState("requesting");
+      setApiError(false);
+      stopStream();
+      isSucceeding.current = false;
+      holdProgressRef.current = 0;
+      setHoldProgress(0);
 
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      const video = webcamRef.current?.videoElement;
-      if (video) { video.srcObject = stream; await video.play(); }
-      setAppState("loading");
-      setTimeout(() => {
-        startDetection();
-      }, MODEL_INIT_MS);
-    } catch (err: unknown) {
-      const e = err as { name?: string };
-      setAppState(
-        e?.name === "NotAllowedError" || e?.name === "PermissionDeniedError"
-          ? "error-permission"
-          : "error-device",
-      );
-    }
-  }, [facingMode, stopStream, startDetection]);
+      try {
+        const stream = await openStream({
+          facingMode: options.facingMode ?? facingMode,
+          deviceId: options.deviceId,
+        });
+        const video = webcamRef.current?.videoElement;
+        if (video) {
+          video.srcObject = stream;
+          await video.play();
+        }
+        setAppState("loading");
+        setTimeout(() => {
+          startDetection();
+        }, MODEL_INIT_MS);
+      } catch (err: unknown) {
+        setAppState(classifyCameraError(err));
+      }
+    },
+    [facingMode, openStream, stopStream, startDetection],
+  );
 
   const stopDetection = useCallback(() => {
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
@@ -651,6 +660,15 @@ export default function PracticePageContent() {
     setHoldProgress(0);
     if (appState === "detecting") setAppState("ready");
   }, [appState, clearMicroFeedback]);
+
+  useEffect(() => {
+    if (prevDeviceIdRef.current === selectedDeviceId) return;
+    prevDeviceIdRef.current = selectedDeviceId;
+    if ((appState === "ready" || appState === "detecting") && selectedDeviceId) {
+      stopDetection();
+      void startCamera({ deviceId: selectedDeviceId });
+    }
+  }, [appState, selectedDeviceId, startCamera, stopDetection]);
 
   const handleReset = useCallback(() => {
     stopStream();
@@ -668,12 +686,10 @@ export default function PracticePageContent() {
   }, [clearMicroFeedback, stopStream]);
 
   const flipCamera = useCallback(() => {
-    const next = facingMode === "user" ? "environment" : "user";
-    setFacingMode(next);
-    setIsMirrored(next === "user");
+    const next = nextFacingMode();
     stopDetection();
-    startCamera(next);
-  }, [facingMode, stopDetection, startCamera]);
+    void startCamera({ facingMode: next, deviceId: "" });
+  }, [nextFacingMode, stopDetection, startCamera]);
 
   const handleResetProgress = useCallback(() => {
     const revision = ++statsRevisionRef.current;

@@ -23,7 +23,7 @@
  * of protected UI on the client before the server redirect resolves.
  */
 
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
@@ -37,14 +37,20 @@ interface AuthGuardProps {
 
 type AuthState = 'checking' | 'authenticated' | 'unauthenticated';
 
+const AuthGuardContext = createContext<boolean>(false);
+
 export default function AuthGuard({ children }: AuthGuardProps) {
+  const alreadyGuarded = useContext(AuthGuardContext);
   const router = useRouter();
   const pathname = usePathname();
   const locale = useLocale() as Locale;
   const t = useTranslations('auth.guard');
-  const [authState, setAuthState] = useState<AuthState>('checking');
+  const [authState, setAuthState] = useState<AuthState>(
+    alreadyGuarded ? 'authenticated' : 'checking',
+  );
 
   useEffect(() => {
+    if (alreadyGuarded) return;
     let active = true;
     const supabase = createClient();
     const returnPath = `${pathname}${window.location.search}`;
@@ -85,7 +91,11 @@ export default function AuthGuard({ children }: AuthGuardProps) {
       active = false;
       subscription.unsubscribe();
     };
-  }, [locale, pathname, router]);
+  }, [alreadyGuarded, locale, pathname, router]);
+
+  if (alreadyGuarded) {
+    return <>{children}</>;
+  }
 
   // Neutral loading screen — no flash of protected content
   if (authState === 'checking') {
@@ -109,5 +119,9 @@ export default function AuthGuard({ children }: AuthGuardProps) {
     return <div className="h-dvh w-full bg-background" />;
   }
 
-  return <>{children}</>;
+  return (
+    <AuthGuardContext.Provider value={true}>
+      {children}
+    </AuthGuardContext.Provider>
+  );
 }

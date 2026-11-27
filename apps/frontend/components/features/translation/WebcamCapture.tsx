@@ -2,10 +2,8 @@
 
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
   useRef,
-  useState,
 } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -21,6 +19,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/Button";
+import { useFullscreen } from "@/hooks/useFullscreen";
 import type { TranslateDetection } from "@/lib/translateApi";
 import { YOLO_MODEL_MANIFEST } from "@/lib/yoloModel";
 import { cn } from "@/lib/utils";
@@ -104,27 +103,13 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
     const t = useTranslations("workspace.translate");
     const videoRef = useRef<HTMLVideoElement>(null);
     const sectionRef = useRef<HTMLElement>(null);
-    const [isFullscreen, setIsFullscreen] = useState(false);
+    const { isFullscreen, toggleFullscreen: handleFullscreen } = useFullscreen(sectionRef);
 
     useImperativeHandle(ref, () => ({
       get videoElement() {
         return videoRef.current;
       },
     }));
-
-    useEffect(() => {
-      const handler = () => setIsFullscreen(!!document.fullscreenElement);
-      document.addEventListener("fullscreenchange", handler);
-      return () => document.removeEventListener("fullscreenchange", handler);
-    }, []);
-
-    const handleFullscreen = () => {
-      if (!document.fullscreenElement) {
-        sectionRef.current?.requestFullscreen();
-      } else {
-        document.exitFullscreen();
-      }
-    };
 
     const isLive = state === "ready" || state === "detecting";
     const isActive = state === "detecting";

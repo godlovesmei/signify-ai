@@ -1,11 +1,11 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { BookOpen, FileVideo, Hand, Video, Camera, History, Target, User, type LucideIcon } from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import type { WorkspaceNavIcon, WorkspaceNavItem } from "./workspaceNavConfig";
+import { WORKSPACE_NAV_ICONS, type WorkspaceNavItem } from "./workspaceNavConfig";
 
 interface MobileNavItemProps {
   item: WorkspaceNavItem;
@@ -16,20 +16,11 @@ interface MobileNavItemProps {
 interface MobileNavActionItemProps {
   label: string;
   icon: LucideIcon;
+  isActive?: boolean;
+  ariaExpanded?: boolean;
   reduceMotion: boolean | null;
   onClick: () => void;
 }
-
-const ICON_MAP: Record<WorkspaceNavIcon, LucideIcon> = {
-  translate: Camera,
-  words: Hand,
-  practice: Target,
-  history: History,
-  reference: BookOpen,
-  contributions: Video,
-  collection: FileVideo,
-  user: User,
-};
 
 function createTransition(reduceMotion: boolean | null) {
   if (reduceMotion) return { duration: 0 };
@@ -64,7 +55,7 @@ export default function MobileNavItem({
   isActive,
   reduceMotion,
 }: MobileNavItemProps) {
-  const Icon = ICON_MAP[item.icon];
+  const Icon = WORKSPACE_NAV_ICONS[item.icon];
   const t = useTranslations("navigation.workspace");
   const label = t(item.key);
 
@@ -90,7 +81,15 @@ export default function MobileNavItem({
             <Icon className="size-[18px]" strokeWidth={1.8} />
           </motion.span>
           <MobileNavLabel
-            label={t(item.key === "contributions" ? "contributionsShort" : item.key === "collection" ? "collectionShort" : item.key)}
+            label={t(
+              item.key === "contributions"
+                ? "contributionsShort"
+                : item.key === "collection"
+                  ? "collectionShort"
+                  : item.key === "words"
+                    ? "wordsShort"
+                    : item.key,
+            )}
             isActive={isActive}
             reduceMotion={reduceMotion}
           />
@@ -103,6 +102,8 @@ export default function MobileNavItem({
 export function MobileNavActionItem({
   label,
   icon: Icon,
+  isActive = false,
+  ariaExpanded,
   reduceMotion,
   onClick,
 }: MobileNavActionItemProps) {
@@ -113,19 +114,25 @@ export function MobileNavActionItem({
           type="button"
           aria-label={label}
           aria-haspopup="dialog"
+          aria-expanded={ariaExpanded}
           onClick={onClick}
-          className={itemClassName}
+          className={cn(
+            itemClassName,
+            isActive
+              ? "bg-cohere-primary text-white dark:bg-cohere-ink dark:text-cohere-canvas"
+              : ""
+          )}
         >
           <motion.span
             className="flex items-center justify-center"
-            animate={{ y: 0 }}
+            animate={isActive ? { y: -1 } : { y: 0 }}
             transition={createTransition(reduceMotion)}
           >
             <Icon className="size-[18px]" strokeWidth={1.8} />
           </motion.span>
           <MobileNavLabel
             label={label}
-            isActive={false}
+            isActive={isActive}
             reduceMotion={reduceMotion}
           />
         </button>

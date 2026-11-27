@@ -1,22 +1,15 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
-  BookOpen,
-  FileVideo,
-  Hand,
-  Video,
-  Camera,
   ChevronRight,
-  History,
   LogOut,
   Settings,
-  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
+  WORKSPACE_NAV_ICONS,
   WORKSPACE_NAV_ITEMS,
   isWorkspaceNavActive,
 } from "./mobile-nav/workspaceNavConfig";
@@ -25,16 +18,6 @@ import { Logo } from "@/components/ui/Logo";
 import DatasetRoleNavigation from "./DatasetRoleNavigation";
 import type { DatasetAccess } from "@/lib/dataset/types";
 import { AutoAvatar } from "@/components/ui/AutoAvatar";
-
-const ICON_MAP: Record<string, ReactNode> = {
-  translate: <Camera className="size-4" />,
-  words: <Hand className="size-4" />,
-  practice: <Target className="size-4" />,
-  history: <History className="size-4" />,
-  reference: <BookOpen className="size-4" />,
-  contributions: <Video className="size-4" />,
-  collection: <FileVideo className="size-4" />,
-};
 
 const SIDEBAR_NAV_ITEMS = WORKSPACE_NAV_ITEMS.filter(
   (item) => item.key !== "profile"
@@ -105,6 +88,7 @@ export default function AppSidebar({
         {SIDEBAR_NAV_ITEMS.map((item) => {
           const active = isWorkspaceNavActive(item.href, pathname);
           const label = navT(item.key);
+          const Icon = WORKSPACE_NAV_ICONS[item.icon];
           return (
             <Link
               key={item.key}
@@ -132,7 +116,7 @@ export default function AppSidebar({
                     : "text-cohere-body-muted group-hover:text-cohere-ink"
                 )}
               >
-                {ICON_MAP[item.key]}
+                <Icon className="size-4" />
               </span>
               <span className="relative z-10 truncate text-sm font-medium text-unica-ui">
                 {label}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AuthGuard from "@/components/auth/AuthGuard";
 import WorkspaceShell from "@/components/layout/WorkspaceShell";
 
 export const metadata: Metadata = {
@@ -17,5 +18,9 @@ export default function WorkspaceLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <WorkspaceShell>{children}</WorkspaceShell>;
+  return (
+    <AuthGuard>
+      <WorkspaceShell>{children}</WorkspaceShell>
+    </AuthGuard>
+  );
 }

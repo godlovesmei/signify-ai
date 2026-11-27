@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { AutoAvatar } from "@/components/ui/AutoAvatar";
+import { Switch } from "@/components/ui/switch";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { cn } from "@/lib/utils";
 import { TEXT_SCALE_OPTIONS } from "@/hooks/useAccessibilityPrefs";
@@ -122,27 +123,12 @@ function Toggle({
   label: string;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
+    <Switch
+      checked={checked}
+      onCheckedChange={onChange}
       aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "relative inline-flex h-[22px] w-10 shrink-0 cursor-pointer rounded-full transition-colors duration-200",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-ink focus-visible:ring-offset-2",
-        checked
-          ? "bg-cohere-ink"
-          : "bg-cohere-stone border border-cohere-hairline"
-      )}
-    >
-      <span
-        className={cn(
-          "absolute top-[2px] inline-block h-[18px] w-[18px] rounded-full transition-all duration-200",
-          checked ? "left-[20px] bg-cohere-canvas" : "left-[2px] bg-cohere-muted"
-        )}
-      />
-    </button>
+      className="data-[state=checked]:bg-cohere-ink data-[state=unchecked]:bg-cohere-stone data-[state=unchecked]:border-cohere-hairline"
+    />
   );
 }
 
