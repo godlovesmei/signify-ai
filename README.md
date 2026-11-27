@@ -52,13 +52,14 @@ This application is developed as part of a PBL Project. Repository testing docum
 
 ## Key Features
 
-- **Real-time browser detection** - captures frames every 200 ms (300 ms on mobile) and runs YOLO11n ONNX locally
-- **No frame upload** - inference runs on device with ONNX Runtime Web; the production app does not call `/api/v1/translate/predict`
+- **Real-time browser alphabet detection (`/translate`)** - captures frames every 200 ms (300 ms on mobile) and runs YOLO11n ONNX locally
+- **Real-time 40-word BISINDO recognition (`/words`)** - runs MediaPipe Hand + Pose Landmarker in a Web Worker at 15 Hz, automatic motion-endpoint segmentation, 337-dim `bisindo.xy49.v2` kinematic preprocessing, and a 687 KB `temporal-v2` ONNX model locally via ONNX Runtime Web with Temperature + Energy OOD rejection (`RECOGNIZED` / `UNRECOGNIZED` / `INVALID_INPUT`)
+- **No frame upload** - both alphabet and temporal word inference run on device with ONNX Runtime Web; no separate production ML server is required
 - **Confidence-weighted voting** - 3-frame weighted vote buffer plus high-confidence fast-commit (>= 0.92) reduces flickering
-- **Sentence builder** - accumulates predicted letters into words/sentences with TTS playback
+- **Sentence & phrase builders** - accumulates predicted letters (`/translate`) and recognized words (`/words`) with TTS playback
 - **Page Visibility API** - detection loop pauses when the tab is hidden to save CPU/GPU
-- **Supabase persistence** - auth, translation history, and practice stats stay backed by Supabase RLS
-- **Accessibility** - dark / light / system theme, high contrast, text scale, TTS speed/volume controls
+- **Supabase persistence** - auth, translation history, practice stats, and temporal word events (`word_record_client_event` RPC + RLS) stay backed by Supabase
+- **Accessibility** - dark / light / system theme, high contrast, text scale, camera mirror/device preferences, and TTS speed/volume controls
 
 ---
 
@@ -564,12 +565,12 @@ The schema source of truth is the timestamped SQL migration set in `supabase/mig
 
 ## Roadmap
 
-- [ ] Expand to dynamic gestures (words / phrases beyond alphabet)
-- [ ] Support two-hand BISINDO signs
+- [x] Expand to dynamic gestures (40 BISINDO words via `temporal-v2` ONNX on `/words`)
+- [x] Support two-hand BISINDO signs (`bisindo.xy49.v2` kinematic hand + pose pipeline)
 - [x] Browser inference with ONNX Runtime Web
 - [ ] Offline PWA shell for cached model/runtime assets
 - [ ] Improve browser inference speed with quantized or ORT-optimized artifacts
-- [ ] User contribution flow with active-learning review queue
+- [x] User contribution flow with active-learning review queue
 - [x] CI/CD pipeline with automated test and deploy workflows
 - [ ] Docker Compose full-stack setup with GPU passthrough
 

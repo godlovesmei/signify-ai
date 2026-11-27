@@ -66,4 +66,8 @@ supabase/.temp/
 # Private dataset environments, journals and hosting metadata
 **/.venv*/
 **/.dataset-runtime/
+**/.word-runtime/
 **/.vercel/
+
+# Local YOLO training runs
+runs/
