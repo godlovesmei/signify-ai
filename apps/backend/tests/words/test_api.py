@@ -131,10 +131,12 @@ def test_timeout_and_model_failure_do_not_create_successful_events(tmp_path):
         runtime.delay = .05
         response = await client.post("/api/v1/words/predict", headers=headers, json=payload())
         assert response.status_code == 504
+        assert response.headers.get("retry-after") == "1"
         await asyncio.sleep(.06)
         runtime.delay, runtime.failure = 0., True
         response = await client.post("/api/v1/words/predict", headers=headers, json=payload())
         assert response.status_code == 503
+        assert response.headers.get("retry-after") == "1"
         assert "synthetic failure" not in response.text
         assert (await client.get("/api/v1/words/events", headers=headers)).json()["items"] == []
 

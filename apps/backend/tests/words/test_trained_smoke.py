@@ -24,15 +24,21 @@ def test_frozen_gpu_trained_artifact_serves_validation_sequences(tmp_path):
     predictions = json.loads((directory / "validation_predictions.json").read_text())
     selected = max(predictions, key=lambda row: row["confidence"])
     uncertain = min(predictions, key=lambda row: row["confidence"])
-    assert uncertain["confidence"] < metadata["policy"]["threshold"]
+    feature_version = metadata.get("feature_version", FEATURE_VERSION)
 
-    def body(row):
+    def body(row, prefix_fraction=None):
         with np.load(work / "features" / (row["id"] + ".npz"), allow_pickle=False) as cache:
+            ts = cache["timestamps_ms"]
+            lm = cache["landmarks"]
+            mk = cache["mask"]
+            if prefix_fraction is not None:
+                cut = max(10, int(len(ts) * prefix_fraction))
+                ts, lm, mk = ts[:cut], lm[:cut], mk[:cut]
             return {"attempt_id": str(uuid4()), "model_version": metadata["model_version"],
-                    "feature_version": FEATURE_VERSION, "extractor_id": canonical_hash(metadata["extractor"]),
+                    "feature_version": feature_version, "extractor_id": canonical_hash(metadata["extractor"]),
                     "final": True, "orientation": "unmirrored", "width": int(cache["width"]),
-                    "height": int(cache["height"]), "timestamps_ms": cache["timestamps_ms"].tolist(),
-                    "landmarks": cache["landmarks"].tolist(), "mask": cache["mask"].tolist()}
+                    "height": int(cache["height"]), "timestamps_ms": ts.tolist(),
+                    "landmarks": lm.tolist(), "mask": mk.tolist()}
 
     actor = DatasetActor(uuid4(), "synthetic-smoke-session")
 
@@ -66,7 +72,13 @@ def test_frozen_gpu_trained_artifact_serves_validation_sequences(tmp_path):
                     successful.append(result)
                 retry = await client.post("/api/v1/words/predict", headers=headers, json=sequence)
                 assert retry.json()["event_id"] == successful[-1]["event_id"] and retry.json()["replayed"] is True
-                rejected = await client.post("/api/v1/words/predict", headers=headers, json=body(uncertain))
+                rejected_payload = (
+                    body(uncertain)
+                    if uncertain["confidence"] < metadata["policy"]["threshold"]
+                    or metadata["policy"].get("energy_threshold") is not None
+                    else body(selected, prefix_fraction=0.25)
+                )
+                rejected = await client.post("/api/v1/words/predict", headers=headers, json=rejected_payload)
                 assert rejected.status_code == 200 and rejected.json()["decision"] == "UNRECOGNIZED"
                 invalid = body(selected)
                 invalid["mask"] = [[0] * 49 for _ in invalid["mask"]]

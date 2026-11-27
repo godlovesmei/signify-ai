@@ -9,7 +9,7 @@ from app.services.dataset_errors import DatasetError
 from app.schemas.words import WordSequence
 from app.words.contract import FEATURE_VERSION, canonical_hash
 from app.words.events import SQLiteEvents
-from app.words.runtime import WordRuntime
+from app.words.runtime import WordRuntime, score_logits
 from helpers import payload
 
 
@@ -94,3 +94,20 @@ def test_inference_slot_stays_reserved_until_worker_actually_finishes():
         finally:
             release.set()
         assert first.result()["decision"] == "RECOGNIZED"
+
+
+def test_score_logits_temperature_and_energy_gate_rejects_ood():
+    logits = [0.0] * 40
+    logits[37] = 5.0
+    relaxed = score_logits(logits, {"threshold": 0.5, "margin": 0.1, "temperature": 1.0, "energy_threshold": None})
+    assert relaxed["recognized"] is True
+    assert relaxed["energy"] < -4.0
+
+    # Same confident logit shape, but tighter energy threshold rejects OOD input.
+    gated = score_logits(logits, {"threshold": 0.5, "margin": 0.1, "temperature": 1.0, "energy_threshold": -8.0})
+    assert gated["recognized"] is False
+    assert gated["reason"] == "high_ood_energy"
+
+    # Temperature > 1 softens peak confidence.
+    cooled = score_logits(logits, {"threshold": 0.5, "margin": 0.1, "temperature": 2.5, "energy_threshold": None})
+    assert cooled["confidence"] < relaxed["confidence"]

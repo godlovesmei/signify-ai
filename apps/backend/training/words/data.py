@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import random
-from app.words.contract import LABELS, FEATURE_VERSION, PREPROCESS_HASH, canonical_hash
+from app.words.contract import FEATURE_VERSION, LABELS, canonical_hash, get_feature_spec
 from app.words.artifacts import file_hash, write_json
 
 
@@ -35,7 +35,8 @@ def grouped_split(rows, fractions, seed):
     return {row["id"]: assigned[row["group_id"]] for row in rows}
 
 
-def prepare(raw, work, groups_file=None, allow_unverified=False, seed=17):
+def prepare(raw, work, groups_file=None, allow_unverified=False, seed=17, feature_version=FEATURE_VERSION):
+    spec = get_feature_spec(feature_version)
     raw, work = Path(raw).resolve(), Path(work).resolve()
     if {p.name for p in raw.iterdir() if p.is_dir()} != set(LABELS):
         raise ValueError("Raw dataset must contain exactly the canonical 40 label directories.")
@@ -74,7 +75,7 @@ def prepare(raw, work, groups_file=None, allow_unverified=False, seed=17):
         row["split"], row["inner_split"] = outer[row["id"]], inner.get(row["id"])
     status = "provisional_same_signer_file_split" if any(not r["parent_verified"] for r in included) else "same_signer_recording_group_split"
     manifest = {"version": 1, "raw_root": str(raw), "seed": seed, "labels": list(LABELS),
-                "feature_version": FEATURE_VERSION, "preprocess_hash": PREPROCESS_HASH,
+                "feature_version": spec["feature_version"], "preprocess_hash": spec["preprocess_hash"],
                 "source": {"url": "https://www.kaggle.com/datasets/anggiyohanespardede/bisindo-40-kata-mp4/data",
                            "license": "MIT (reported by Meiske)", "download_version": None},
                 "split_status": status, "signer_independent": False,
@@ -95,6 +96,7 @@ def load_manifest(work):
     if canonical_hash(manifest) != digest:
         raise ValueError("Manifest changed after split. Rebuild and version the dataset explicitly.")
     manifest["manifest_hash"] = digest
-    if manifest["labels"] != list(LABELS) or manifest["preprocess_hash"] != PREPROCESS_HASH:
+    spec = get_feature_spec(manifest.get("feature_version", FEATURE_VERSION))
+    if manifest["labels"] != list(LABELS) or manifest["preprocess_hash"] != spec["preprocess_hash"]:
         raise ValueError("Manifest feature/label contract is incompatible.")
     return manifest

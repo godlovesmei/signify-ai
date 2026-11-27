@@ -1,10 +1,56 @@
-# Temporal BISINDO backend
+# Temporal BISINDO Words Module (`temporal-v2` + Optional Local Parity API)
 
-Backend kata terpisah dari `main.py` alfabet dan `dataset_main.py` kontribusi.
-Frontend belum diubah. Model menerima landmark sekuens, bukan gambar tunggal.
-Training hanya CUDA; inferensi layanan boleh memakai CPU secara eksplisit.
+Modul pengenalan 40 kata BISINDO (`feature/temporal-words`) terpisah dari `main.py` alfabet dan `dataset_main.py` kontribusi.
+Model menerima sekuens landmark 49 titik (`bisindo.xy49.v1` 147 fitur atau `bisindo.xy49.v2` 337 fitur kinematik).
+Training hanya CUDA; untuk produksi web, model `temporal-v2` (687 KB ONNX) dijalankan langsung di browser menggunakan `onnxruntime-web` + RPC Supabase `public.word_record_client_event` (tanpa server ML terpisah). `word_main.py` tetap tersedia sebagai server paritas/pengembangan lokal saat `NEXT_PUBLIC_WORDS_INFERENCE_MODE=api`.
 
-Hasil run GPU dan status verifikasi terakhir:
+## Pipeline v2 dari root repository
+
+```bash
+# Recompute fitur kinematik v2 (337-dim, max_gap_ms=350) dari cache landmark temporal_v1
+python apps/backend/scripts/words.py recompute-features \
+  --source-work data/bisindo_kata/temporal_v1 \
+  --target-work data/bisindo_kata/temporal_v2 \
+  --feature-version bisindo.xy49.v2
+
+# Training CUDA + augmentasi skeleton + label smoothing + kalibrasi OOD Temperature/Energy
+python apps/backend/scripts/words.py train \
+  --work data/bisindo_kata/temporal_v2 \
+  --output models/words/temporal-v2 \
+  --architectures lstm gru mstcn_attn conformer_lite \
+  --hidden-size 96 --epochs 120 --batch-size 16 \
+  --augment --label-smoothing 0.1 --calibrate-ood --device cuda:0
+
+# Ekspor ONNX browser (< 1 MB) + verifikasi paritas PyTorch vs ORT + fixture TS
+python apps/backend/scripts/words.py export-onnx \
+  --work data/bisindo_kata/temporal_v2 \
+  --artifact models/words/temporal-v2 \
+  --output-onnx apps/frontend/public/models/bisindo-words/v2/model.onnx \
+  --parity-samples-out apps/frontend/tests/fixtures/word_v2_parity.json
+
+# Evaluasi held-out test sekali pada artefak beku
+python apps/backend/scripts/words.py evaluate \
+  --work data/bisindo_kata/temporal_v2 \
+  --artifact models/words/temporal-v2 --device cuda:0
+
+# Evaluasi OOD nyata terhadap direktori klip .npz non-target (opsional)
+python apps/backend/scripts/words.py eval-ood \
+  --ood-dir data/bisindo_kata/ood_webcam \
+  --artifact models/words/temporal-v2
+```
+
+### Ringkasan `temporal-v2` vs `baseline-v1` (dataset 2.000 video, single-signer provisional split)
+- **Usable clips**: `1.995 / 2.000` (naik dari `1.918 / 2.000`; `invalid_input` test turun `13 -> 1`).
+- **Validation accuracy / macro-F1**: `100.0% / 100.0%` (`280 / 280`).
+- **Held-out test accuracy / macro-F1 (usable)**: `99.37% / 99.37%` (`317 / 319`; `Berapa`, `Mandi`, `Pendek`, `Tinggi` seluruhnya `F1 = 1.00`).
+- **Final success (semua 320 percobaan test)**: `98.13%` (naik dari `90.63%`), accepted precision `99.68%`.
+- **Synthetic OOD false acceptance (743 sampel negatif)**: `5.65%` (turun dari `49.2%`).
+- **Artefak browser ONNX**: `687.579` bytes (`apps/frontend/public/models/bisindo-words/v2/model.onnx`), `max_abs_diff = 2.38e-6` terhadap PyTorch, `100%` decision agreement.
+- **Migrasi Supabase**: terapkan `20261117090000_temporal_words.sql` diikuti `20261126090000_word_client_event_rpc.sql`.
+
+---
+
+Hasil run GPU awal baseline:
 [implementasi 17 November](../../docs/Implementasi_Backend_Temporal_Meiske_2026-11-17.md).
 Pipeline offline berada di `training/words`; layanan di `app/words`.
 

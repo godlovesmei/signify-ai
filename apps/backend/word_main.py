@@ -27,9 +27,15 @@ logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 
 def error_response(error):
-    return JSONResponse({"error": {"code": error.code, "message": error.message,
-                                   "retryable": error.retryable}}, status_code=error.status,
-                        headers={"WWW-Authenticate": "Bearer"} if error.status == 401 else {})
+    body = {"code": error.code, "message": error.message, "retryable": error.retryable}
+    if getattr(error, "details", None) is not None:
+        body["details"] = error.details
+    headers = {}
+    if error.status == 401:
+        headers["WWW-Authenticate"] = "Bearer"
+    elif error.retryable:
+        headers["Retry-After"] = "1"
+    return JSONResponse({"error": body}, status_code=error.status, headers=headers)
 
 
 async def require_actor(request: Request, _credentials=Depends(HTTPBearer(auto_error=False))):

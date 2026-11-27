@@ -1,4 +1,5 @@
 """Pinned MediaPipe Tasks extraction. CPU landmark extraction is not model training."""
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import json
 import multiprocessing
@@ -6,7 +7,14 @@ import os
 from pathlib import Path
 import urllib.request
 import numpy as np
-from app.words.contract import FEATURE_VERSION, POSE_INDICES, PREPROCESS_HASH
+from app.words.contract import (
+    FEATURE_VERSION,
+    FEATURE_VERSION_V2,
+    LABELS,
+    POSE_INDICES,
+    canonical_hash,
+    get_feature_spec,
+)
 from .data import file_hash, load_manifest, write_json
 from app.words.features import InvalidSequence, preprocess
 
@@ -181,7 +189,8 @@ def extract_video(path, assets):
             "timestamp_source": "fps_fallback" if state.get("fallback") else "decoded_pts"}
 
 
-def _extract_one(row, raw, work, assets, identity):
+def _extract_one(row, raw, work, assets, identity, feature_version=FEATURE_VERSION):
+    spec = get_feature_spec(feature_version)
     cache = Path(work) / "features" / (row["id"] + ".npz")
     metadata = cache.with_suffix(".json")
     source = Path(raw) / row["path"]
@@ -189,20 +198,24 @@ def _extract_one(row, raw, work, assets, identity):
         raise ValueError("Raw video changed after manifest preparation.")
     if metadata.exists() and cache.exists():
         old = json.loads(metadata.read_text())
-        if (old.get("preprocess_hash") == PREPROCESS_HASH and old.get("extractor") == identity
+        if (old.get("preprocess_hash") == spec["preprocess_hash"] and old.get("extractor") == identity
                 and old.get("cache_sha256") == file_hash(cache)):
             return old
     result = extract_video(source, assets)
     info = {"id": row["id"], "path": row["path"], "label": row["label"], "split": row["split"],
-            "preprocess_hash": PREPROCESS_HASH, "extractor": identity,
+            "feature_version": spec["feature_version"],
+            "preprocess_hash": spec["preprocess_hash"], "extractor": identity,
             "decoded_frames": result["decoded_frames"], "timestamp_source": result["timestamp_source"]}
     try:
-        transformed = preprocess(result["landmarks"], result["mask"], result["timestamps_ms"], result["width"], result["height"])
+        transformed = preprocess(
+            result["landmarks"], result["mask"], result["timestamps_ms"],
+            result["width"], result["height"], feature_version=spec["feature_version"],
+        )
         info.update(usable=True, quality=transformed.quality)
         features = transformed.values
     except InvalidSequence as error:
         info.update(usable=False, reason=error.code)
-        features = np.empty((0, 147), np.float32)
+        features = np.empty((0, spec["feature_count"]), np.float32)
     cache.parent.mkdir(parents=True, exist_ok=True)
     temporary = cache.with_suffix(".tmp")
     with temporary.open("wb") as handle:
@@ -214,9 +227,11 @@ def _extract_one(row, raw, work, assets, identity):
     return info
 
 
-def extract_dataset(work, assets, workers=2, limit=None):
+def extract_dataset(work, assets, workers=2, limit=None, feature_version=None):
     work, assets = Path(work).resolve(), Path(assets).resolve()
     manifest = load_manifest(work)
+    resolved_fv = feature_version or manifest.get("feature_version", FEATURE_VERSION)
+    spec = get_feature_spec(resolved_fv)
     identity = extractor_identity(assets)
     rows = [r for r in manifest["rows"] if r["included"]]
     if limit:
@@ -225,7 +240,10 @@ def extract_dataset(work, assets, workers=2, limit=None):
     results = []
     with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
                              initializer=_initialize_worker, initargs=(str(work / "extraction-native.log"),)) as pool:
-        futures = {pool.submit(_extract_one, row, manifest["raw_root"], work, assets, identity): row for row in rows}
+        futures = {
+            pool.submit(_extract_one, row, manifest["raw_root"], work, assets, identity, resolved_fv): row
+            for row in rows
+        }
         for future in as_completed(futures):
             row = futures[future]
             try:
@@ -238,8 +256,115 @@ def extract_dataset(work, assets, workers=2, limit=None):
             if len(results) % 40 == 0 or len(results) == len(rows):
                 print(json.dumps({"extracted": len(results), "total": len(rows),
                                   "usable": sum(r["usable"] for r in results)}), flush=True)
-    report = {"manifest_hash": manifest["manifest_hash"], "feature_version": FEATURE_VERSION,
-              "preprocess_hash": PREPROCESS_HASH, "extractor": identity,
+    report = {"manifest_hash": manifest["manifest_hash"], "feature_version": spec["feature_version"],
+              "preprocess_hash": spec["preprocess_hash"], "extractor": identity,
               "pilot": bool(limit), "rows": sorted(results, key=lambda r: r["path"])}
     write_json(work / ("pilot_extraction.json" if limit else "extraction.json"), report)
     return report
+
+
+def recompute_features(source_work, target_work, feature_version=FEATURE_VERSION_V2):
+    """Recompute versioned feature tensors from verified raw landmarks in an existing work dir.
+
+    Preserves the exact train/validation/test and fit/selection splits so v2 models
+    are apples-to-apples comparable against baseline-v1 without re-decoding 2,000 MP4s.
+    """
+    source_work, target_work = Path(source_work).resolve(), Path(target_work).resolve()
+    spec = get_feature_spec(feature_version)
+    source_manifest = load_manifest(source_work)
+    source_extraction = json.loads((source_work / "extraction.json").read_text())
+    if source_extraction.get("pilot") or source_extraction["manifest_hash"] != source_manifest["manifest_hash"]:
+        raise ValueError("Full, matching source extraction is required for feature recomputation.")
+    source_rows = {row["id"]: row for row in source_extraction["rows"]}
+    identity = source_extraction["extractor"]
+
+    new_manifest = dict(source_manifest)
+    new_manifest.pop("manifest_hash", None)
+    new_manifest["feature_version"] = spec["feature_version"]
+    new_manifest["preprocess_hash"] = spec["preprocess_hash"]
+    new_manifest["source_manifest_hash"] = source_manifest["manifest_hash"]
+    new_manifest["manifest_hash"] = canonical_hash(new_manifest)
+
+    target_features_dir = target_work / "features"
+    target_features_dir.mkdir(parents=True, exist_ok=True)
+    results = []
+    included = [r for r in new_manifest["rows"] if r["included"]]
+    for row in included:
+        src_info = source_rows[row["id"]]
+        src_npz = source_work / "features" / (row["id"] + ".npz")
+        if file_hash(src_npz) != src_info["cache_sha256"]:
+            raise ValueError(f"Source feature cache checksum mismatch for {row['path']}.")
+        with np.load(src_npz, allow_pickle=False) as cache:
+            landmarks = cache["landmarks"]
+            mask = cache["mask"]
+            timestamps_ms = cache["timestamps_ms"]
+            width = int(cache["width"])
+            height = int(cache["height"])
+        info = {
+            "id": row["id"], "path": row["path"], "label": row["label"], "split": row["split"],
+            "feature_version": spec["feature_version"],
+            "preprocess_hash": spec["preprocess_hash"], "extractor": identity,
+            "decoded_frames": src_info.get("decoded_frames", len(timestamps_ms)),
+            "timestamp_source": src_info.get("timestamp_source", "decoded_pts"),
+        }
+        try:
+            transformed = preprocess(
+                landmarks, mask, timestamps_ms, width, height, feature_version=spec["feature_version"],
+            )
+            info.update(usable=True, quality=transformed.quality)
+            features = transformed.values
+        except InvalidSequence as error:
+            info.update(usable=False, reason=error.code)
+            features = np.empty((0, spec["feature_count"]), np.float32)
+        out_npz = target_features_dir / (row["id"] + ".npz")
+        tmp = out_npz.with_suffix(".tmp")
+        with tmp.open("wb") as handle:
+            np.savez_compressed(
+                handle, features=features, landmarks=landmarks, mask=mask,
+                timestamps_ms=timestamps_ms, width=width, height=height,
+            )
+        tmp.replace(out_npz)
+        info["cache_sha256"] = file_hash(out_npz)
+        write_json(out_npz.with_suffix(".json"), info)
+        results.append(info)
+
+    write_json(target_work / "manifest.json", new_manifest)
+    report = {
+        "manifest_hash": new_manifest["manifest_hash"],
+        "feature_version": spec["feature_version"],
+        "preprocess_hash": spec["preprocess_hash"],
+        "extractor": identity,
+        "pilot": False,
+        "rows": sorted(results, key=lambda r: r["path"]),
+    }
+    write_json(target_work / "extraction.json", report)
+
+    by_id = {r["id"]: r for r in results}
+    quality_summary = {
+        "dataset_manifest_hash": new_manifest["manifest_hash"],
+        "feature_version": spec["feature_version"],
+        "split_status": new_manifest["split_status"],
+        "original_by_split": dict(Counter(r["split"] for r in included)),
+        "usable_by_split": dict(Counter(r["split"] for r in included if by_id[r["id"]]["usable"])),
+        "usable_inner_train": dict(
+            Counter(r["inner_split"] for r in included if r["split"] == "train" and by_id[r["id"]]["usable"])
+        ),
+        "classes": {
+            label: {
+                "raw": sum(1 for r in included if r["label"] == label),
+                "usable_by_split": dict(
+                    Counter(r["split"] for r in included if r["label"] == label and by_id[r["id"]]["usable"])
+                ),
+                "excluded_by_reason": dict(
+                    Counter(
+                        by_id[r["id"]].get("reason", "unknown")
+                        for r in included
+                        if r["label"] == label and not by_id[r["id"]]["usable"]
+                    )
+                ),
+            }
+            for label in LABELS
+        },
+    }
+    write_json(target_work / "dataset_quality.json", quality_summary)
+    return quality_summary

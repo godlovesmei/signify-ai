@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from app.words.contract import FEATURE_COUNT_V2, FEATURE_VERSION_V2
 from app.words.features import preprocess, InvalidSequence
 from helpers import raw_sequence
 
@@ -53,4 +54,47 @@ def test_invalid_sequences_have_explicit_reasons(problem):
     if problem == "too_short": xy, mask, times = xy[:3], mask[:3], times[:3]
     with pytest.raises(InvalidSequence):
         preprocess(xy, mask, times, 640, 480)
+
+
+def test_v2_kinematic_features_shape_and_invariance():
+    xy, mask, times = raw_sequence(both_hands=True)
+    # Give fingers distinct geometry relative to wrist so palm-scale is non-degenerate.
+    xy[:, 9] = xy[:, 0] + [0.02, -0.05]
+    xy[:, 8] = xy[:, 0] + [0.03, -0.08]
+    xy[:, 30] = xy[:, 21] + [-0.02, -0.05]
+    xy[:, 42] = [0.5, 0.2]
+    mask[:, 42] = 1
+    original = preprocess(xy, mask, times, 640, 480, feature_version=FEATURE_VERSION_V2)
+    shifted = xy.copy()
+    shifted[mask.astype(bool)] += [0.08, -0.04]
+    translated = preprocess(shifted, mask, times, 640, 480, feature_version=FEATURE_VERSION_V2)
+    doubled = preprocess(xy, mask, times, 1280, 960, feature_version=FEATURE_VERSION_V2)
+    assert original.values.shape[1] == FEATURE_COUNT_V2 == 337
+    assert np.isfinite(original.values).all()
+    assert np.max(np.abs(original.values)) <= 5.0
+    np.testing.assert_allclose(original.values, translated.values, atol=1e-5)
+    np.testing.assert_allclose(original.values, doubled.values, atol=1e-5)
+    # Velocity channel is zero at frame 0 and non-zero once the hand moves.
+    assert np.all(original.values[0, 227:325] == 0)
+    assert np.max(np.abs(original.values[1:, 227:325])) > 0
+    # Handshape and wrist-anchor channels are populated.
+    assert np.max(np.abs(original.values[:, 147:227])) > 0
+    assert np.max(np.abs(original.values[:, 325:337])) > 0
+
+
+def test_v2_gap_tolerance_accepts_267ms_and_rejects_500ms():
+    xy, mask, times = raw_sequence()
+    gap_267 = times.copy()
+    gap_267[15:] += 200.0  # 66.7 + 200 = 266.7 ms gap
+    with pytest.raises(InvalidSequence) as err_v1:
+        preprocess(xy, mask, gap_267, 640, 480)
+    assert err_v1.value.code == "missing_frames"
+    v2 = preprocess(xy, mask, gap_267, 640, 480, feature_version=FEATURE_VERSION_V2)
+    assert v2.values.shape[1] == FEATURE_COUNT_V2
+
+    gap_500 = times.copy()
+    gap_500[15:] += 500.0
+    with pytest.raises(InvalidSequence) as err_v2:
+        preprocess(xy, mask, gap_500, 640, 480, feature_version=FEATURE_VERSION_V2)
+    assert err_v2.value.code == "missing_frames"
 
