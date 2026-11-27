@@ -3,19 +3,24 @@
 import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   HelpCircle,
+  Plus,
   RefreshCw,
   RotateCcw,
   Sparkles,
   Video,
 } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { WordApiError, wordErrorKey, type WordPredictionResponse } from "@/lib/words/wordApi";
-import type { WordDroppedSegmentNotice, WordFailedAttempt } from "@/lib/words/wordStreamController";
+import type {
+  WordDroppedSegmentNotice,
+  WordFailedAttempt,
+} from "@/lib/words/wordStreamController";
 import type { SegmenterState } from "@/lib/words/wordSegmenter";
 
 export interface WordDecisionPanelProps {
@@ -29,6 +34,9 @@ export interface WordDecisionPanelProps {
   onDismissFailed: () => void;
   onReloadConfig: () => void;
   onContribute: (options: { eventId?: string; word?: string }) => void;
+  onReplaceLastWord?: (word: string) => void;
+  onAcceptCandidate?: (word: string) => void;
+  onDismissPrediction?: () => void;
 }
 
 const KNOWN_INVALID_REASONS = new Set([
@@ -60,6 +68,9 @@ export default function WordDecisionPanel({
   onDismissFailed,
   onReloadConfig,
   onContribute,
+  onReplaceLastWord,
+  onAcceptCandidate,
+  onDismissPrediction,
 }: WordDecisionPanelProps) {
   const t = useTranslations("workspace.words");
   const reduceMotion = useReducedMotion();
@@ -86,35 +97,35 @@ export default function WordDecisionPanel({
     return (
       <div
         role="alert"
-        className="rounded-md border border-[var(--color-error)]/40 bg-[var(--color-card-bg)] p-5 text-[var(--color-text-primary)]"
+        className="rounded-[16px] border border-[var(--color-error)]/40 bg-cohere-canvas p-4 text-cohere-ink sm:p-5"
       >
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[var(--color-error)]" />
           <div className="min-w-0 flex-1 space-y-2">
-            <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[var(--color-error)]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--color-error)]">
               {t("serviceErrorEyebrow")}
             </p>
-            <h2 className="text-lg font-medium">{t("serviceErrorTitle")}</h2>
-            <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+            <h3 className="font-display text-lg text-cohere-ink">{t("serviceErrorTitle")}</h3>
+            <p className="text-sm leading-relaxed text-cohere-body-muted">
               {t(`serviceErrors.${knownKey}`)}
             </p>
-            <p className="font-mono text-[11px] text-[var(--color-text-muted)]">
+            <p className="font-mono text-[11px] text-cohere-muted">
               attempt: {failedAttempt.attemptId.slice(0, 8)}
             </p>
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap gap-2 pt-1">
               {failedAttempt.retryable && (
-                <Button type="button" variant="primary" size="sm" onClick={onRetryFailed}>
-                  <RotateCcw className="size-4" />
+                <Button type="button" variant="primary" size="xs" onClick={onRetryFailed}>
+                  <RotateCcw className="size-3.5" />
                   {t("retrySameAttempt")}
                 </Button>
               )}
               {errKey === "contractMismatch" && (
-                <Button type="button" variant="outline" size="sm" onClick={onReloadConfig}>
-                  <RefreshCw className="size-4" />
+                <Button type="button" variant="outline" size="xs" onClick={onReloadConfig}>
+                  <RefreshCw className="size-3.5" />
                   {t("reloadConfig")}
                 </Button>
               )}
-              <Button type="button" variant="ghost" size="sm" onClick={onDismissFailed}>
+              <Button type="button" variant="ghost" size="xs" onClick={onDismissFailed}>
                 {t("dismissAttempt")}
               </Button>
             </div>
@@ -124,140 +135,104 @@ export default function WordDecisionPanel({
     );
   }
 
-  if (lastDroppedSegment) {
-    const reasonKey = KNOWN_INVALID_REASONS.has(lastDroppedSegment.reason)
-      ? lastDroppedSegment.reason
+  const invalidReason = lastDroppedSegment
+    ? lastDroppedSegment.reason
+    : latestPrediction?.decision === "INVALID_INPUT"
+      ? (latestPrediction.reason ?? "default")
+      : null;
+
+  if (invalidReason !== null) {
+    const reasonKey = KNOWN_INVALID_REASONS.has(invalidReason)
+      ? invalidReason
       : "default";
 
     return (
       <div
         role="status"
-        className="rounded-md border border-[var(--color-border)] bg-[var(--color-bg-tertiary)] p-5 text-[var(--color-text-on-surface-tertiary)]"
+        className="rounded-[16px] border border-cohere-hairline bg-[var(--color-bg-tertiary)] p-4 text-[var(--color-text-on-surface-tertiary)] sm:p-5"
       >
-        <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[var(--color-action)]">
+        <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--color-action)]">
           {t("invalidInputEyebrow")}
         </p>
-        <h2 className="mt-1.5 text-lg font-medium">{t("invalidInputTitle")}</h2>
-        <p className="mt-1.5 text-sm leading-relaxed">{t(`invalidReasons.${reasonKey}`)}</p>
-      </div>
-    );
-  }
-
-  if (latestPrediction?.decision === "INVALID_INPUT") {
-    const reason = latestPrediction.reason ?? "default";
-    const reasonKey = KNOWN_INVALID_REASONS.has(reason) ? reason : "default";
-    return (
-      <div
-        role="status"
-        className="rounded-md border border-[var(--color-border)] bg-[var(--color-bg-tertiary)] p-5 text-[var(--color-text-on-surface-tertiary)]"
-      >
-        <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[var(--color-action)]">
-          {t("invalidInputEyebrow")}
+        <h3 className="mt-1 font-display text-lg">{t("invalidInputTitle")}</h3>
+        <p className="mt-1 text-sm leading-relaxed opacity-85">
+          {t(`invalidReasons.${reasonKey}`)}
         </p>
-        <h2 className="mt-1.5 text-lg font-medium">{t("invalidInputTitle")}</h2>
-        <p className="mt-1.5 text-sm leading-relaxed">{t(`invalidReasons.${reasonKey}`)}</p>
       </div>
     );
   }
 
   if (latestPrediction?.decision === "RECOGNIZED" && latestPrediction.label) {
-    const confidencePct = Math.round((latestPrediction.confidence ?? 0) * 100);
+    const confidence = latestPrediction.confidence ?? 0;
+    const isHighConfidence = confidence >= 0.85;
+    const secondCandidate = latestPrediction.top_k.find(
+      (item) => item.label !== latestPrediction.label,
+    );
+
     return (
       <AnimatePresence mode="wait">
         <motion.div
           key={latestPrediction.event_id}
           initial={reduceMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-md bg-cohere-green p-5 text-white sm:p-6"
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[16px] border border-[#cfe3c9] bg-[var(--cohere-pale-green)] p-4 text-[var(--cohere-green)] sm:p-5 dark:border-[#1e5a49] dark:bg-[#0d2a23] dark:text-[#d5fbe3]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.04em] text-emerald-200">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em]">
               <CheckCircle2 className="size-3.5" />
               {t("recognizedEyebrow")}
             </span>
-            <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] text-white/90">
-              {t(
-                latestPrediction.release_stage === "validated"
-                  ? "policyValidated"
-                  : "policyExperimental",
-              )}
+            <span className="rounded-full border border-current/20 bg-white/60 px-2.5 py-0.5 font-mono text-[11px] tabular-nums dark:bg-black/25">
+              {t(isHighConfidence ? "confidenceHigh" : "confidenceGood")} ·{" "}
+              {formatPct(latestPrediction.confidence)}
             </span>
           </div>
 
-          <h2
-            data-word-recognized-label
-            className="mt-3 font-display text-4xl leading-none tracking-[-0.02em] text-white sm:text-5xl"
-          >
-            {latestPrediction.label}
-          </h2>
-
-          {/* Confidence + Margin metrics */}
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/15 pt-4">
-            <div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-white/75">
-                <span>{t("confidenceLabel")}</span>
-                <span className="tabular-nums text-white">
-                  {formatPct(latestPrediction.confidence)}
-                </span>
-              </div>
-              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/20">
-                <div
-                  className="h-full bg-white transition-[width] duration-300"
-                  style={{ width: `${confidencePct}%` }}
-                />
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-white/75">
-                <span>{t("marginLabel")}</span>
-                <span className="tabular-nums text-white">
-                  {formatPct(latestPrediction.margin)}
-                </span>
-              </div>
-              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/20">
-                <div
-                  className="h-full bg-emerald-200 transition-[width] duration-300"
-                  style={{ width: `${Math.round((latestPrediction.margin ?? 0) * 100)}%` }}
-                />
-              </div>
-            </div>
+          <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
+            <h3
+              data-word-recognized-label
+              className="font-display text-3xl leading-none tracking-[-0.02em] sm:text-4xl"
+            >
+              {latestPrediction.label}
+            </h3>
+            <span className="text-xs opacity-80">{t("recognizedAddedNote")}</span>
           </div>
 
-          {latestPrediction.top_k.length > 1 && (
-            <div className="mt-4 flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-[10px] uppercase text-white/70">
-                {t("topCandidates")}:
-              </span>
-              {latestPrediction.top_k.map((item) => (
-                <span
-                  key={item.label}
-                  className="rounded-sm border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[11px] text-white"
-                >
-                  {item.label} {Math.round(item.confidence * 100)}%
+          {/* 1-click quick-swap second candidate */}
+          {secondCandidate && onReplaceLastWord && (
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onReplaceLastWord(secondCandidate.label)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-current/25 bg-white/75 px-3 py-1 text-xs font-medium transition-colors hover:bg-white dark:bg-white/10 dark:hover:bg-white/15"
+              >
+                <span>{t("quickSwapPrompt", { word: secondCandidate.label })}</span>
+                <span className="font-mono text-[10px] tabular-nums opacity-70">
+                  {Math.round(secondCandidate.confidence * 100)}%
                 </span>
-              ))}
+              </button>
             </div>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3">
-            <span className="font-mono text-[11px] text-white/75">
+          {/* Subtle footer with Bunga dataset handoff */}
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-current/15 pt-3">
+            <span className="font-mono text-[10px] opacity-75">
               {t(`streamStates.${segmenterState}`)}
             </span>
-            <Button
+            <button
               type="button"
-              variant="outlineOnDark"
-              size="xs"
               onClick={() =>
                 onContribute({
                   eventId: latestPrediction.event_id,
                   word: latestPrediction.label ?? undefined,
                 })
               }
+              className="inline-flex items-center gap-1.5 text-xs font-medium underline decoration-current/40 underline-offset-4 transition-opacity hover:opacity-80"
             >
               <Video className="size-3.5" />
               {t("reportWrong")}
-            </Button>
+            </button>
           </div>
         </motion.div>
       </AnimatePresence>
@@ -265,90 +240,111 @@ export default function WordDecisionPanel({
   }
 
   if (latestPrediction?.decision === "UNRECOGNIZED") {
-    const topGuess = latestPrediction.top_k[0]?.label;
+    const candidates = latestPrediction.top_k.slice(0, 2);
+    const topGuess = candidates[0]?.label;
+
     return (
-      <div className="rounded-md border border-cohere-hairline bg-cohere-stone p-5 text-cohere-ink sm:p-6">
+      <div className="rounded-[16px] border border-cohere-coral/60 bg-cohere-canvas p-4 text-cohere-ink sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-cohere-primary px-3 py-1 font-mono text-[11px] uppercase tracking-[0.03em] text-[#ff8a70]">
-            <HelpCircle className="size-3.5" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-cohere-coral/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.05em] text-cohere-ink dark:text-[#ffad9b]">
+            <HelpCircle className="size-3.5 text-cohere-coral" />
             {t("unrecognizedEyebrow")}
           </span>
-          <span className="font-mono text-[11px] text-cohere-body-muted">
+          <span className="font-mono text-[11px] tabular-nums text-cohere-body-muted">
             {t("confidenceLabel")}: {formatPct(latestPrediction.confidence)}
           </span>
         </div>
 
-        <h2 className="mt-3 text-xl font-medium text-cohere-ink">{t("unrecognizedTitle")}</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-cohere-body-muted">
-          {t("unrecognizedBody")}
+        <h3 className="mt-2.5 font-display text-xl leading-snug text-cohere-ink">
+          {t("unrecognizedTitle")}
+        </h3>
+        <p className="mt-1 text-sm leading-relaxed text-cohere-body-muted">
+          {candidates.length > 0 ? t("unrecognizedConfirmBody") : t("unrecognizedBody")}
         </p>
 
-        {latestPrediction.top_k.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[10px] uppercase text-cohere-body-muted">
-              {t("topCandidates")}:
-            </span>
-            {latestPrediction.top_k.map((item) => (
-              <button
+        {/* 1-click confirm candidate actions */}
+        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+          {onAcceptCandidate &&
+            candidates.map((item) => (
+              <Button
                 key={item.label}
                 type="button"
-                onClick={() =>
-                  onContribute({ eventId: latestPrediction.event_id, word: item.label })
-                }
-                className="rounded-sm border border-cohere-hairline bg-cohere-canvas px-2 py-0.5 font-mono text-[11px] text-cohere-ink transition-colors hover:border-cohere-ink"
+                variant="outline"
+                size="xs"
+                onClick={() => onAcceptCandidate(item.label)}
+                className="rounded-full"
               >
-                {item.label} {Math.round(item.confidence * 100)}%
-              </button>
+                <Plus className="size-3.5" />
+                <span>{t("confirmCandidate", { word: item.label })}</span>
+                <span className="font-mono text-[10px] tabular-nums opacity-65">
+                  {Math.round(item.confidence * 100)}%
+                </span>
+              </Button>
             ))}
-          </div>
-        )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-cohere-hairline pt-4">
-          <Button
+          {onDismissPrediction && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={onDismissPrediction}
+            >
+              {t("repeatHint")}
+            </Button>
+          )}
+        </div>
+
+        {/* Hairline-separated quiet handoff to Bunga's /contributions/new */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-cohere-hairline pt-3">
+          <span className="text-xs text-cohere-body-muted">{t("unrecognizedDatasetCue")}</span>
+          <button
             type="button"
-            variant="primary"
-            size="sm"
             onClick={() =>
               onContribute({
                 eventId: latestPrediction.event_id,
                 word: topGuess,
               })
             }
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-cohere-ink underline decoration-cohere-hairline underline-offset-4 transition-colors hover:decoration-cohere-ink"
           >
-            <Video className="size-4" />
-            {topGuess
-              ? t("contributeWithGuess", { word: topGuess })
-              : t("contributeWord")}
-          </Button>
-          <span className="text-xs font-medium text-cohere-body-muted">{t("repeatHint")}</span>
+            <Video className="size-3.5" />
+            <span>
+              {topGuess
+                ? t("contributeWithGuess", { word: topGuess })
+                : t("contributeWord")}
+            </span>
+            <ArrowRight className="size-3" />
+          </button>
         </div>
       </div>
     );
   }
 
-  // Idle / Waiting / Collecting neutral state
+  // Calm Ready / Collecting state
   const collecting = cameraActive && segmenterState === "COLLECTING";
   return (
     <div
       className={cn(
-        "rounded-md border p-5 transition-colors sm:p-6",
+        "rounded-[16px] border p-4 transition-colors sm:p-5",
         collecting
-          ? "border-cohere-ink bg-cohere-stone"
-          : "border-dashed border-cohere-hairline bg-cohere-stone/60",
+          ? "border-cohere-coral/55 bg-cohere-stone/60"
+          : "border-cohere-hairline bg-cohere-canvas",
       )}
     >
-      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.04em] text-cohere-body-muted">
-        <Sparkles className="size-3.5" />
+      <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-cohere-body-muted">
+        <Sparkles className="size-3.5 text-cohere-coral" />
         <span>
           {isPredicting
             ? t("streamStates.PREDICTING")
             : cameraActive
               ? t(`streamStates.${segmenterState}`)
-              : t("decisionIdleTitle")}
+              : t("decisionStatusEyebrow")}
         </span>
       </div>
-      <h2 className="mt-2 text-lg font-medium text-cohere-ink">{t("decisionIdleTitle")}</h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-cohere-body-muted">
+      <h3 className="mt-1.5 font-display text-lg text-cohere-ink">
+        {t("decisionIdleTitle")}
+      </h3>
+      <p className="mt-1 text-sm leading-relaxed text-cohere-body-muted">
         {collecting ? t("decisionCollectingBody") : t("decisionIdleBody")}
       </p>
     </div>

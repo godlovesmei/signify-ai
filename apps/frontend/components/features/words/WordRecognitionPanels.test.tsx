@@ -3,10 +3,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 
 import messages from "@/messages/en.json";
-import type { WordPredictionResponse } from "@/lib/words/wordApi";
+import type { WordConfigResponse, WordPredictionResponse } from "@/lib/words/wordApi";
+import { SEGMENTATION_DEFAULTS } from "@/lib/words/wordSegmenter";
 import WordDecisionPanel from "./WordDecisionPanel";
+import WordDiagnosticsDrawer from "./WordDiagnosticsDrawer";
 import WordHistoryList from "./WordHistoryList";
 import WordPhraseBar from "./WordPhraseBar";
+import WordVocabularyModal from "./WordVocabularyModal";
 
 function wrap(ui: React.ReactNode) {
   return (
@@ -24,8 +27,8 @@ function makePrediction(
     event_id: "22222222-2222-4222-8222-222222222222",
     created_at: "2026-11-20T12:00:00Z",
     replayed: false,
-    model_version: "baseline-v1",
-    feature_version: "bisindo.xy49.v1",
+    model_version: "temporal-v2",
+    feature_version: "bisindo.xy49.v2",
     policy_status: "development_only",
     release_stage: "experimental",
     decision: "RECOGNIZED",
@@ -46,8 +49,10 @@ function makePrediction(
 }
 
 describe("WordDecisionPanel", () => {
-  it("renders RECOGNIZED state with experimental policy label and wrong-prediction contribute action", () => {
+  it("renders RECOGNIZED state with friendly confidence, 1-click quick-swap, and wrong-prediction contribute action", () => {
     const onContribute = vi.fn();
+    const onReplaceLastWord = vi.fn();
+
     render(
       wrap(
         <WordDecisionPanel
@@ -61,13 +66,17 @@ describe("WordDecisionPanel", () => {
           onDismissFailed={vi.fn()}
           onReloadConfig={vi.fn()}
           onContribute={onContribute}
+          onReplaceLastWord={onReplaceLastWord}
         />,
       ),
     );
 
     expect(screen.getByText("Makan")).toBeInTheDocument();
-    expect(screen.getByText("Experimental · OOD unvalidated")).toBeInTheDocument();
-    expect(screen.getByText("94%")).toBeInTheDocument();
+    expect(screen.getByText(/High match · 94%/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Did you mean "Minum"\?/i }));
+    expect(onReplaceLastWord).toHaveBeenCalledWith("Minum");
+
     fireEvent.click(screen.getByRole("button", { name: /Wrong result\? Contribute/i }));
     expect(onContribute).toHaveBeenCalledWith({
       eventId: "22222222-2222-4222-8222-222222222222",
@@ -75,8 +84,11 @@ describe("WordDecisionPanel", () => {
     });
   });
 
-  it("renders UNRECOGNIZED state with candidate chip and contribute handoff", () => {
+  it("renders collaborative UNRECOGNIZED state with 1-click confirm, dismiss, and dataset handoff", () => {
     const onContribute = vi.fn();
+    const onAcceptCandidate = vi.fn();
+    const onDismissPrediction = vi.fn();
+
     render(
       wrap(
         <WordDecisionPanel
@@ -97,12 +109,21 @@ describe("WordDecisionPanel", () => {
           onDismissFailed={vi.fn()}
           onReloadConfig={vi.fn()}
           onContribute={onContribute}
+          onAcceptCandidate={onAcceptCandidate}
+          onDismissPrediction={onDismissPrediction}
         />,
       ),
     );
 
-    expect(screen.getByText(/did not match the 40 active words/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: 'Contribute "Ramah"' }));
+    expect(screen.getByText(/Sign was slightly unclear/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Add "Ramah"/i }));
+    expect(onAcceptCandidate).toHaveBeenCalledWith("Ramah");
+
+    fireEvent.click(screen.getByRole("button", { name: /Repeat sign/i }));
+    expect(onDismissPrediction).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole("button", { name: /Contribute "Ramah"/i }));
     expect(onContribute).toHaveBeenCalledWith({
       eventId: "22222222-2222-4222-8222-222222222222",
       word: "Ramah",
@@ -196,34 +217,64 @@ describe("WordDecisionPanel", () => {
 });
 
 describe("WordPhraseBar & WordHistoryList", () => {
-  it("renders repeated words in WordPhraseBar and invokes edit/speak actions", () => {
+  it("renders removable word chips, speaks/stops speech, and invokes edit actions", () => {
+    const onRemoveAt = vi.fn();
     const onDeleteLast = vi.fn();
     const onClearAll = vi.fn();
     const onSpeak = vi.fn();
+    const onStopSpeaking = vi.fn();
 
-    render(
+    const { rerender } = render(
       wrap(
         <WordPhraseBar
           words={["Saya", "Makan", "Makan"]}
           isSpeaking={false}
           isTtsError={false}
+          onRemoveAt={onRemoveAt}
           onDeleteLast={onDeleteLast}
           onClearAll={onClearAll}
           onSpeak={onSpeak}
+          onStopSpeaking={onStopSpeaking}
         />,
       ),
     );
 
     expect(screen.getByText("Saya Makan Makan")).toBeInTheDocument();
     expect(screen.getByText("3 words")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove word Saya" }));
+    expect(onRemoveAt).toHaveBeenCalledWith(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Read Aloud" }));
+    expect(onSpeak).toHaveBeenCalledOnce();
+
     fireEvent.click(screen.getByRole("button", { name: "Delete last word" }));
     expect(onDeleteLast).toHaveBeenCalledOnce();
+
     fireEvent.click(screen.getByRole("button", { name: "Clear phrase" }));
     expect(onClearAll).toHaveBeenCalledOnce();
+
+    rerender(
+      wrap(
+        <WordPhraseBar
+          words={["Saya"]}
+          isSpeaking
+          isTtsError={false}
+          onDeleteLast={onDeleteLast}
+          onClearAll={onClearAll}
+          onSpeak={onSpeak}
+          onStopSpeaking={onStopSpeaking}
+        />,
+      ),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Stop Speech" }));
+    expect(onStopSpeaking).toHaveBeenCalledOnce();
   });
 
-  it("renders durable history rows, replay marker, and contribute triggers", () => {
+  it("filters session history between Recognized and All Events, and supports add-again and contribute", () => {
     const onContributeEvent = vi.fn();
+    const onAddWord = vi.fn();
     const recognized = makePrediction({ replayed: true });
     const invalid = makePrediction({
       event_id: "55555555-5555-4555-8555-555555555555",
@@ -243,15 +294,140 @@ describe("WordPhraseBar & WordHistoryList", () => {
           onRefresh={vi.fn()}
           onLoadMore={vi.fn()}
           onContributeEvent={onContributeEvent}
+          onAddWord={onAddWord}
         />,
       ),
     );
 
+    // Default filter hides INVALID_INPUT noise
+    expect(screen.getByText("Makan")).toBeInTheDocument();
     expect(screen.getByText("Idempotent replay")).toBeInTheDocument();
-    expect(screen.getByText("no_hands")).toBeInTheDocument();
+    expect(screen.queryByText("no_hands")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Makan to phrase again" }));
+    expect(onAddWord).toHaveBeenCalledWith("Makan");
+
     const contributeButtons = screen.getAllByRole("button", { name: "Contribute this word" });
     expect(contributeButtons).toHaveLength(1);
     fireEvent.click(contributeButtons[0]);
     expect(onContributeEvent).toHaveBeenCalledWith(recognized);
+
+    // Switching to All Events reveals INVALID_INPUT row
+    fireEvent.click(screen.getByRole("button", { name: "All Events" }));
+    expect(screen.getByText("no_hands")).toBeInTheDocument();
+  });
+});
+
+describe("WordVocabularyModal & WordDiagnosticsDrawer", () => {
+  it("filters active vocabulary by search and category and lets user pin a test target", () => {
+    const onSelectTargetWord = vi.fn();
+    const onOpenChange = vi.fn();
+
+    render(
+      wrap(
+        <WordVocabularyModal
+          open
+          onOpenChange={onOpenChange}
+          labels={["Halo", "Saya", "Makan", "Senang", "Apa"]}
+          activeTargetWord={null}
+          onSelectTargetWord={onSelectTargetWord}
+        />,
+      ),
+    );
+
+    expect(screen.getByText("5 Active BISINDO Words")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText("Search BISINDO words..."), {
+      target: { value: "mak" },
+    });
+    expect(screen.getByText("Makan")).toBeInTheDocument();
+    expect(screen.queryByText("Halo")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Makan/i }));
+    expect(onSelectTargetWord).toHaveBeenCalledWith("Makan");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("renders model/policy telemetry and visual overlay switches in WordDiagnosticsDrawer", () => {
+    const onToggleLandmarks = vi.fn();
+    const onToggleScanline = vi.fn();
+    const config: WordConfigResponse = {
+      ready: true,
+      task: "isolated_words_automatic_segments",
+      model_version: "temporal-v2",
+      architecture: "lstm",
+      labels: ["Halo", "Makan"],
+      preprocess: { sampling_hz: 15 },
+      feature_version: "bisindo.xy49.v2",
+      extractor: {},
+      extractor_id: "a".repeat(64),
+      policy: {
+        threshold: 0.5,
+        margin: 0.0,
+        temperature: 0.4,
+        energy_threshold: -4.79,
+        status: "development_only",
+      },
+      release_stage: "experimental",
+      stream: {
+        segmentation_location: "browser",
+        unit: "one final segment per attempt_id",
+        per_word_buttons: false,
+        single_hand_is_valid: true,
+        segmentation: SEGMENTATION_DEFAULTS,
+      },
+      inference_device: "browser-onnx",
+      max_frames: 150,
+      max_body_bytes: 524_288,
+      event_store_ready: true,
+    };
+
+    render(
+      wrap(
+        <WordDiagnosticsDrawer
+          open
+          onOpenChange={vi.fn()}
+          config={config}
+          runtimeKind="worker"
+          cameraActive
+          snapshot={{
+            generation: 1,
+            segmenterState: "WAITING",
+            activeSegmentFrames: 0,
+            bufferedFrames: 5,
+            isExtracting: false,
+            isPredicting: false,
+            activeAttemptId: null,
+            hasPendingSegment: false,
+            pendingAttemptId: null,
+            latestPrediction: null,
+            lastDroppedSegment: null,
+            failedAttempt: null,
+            metrics: {
+              sampledFrames: 42,
+              droppedWhileExtracting: 1,
+              droppedQueueFull: 0,
+              staleExtractionsIgnored: 0,
+              staleResponsesIgnored: 0,
+            },
+          }}
+          latestPrediction={makePrediction()}
+          showLandmarks
+          onToggleLandmarks={onToggleLandmarks}
+          showScanline
+          onToggleScanline={onToggleScanline}
+        />,
+      ),
+    );
+
+    expect(screen.getByText("temporal-v2")).toBeInTheDocument();
+    expect(screen.getByText("Browser ONNX")).toBeInTheDocument();
+    expect(screen.getByText("Experimental · OOD unvalidated")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("switch", { name: "Show landmark overlay" }));
+    expect(onToggleLandmarks).toHaveBeenCalledWith(false);
+
+    fireEvent.click(screen.getByRole("switch", { name: "Show scanline sweep" }));
+    expect(onToggleScanline).toHaveBeenCalledWith(false);
   });
 });

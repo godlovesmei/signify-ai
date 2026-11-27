@@ -95,14 +95,14 @@ vi.mock("@/lib/words/wordStreamController", () => ({
 const READY_CONFIG: WordConfigResponse = {
   ready: true,
   task: "isolated_words_automatic_segments",
-  model_version: "baseline-v1",
+  model_version: "temporal-v2",
   architecture: "lstm",
   labels: ["Makan", "Minum"],
-  preprocess: {},
-  feature_version: "bisindo.xy49.v1",
+  preprocess: { sampling_hz: 15 },
+  feature_version: "bisindo.xy49.v2",
   extractor: {},
   extractor_id: "a".repeat(64),
-  policy: { threshold: 0.8, margin: 0.15, status: "development_only" },
+  policy: { threshold: 0.5, margin: 0.0, temperature: 0.4, status: "development_only" },
   release_stage: "experimental",
   stream: {
     segmentation_location: "browser",
@@ -111,7 +111,7 @@ const READY_CONFIG: WordConfigResponse = {
     single_hand_is_valid: true,
     segmentation: SEGMENTATION_DEFAULTS,
   },
-  inference_device: "cpu",
+  inference_device: "browser-onnx",
   max_frames: 150,
   max_body_bytes: 524_288,
   event_store_ready: true,
@@ -168,8 +168,18 @@ describe("WordsPageContent integration", () => {
     vi.restoreAllMocks();
   });
 
-  it("loads config/events, starts automatic mode, allows repeated words, and cleans up on handoff", async () => {
+  it("loads config/events, opens vocab & diagnostics, runs automatic mode, and cleans up on handoff", async () => {
     renderPage();
+
+    // Open active vocabulary modal & diagnostics drawer from clean header
+    const vocabButton = await screen.findByRole("button", { name: "2 Active Words" });
+    fireEvent.click(vocabButton);
+    expect(await screen.findByText("2 Active BISINDO Words")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Makan/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Diagnostics" }));
+    expect(await screen.findByText("Extraction Telemetry")).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
 
     const startButton = await screen.findByRole("button", { name: "Enable automatic camera" });
     await waitFor(() => expect(startButton).toBeEnabled());
@@ -184,8 +194,8 @@ describe("WordsPageContent integration", () => {
       event_id: "20000000-0000-4000-8000-000000000001",
       created_at: "2026-11-20T12:00:00Z",
       replayed: false,
-      model_version: "baseline-v1",
-      feature_version: "bisindo.xy49.v1",
+      model_version: "temporal-v2",
+      feature_version: "bisindo.xy49.v2",
       policy_status: "development_only",
       release_stage: "experimental",
       decision: "RECOGNIZED",
@@ -246,8 +256,8 @@ describe("WordsPageContent integration", () => {
       });
     });
 
-    const contributeButtons = await screen.findAllByRole("button", { name: 'Contribute "Minum"' });
-    fireEvent.click(contributeButtons[0]);
+    const contributeButton = await screen.findByRole("button", { name: /Contribute "Minum"/i });
+    fireEvent.click(contributeButton);
 
     expect(mocks.stopTrack).toHaveBeenCalled();
     expect(mocks.closeExtractor).toHaveBeenCalled();

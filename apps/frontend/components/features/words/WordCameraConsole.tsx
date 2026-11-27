@@ -1,25 +1,25 @@
 "use client";
 
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useImperativeHandle, useRef } from "react";
 import { useTranslations } from "next-intl";
 import {
   Camera,
   CameraOff,
-  Cpu,
+  Check,
   FlipHorizontal,
-  Hand,
   Loader2,
   Maximize2,
   Minimize2,
   ShieldAlert,
-  Sparkles,
-  UserCheck,
+  Target,
+  X,
 } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Button } from "@/components/ui/Button";
+import { useFullscreen } from "@/hooks/useFullscreen";
 import { cn } from "@/lib/utils";
-import type { SegmenterState } from "@/lib/words/wordSegmenter";
+import { observeHandAndShoulders, type SegmenterState } from "@/lib/words/wordSegmenter";
 
 export type WordCameraPhase =
   | "idle"
@@ -34,18 +34,29 @@ export interface LiveLandmarksOverlay {
   mask: Uint8Array;
 }
 
+export interface WordLiveCaption {
+  id: string;
+  kind: "recognized" | "unrecognized" | "invalid";
+  word?: string;
+  matchedTarget?: boolean;
+}
+
 export interface WordCameraConsoleProps {
   phase: WordCameraPhase;
   segmenterState: SegmenterState;
   isPredicting: boolean;
   hasPendingSegment: boolean;
   activeSegmentFrames: number;
-  droppedWhileExtracting: number;
-  runtimeKind: "worker" | "main" | null;
   isMirrored: boolean;
   hasMultipleCameras: boolean;
   serviceReady: boolean;
   liveLandmarks: LiveLandmarksOverlay | null;
+  showLandmarks?: boolean;
+  showScanline?: boolean;
+  liveCaption?: WordLiveCaption | null;
+  justRecognized?: boolean;
+  practiceTargetWord?: string | null;
+  onClearPracticeTarget?: () => void;
   onStartCamera: () => void;
   onStopCamera: () => void;
   onToggleMirror: () => void;
@@ -73,19 +84,6 @@ const POSE_CONNECTIONS: ReadonlyArray<readonly [number, number]> = [
   [46, 48],
 ];
 
-function countObservedHandPoints(mask: Uint8Array): { hasHands: boolean; hasShoulders: boolean } {
-  let left = 0;
-  let right = 0;
-  for (let i = 0; i < 21; i += 1) {
-    left += mask[i];
-    right += mask[21 + i];
-  }
-  return {
-    hasHands: Math.max(left, right) >= 10,
-    hasShoulders: mask[43] === 1 && mask[44] === 1,
-  };
-}
-
 function LandmarkSkeletonOverlay({
   overlay,
   isMirrored,
@@ -107,7 +105,6 @@ function LandmarkSkeletonOverlay({
       preserveAspectRatio="none"
       className="pointer-events-none absolute inset-0 h-full w-full"
     >
-      {/* Shoulders & upper arms */}
       {POSE_CONNECTIONS.map(([a, b]) =>
         mask[a] && mask[b] ? (
           <line
@@ -116,8 +113,8 @@ function LandmarkSkeletonOverlay({
             y1={yAt(a)}
             x2={xAt(b)}
             y2={yAt(b)}
-            stroke="rgba(255,255,255,0.45)"
-            strokeWidth={0.45}
+            stroke="rgba(255,255,255,0.42)"
+            strokeWidth={0.42}
             strokeLinecap="round"
           />
         ) : null,
@@ -128,13 +125,12 @@ function LandmarkSkeletonOverlay({
             key={`pose-pt-${idx}`}
             cx={xAt(idx)}
             cy={yAt(idx)}
-            r={0.85}
-            fill="rgba(255,255,255,0.85)"
+            r={0.8}
+            fill="rgba(255,255,255,0.82)"
           />
         ) : null,
       )}
 
-      {/* Left hand (0..20) & Right hand (21..41) */}
       {[
         { offset: 0, stroke: "rgba(110, 231, 183, 0.85)", fill: "#6ee7b7" },
         { offset: 21, stroke: "rgba(147, 197, 253, 0.85)", fill: "#93c5fd" },
@@ -149,7 +145,7 @@ function LandmarkSkeletonOverlay({
                 x2={xAt(offset + b)}
                 y2={yAt(offset + b)}
                 stroke={stroke}
-                strokeWidth={0.42}
+                strokeWidth={0.4}
                 strokeLinecap="round"
               />
             ) : null,
@@ -160,7 +156,7 @@ function LandmarkSkeletonOverlay({
                 key={`pt-${offset}-${idx}`}
                 cx={xAt(offset + idx)}
                 cy={yAt(offset + idx)}
-                r={idx === 0 ? 0.9 : 0.6}
+                r={idx === 0 ? 0.88 : 0.58}
                 fill={fill}
               />
             ) : null,
@@ -179,12 +175,16 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
       isPredicting,
       hasPendingSegment,
       activeSegmentFrames,
-      droppedWhileExtracting,
-      runtimeKind,
       isMirrored,
       hasMultipleCameras,
       serviceReady,
       liveLandmarks,
+      showLandmarks = true,
+      showScanline = true,
+      liveCaption = null,
+      justRecognized = false,
+      practiceTargetWord = null,
+      onClearPracticeTarget,
       onStartCamera,
       onStopCamera,
       onToggleMirror,
@@ -196,7 +196,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
     const reduceMotion = useReducedMotion();
     const videoRef = useRef<HTMLVideoElement>(null);
     const sectionRef = useRef<HTMLElement>(null);
-    const [isFullscreen, setIsFullscreen] = useState(false);
+    const { isFullscreen, toggleFullscreen } = useFullscreen(sectionRef);
 
     useImperativeHandle(ref, () => ({
       get videoElement() {
@@ -204,68 +204,102 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
       },
     }));
 
-    useEffect(() => {
-      const handleFullscreenChange = () =>
-        setIsFullscreen(Boolean(document.fullscreenElement));
-      document.addEventListener("fullscreenchange", handleFullscreenChange);
-      return () =>
-        document.removeEventListener("fullscreenchange", handleFullscreenChange);
-    }, []);
-
-    const toggleFullscreen = () => {
-      if (!document.fullscreenElement) {
-        void sectionRef.current?.requestFullscreen?.().catch(() => undefined);
-      } else {
-        void document.exitFullscreen?.().catch(() => undefined);
-      }
-    };
-
     const isActive = phase === "active";
     const isLoading = phase === "requesting" || phase === "loading-extractor";
     const isError = phase === "error-permission" || phase === "error-device";
     const isCollecting = isActive && segmenterState === "COLLECTING";
 
     const observation = liveLandmarks
-      ? countObservedHandPoints(liveLandmarks.mask)
+      ? observeHandAndShoulders(liveLandmarks.mask)
       : { hasHands: false, hasShoulders: false };
 
-    const streamStateLabel = isPredicting
-      ? t("streamStates.PREDICTING")
-      : t(`streamStates.${segmenterState}`);
+    const activeStep = !isActive
+      ? 0
+      : justRecognized
+        ? 4
+        : isPredicting
+          ? 3
+          : isCollecting
+            ? 2
+            : 1;
+
+    const captureProgressPct = Math.min(
+      100,
+      Math.max(12, Math.round((activeSegmentFrames / 30) * 100)),
+    );
+
+    const streamPhaseLabel = justRecognized
+      ? t("phaseAdded")
+      : isPredicting
+        ? t("streamStates.PREDICTING")
+        : t(`streamStates.${segmenterState}`);
+
+    const steps = [
+      { id: 1, num: "01", label: t("steps.ready") },
+      { id: 2, num: "02", label: t("steps.capturing") },
+      { id: 3, num: "03", label: t("steps.matching") },
+      { id: 4, num: "04", label: t("steps.added") },
+    ] as const;
 
     return (
       <section
         ref={sectionRef}
         aria-label={t("cameraLabel")}
-        className="relative flex flex-col overflow-hidden rounded-md border border-white/10 bg-cohere-primary text-white sm:rounded-lg lg:rounded-[22px]"
+        className="relative flex flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#17171c] text-white"
       >
-        {/* Console telemetry header */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2 sm:px-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <span
-              aria-hidden="true"
-              className={cn(
-                "size-2 shrink-0 rounded-full transition-colors",
-                isCollecting
-                  ? "bg-cohere-coral"
-                  : isActive
-                    ? "bg-emerald-400"
-                    : "bg-white/25",
-                isCollecting && !reduceMotion && "animate-pulse",
-              )}
-            />
-            <span className="truncate font-mono text-[10px] uppercase tracking-[0.04em] text-white/75 sm:text-[11px]">
-              {t("cameraHeader")}
+        {/* Product window top bar */}
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              <span className="size-2 rounded-full bg-white/20" />
+              <span className="size-2 rounded-full bg-white/20" />
+              <span className="size-2 rounded-full bg-white/20" />
+            </div>
+            <span className="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-white/65 sm:text-[11px]">
+              {t("cameraPreviewHeader")}
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {runtimeKind && (
-              <span className="hidden items-center gap-1 rounded-sm border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-white/75 sm:inline-flex">
-                <Cpu className="size-3" />
-                {t(runtimeKind === "worker" ? "workerBadge" : "mainThreadBadge")}
-              </span>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {isActive && (
+              <>
+                <span
+                  className={cn(
+                    "hidden items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors sm:inline-flex",
+                    observation.hasShoulders
+                      ? "bg-[#003c33] text-[#edfce9]"
+                      : "bg-white/[0.06] text-white/55",
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      observation.hasShoulders ? "bg-emerald-300" : "bg-white/35",
+                    )}
+                  />
+                  {t("shouldersReady")}
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                    observation.hasHands
+                      ? "bg-[#003c33] text-[#edfce9]"
+                      : "bg-white/[0.06] text-white/55",
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      observation.hasHands ? "bg-emerald-300" : "bg-white/35",
+                    )}
+                  />
+                  {t("handsReady")}
+                </span>
+              </>
             )}
+
             <Button
               type="button"
               variant="ghostOnDark"
@@ -282,15 +316,17 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
           </div>
         </div>
 
-        {/* Camera viewport: 4:3 object-contain prevents cropping shoulders/hands on mobile */}
+        {/* Camera viewport */}
         <div
           className={cn(
-            "relative m-1 aspect-[4/3] overflow-hidden rounded-sm border bg-black/40 transition-colors duration-300 sm:m-1.5",
-            isCollecting
-              ? "border-cohere-coral/70"
-              : isActive
-                ? "border-emerald-400/35"
-                : "border-white/10",
+            "relative m-2 aspect-[4/3] overflow-hidden rounded-[14px] border bg-black/50 transition-colors duration-300 sm:m-2.5",
+            justRecognized
+              ? "border-emerald-400/60"
+              : isCollecting
+                ? "border-cohere-coral/70"
+                : isActive
+                  ? "border-white/15"
+                  : "border-white/10",
           )}
         >
           <video
@@ -306,81 +342,169 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
             )}
           />
 
-          {isActive && liveLandmarks && (
+          {/* Subtle shoulder alignment silhouette when active and shoulders not yet framed */}
+          {isActive && !observation.hasShoulders && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-end justify-center pb-5"
+            >
+              <div className="flex flex-col items-center gap-2 opacity-35">
+                <div className="h-16 w-14 rounded-full border border-dashed border-white/55" />
+                <div className="h-24 w-48 rounded-t-[48px] border-x border-t border-dashed border-white/55 sm:w-56" />
+              </div>
+            </div>
+          )}
+
+          {/* Optional scanline sweep */}
+          {isActive && showScanline && !reduceMotion && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+            >
+              <div className="h-full w-full animate-[word-scanline_3.8s_ease-in-out_infinite]">
+                <div className="h-px w-full bg-gradient-to-r from-transparent via-emerald-300/45 to-transparent" />
+              </div>
+            </div>
+          )}
+
+          {/* Optional MediaPipe landmark skeleton */}
+          {isActive && showLandmarks && liveLandmarks && (
             <LandmarkSkeletonOverlay overlay={liveLandmarks} isMirrored={isMirrored} />
           )}
 
-          {/* Live HUD badges */}
+          {/* Top HUD: compact phase pill + optional practice target */}
           {isActive && (
-            <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-20 flex flex-wrap items-start justify-between gap-2 sm:inset-x-3.5 sm:top-3.5">
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-start justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
                   role="status"
                   aria-live="polite"
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.03em] backdrop-blur-sm sm:text-[11px]",
-                    isCollecting
-                      ? "border-cohere-coral/60 bg-cohere-primary/85 text-[#ffad9b]"
-                      : isPredicting
-                        ? "border-sky-300/45 bg-cohere-primary/85 text-sky-200"
-                        : "border-white/20 bg-cohere-primary/75 text-white",
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.04em] backdrop-blur-md sm:text-[11px]",
+                    justRecognized
+                      ? "border-emerald-400/50 bg-[#003c33]/90 text-[#edfce9]"
+                      : isCollecting
+                        ? "border-cohere-coral/60 bg-[#17171c]/85 text-[#ffad9b]"
+                        : isPredicting
+                          ? "border-sky-300/45 bg-[#17171c]/85 text-sky-200"
+                          : "border-white/15 bg-[#17171c]/75 text-white/90",
                   )}
                 >
-                  {isCollecting ? (
-                    <Sparkles className="size-3" />
-                  ) : isPredicting ? (
-                    <Loader2 className="size-3 animate-spin" />
-                  ) : null}
-                  {streamStateLabel}
+                  {isPredicting ? (
+                    <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                  ) : justRecognized ? (
+                    <Check className="size-3 text-emerald-300" aria-hidden="true" />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "size-1.5 rounded-full",
+                        isCollecting
+                          ? "bg-cohere-coral"
+                          : "bg-emerald-400",
+                        isCollecting && !reduceMotion && "animate-pulse",
+                      )}
+                    />
+                  )}
+                  {streamPhaseLabel}
                 </span>
 
                 {hasPendingSegment && (
-                  <span className="rounded-full border border-white/20 bg-cohere-primary/80 px-2.5 py-1 font-mono text-[10px] text-white/85 backdrop-blur-sm">
+                  <span className="rounded-full border border-white/15 bg-[#17171c]/80 px-2.5 py-1 font-mono text-[10px] text-white/80 backdrop-blur-md">
                     {t("pendingQueueNotice")}
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-mono text-[10px] backdrop-blur-sm",
-                    observation.hasHands
-                      ? "border-emerald-400/50 bg-cohere-green/80 text-white"
-                      : "border-white/15 bg-black/50 text-white/60",
+              {practiceTargetWord && (
+                <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#17171c]/85 py-1 pr-1.5 pl-2.5 text-xs text-white backdrop-blur-md">
+                  <Target className="size-3 text-[#ffad9b]" aria-hidden="true" />
+                  <span className="font-mono text-[10px] text-white/70">
+                    {t("practiceTargetPrefix")}
+                  </span>
+                  <span className="font-display text-xs font-medium text-white">
+                    {practiceTargetWord}
+                  </span>
+                  {onClearPracticeTarget && (
+                    <button
+                      type="button"
+                      onClick={onClearPracticeTarget}
+                      aria-label={t("vocabClearTarget")}
+                      className="flex size-4 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/15 hover:text-white"
+                    >
+                      <X className="size-3" />
+                    </button>
                   )}
-                >
-                  <Hand className="size-3" />
-                  {t("handsVisible")}
-                </span>
-                <span
-                  className={cn(
-                    "hidden items-center gap-1 rounded-sm border px-2 py-0.5 font-mono text-[10px] backdrop-blur-sm sm:inline-flex",
-                    observation.hasShoulders
-                      ? "border-emerald-400/50 bg-cohere-green/80 text-white"
-                      : "border-white/15 bg-black/50 text-white/60",
-                  )}
-                >
-                  <UserCheck className="size-3" />
-                  {t("shouldersVisible")}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Frame telemetry bottom overlay */}
-          {isActive && (isCollecting || droppedWhileExtracting > 0) && (
-            <div className="pointer-events-none absolute inset-x-3 bottom-2.5 z-20 flex items-center justify-between gap-2 font-mono text-[10px] text-white/80">
-              <span>
-                {isCollecting ? t("segmentFrames", { count: activeSegmentFrames }) : ""}
-              </span>
-              {droppedWhileExtracting > 0 && (
-                <span className="rounded-sm bg-black/60 px-2 py-0.5 text-white/75">
-                  {t("droppedFrames", { count: droppedWhileExtracting })}
-                </span>
+                </div>
               )}
             </div>
           )}
+
+          {/* Bottom-center Live Caption Overlay Pill */}
+          <div
+            aria-live="polite"
+            className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center"
+          >
+            <AnimatePresence mode="wait">
+              {isActive && liveCaption && (
+                <motion.div
+                  key={liveCaption.id}
+                  initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: 6 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className={cn(
+                    "inline-flex max-w-[92%] items-center gap-2 rounded-full border px-4 py-2 text-xs backdrop-blur-md sm:text-sm",
+                    liveCaption.kind === "recognized"
+                      ? "border-emerald-300/45 bg-[#003c33]/92 text-[#edfce9]"
+                      : liveCaption.kind === "unrecognized"
+                        ? "border-cohere-coral/55 bg-[#17171c]/92 text-white"
+                        : "border-sky-300/40 bg-[#17171c]/92 text-sky-100",
+                  )}
+                >
+                  {liveCaption.kind === "recognized" && liveCaption.word ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-300/20 text-emerald-200"
+                      >
+                        <Check className="size-3" />
+                      </span>
+                      <span className="truncate font-display text-base font-medium text-white sm:text-lg">
+                        &ldquo;{liveCaption.word}&rdquo;
+                      </span>
+                      <span className="hidden text-xs text-emerald-100/85 sm:inline">
+                        ·{" "}
+                        {liveCaption.matchedTarget
+                          ? t("liveCaptionMatched")
+                          : t("liveCaptionAdded")}
+                      </span>
+                    </>
+                  ) : liveCaption.kind === "unrecognized" ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="size-2 shrink-0 rounded-full bg-cohere-coral"
+                      />
+                      <span className="truncate text-white/90">
+                        {t("liveCaptionUncertain")}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="size-2 shrink-0 rounded-full bg-sky-300"
+                      />
+                      <span className="truncate text-sky-100/90">
+                        {t("liveCaptionInvalid")}
+                      </span>
+                    </>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           {/* Idle / Loading / Error overlays */}
           <AnimatePresence mode="wait">
@@ -390,16 +514,16 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                 initial={reduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={reduceMotion ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.22 }}
-                className="absolute inset-0 z-30 flex items-center justify-center bg-cohere-primary p-5 text-center sm:p-8"
+                transition={{ duration: 0.2 }}
+                className="absolute inset-0 z-30 flex items-center justify-center bg-[#17171c] p-5 text-center sm:p-8"
               >
                 {phase === "idle" && (
                   <div className="flex max-w-sm flex-col items-center gap-4">
-                    <div className="flex size-14 items-center justify-center rounded-sm border border-white/15 bg-white/5 sm:size-16">
-                      <Camera className="size-6 text-white/70" />
+                    <div className="flex size-14 items-center justify-center rounded-[14px] border border-white/15 bg-white/[0.04] sm:size-16">
+                      <Camera className="size-6 text-white/75" />
                     </div>
                     <div className="space-y-1.5">
-                      <h2 className="text-base font-medium text-white">
+                      <h2 className="font-display text-lg text-white sm:text-xl">
                         {t("startCameraTitle")}
                       </h2>
                       <p className="text-xs leading-relaxed text-white/65 sm:text-sm">
@@ -421,7 +545,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
 
                 {isLoading && (
                   <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="size-7 animate-spin text-white/75" />
+                    <Loader2 className="size-7 animate-spin text-white/80" />
                     <p className="font-mono text-xs text-white/75">
                       {t("preparingExtractor")}
                     </p>
@@ -434,7 +558,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                       <ShieldAlert className="size-6 text-[#ff8a70]" />
                     </div>
                     <div className="space-y-1.5">
-                      <h2 className="text-base font-medium text-white">
+                      <h2 className="font-display text-lg text-white">
                         {phase === "error-permission"
                           ? t("permissionDenied")
                           : t("cameraMissing")}
@@ -461,9 +585,71 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
           </AnimatePresence>
         </div>
 
-        {/* Footer controls */}
+        {/* Integrated 4-Step Automatic Segmentation Strip */}
+        <div className="border-t border-white/10 bg-[#121318] px-3.5 py-3 sm:px-4">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/55">
+              {t("segmentationFlowTitle")}
+            </span>
+            <span className="text-[11px] text-white/50">
+              {t("segmentationFlowHint")}
+            </span>
+          </div>
+
+          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {steps.map((step) => {
+              const isCurrent = activeStep === step.id;
+              const isCompleted = activeStep > step.id;
+              const isCaptureStep = step.id === 2 && isCurrent;
+              const isSuccessStep = step.id === 4 && isCurrent;
+
+              return (
+                <li
+                  key={step.id}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className={cn(
+                    "relative overflow-hidden rounded-[10px] border px-2.5 py-2 transition-colors duration-200",
+                    isSuccessStep
+                      ? "border-emerald-400/50 bg-[#003c33]/75 text-[#edfce9]"
+                      : isCaptureStep
+                        ? "border-cohere-coral/60 bg-cohere-coral/15 text-white"
+                        : isCurrent
+                          ? "border-white/30 bg-white/10 text-white"
+                          : isCompleted
+                            ? "border-white/12 bg-white/[0.04] text-white/75"
+                            : "border-white/8 bg-white/[0.02] text-white/45",
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-mono text-[10px] opacity-70">{step.num}</span>
+                    {isCaptureStep && (
+                      <span className="font-mono text-[10px] tabular-nums text-[#ffad9b]">
+                        {activeSegmentFrames}f
+                      </span>
+                    )}
+                    {isSuccessStep && (
+                      <Check className="size-3 text-emerald-300" aria-hidden="true" />
+                    )}
+                  </div>
+                  <p className="mt-1 truncate text-xs font-medium">{step.label}</p>
+
+                  {isCaptureStep && (
+                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/15">
+                      <div
+                        className="h-full rounded-full bg-cohere-coral transition-[width] duration-150"
+                        style={{ width: `${captureProgressPct}%` }}
+                      />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        {/* Camera Controls Footer */}
         {isActive && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-2.5 sm:px-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3.5 py-2.5 sm:px-4">
             <Button
               type="button"
               variant="outlineOnDark"
@@ -481,7 +667,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                 size="xs"
                 onClick={onToggleMirror}
                 aria-pressed={isMirrored}
-                className="border border-white/15 text-white/85"
+                className="rounded-full border border-white/15 px-3 text-white/85"
               >
                 {t(isMirrored ? "mirrorOn" : "mirrorOff")}
               </Button>
@@ -492,7 +678,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                 onClick={onFlipCamera}
                 disabled={!hasMultipleCameras}
                 aria-label={t("switchCamera")}
-                className="border border-white/15 text-white/85"
+                className="rounded-full border border-white/15 text-white/85"
               >
                 <FlipHorizontal className="size-4" />
               </Button>
