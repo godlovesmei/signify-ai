@@ -59,13 +59,6 @@ function readStoredTheme(): ThemeMode {
   return "system";
 }
 
-function getSystemPreference(): "light" | "dark" {
-  if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
 function normalizeTheme(value: string): ThemeMode {
   return value === "light" || value === "dark" ? value : "system";
 }
@@ -102,12 +95,11 @@ export function PreferencesProvider({
   children: React.ReactNode;
 }) {
   const t = useTranslations("settings");
-  const [preferences, setPreferences] = useState<PreferencesState>(() => ({
-    ...DEFAULT_PREFERENCES,
-    theme: readStoredTheme(),
-  }));
-  const [systemTheme, setSystemTheme] =
-    useState<"light" | "dark">(getSystemPreference);
+  // Keep initial SSR & client hydration identical to prevent React hydration error #418.
+  // The beforeInteractive themeInitScript in layout.tsx prevents FOUC prior to hydration.
+  const [preferences, setPreferences] = useState<PreferencesState>(DEFAULT_PREFERENCES);
+  const [systemTheme, setSystemTheme] = useState<"light" | "dark">("light");
+  const [clientThemeSynced, setClientThemeSynced] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const preferencesRef = useRef(preferences);
@@ -151,6 +143,15 @@ export function PreferencesProvider({
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const storedTheme = readStoredTheme();
+    setSystemTheme(mediaQuery.matches ? "dark" : "light");
+    if (!hydratedRef.current) {
+      setPreferences((current) =>
+        current.theme === storedTheme ? current : { ...current, theme: storedTheme },
+      );
+    }
+    setClientThemeSynced(true);
+
     const handleChange = (event: MediaQueryListEvent) => {
       setSystemTheme(event.matches ? "dark" : "light");
     };
@@ -159,6 +160,7 @@ export function PreferencesProvider({
   }, []);
 
   useEffect(() => {
+    if (!clientThemeSynced) return;
     document.documentElement.classList.toggle(
       "dark",
       resolvedTheme === "dark",
@@ -168,7 +170,7 @@ export function PreferencesProvider({
       preferences.highContrast,
     );
     document.documentElement.style.colorScheme = resolvedTheme;
-  }, [preferences.highContrast, resolvedTheme]);
+  }, [clientThemeSynced, preferences.highContrast, resolvedTheme]);
 
   useEffect(() => {
     const supabase = createClient();

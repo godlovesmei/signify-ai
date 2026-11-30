@@ -56,6 +56,8 @@ export function AutoAvatar({
         <img
           src={imageUrl ?? undefined}
           alt=""
+          width={40}
+          height={40}
           className={cn("size-full object-cover", imageClassName)}
           referrerPolicy="no-referrer"
           onError={() => setFailedImageUrl(imageUrl)}

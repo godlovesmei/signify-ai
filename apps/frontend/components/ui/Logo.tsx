@@ -17,6 +17,7 @@ interface LogoProps {
   href?: string | false;
   size?: LogoSize;
   showWordmark?: boolean;
+  priority?: boolean;
   className?: string;
 }
 
@@ -29,7 +30,8 @@ const sizeMap: Record<LogoSize, number> = {
 function LogoContent({
   size = 'md',
   showWordmark = true,
-}: Pick<LogoProps, 'size' | 'showWordmark'>) {
+  priority = false,
+}: Pick<LogoProps, 'size' | 'showWordmark' | 'priority'>) {
   const t = useTranslations("common");
   const iconSize = sizeMap[size];
 
@@ -43,7 +45,7 @@ function LogoContent({
           width={iconSize}
           height={iconSize}
           className="block h-auto w-auto dark:hidden object-contain"
-          priority
+          priority={priority}
         />
         {/* Dark mode logo */}
         <Image
@@ -52,12 +54,13 @@ function LogoContent({
           width={iconSize}
           height={iconSize}
           className="hidden h-auto w-auto dark:block object-contain"
-          priority
+          priority={priority}
         />
       </span>
 
       {showWordmark && (
         <span
+          translate="no"
           className="font-display font-normal tracking-normal text-current leading-none"
           style={{ fontSize: size === 'lg' ? '1.75rem' : size === 'md' ? '1.5rem' : '1.25rem' }}
         >
@@ -72,9 +75,10 @@ export function Logo({
   href = '/',
   size = 'md',
   showWordmark = true,
+  priority = false,
   className = '',
 }: LogoProps) {
-  const content = <LogoContent size={size} showWordmark={showWordmark} />;
+  const content = <LogoContent size={size} showWordmark={showWordmark} priority={priority} />;
 
   if (href === false) {
     return <div className={`group inline-flex ${className}`}>{content}</div>;
