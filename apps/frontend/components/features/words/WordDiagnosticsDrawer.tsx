@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Activity, Cpu, Eye, ScanLine, ShieldCheck, SlidersHorizontal } from "lucide-react";
 
 import {
@@ -40,11 +41,11 @@ function TelemetryRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2 text-xs">
-      <span className="text-white/55">{label}</span>
+      <span className="text-white/75">{label}</span>
       <span
         className={cn(
           "font-mono tabular-nums",
-          highlight ? "text-[#b8f5cf]" : "text-white/90",
+          highlight ? "text-[#b8f5cf]" : "text-white/95",
         )}
       >
         {value}
@@ -66,7 +67,31 @@ export default function WordDiagnosticsDrawer({
   showScanline,
   onToggleScanline,
 }: WordDiagnosticsDrawerProps) {
+  const locale = useLocale();
   const t = useTranslations("workspace.words");
+
+  const twoDecimalFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+    [locale],
+  );
+
+  const oneDecimalFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+    [locale],
+  );
+
+  const integerFormatter = useMemo(
+    () => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
+    [locale],
+  );
 
   const samplingHz =
     typeof config?.preprocess?.sampling_hz === "number"
@@ -96,22 +121,22 @@ export default function WordDiagnosticsDrawer({
         aria-label={t("diagnosticsTitle")}
       >
         <DialogHeader className="shrink-0 border-b border-white/10 px-5 py-5 pr-12 text-left">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-white/55">
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-white/75">
             <SlidersHorizontal className="size-3.5 text-[#ff8a70]" aria-hidden="true" />
             <span>{t("diagnosticsEyebrow")}</span>
           </div>
           <DialogTitle className="mt-1 font-display text-lg text-white">
             {t("diagnosticsTitle")}
           </DialogTitle>
-          <DialogDescription className="text-xs text-white/60">
+          <DialogDescription className="text-xs text-white/75">
             {t("diagnosticsSubtitle")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5">
           {/* Visual Overlay Toggles */}
           <section className="space-y-2.5">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/50">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/75">
               <Eye className="size-3" aria-hidden="true" />
               <span>{t("diagnosticsVisualSection")}</span>
             </div>
@@ -121,7 +146,7 @@ export default function WordDiagnosticsDrawer({
                   <p className="text-xs font-medium text-white">
                     {t("diagnosticsToggleLandmarks")}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-white/50">
+                  <p className="mt-0.5 text-[11px] text-white/75">
                     {t("diagnosticsToggleLandmarksHelp")}
                   </p>
                 </div>
@@ -136,10 +161,10 @@ export default function WordDiagnosticsDrawer({
               <div className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-xs font-medium text-white">
-                    <ScanLine className="size-3.5 text-white/60" aria-hidden="true" />
+                    <ScanLine className="size-3.5 text-white/75" aria-hidden="true" />
                     {t("diagnosticsToggleScanline")}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-white/50">
+                  <p className="mt-0.5 text-[11px] text-white/75">
                     {t("diagnosticsToggleScanlineHelp")}
                   </p>
                 </div>
@@ -155,7 +180,7 @@ export default function WordDiagnosticsDrawer({
 
           {/* Model & Runtime Telemetry */}
           <section className="space-y-2.5">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/50">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/75">
               <Cpu className="size-3" aria-hidden="true" />
               <span>{t("diagnosticsRuntimeSection")}</span>
             </div>
@@ -183,7 +208,7 @@ export default function WordDiagnosticsDrawer({
               />
               <TelemetryRow
                 label={t("diagnosticsSampling")}
-                value={`${samplingHz} · unmirrored`}
+                value={t("diagnosticsSamplingValue", { samplingHz })}
               />
             </div>
           </section>
@@ -191,7 +216,7 @@ export default function WordDiagnosticsDrawer({
           {/* OOD Calibration & Policy */}
           <section className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/50">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/75">
                 <ShieldCheck className="size-3" aria-hidden="true" />
                 <span>{t("diagnosticsPolicySection")}</span>
               </div>
@@ -221,7 +246,7 @@ export default function WordDiagnosticsDrawer({
                 label={t("diagnosticsTemperature")}
                 value={
                   typeof config?.policy?.temperature === "number"
-                    ? config.policy.temperature.toFixed(2)
+                    ? twoDecimalFormatter.format(config.policy.temperature)
                     : "—"
                 }
               />
@@ -229,7 +254,7 @@ export default function WordDiagnosticsDrawer({
                 label={t("diagnosticsEnergyThreshold")}
                 value={
                   typeof config?.policy?.energy_threshold === "number"
-                    ? config.policy.energy_threshold.toFixed(2)
+                    ? twoDecimalFormatter.format(config.policy.energy_threshold)
                     : "—"
                 }
               />
@@ -238,7 +263,7 @@ export default function WordDiagnosticsDrawer({
 
           {/* Live Stream Metrics */}
           <section className="space-y-2.5">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/50">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/75">
               <Activity className="size-3" aria-hidden="true" />
               <span>{t("diagnosticsLiveSection")}</span>
             </div>
@@ -256,24 +281,24 @@ export default function WordDiagnosticsDrawer({
               />
               <TelemetryRow
                 label={t("diagnosticsSampledFrames")}
-                value={String(snapshot.metrics.sampledFrames)}
+                value={integerFormatter.format(snapshot.metrics.sampledFrames)}
               />
               <TelemetryRow
                 label={t("diagnosticsDroppedFrames")}
-                value={String(snapshot.metrics.droppedWhileExtracting)}
+                value={integerFormatter.format(snapshot.metrics.droppedWhileExtracting)}
               />
               <TelemetryRow
                 label={t("diagnosticsLatency")}
                 value={
                   latestPrediction
-                    ? `${latestPrediction.inference_ms.toFixed(1)} ms`
+                    ? `${oneDecimalFormatter.format(latestPrediction.inference_ms)} ms`
                     : "—"
                 }
               />
             </div>
           </section>
 
-          <p className="rounded-[10px] border border-white/10 bg-white/[0.02] p-3 text-[11px] leading-relaxed text-white/55">
+          <p className="rounded-[10px] border border-white/10 bg-white/[0.02] p-3 text-[11px] leading-relaxed text-white/75">
             {t("mirrorNote")}
           </p>
         </div>

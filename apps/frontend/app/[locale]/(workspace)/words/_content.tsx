@@ -509,7 +509,7 @@ export default function WordsPageContent() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-cohere-canvas text-cohere-ink selection:bg-cohere-coral-soft selection:text-cohere-primary">
-      <main
+      <div
         className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6"
         style={{
           paddingBottom: "calc(1.5rem + var(--workspace-mobile-nav-offset, 0px))",
@@ -532,9 +532,9 @@ export default function WordsPageContent() {
               variant="outline"
               size="sm"
               onClick={() => setVocabModalOpen(true)}
-              className="rounded-full"
+              className="min-h-11 rounded-full sm:min-h-9"
             >
-              <Grid2X2 className="size-4" />
+              <Grid2X2 className="size-4" aria-hidden="true" />
               {t("activeVocabButton", { count: activeLabels.length || 40 })}
             </Button>
 
@@ -543,7 +543,7 @@ export default function WordsPageContent() {
               variant="ghost"
               size="sm"
               onClick={() => setDiagnosticsOpen(true)}
-              className="rounded-full"
+              className="min-h-11 rounded-full sm:min-h-9"
             >
               <span
                 aria-hidden="true"
@@ -556,7 +556,7 @@ export default function WordsPageContent() {
                       : "bg-cohere-muted",
                 )}
               />
-              <SlidersHorizontal className="size-3.5" />
+              <SlidersHorizontal className="size-3.5" aria-hidden="true" />
               {t("diagnosticsButton")}
             </Button>
           </div>
@@ -569,7 +569,7 @@ export default function WordsPageContent() {
             className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-error)]/40 bg-cohere-canvas px-4 py-3"
           >
             <div className="flex items-center gap-2.5 text-sm text-cohere-ink">
-              <ShieldAlert className="size-4 shrink-0 text-[var(--color-error)]" />
+              <ShieldAlert className="size-4 shrink-0 text-[var(--color-error)]" aria-hidden="true" />
               <span>{t("configErrorTitle")}</span>
             </div>
             <Button
@@ -579,7 +579,7 @@ export default function WordsPageContent() {
               disabled={configLoading}
               onClick={() => void loadConfig()}
             >
-              <RefreshCw className={cn("size-3.5", configLoading && "animate-spin")} />
+              <RefreshCw className={cn("size-3.5", configLoading && "animate-spin")} aria-hidden="true" />
               {t("reloadConfig")}
             </Button>
           </div>
@@ -632,21 +632,25 @@ export default function WordsPageContent() {
           {/* RIGHT COLUMN: Inverted Communication-First Stack */}
           <div className="flex flex-col gap-4 lg:col-span-5">
             {/* Mobile 2-Tab Bar */}
-            <div className="flex rounded-full border border-cohere-hairline bg-cohere-stone/70 p-1 lg:hidden">
+            <div
+              role="group"
+              aria-label={t("title")}
+              className="flex rounded-full border border-cohere-hairline bg-cohere-stone/70 p-1 lg:hidden"
+            >
               {MOBILE_TABS.map((tab) => (
                 <button
                   key={tab.key}
                   type="button"
                   onClick={() => setMobileTab(tab.key)}
-                  aria-current={mobileTab === tab.key ? "page" : undefined}
+                  aria-pressed={mobileTab === tab.key}
                   className={cn(
-                    "flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition-colors",
+                    "flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
                     mobileTab === tab.key
                       ? "bg-cohere-canvas text-cohere-ink"
                       : "text-cohere-body-muted hover:text-cohere-ink",
                   )}
                 >
-                  <tab.icon className="size-3.5" />
+                  <tab.icon className="size-3.5" aria-hidden="true" />
                   <span>{tab.label}</span>
                 </button>
               ))}
@@ -710,7 +714,7 @@ export default function WordsPageContent() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
       {/* Active 40-Word Vocabulary Modal */}
       <WordVocabularyModal

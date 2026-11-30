@@ -191,20 +191,22 @@ export default function WordVocabularyModal({
             />
             <input
               type="search"
+              name="vocabularySearch"
+              autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("vocabSearchPlaceholder")}
               aria-label={t("vocabSearchPlaceholder")}
-              className="w-full rounded-[10px] border border-cohere-hairline bg-cohere-canvas py-2 pr-9 pl-10 text-sm text-cohere-ink placeholder:text-cohere-body-muted focus:border-cohere-ink focus:outline-none"
+              className="min-h-11 w-full rounded-[10px] border border-cohere-hairline bg-cohere-canvas py-2 pr-10 pl-10 text-sm text-cohere-ink placeholder:text-cohere-body-muted focus-visible:border-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label={t("vocabClearSearch")}
-                className="absolute top-1/2 right-2.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-cohere-body-muted transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
+                className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-cohere-body-muted transition-colors hover:bg-cohere-stone hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
               >
-                <X className="size-3.5" />
+                <X className="size-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -219,14 +221,14 @@ export default function WordVocabularyModal({
                   aria-pressed={active}
                   onClick={() => setSelectedCategory(category)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
                     active
                       ? "border-cohere-coral bg-cohere-coral/15 text-cohere-ink dark:border-cohere-coral dark:bg-cohere-coral/20"
                       : "border-cohere-hairline bg-cohere-canvas text-cohere-body-muted hover:border-cohere-ink/40 hover:text-cohere-ink",
                   )}
                 >
                   <span>{t(`vocabCategories.${category}`)}</span>
-                  <span className="font-mono text-[10px] opacity-75">
+                  <span className="font-mono text-[10px] tabular-nums opacity-85">
                     {categoryCounts[category]}
                   </span>
                 </button>
@@ -236,9 +238,9 @@ export default function WordVocabularyModal({
         </div>
 
         {/* Scrollable Vocabulary Grid */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">
           <div className="mb-3 flex items-center justify-between gap-2 text-xs text-cohere-body-muted">
-            <span className="font-mono text-[11px]">
+            <span className="font-mono text-[11px] tabular-nums">
               {t("vocabShowingCount", {
                 shown: filteredItems.length,
                 total: labels.length,
@@ -248,7 +250,7 @@ export default function WordVocabularyModal({
               <button
                 type="button"
                 onClick={() => onSelectTargetWord(null)}
-                className="font-mono text-[11px] text-cohere-ink underline underline-offset-4 hover:opacity-80"
+                className="font-mono text-[11px] text-cohere-ink underline underline-offset-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus rounded-sm"
               >
                 {t("vocabClearTarget")}
               </button>
@@ -270,7 +272,7 @@ export default function WordVocabularyModal({
                     onClick={() => handleSelectWord(label)}
                     aria-pressed={isSelected}
                     className={cn(
-                      "group flex flex-col items-start justify-between gap-1 rounded-[10px] border px-3 py-2.5 text-left transition-colors",
+                      "group flex min-h-14 flex-col items-start justify-between gap-1 rounded-[10px] border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
                       isSelected
                         ? "border-[#cfe3c9] bg-[var(--color-highlight-bg)] text-cohere-green dark:border-[#1e5a49] dark:text-[#d5fbe3]"
                         : "border-cohere-hairline bg-cohere-canvas text-cohere-ink hover:border-cohere-ink/50 hover:bg-cohere-stone/50",
@@ -282,7 +284,7 @@ export default function WordVocabularyModal({
                       </span>
                       {isSelected && <Check className="size-3.5 shrink-0" aria-hidden="true" />}
                     </div>
-                    <span className="font-mono text-[10px] opacity-65">
+                    <span className="font-mono text-[10px] opacity-80">
                       {t(`vocabCategories.${category}`)}
                     </span>
                   </button>
@@ -305,7 +307,7 @@ export default function WordVocabularyModal({
                 onContributeMissing();
               }}
             >
-              <Video className="size-3.5" />
+              <Video className="size-3.5" aria-hidden="true" />
               {t("vocabContributeMissing")}
             </Button>
           )}

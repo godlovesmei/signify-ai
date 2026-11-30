@@ -115,9 +115,9 @@ export default function WordPhraseBar({
                         type="button"
                         onClick={() => onRemoveAt(index)}
                         aria-label={t("removeWordAria", { word })}
-                        className="flex size-5 items-center justify-center rounded-full opacity-55 transition-opacity hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10"
+                        className="flex size-7 items-center justify-center rounded-full opacity-75 transition-opacity hover:bg-black/10 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus sm:size-6 dark:hover:bg-white/10"
                       >
-                        <X className="size-3" />
+                        <X className="size-3" aria-hidden="true" />
                       </button>
                     )}
                   </li>
@@ -157,17 +157,18 @@ export default function WordPhraseBar({
             disabled={isEmpty && !isSpeaking}
             onClick={handleSpeakToggle}
             className={cn(
+              "min-h-11 sm:min-h-9",
               isTtsError && !isSpeaking && "ring-1 ring-[var(--color-error)]",
             )}
           >
             {isSpeaking ? (
               <>
-                <Square className="size-3.5 fill-current" />
+                <Square className="size-3.5 fill-current" aria-hidden="true" />
                 {t("stopSpeaking")}
               </>
             ) : (
               <>
-                <Volume2 className="size-4" />
+                <Volume2 className="size-4" aria-hidden="true" />
                 {t("speakPhrase")}
               </>
             )}
@@ -180,9 +181,9 @@ export default function WordPhraseBar({
             disabled={isEmpty}
             onClick={() => void handleCopy()}
             aria-label={t("copyPhrase")}
-            className="rounded-full"
+            className="min-h-11 rounded-full sm:min-h-9"
           >
-            {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+            {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
             {t(copied ? "copiedPhrase" : "copyPhrase")}
           </Button>
         </div>
@@ -195,8 +196,9 @@ export default function WordPhraseBar({
             disabled={isEmpty}
             onClick={onDeleteLast}
             aria-label={t("deleteLastWord")}
+            className="min-h-9"
           >
-            <Delete className="size-3.5" />
+            <Delete className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{t("undoWordShort")}</span>
           </Button>
           <Button
@@ -206,8 +208,9 @@ export default function WordPhraseBar({
             disabled={isEmpty}
             onClick={onClearAll}
             aria-label={t("clearPhrase")}
+            className="min-h-9"
           >
-            <Trash2 className="size-3.5" />
+            <Trash2 className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{t("clearPhraseShort")}</span>
           </Button>
         </div>

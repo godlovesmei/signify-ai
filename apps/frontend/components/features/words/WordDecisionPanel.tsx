@@ -100,7 +100,7 @@ export default function WordDecisionPanel({
         className="rounded-[16px] border border-[var(--color-error)]/40 bg-cohere-canvas p-4 text-cohere-ink sm:p-5"
       >
         <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[var(--color-error)]" />
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[var(--color-error)]" aria-hidden="true" />
           <div className="min-w-0 flex-1 space-y-2">
             <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--color-error)]">
               {t("serviceErrorEyebrow")}
@@ -109,19 +109,19 @@ export default function WordDecisionPanel({
             <p className="text-sm leading-relaxed text-cohere-body-muted">
               {t(`serviceErrors.${knownKey}`)}
             </p>
-            <p className="font-mono text-[11px] text-cohere-muted">
-              attempt: {failedAttempt.attemptId.slice(0, 8)}
+            <p className="font-mono text-[11px] tabular-nums text-cohere-muted">
+              {t("attemptLabel")}: {failedAttempt.attemptId.slice(0, 8)}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {failedAttempt.retryable && (
                 <Button type="button" variant="primary" size="xs" onClick={onRetryFailed}>
-                  <RotateCcw className="size-3.5" />
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
                   {t("retrySameAttempt")}
                 </Button>
               )}
               {errKey === "contractMismatch" && (
                 <Button type="button" variant="outline" size="xs" onClick={onReloadConfig}>
-                  <RefreshCw className="size-3.5" />
+                  <RefreshCw className="size-3.5" aria-hidden="true" />
                   {t("reloadConfig")}
                 </Button>
               )}
@@ -180,7 +180,7 @@ export default function WordDecisionPanel({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em]">
-              <CheckCircle2 className="size-3.5" />
+              <CheckCircle2 className="size-3.5" aria-hidden="true" />
               {t("recognizedEyebrow")}
             </span>
             <span className="rounded-full border border-current/20 bg-white/60 px-2.5 py-0.5 font-mono text-[11px] tabular-nums dark:bg-black/25">
@@ -196,7 +196,7 @@ export default function WordDecisionPanel({
             >
               {latestPrediction.label}
             </h3>
-            <span className="text-xs opacity-80">{t("recognizedAddedNote")}</span>
+            <span className="text-xs opacity-85">{t("recognizedAddedNote")}</span>
           </div>
 
           {/* 1-click quick-swap second candidate */}
@@ -205,10 +205,10 @@ export default function WordDecisionPanel({
               <button
                 type="button"
                 onClick={() => onReplaceLastWord(secondCandidate.label)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-current/25 bg-white/75 px-3 py-1 text-xs font-medium transition-colors hover:bg-white dark:bg-white/10 dark:hover:bg-white/15"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-current/25 bg-white/75 px-3 py-1 text-xs font-medium transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus dark:bg-white/10 dark:hover:bg-white/15"
               >
                 <span>{t("quickSwapPrompt", { word: secondCandidate.label })}</span>
-                <span className="font-mono text-[10px] tabular-nums opacity-70">
+                <span className="font-mono text-[10px] tabular-nums opacity-85">
                   {Math.round(secondCandidate.confidence * 100)}%
                 </span>
               </button>
@@ -217,7 +217,7 @@ export default function WordDecisionPanel({
 
           {/* Subtle footer with Bunga dataset handoff */}
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-current/15 pt-3">
-            <span className="font-mono text-[10px] opacity-75">
+            <span className="font-mono text-[10px] opacity-85">
               {t(`streamStates.${segmenterState}`)}
             </span>
             <button
@@ -228,9 +228,9 @@ export default function WordDecisionPanel({
                   word: latestPrediction.label ?? undefined,
                 })
               }
-              className="inline-flex items-center gap-1.5 text-xs font-medium underline decoration-current/40 underline-offset-4 transition-opacity hover:opacity-80"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-sm text-xs font-medium underline decoration-current/40 underline-offset-4 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
             >
-              <Video className="size-3.5" />
+              <Video className="size-3.5" aria-hidden="true" />
               {t("reportWrong")}
             </button>
           </div>
@@ -244,10 +244,14 @@ export default function WordDecisionPanel({
     const topGuess = candidates[0]?.label;
 
     return (
-      <div className="rounded-[16px] border border-cohere-coral/60 bg-cohere-canvas p-4 text-cohere-ink sm:p-5">
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-[16px] border border-cohere-coral/60 bg-cohere-canvas p-4 text-cohere-ink sm:p-5"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-cohere-coral/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.05em] text-cohere-ink dark:text-[#ffad9b]">
-            <HelpCircle className="size-3.5 text-cohere-coral" />
+            <HelpCircle className="size-3.5 text-cohere-coral" aria-hidden="true" />
             {t("unrecognizedEyebrow")}
           </span>
           <span className="font-mono text-[11px] tabular-nums text-cohere-body-muted">
@@ -272,11 +276,11 @@ export default function WordDecisionPanel({
                 variant="outline"
                 size="xs"
                 onClick={() => onAcceptCandidate(item.label)}
-                className="rounded-full"
+                className="min-h-9 rounded-full"
               >
-                <Plus className="size-3.5" />
+                <Plus className="size-3.5" aria-hidden="true" />
                 <span>{t("confirmCandidate", { word: item.label })}</span>
-                <span className="font-mono text-[10px] tabular-nums opacity-65">
+                <span className="font-mono text-[10px] tabular-nums opacity-80">
                   {Math.round(item.confidence * 100)}%
                 </span>
               </Button>
@@ -288,6 +292,7 @@ export default function WordDecisionPanel({
               variant="ghost"
               size="xs"
               onClick={onDismissPrediction}
+              className="min-h-9"
             >
               {t("repeatHint")}
             </Button>
@@ -305,15 +310,15 @@ export default function WordDecisionPanel({
                 word: topGuess,
               })
             }
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-cohere-ink underline decoration-cohere-hairline underline-offset-4 transition-colors hover:decoration-cohere-ink"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-sm text-xs font-medium text-cohere-ink underline decoration-cohere-hairline underline-offset-4 transition-colors hover:decoration-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
           >
-            <Video className="size-3.5" />
+            <Video className="size-3.5" aria-hidden="true" />
             <span>
               {topGuess
                 ? t("contributeWithGuess", { word: topGuess })
                 : t("contributeWord")}
             </span>
-            <ArrowRight className="size-3" />
+            <ArrowRight className="size-3" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -332,7 +337,7 @@ export default function WordDecisionPanel({
       )}
     >
       <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-cohere-body-muted">
-        <Sparkles className="size-3.5 text-cohere-coral" />
+        <Sparkles className="size-3.5 text-cohere-coral" aria-hidden="true" />
         <span>
           {isPredicting
             ? t("streamStates.PREDICTING")

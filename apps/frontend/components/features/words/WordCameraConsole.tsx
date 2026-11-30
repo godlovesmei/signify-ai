@@ -248,14 +248,14 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
         className="relative flex flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#17171c] text-white"
       >
         {/* Product window top bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="size-2 rounded-full bg-white/20" />
-              <span className="size-2 rounded-full bg-white/20" />
-              <span className="size-2 rounded-full bg-white/20" />
+              <span className="size-2 rounded-full bg-white/25" />
+              <span className="size-2 rounded-full bg-white/25" />
+              <span className="size-2 rounded-full bg-white/25" />
             </div>
-            <span className="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-white/65 sm:text-[11px]">
+            <span className="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-white/80 sm:text-[11px]">
               {t("cameraPreviewHeader")}
             </span>
           </div>
@@ -268,14 +268,14 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                     "hidden items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors sm:inline-flex",
                     observation.hasShoulders
                       ? "bg-[#003c33] text-[#edfce9]"
-                      : "bg-white/[0.06] text-white/55",
+                      : "bg-white/[0.06] text-white/80",
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
                       "size-1.5 rounded-full",
-                      observation.hasShoulders ? "bg-emerald-300" : "bg-white/35",
+                      observation.hasShoulders ? "bg-emerald-300" : "bg-white/40",
                     )}
                   />
                   {t("shouldersReady")}
@@ -285,14 +285,14 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                     "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
                     observation.hasHands
                       ? "bg-[#003c33] text-[#edfce9]"
-                      : "bg-white/[0.06] text-white/55",
+                      : "bg-white/[0.06] text-white/80",
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
                       "size-1.5 rounded-full",
-                      observation.hasHands ? "bg-emerald-300" : "bg-white/35",
+                      observation.hasHands ? "bg-emerald-300" : "bg-white/40",
                     )}
                   />
                   {t("handsReady")}
@@ -305,12 +305,13 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
               variant="ghostOnDark"
               size="icon-xs"
               onClick={toggleFullscreen}
+              className="size-11 sm:size-8"
               aria-label={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
             >
               {isFullscreen ? (
-                <Minimize2 className="size-3.5" />
+                <Minimize2 className="size-3.5" aria-hidden="true" />
               ) : (
-                <Maximize2 className="size-3.5" />
+                <Maximize2 className="size-3.5" aria-hidden="true" />
               )}
             </Button>
           </div>
@@ -430,9 +431,9 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                       type="button"
                       onClick={onClearPracticeTarget}
                       aria-label={t("vocabClearTarget")}
-                      className="flex size-4 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/15 hover:text-white"
+                      className="flex size-6 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
-                      <X className="size-3" />
+                      <X className="size-3" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -520,13 +521,13 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                 {phase === "idle" && (
                   <div className="flex max-w-sm flex-col items-center gap-4">
                     <div className="flex size-14 items-center justify-center rounded-[14px] border border-white/15 bg-white/[0.04] sm:size-16">
-                      <Camera className="size-6 text-white/75" />
+                      <Camera className="size-6 text-white/75" aria-hidden="true" />
                     </div>
                     <div className="space-y-1.5">
                       <h2 className="font-display text-lg text-white sm:text-xl">
                         {t("startCameraTitle")}
                       </h2>
-                      <p className="text-xs leading-relaxed text-white/65 sm:text-sm">
+                      <p className="text-xs leading-relaxed text-white/80 sm:text-sm">
                         {t("startCameraBody")}
                       </p>
                     </div>
@@ -536,26 +537,27 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                       size="sm"
                       disabled={!serviceReady}
                       onClick={onStartCamera}
+                      className="min-h-11 sm:min-h-9"
                     >
-                      <Camera className="size-4" />
+                      <Camera className="size-4" aria-hidden="true" />
                       {t("enableCamera")}
                     </Button>
                   </div>
                 )}
 
                 {isLoading && (
-                  <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="size-7 animate-spin text-white/80" />
-                    <p className="font-mono text-xs text-white/75">
+                  <div role="status" aria-live="polite" className="flex flex-col items-center gap-3">
+                    <Loader2 className="size-7 animate-spin text-white/80" aria-hidden="true" />
+                    <p className="font-mono text-xs text-white/85">
                       {t("preparingExtractor")}
                     </p>
                   </div>
                 )}
 
                 {isError && (
-                  <div className="flex max-w-sm flex-col items-center gap-4">
+                  <div role="alert" className="flex max-w-sm flex-col items-center gap-4">
                     <div className="flex size-14 items-center justify-center rounded-full border border-red-400/30 bg-red-500/10">
-                      <ShieldAlert className="size-6 text-[#ff8a70]" />
+                      <ShieldAlert className="size-6 text-[#ff8a70]" aria-hidden="true" />
                     </div>
                     <div className="space-y-1.5">
                       <h2 className="font-display text-lg text-white">
@@ -563,7 +565,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                           ? t("permissionDenied")
                           : t("cameraMissing")}
                       </h2>
-                      <p className="text-xs leading-relaxed text-white/65 sm:text-sm">
+                      <p className="text-xs leading-relaxed text-white/80 sm:text-sm">
                         {phase === "error-permission"
                           ? t("permissionHelp")
                           : t("cameraMissingHelp")}
@@ -575,6 +577,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                       size="sm"
                       disabled={!serviceReady}
                       onClick={onStartCamera}
+                      className="min-h-11 sm:min-h-9"
                     >
                       {t("enableCamera")}
                     </Button>
@@ -588,10 +591,10 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
         {/* Integrated 4-Step Automatic Segmentation Strip */}
         <div className="border-t border-white/10 bg-[#121318] px-3.5 py-3 sm:px-4">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/55">
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/80">
               {t("segmentationFlowTitle")}
             </span>
-            <span className="text-[11px] text-white/50">
+            <span className="text-[11px] text-white/75">
               {t("segmentationFlowHint")}
             </span>
           </div>
@@ -616,12 +619,12 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                         : isCurrent
                           ? "border-white/30 bg-white/10 text-white"
                           : isCompleted
-                            ? "border-white/12 bg-white/[0.04] text-white/75"
-                            : "border-white/8 bg-white/[0.02] text-white/45",
+                            ? "border-white/15 bg-white/[0.04] text-white/85"
+                            : "border-white/10 bg-white/[0.03] text-white/75",
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="font-mono text-[10px] opacity-70">{step.num}</span>
+                    <span className="font-mono text-[10px] tabular-nums text-current">{step.num}</span>
                     {isCaptureStep && (
                       <span className="font-mono text-[10px] tabular-nums text-[#ffad9b]">
                         {activeSegmentFrames}f
@@ -636,8 +639,8 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                   {isCaptureStep && (
                     <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/15">
                       <div
-                        className="h-full rounded-full bg-cohere-coral transition-[width] duration-150"
-                        style={{ width: `${captureProgressPct}%` }}
+                        className="h-full w-full origin-left rounded-full bg-cohere-coral transition-transform duration-150"
+                        style={{ transform: `scaleX(${captureProgressPct / 100})` }}
                       />
                     </div>
                   )}
@@ -655,8 +658,9 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
               variant="outlineOnDark"
               size="sm"
               onClick={onStopCamera}
+              className="min-h-11 sm:min-h-9"
             >
-              <CameraOff className="size-4" />
+              <CameraOff className="size-4" aria-hidden="true" />
               {t("stopCamera")}
             </Button>
 
@@ -667,7 +671,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                 size="xs"
                 onClick={onToggleMirror}
                 aria-pressed={isMirrored}
-                className="rounded-full border border-white/15 px-3 text-white/85"
+                className="min-h-11 rounded-full border border-white/15 px-3 text-white/85 sm:min-h-8"
               >
                 {t(isMirrored ? "mirrorOn" : "mirrorOff")}
               </Button>
@@ -678,9 +682,9 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                 onClick={onFlipCamera}
                 disabled={!hasMultipleCameras}
                 aria-label={t("switchCamera")}
-                className="rounded-full border border-white/15 text-white/85"
+                className="size-11 rounded-full border border-white/15 text-white/85 sm:size-9"
               >
-                <FlipHorizontal className="size-4" />
+                <FlipHorizontal className="size-4" aria-hidden="true" />
               </Button>
             </div>
           </div>

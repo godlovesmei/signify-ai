@@ -66,7 +66,7 @@ export default function WordHistoryList({
               aria-pressed={filter === "recognized"}
               onClick={() => setFilter("recognized")}
               className={cn(
-                "rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+                "min-h-8 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
                 filter === "recognized"
                   ? "bg-cohere-canvas text-cohere-ink"
                   : "text-cohere-body-muted hover:text-cohere-ink",
@@ -79,7 +79,7 @@ export default function WordHistoryList({
               aria-pressed={filter === "all"}
               onClick={() => setFilter("all")}
               className={cn(
-                "rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+                "min-h-8 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
                 filter === "all"
                   ? "bg-cohere-canvas text-cohere-ink"
                   : "text-cohere-body-muted hover:text-cohere-ink",
@@ -95,15 +95,16 @@ export default function WordHistoryList({
             size="icon-xs"
             disabled={loading}
             onClick={onRefresh}
+            className="size-9 sm:size-8"
             aria-label={t("historyRefresh")}
           >
-            <RefreshCw className={cn("size-3.5", loading && "animate-spin")} />
+            <RefreshCw className={cn("size-3.5", loading && "animate-spin")} aria-hidden="true" />
           </Button>
         </div>
       </div>
 
       {/* Hairline-divided session rows */}
-      <div className="max-h-[340px] flex-1 overflow-y-auto px-4 lg:max-h-[380px]">
+      <div className="max-h-[340px] flex-1 overflow-y-auto overscroll-contain px-4 lg:max-h-[380px]">
         {error && (
           <p role="alert" className="py-4 text-xs text-[var(--color-error)]">
             {t("historyError")}
@@ -198,7 +199,7 @@ export default function WordHistoryList({
                         onClick={() => onAddWord(recognizedWord)}
                         aria-label={t("historyAddAgainAria", { word: recognizedWord })}
                       >
-                        <Plus className="size-3.5" />
+                        <Plus className="size-3.5" aria-hidden="true" />
                         <span className="hidden sm:inline">{t("historyAddAgain")}</span>
                       </Button>
                     )}
@@ -211,7 +212,7 @@ export default function WordHistoryList({
                         aria-label={t("contributeWord")}
                         className="text-cohere-body-muted hover:text-cohere-ink"
                       >
-                        <Video className="size-3.5" />
+                        <Video className="size-3.5" aria-hidden="true" />
                         <span className="sr-only sm:not-sr-only">
                           {t("historyContributeShort")}
                         </span>
