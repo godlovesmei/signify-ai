@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
@@ -90,14 +90,15 @@ function formatUtcDateTime(value: string | null | undefined, locale: string) {
 function formatCompactId(value: string | null | undefined) {
   if (!value) return "—";
   if (value.length <= 12) return value;
-  return `${value.slice(0, 8)}...${value.slice(-4)}`;
+  return `${value.slice(0, 8)}…${value.slice(-4)}`;
 }
 
-function describeTextScale(scale: number) {
+function describeTextScale(scale: number, formatter: Intl.NumberFormat) {
   const match = Object.entries(TEXT_SCALE_OPTIONS).find(([, value]) =>
     Math.abs(value - scale) < 0.001
   );
-  return match ? `${match[0]} (${scale.toFixed(2)}x)` : `${scale.toFixed(2)}x`;
+  const formatted = `${formatter.format(scale)}×`;
+  return match ? `${match[0]} (${formatted})` : formatted;
 }
 
 function MetricTile({
@@ -164,7 +165,7 @@ function ShortcutButton({
   return (
     <Link
       href={href}
-      className="flex items-center gap-4 rounded-sm border border-cohere-hairline bg-cohere-canvas p-4 transition-colors hover:bg-cohere-stone"
+      className="flex min-h-14 items-center gap-4 rounded-sm border border-cohere-hairline bg-cohere-canvas p-4 transition-colors hover:bg-cohere-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-cohere-stone text-cohere-ink">
         {icon}
@@ -173,7 +174,7 @@ function ShortcutButton({
         <span className="block text-[14px] text-cohere-ink">{label}</span>
         <span className="block text-[12px] text-cohere-slate">{description}</span>
       </span>
-      <ArrowRight className="size-4 shrink-0 text-cohere-slate" />
+      <ArrowRight className="size-4 shrink-0 text-cohere-slate" aria-hidden="true" />
     </Link>
   );
 }
@@ -196,14 +197,14 @@ function ActivityCardItem({
   const confidence = Math.round(session.averageConfidence * 100);
   const preview = session.text.trim() || emptyTranscript;
   const truncatedPreview =
-    preview.length > 100 ? `${preview.slice(0, 100).trimEnd()}...` : preview;
+    preview.length > 100 ? `${preview.slice(0, 100).trimEnd()}…` : preview;
   const date = formatUtcDateTime(session.endedAt, locale);
 
   return (
     <article className="border-t border-cohere-hairline py-5">
       <div className="flex items-start gap-4">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-cohere-stone text-cohere-slate">
-          <History className="size-4" />
+          <History className="size-4" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
@@ -215,7 +216,7 @@ function ActivityCardItem({
             </span>
           </div>
           <p className="mt-3 text-[14px] leading-[1.5] text-cohere-body-muted">{truncatedPreview}</p>
-          <div className="mt-3 flex flex-wrap gap-4 text-[12px] text-cohere-slate">
+          <div className="mt-3 flex flex-wrap gap-4 text-[12px] tabular-nums text-cohere-slate">
             <span>{framesLabel(session.entryCount)}</span>
             <span>{confidenceLabel(confidence)}</span>
           </div>
@@ -243,21 +244,24 @@ function LetterFocusRow({
   return (
     <div className="border-t border-cohere-hairline py-4">
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="flex size-12 items-center justify-center rounded-sm bg-cohere-primary text-[20px] text-white">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-sm bg-cohere-primary text-[20px] text-white">
             {letter}
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[14px] text-cohere-ink">{gestureLabel}</p>
-            <p className="text-[12px] text-cohere-slate">
+            <p className="text-[12px] tabular-nums text-cohere-slate">
               {detail}
             </p>
           </div>
         </div>
-        <span className="text-[12px] text-cohere-slate tabular-nums">#{attempts}</span>
+        <span className="shrink-0 text-[12px] text-cohere-slate tabular-nums">#{attempts}</span>
       </div>
-      <div className="mt-4 h-1 bg-cohere-hairline">
-        <div className="h-full bg-cohere-primary transition-all duration-500" style={{ width: `${width}%` }} />
+      <div className="mt-4 h-1 overflow-hidden bg-cohere-hairline">
+        <div
+          className="h-full w-full origin-left bg-cohere-primary transition-transform duration-500"
+          style={{ transform: `scaleX(${Math.max(0, Math.min(1, width / 100))})` }}
+        />
       </div>
     </div>
   );
@@ -346,39 +350,57 @@ export default function ProfilePageContent() {
     .slice(0, 4);
   const displayName = profile.displayName || t("fallbackName");
 
+  const decimalFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat(localeConfig.intlLocale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+    [localeConfig.intlLocale],
+  );
+
+  const percentFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat(localeConfig.intlLocale, {
+        style: "percent",
+        maximumFractionDigits: 0,
+      }),
+    [localeConfig.intlLocale],
+  );
+
   const accountRows = [
     {
-      icon: <Mail className="h-4 w-4" />,
+      icon: <Mail className="h-4 w-4" aria-hidden="true" />,
       label: t("account.email"),
       value: profile.email,
       subtle: t("account.emailSubtle"),
     },
     {
-      icon: <ShieldCheck className="h-4 w-4" />,
+      icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
       label: t("account.verification"),
       value: profile.verified ? t("account.verified") : t("account.pending"),
       subtle: profile.verified ? t("account.verifiedSubtle") : t("account.pendingSubtle"),
     },
     {
-      icon: <Clock3 className="h-4 w-4" />,
+      icon: <Clock3 className="h-4 w-4" aria-hidden="true" />,
       label: t("account.memberSince"),
       value: formatUtcDate(profile.createdAt, localeConfig.intlLocale),
       subtle: t("account.memberSinceSubtle"),
     },
     {
-      icon: <History className="h-4 w-4" />,
+      icon: <History className="h-4 w-4" aria-hidden="true" />,
       label: t("account.lastSignIn"),
       value: formatUtcDateTime(profile.lastSignInAt, localeConfig.intlLocale),
       subtle: t("account.lastSignInSubtle"),
     },
     {
-      icon: <User className="h-4 w-4" />,
+      icon: <User className="h-4 w-4" aria-hidden="true" />,
       label: t("account.accountId"),
       value: formatCompactId(profile.id),
       subtle: t("account.accountIdSubtle"),
     },
     {
-      icon: <Languages className="h-4 w-4" />,
+      icon: <Languages className="h-4 w-4" aria-hidden="true" />,
       label: t("primaryLanguage"),
       value: "BISINDO",
       subtle: t("account.translationTarget"),
@@ -387,38 +409,51 @@ export default function ProfilePageContent() {
 
   const accessibilityRows = [
     {
-      icon: <Sparkles className="h-4 w-4" />,
+      icon: <Sparkles className="h-4 w-4" aria-hidden="true" />,
       label: t("preferences.highContrast"),
       value: prefs.highContrast ? t("preferences.on") : t("preferences.off"),
     },
     {
-      icon: <Target className="h-4 w-4" />,
+      icon: <Target className="h-4 w-4" aria-hidden="true" />,
       label: t("preferences.textScale"),
-      value: describeTextScale(prefs.textScale),
+      value: describeTextScale(prefs.textScale, decimalFormatter),
     },
     {
-      icon: <TrendingUp className="h-4 w-4" />,
+      icon: <TrendingUp className="h-4 w-4" aria-hidden="true" />,
       label: t("preferences.ttsSpeed"),
-      value: `${prefs.ttsSpeed.toFixed(2)}x`,
+      value: `${decimalFormatter.format(prefs.ttsSpeed)}×`,
     },
     {
-      icon: <Volume2 className="h-4 w-4" />,
+      icon: <Volume2 className="h-4 w-4" aria-hidden="true" />,
       label: t("preferences.ttsVolume"),
-      value: `${Math.round(prefs.ttsVolume * 100)}%`,
+      value: percentFormatter.format(prefs.ttsVolume),
     },
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-12 p-4 md:p-8">
+    <div
+      className="mx-auto w-full max-w-7xl space-y-12 p-4 md:p-8"
+      style={{
+        paddingBottom: "calc(2rem + var(--workspace-mobile-nav-offset, 0px))",
+      }}
+    >
       <PageHeader
         title={t("title")}
         description={t("description")}
         actions={
           isLoading ? (
-            <Loader2 className="size-5 animate-spin text-cohere-slate" aria-label={t("loading")} />
+            <span role="status" aria-label={t("loading")}>
+              <Loader2 className="size-5 animate-spin text-cohere-slate" aria-hidden="true" />
+            </span>
           ) : loadError ? (
-            <Button onClick={() => void loadProfile({ notify: true })} variant="outline" size="sm">
-              <RefreshCw className="size-4" />
+            <Button
+              type="button"
+              onClick={() => void loadProfile({ notify: true })}
+              variant="outline"
+              size="sm"
+              className="min-h-11 sm:min-h-9"
+            >
+              <RefreshCw className="size-4" aria-hidden="true" />
               {commonT("retry")}
             </Button>
           ) : undefined
@@ -459,13 +494,13 @@ export default function ProfilePageContent() {
 
         <div className="grid gap-5">
           <MetricTile
-            icon={<Sparkles className="size-5" />}
+            icon={<Sparkles className="size-5" aria-hidden="true" />}
             label={t("metrics.precision")}
             value={`${practiceAccuracy}%`}
             helper={t("metrics.precisionHelper")}
           />
           <MetricTile
-            icon={<Target className="size-5" />}
+            icon={<Target className="size-5" aria-hidden="true" />}
             label={t("metrics.streak")}
             value={practiceStats.currentStreak.toString()}
             helper={t("metrics.streakHelper")}
@@ -474,12 +509,15 @@ export default function ProfilePageContent() {
       </div>
 
       <section>
-        <div className="mb-6 flex items-end justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-mono-label text-[12px] text-cohere-slate">{t("analytics.label")}</p>
-            <h3 className="mt-2 text-[32px] leading-[1.2]">{t("analytics.title")}</h3>
+            <h2 className="mt-2 text-[32px] leading-[1.2]">{t("analytics.title")}</h2>
           </div>
-          <Link href="/practice" className="text-[14px] text-cohere-blue underline underline-offset-4">
+          <Link
+            href="/practice"
+            className="inline-flex min-h-11 items-center rounded-sm px-1 text-[14px] text-cohere-blue underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
+          >
             {t("analytics.openPractice")}
           </Link>
         </div>
@@ -505,12 +543,12 @@ export default function ProfilePageContent() {
 
       <div className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
         <section>
-          <div className="mb-6 flex items-end justify-between gap-4">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-mono-label text-[12px] text-cohere-slate">{t("activity.label")}</p>
-              <h3 className="mt-2 text-[32px] leading-[1.2]">{t("activity.title")}</h3>
+              <h2 className="mt-2 text-[32px] leading-[1.2]">{t("activity.title")}</h2>
             </div>
-            <div className="text-right text-[12px] text-cohere-slate">
+            <div className="text-right text-[12px] tabular-nums text-cohere-slate">
               <p>{t("activity.totalSessions", { count: totalSessions })}</p>
               <p>{t("activity.totalFrames", { count: totalEntries })}</p>
             </div>
@@ -529,9 +567,9 @@ export default function ProfilePageContent() {
             ))}
             {historySessions.length === 0 && (
               <div className="py-12 text-center">
-                <History className="mx-auto size-8 text-cohere-slate" />
+                <History className="mx-auto size-8 text-cohere-slate" aria-hidden="true" />
                 <p className="mt-4 text-[14px] text-cohere-slate">{t("activity.empty")}</p>
-                <Button asChild variant="secondary" className="mt-2">
+                <Button asChild variant="secondary" className="mt-4 min-h-11">
                   <Link href="/translate">{t("initializeTranslate")}</Link>
                 </Button>
               </div>
@@ -539,7 +577,7 @@ export default function ProfilePageContent() {
           </div>
         </section>
 
-        <aside className="space-y-8">
+        <div className="space-y-8">
           <section>
             <p className="text-mono-label text-[12px] text-cohere-slate">{t("shortcuts.label")}</p>
             <div className="mt-4 space-y-3">
@@ -547,19 +585,19 @@ export default function ProfilePageContent() {
                 href="/translate"
                 label={t("shortcuts.translate")}
                 description={t("shortcuts.translateDescription")}
-                icon={<Languages className="size-4" />}
+                icon={<Languages className="size-4" aria-hidden="true" />}
               />
               <ShortcutButton
                 href="/history"
                 label={t("shortcuts.history")}
                 description={t("shortcuts.historyDescription")}
-                icon={<History className="size-4" />}
+                icon={<History className="size-4" aria-hidden="true" />}
               />
               <ShortcutButton
                 href="/reference"
                 label={t("shortcuts.reference")}
                 description={t("shortcuts.referenceDescription")}
-                icon={<BookOpen className="size-4" />}
+                icon={<BookOpen className="size-4" aria-hidden="true" />}
               />
             </div>
           </section>
@@ -571,13 +609,14 @@ export default function ProfilePageContent() {
                 <div key={row.label} className="rounded-sm border border-cohere-hairline bg-cohere-stone p-4">
                   <div className="text-cohere-slate">{row.icon}</div>
                   <p className="mt-3 text-[12px] text-cohere-slate">{row.label}</p>
-                  <p className="mt-1 text-[14px] text-cohere-ink">{row.value}</p>
+                  <p className="mt-1 text-[14px] tabular-nums text-cohere-ink">{row.value}</p>
                 </div>
               ))}
             </div>
           </section>
 
           <Button
+            type="button"
             variant="outline"
             className="h-14 w-full text-cohere-error hover:text-cohere-error"
             onClick={async () => {
@@ -591,10 +630,10 @@ export default function ProfilePageContent() {
             }}
             disabled={isLoggingOut}
           >
-            <LogOut className="size-4" />
+            <LogOut className="size-4" aria-hidden="true" />
             {isLoggingOut ? t("signingOut") : commonT("signOut")}
           </Button>
-        </aside>
+        </div>
       </div>
     </div>
   );

@@ -25,6 +25,8 @@ export function TargetBlock({ letter, className }: TargetBlockProps) {
           <img
             src={`/alfabet/${letter}.jpg`}
             alt={t('referenceGestureAlt', { letter })}
+            width={400}
+            height={300}
             className="h-full w-full object-cover grayscale"
           />
           <div className="absolute bottom-3 left-3 rounded-sm bg-cohere-canvas px-2 py-1 text-mono-label text-[10px] text-cohere-slate">
@@ -53,6 +55,8 @@ export function TargetCompact({ letter, className }: TargetCompactProps) {
         <img
           src={`/alfabet/${letter}.jpg`}
           alt=""
+          width={80}
+          height={56}
           className="w-full h-full object-cover opacity-80"
         />
       </div>

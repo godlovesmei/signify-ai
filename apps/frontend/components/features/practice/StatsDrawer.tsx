@@ -20,7 +20,7 @@ export function StatsDrawer({ open, stats, weakLetters, target }: StatsDrawerPro
   return (
     <div
       className={cn(
-        'shrink-0 overflow-hidden transition-all duration-300 ease-out',
+        'shrink-0 overflow-hidden transition-[max-height,opacity] duration-300 ease-out',
         open ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0',
       )}
     >
@@ -29,8 +29,8 @@ export function StatsDrawer({ open, stats, weakLetters, target }: StatsDrawerPro
           <p className="text-mono-label text-[12px] text-cohere-slate">{t('analyticsEngine')}</p>
           <div className="flex h-1 w-32 overflow-hidden bg-cohere-hairline">
              <div 
-               className="h-full bg-cohere-green transition-all duration-500" 
-               style={{ width: `${accuracy}%` }}
+               className="h-full w-full origin-left bg-cohere-green transition-transform duration-500 dark:bg-emerald-400" 
+               style={{ transform: `scaleX(${Math.max(0, Math.min(1, accuracy / 100))})` }}
              />
           </div>
         </div>
@@ -38,9 +38,9 @@ export function StatsDrawer({ open, stats, weakLetters, target }: StatsDrawerPro
         <div className="grid grid-cols-2 gap-3">
           {(
             [
-              { label: t('precision'), value: `${accuracy}%`, color: 'text-cohere-green' as const },
+              { label: t('precision'), value: `${accuracy}%`, color: 'text-cohere-green dark:text-emerald-300' as const },
               { label: t('samples'), value: stats.totalAttempts, color: undefined },
-              { label: t('momentum'), value: stats.currentStreak, color: 'text-cohere-coral' as const },
+              { label: t('momentum'), value: stats.currentStreak, color: 'text-[var(--color-accent-text)]' as const },
               { label: t('record'), value: stats.bestStreak, color: undefined },
             ]
           ).map(({ label, value, color }) => (
@@ -65,13 +65,13 @@ export function StatsDrawer({ open, stats, weakLetters, target }: StatsDrawerPro
                   <div
                     key={letter}
                     className={cn(
-                      'rounded-[30px] border px-3 py-1 text-[12px] uppercase',
+                      'rounded-[30px] border px-3 py-1 text-[12px] uppercase tabular-nums',
                       letter === target
-                        ? 'border-cohere-green bg-cohere-pale-green text-cohere-green'
+                        ? 'border-cohere-green bg-cohere-pale-green text-cohere-green dark:border-emerald-400/40 dark:bg-emerald-950/70 dark:text-emerald-300'
                         : 'border-cohere-hairline bg-cohere-canvas text-cohere-slate',
                     )}
                   >
-                   {letter} <span className="ml-1 opacity-40">{pct}%</span>
+                   {letter} <span className="ml-1 opacity-80">{pct}%</span>
                   </div>
                 );
               })}

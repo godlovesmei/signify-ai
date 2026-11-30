@@ -6,6 +6,13 @@ import { Check, Copy, Eye, Trash2, History, Loader2, RefreshCw } from "lucide-re
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import PageHeader from "@/components/layout/PageHeader";
 import { cn } from "@/lib/utils";
 import {
@@ -39,6 +46,11 @@ export default function HistoryPageContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    | { type: "clearAll" }
+    | { type: "deleteSession"; sessionId: string; dateLabel: string }
+    | null
+  >(null);
 
   const refreshSessions = useCallback(async ({
     notify = false,
@@ -122,13 +134,24 @@ export default function HistoryPageContent() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl p-4 md:p-8">
+    <div
+      className="mx-auto w-full max-w-6xl p-4 md:p-8"
+      style={{
+        paddingBottom: "calc(2rem + var(--workspace-mobile-nav-offset, 0px))",
+      }}
+    >
       <PageHeader
         title={t("title")}
         description={t("summary", { count: sessions.length })}
         actions={
           sessions.length > 0 && (
-            <Button onClick={handleClearAll} variant="outline" size="sm" className="hover:text-cohere-error">
+            <Button
+              type="button"
+              onClick={() => setConfirmAction({ type: "clearAll" })}
+              variant="outline"
+              size="sm"
+              className="min-h-11 hover:text-cohere-error sm:min-h-9"
+            >
               {t("clearAll")}
             </Button>
           )
@@ -137,27 +160,40 @@ export default function HistoryPageContent() {
       />
 
       {isLoading ? (
-        <div className="flex min-h-72 items-center justify-center rounded-[22px] border border-cohere-hairline bg-cohere-stone">
-          <Loader2 className="size-5 animate-spin text-cohere-slate" aria-label={t("loading")} />
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex min-h-72 items-center justify-center rounded-[22px] border border-cohere-hairline bg-cohere-stone"
+        >
+          <Loader2 className="size-5 animate-spin text-cohere-slate" aria-hidden="true" />
+          <span className="sr-only">{t("loading")}</span>
         </div>
       ) : loadError ? (
-        <div className="flex min-h-72 flex-col items-center justify-center rounded-[22px] border border-cohere-hairline bg-cohere-stone text-center">
+        <div
+          role="alert"
+          className="flex min-h-72 flex-col items-center justify-center rounded-[22px] border border-cohere-hairline bg-cohere-stone p-6 text-center"
+        >
           <p className="text-[16px] text-cohere-body-muted">{t("unavailable")}</p>
-          <Button onClick={() => void refreshSessions({ notify: true })} variant="outline" className="mt-5">
-            <RefreshCw className="size-4" />
+          <Button
+            type="button"
+            onClick={() => void refreshSessions({ notify: true })}
+            variant="outline"
+            className="mt-5 min-h-11 sm:min-h-10"
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
             {commonT("retry")}
           </Button>
         </div>
       ) : sessions.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-[22px] border border-cohere-hairline bg-cohere-stone p-10 text-center md:p-14">
           <div className="mb-6 flex size-14 items-center justify-center rounded-sm bg-cohere-canvas">
-            <History className="size-6 text-cohere-slate" />
+            <History className="size-6 text-cohere-slate" aria-hidden="true" />
           </div>
           <h2 className="text-[32px] leading-[1.2]">{t("emptyTitle")}</h2>
           <p className="mt-3 max-w-sm text-[16px] leading-[1.5] text-cohere-body-muted">
             {t("emptyBody")}
           </p>
-          <Button asChild className="mt-8">
+          <Button asChild className="mt-8 min-h-11">
             <Link href="/translate">{t("startTranslation")}</Link>
           </Button>
         </div>
@@ -166,20 +202,30 @@ export default function HistoryPageContent() {
           {sessions.map((session) => {
             const isExpanded = expandedSessionId === session.sessionId;
             const confidence = Math.round(session.averageConfidence * 100);
+            const formattedDate = formatDate(session.startedAt, localeConfig.intlLocale);
 
             return (
-              <article key={session.sessionId} className="border-b border-cohere-hairline py-6">
+              <article
+                key={session.sessionId}
+                className="border-b border-cohere-hairline py-6 [content-visibility:auto] [contain-intrinsic-size:1px_180px]"
+              >
                 <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
-                  <div className="flex items-start gap-4">
+                  <div className="flex min-w-0 items-start gap-4">
                     <div className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-cohere-stone text-cohere-ink">
-                      <History className="size-5" />
+                      <History className="size-5" aria-hidden="true" />
                     </div>
-                    <div>
-                      <p className="text-[18px] leading-[1.4]">{t("session", { date: formatDate(session.startedAt, localeConfig.intlLocale) })}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-[12px] text-cohere-slate">
+                    <div className="min-w-0">
+                      <p className="text-[18px] leading-[1.4]">{t("session", { date: formattedDate })}</p>
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-[12px] tabular-nums text-cohere-slate">
                         <span>{t("entries", { count: session.entryCount })}</span>
                         <span>{session.language}</span>
-                        <span className={confidence >= 80 ? "text-cohere-green" : "text-cohere-coral"}>
+                        <span
+                          className={
+                            confidence >= 80
+                              ? "text-cohere-green dark:text-emerald-300"
+                              : "text-[var(--color-accent-text)]"
+                          }
+                        >
                           {t("confidenceValue", { value: confidence })}
                         </span>
                       </div>
@@ -188,29 +234,45 @@ export default function HistoryPageContent() {
 
                   <div className="flex items-center gap-2">
                     <Button
-                      aria-label={t("copySession", { date: formatDate(session.startedAt, localeConfig.intlLocale) })}
+                      type="button"
+                      aria-label={t("copySession", { date: formattedDate })}
                       onClick={() => copySessionText(session)}
                       variant="secondary"
                       size="icon-sm"
+                      className="size-11 sm:size-9"
                     >
-                      {copiedSessionId === session.sessionId ? <Check className="size-4 text-cohere-green" /> : <Copy className="size-4" />}
+                      {copiedSessionId === session.sessionId ? (
+                        <Check className="size-4 text-cohere-green dark:text-emerald-300" aria-hidden="true" />
+                      ) : (
+                        <Copy className="size-4" aria-hidden="true" />
+                      )}
                     </Button>
                     <Button
+                      type="button"
                       onClick={() => setExpandedSessionId(isExpanded ? null : session.sessionId)}
-                      aria-label={t(isExpanded ? "collapseSession" : "expandSession", { date: formatDate(session.startedAt, localeConfig.intlLocale) })}
+                      aria-expanded={isExpanded}
+                      aria-label={t(isExpanded ? "collapseSession" : "expandSession", { date: formattedDate })}
                       variant="secondary"
                       size="icon-sm"
+                      className="size-11 sm:size-9"
                     >
-                      <Eye className="size-4" />
+                      <Eye className="size-4" aria-hidden="true" />
                     </Button>
                     <Button
-                      onClick={() => handleDeleteSession(session.sessionId)}
-                      aria-label={t("deleteSession", { date: formatDate(session.startedAt, localeConfig.intlLocale) })}
+                      type="button"
+                      onClick={() =>
+                        setConfirmAction({
+                          type: "deleteSession",
+                          sessionId: session.sessionId,
+                          dateLabel: formattedDate,
+                        })
+                      }
+                      aria-label={t("deleteSession", { date: formattedDate })}
                       variant="secondary"
                       size="icon-sm"
-                      className="text-cohere-error hover:text-cohere-error"
+                      className="size-11 text-cohere-error hover:text-cohere-error sm:size-9"
                     >
-                      <Trash2 className="size-4" />
+                      <Trash2 className="size-4" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
@@ -229,17 +291,72 @@ export default function HistoryPageContent() {
           {hasMore && (
             <div className="flex justify-center py-8">
               <Button
+                type="button"
                 onClick={() => void handleLoadMore()}
                 variant="outline"
                 disabled={isLoadingMore}
+                className="min-h-11 sm:min-h-10"
               >
-                {isLoadingMore && <Loader2 className="size-4 animate-spin" />}
+                {isLoadingMore && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 {t("loadMore")}
               </Button>
             </div>
           )}
         </div>
       )}
+
+      <Dialog
+        open={confirmAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction(null);
+        }}
+      >
+        <DialogContent className="max-w-[420px] rounded-lg border-cohere-hairline bg-cohere-canvas p-6 text-cohere-ink">
+          <DialogHeader>
+            <DialogTitle className="text-[20px] leading-[1.3]">
+              {confirmAction?.type === "clearAll"
+                ? t("confirmClearTitle")
+                : t("confirmDeleteTitle")}
+            </DialogTitle>
+            <DialogDescription className="mt-2 text-sm leading-relaxed text-cohere-body-muted">
+              {confirmAction?.type === "clearAll"
+                ? t("confirmClearBody")
+                : confirmAction
+                  ? t("confirmDeleteBody", { date: confirmAction.dateLabel })
+                  : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-6 flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-10"
+              onClick={() => setConfirmAction(null)}
+            >
+              {commonT("cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-10 border-cohere-error/50 text-cohere-error hover:bg-cohere-error/10 hover:text-cohere-error"
+              onClick={() => {
+                const action = confirmAction;
+                setConfirmAction(null);
+                if (!action) return;
+                if (action.type === "clearAll") {
+                  void handleClearAll();
+                } else {
+                  void handleDeleteSession(action.sessionId);
+                }
+              }}
+            >
+              {t("confirmDeleteAction")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

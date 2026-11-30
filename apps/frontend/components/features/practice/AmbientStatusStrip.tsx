@@ -78,7 +78,7 @@ export function TrailIndicator({ trail, className }: TrailIndicatorProps) {
               {letter}
             </span>
             {index < trail.length - 1 && (
-              <span className="text-cohere-slate">/</span>
+              <span className="text-cohere-slate" aria-hidden="true">/</span>
             )}
           </span>
         ))}
@@ -99,8 +99,12 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   const statusLabel = t(`status.${config.labelKey}`);
 
   return (
-    <div className={cn("flex items-center gap-3 rounded-[30px] border border-cohere-hairline bg-cohere-canvas px-4 py-2", className)}>
-      <span className={cn("h-2 w-2 rounded-full", config.dot)} />
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn("flex items-center gap-3 rounded-[30px] border border-cohere-hairline bg-cohere-canvas px-4 py-2", className)}
+    >
+      <span className={cn("h-2 w-2 rounded-full", config.dot)} aria-hidden="true" />
       <span className="text-mono-label text-[11px] text-cohere-ink">{statusLabel}</span>
     </div>
   );
