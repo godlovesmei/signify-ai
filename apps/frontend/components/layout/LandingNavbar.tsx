@@ -308,6 +308,18 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
     return () => window.removeEventListener("scroll", onScroll);
   }, [loginOpen, mobileOpen]);
 
+  useEffect(() => {
+    if (!activeMenu && !mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveMenu(null);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeMenu, mobileOpen]);
+
   const currentMenu = megaMenus.find((menu) => menu.key === activeMenu);
 
   return (
@@ -332,7 +344,7 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
             className="flex items-center"
             aria-label={navT("aria.home")}
           >
-            <Logo href={false} size="md" />
+            <Logo href={false} size="md" priority />
           </Link>
 
           <nav
@@ -346,6 +358,7 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
                 <button
                   key={menu.key}
                   type="button"
+                  onClick={() => setActiveMenu((prev) => (prev === menu.key ? null : menu.key))}
                   onMouseEnter={() => setActiveMenu(menu.key)}
                   onFocus={() => setActiveMenu(menu.key)}
                   className={[
@@ -361,6 +374,7 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
                     <NavUnderline active={isActive} />
                   </span>
                   <ChevronDown
+                    aria-hidden="true"
                     className={[
                       "size-3.5 transition-transform duration-200",
                       isActive ? "rotate-180" : "group-hover:rotate-180",
@@ -427,9 +441,9 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
                 {currentMenu.eyebrow}
               </p>
 
-              <h2 className="mt-4 max-w-sm text-[24px] font-medium leading-[1.05] tracking-[-0.04em] text-cohere-ink">
+              <p className="mt-4 max-w-sm text-[24px] font-medium leading-[1.05] tracking-[-0.04em] text-cohere-ink">
                 {currentMenu.title}
-              </h2>
+              </p>
 
               <p className="mt-4 max-w-sm text-[14px] leading-[1.6] text-cohere-muted">
                 {currentMenu.description}
@@ -449,13 +463,13 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
                   >
                     <div className="flex items-start gap-3">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cohere-stone text-cohere-blue transition-transform duration-200 group-hover:-translate-y-0.5">
-                        <Icon className="size-4" />
+                        <Icon className="size-4" aria-hidden="true" />
                       </span>
 
-                      <span>
+                      <span className="min-w-0">
                         <span className="flex items-center gap-1.5 text-[15px] font-medium text-cohere-ink">
                           {item.label}
-                          <ArrowRight className="size-3.5 translate-x-0 opacity-0 transition-all duration-200 group-hover:translate-x-1 group-hover:opacity-100" />
+                          <ArrowRight aria-hidden="true" className="size-3.5 translate-x-0 opacity-0 transition-[transform,opacity] duration-200 group-hover:translate-x-1 group-hover:opacity-100" />
                         </span>
 
                         <span className="mt-1.5 block text-[13px] leading-[1.45] text-cohere-muted">
@@ -480,17 +494,17 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
                   {currentMenu.featured.label}
                 </p>
 
-                <h3 className="mt-16 text-[22px] font-medium leading-[1.05] tracking-[-0.03em]">
+                <p className="mt-16 text-[22px] font-medium leading-[1.05] tracking-[-0.03em]">
                   {currentMenu.featured.title}
-                </h3>
+                </p>
 
-                <p className="mt-3 text-[13px] leading-[1.55] text-white/65">
+                <p className="mt-3 text-[13px] leading-[1.55] text-white/75">
                   {currentMenu.featured.description}
                 </p>
 
                 <span className="mt-6 inline-flex items-center gap-2 text-[13px] text-white">
                   {commonT("learnMore")}
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </div>
             </Link>
@@ -501,7 +515,7 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
       {mobileOpen && (
         <div className="border-b border-cohere-hairline bg-cohere-canvas/98 shadow-[0_28px_80px_rgba(23,23,28,0.08)] backdrop-blur-xl lg:hidden">
           <nav
-            className="cohere-container max-h-[calc(100dvh-68px)] overflow-y-auto py-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className="cohere-container max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain py-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
             aria-label={navT("aria.mobile")}
           >
             <div className="rounded-[28px] border border-cohere-hairline bg-cohere-canvas p-3">
@@ -524,9 +538,9 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
                     >
                       <span className="flex items-center justify-between gap-2">
                         <span className="flex size-9 items-center justify-center rounded-full bg-cohere-canvas text-cohere-blue">
-                          <Icon className="size-4" />
+                          <Icon className="size-4" aria-hidden="true" />
                         </span>
-                        <ArrowRight className="size-3.5 text-cohere-muted opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+                        <ArrowRight aria-hidden="true" className="size-3.5 text-cohere-muted opacity-0 transition-[transform,opacity] group-hover:translate-x-0.5 group-hover:opacity-100" />
                       </span>
                       <span className="text-[15px] font-medium leading-none">
                         {item.label}
@@ -557,13 +571,13 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
                     >
                       <span className="flex items-center gap-3">
                         <span className="flex size-9 items-center justify-center rounded-full bg-cohere-stone text-cohere-blue">
-                          <Icon className="size-4" />
+                          <Icon className="size-4" aria-hidden="true" />
                         </span>
                         <span className="text-[15px] font-medium leading-none">
                           {item.label}
                         </span>
                       </span>
-                      <ArrowRight className="size-3.5 text-cohere-muted transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight aria-hidden="true" className="size-3.5 text-cohere-muted transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   );
                 })}

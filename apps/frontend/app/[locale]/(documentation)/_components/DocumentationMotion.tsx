@@ -18,16 +18,32 @@ export default function DocumentationMotion({ children }: { children: ReactNode 
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    elements.forEach((element) => {
-      const rect = element.getBoundingClientRect();
-      if (prefersReducedMotion || rect.top <= window.innerHeight * 0.9) {
-        element.classList.add("is-visible");
-      }
-    });
+    // Batch all DOM reads before writes to avoid forced synchronous layouts.
+    const thresholdY = window.innerHeight * 0.9;
+    const initiallyVisible = prefersReducedMotion
+      ? elements
+      : elements.filter((element) => element.getBoundingClientRect().top <= thresholdY);
+
+    initiallyVisible.forEach((element) => element.classList.add("is-visible"));
 
     if (prefersReducedMotion) return;
 
     root.dataset.motionReady = "true";
+
+    const revealHashTarget = () => {
+      const hash = window.location.hash.slice(1);
+      if (!hash) return;
+      const target = document.getElementById(hash);
+      if (target) {
+        target.classList.add("is-visible");
+        target
+          .querySelectorAll<HTMLElement>("[data-animate]")
+          .forEach((child) => child.classList.add("is-visible"));
+      }
+    };
+
+    revealHashTarget();
+    window.addEventListener("hashchange", revealHashTarget);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -45,7 +61,10 @@ export default function DocumentationMotion({ children }: { children: ReactNode 
       .filter((element) => !element.classList.contains("is-visible"))
       .forEach((element) => observer.observe(element));
 
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener("hashchange", revealHashTarget);
+      observer.disconnect();
+    };
   }, [pathname]);
 
   return (
@@ -58,8 +77,8 @@ export default function DocumentationMotion({ children }: { children: ReactNode 
         }
 
         .documentation-motion[data-motion-ready="true"] [data-animate] {
-          opacity: 0;
-          transform: translate3d(0, 32px, 0);
+          opacity: 1;
+          transform: translate3d(0, 18px, 0);
           transition:
             opacity var(--duration-slow) var(--ease-cohere),
             transform var(--duration-slow) var(--ease-cohere);

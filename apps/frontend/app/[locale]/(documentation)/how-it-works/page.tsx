@@ -65,7 +65,7 @@ function StepDetailBadge({ detail }: { detail: string }) {
       variant="outline"
       className="gap-2 border-[var(--color-border)] text-[14px] font-normal normal-case text-[var(--color-text-primary)]"
     >
-      <CheckCircle2 className="size-3.5" />
+      <CheckCircle2 className="size-3.5" aria-hidden="true" />
       {detail}
     </Badge>
   );
@@ -104,7 +104,7 @@ export default function HowItWorksPage() {
                 >
                   <div>
                     <div className="flex size-12 items-center justify-center rounded-sm border border-[var(--color-border)] bg-[var(--color-bg-subtle)]">
-                      <item.icon className="size-5" />
+                      <item.icon className="size-5" aria-hidden="true" />
                     </div>
                     <p className="mt-4 text-mono-label text-[12px] text-[var(--color-text-secondary)]">
                       {item.step}
@@ -132,7 +132,7 @@ export default function HowItWorksPage() {
       <section className="bg-[var(--color-bg-subtle)] py-16 md:py-20">
           <div className="cohere-container">
             <div data-animate>
-              <p className="text-mono-label text-[12px] text-[var(--color-accent)]">
+              <p className="text-mono-label text-[12px] text-[var(--color-accent-text)]">
                 {t("limitationsLabel")}
               </p>
               <h2 className="mt-4 max-w-3xl text-[40px] leading-[1.2] md:text-[48px]">
@@ -148,7 +148,7 @@ export default function HowItWorksPage() {
                   className="gap-0"
                 >
                   <article>
-                    <item.icon className="size-5 text-[var(--color-accent)]" />
+                    <item.icon className="size-5 text-[var(--color-accent-text)]" aria-hidden="true" />
                     <h3 className="mt-6 text-[24px] leading-[1.3]">{item.title}</h3>
                     <p className="mt-3 text-[16px] leading-[1.5] text-[var(--color-text-secondary)]">
                       {item.desc}
@@ -175,9 +175,9 @@ export default function HowItWorksPage() {
                 {faqs.map(({ question, answer }) => (
                   <details
                     key={question}
-                    className="group border-b border-[var(--color-border)] py-5"
+                    className="group border-b border-[var(--color-border)] py-3"
                   >
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[18px] transition-colors hover:text-[var(--color-action)]">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-2 text-[18px] transition-colors hover:text-[var(--color-action)]">
                       {question}
                       <span
                         aria-hidden="true"
@@ -203,7 +203,7 @@ export default function HowItWorksPage() {
               data-animate
               className="gap-0 border-transparent bg-[var(--color-bg-product)] p-7 text-[var(--color-text-on-dark)] [--color-bg-inverse:var(--color-text-on-dark)] [--color-text-inverse:var(--color-bg-product)] md:p-12"
             >
-              <p className="text-mono-label text-[12px] text-[var(--color-text-on-dark)] opacity-60">
+              <p className="text-mono-label text-[12px] text-[var(--color-text-on-dark)] opacity-85">
                 {t("ctaLabel")}
               </p>
               <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
@@ -213,7 +213,7 @@ export default function HowItWorksPage() {
                 <Button asChild variant="primary" size="lg">
                   <Link href="/translate">
                     {t("ctaButton")}
-                    <ArrowRight className="size-4" />
+                    <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 </Button>
               </div>

@@ -73,14 +73,14 @@ export default function ResearchPage() {
         className="border-b border-[var(--color-border)] lg:hidden"
       >
         <div className="cohere-container overflow-x-auto py-3">
-          <nav className="flex w-max gap-2">
+          <nav aria-label={`${t("contents")} (mobile)`} className="flex w-max gap-2">
             {researchSections.map((section) => (
               <Link
                 key={section.id}
                 href={`#${section.id}`}
                 aria-current={activeSection === section.id ? "location" : undefined}
                 className={[
-                  "rounded-xl border px-3 py-1.5 text-[13px] transition-colors",
+                  "inline-flex min-h-11 items-center rounded-xl border px-3 py-2 text-[13px] transition-colors",
                   activeSection === section.id
                     ? "border-[var(--color-action)] text-[var(--color-action)]"
                     : "border-[var(--color-border)] text-[var(--color-text-secondary)]",
@@ -94,7 +94,7 @@ export default function ResearchPage() {
       </section>
 
       <div className="cohere-container grid gap-10 py-14 md:py-16 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_260px] xl:gap-12">
-        <aside className="hidden lg:block">
+        <div className="hidden lg:block">
           <div className="sticky top-24">
             <p className="text-mono-label text-[12px] text-[var(--color-text-secondary)]">
               {t("contents")}
@@ -117,7 +117,7 @@ export default function ResearchPage() {
               ))}
             </nav>
           </div>
-        </aside>
+        </div>
 
         <div className="min-w-0">
           <div className="space-y-14 md:space-y-16">
@@ -137,7 +137,7 @@ export default function ResearchPage() {
           </div>
         </div>
 
-        <aside className="hidden xl:block">
+        <div className="hidden xl:block">
           <div className="sticky top-24">
             <Card variant="product" data-animate className="gap-0">
               <p className="text-mono-label text-[12px] text-[var(--color-text-secondary)]">
@@ -158,7 +158,7 @@ export default function ResearchPage() {
               </Button>
             </Card>
           </div>
-        </aside>
+        </div>
       </div>
     </main>
   );

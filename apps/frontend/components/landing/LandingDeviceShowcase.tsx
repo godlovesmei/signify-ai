@@ -87,8 +87,8 @@ function DesktopMockUi() {
             S
           </span>
           <div>
-            <p className="text-[11px] font-semibold text-white">SignifyAI</p>
-            <p className="text-[10px] text-white/70">{t("sidebarSubtitle")}</p>
+            <p translate="no" className="text-[11px] font-semibold text-white">SignifyAI</p>
+            <p className="text-[10px] text-white/75">{t("sidebarSubtitle")}</p>
           </div>
         </div>
         <div className="mt-8 space-y-1">
@@ -128,7 +128,7 @@ function DesktopMockUi() {
           {/* Camera panel */}
           <div className="relative overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#f4d7cd]">
             <div className="absolute inset-5 rounded-[20px] border border-white/[0.25]" />
-            <div className="absolute left-7 top-7 flex items-center gap-1.5 rounded-full border border-white/[0.25] bg-black/15 px-3 py-1 text-[10px] font-medium text-white backdrop-blur-xl">
+            <div className="absolute left-7 top-7 flex items-center gap-1.5 rounded-full border border-white/[0.25] bg-black/70 px-3 py-1 text-[10px] font-medium text-white backdrop-blur-xl">
               <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
               {t("cameraActive")}
             </div>
@@ -254,7 +254,7 @@ function TabletMockUi() {
         <div className="rounded-[20px] border border-black/[0.06] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-semibold">{t("nextDrill")}</span>
-            <span className="rounded-full bg-[#f5e6d8] px-2.5 py-1 text-[11px] font-medium text-[#c4703a]">
+            <span className="rounded-full bg-[#f5e6d8] px-2.5 py-1 text-[11px] font-medium text-[#7c3d15]">
               {t("letterS")}
             </span>
           </div>
@@ -301,8 +301,8 @@ function MobileMockUi() {
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="rounded-[16px] bg-[#e8f0ec] p-3">
-          <p className="text-[20px] font-semibold leading-none text-[#2d5a4a]">8</p>
-          <p className="mt-1 text-[10px] text-[#2d5a4a]/70">{t("saved")}</p>
+          <p className="text-[20px] font-semibold leading-none text-[#1e4638]">8</p>
+          <p className="mt-1 text-[10px] text-[#1e4638]">{t("saved")}</p>
         </div>
         <div className="rounded-[16px] bg-[#edeae4] p-3">
           <p className="text-[20px] font-semibold leading-none text-[#1a1a1a]">94%</p>
