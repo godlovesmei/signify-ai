@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
 export interface TTSSpeakingIndicatorProps {
   active: boolean;
@@ -10,7 +10,8 @@ export interface TTSSpeakingIndicatorProps {
 
 export default function TTSSpeakingIndicator({ active, className }: TTSSpeakingIndicatorProps) {
   const bars = [0, 1, 2, 3];
-  
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <span
       aria-hidden="true"
@@ -19,18 +20,22 @@ export default function TTSSpeakingIndicator({ active, className }: TTSSpeakingI
       {bars.map((i) => (
         <motion.span
           key={i}
-          animate={active ? {
-            height: [4, 16, 8, 14, 4],
-          } : {
-            height: 4
-          }}
-          transition={{
-            duration: 1.2,
-            repeat: Infinity,
-            delay: i * 0.15,
-            ease: "easeInOut"
-          }}
-          className="w-[3px] rounded-full bg-current"
+          animate={
+            active && !shouldReduceMotion
+              ? { scaleY: [0.25, 1, 0.5, 0.875, 0.25] }
+              : { scaleY: active ? 0.6 : 0.25 }
+          }
+          transition={
+            active && !shouldReduceMotion
+              ? {
+                  duration: 1.2,
+                  repeat: Infinity,
+                  delay: i * 0.15,
+                  ease: 'easeInOut',
+                }
+              : { duration: 0 }
+          }
+          className="h-4 w-[3px] origin-center rounded-full bg-current"
         />
       ))}
     </span>

@@ -390,7 +390,8 @@ export default function TranslatePageContent() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-cohere-canvas text-cohere-ink selection:bg-cohere-coral-soft selection:text-cohere-primary">
-      <main
+      <h1 className="sr-only">{t("pageTitle")}</h1>
+      <div
         className="flex flex-1 flex-col overflow-y-auto lg:min-h-0 lg:flex-row lg:divide-x lg:divide-cohere-hairline lg:overflow-hidden"
         style={{ paddingBottom: "var(--workspace-mobile-nav-offset, 0px)" }}
       >
@@ -419,19 +420,19 @@ export default function TranslatePageContent() {
                 {/* Confidence Overlay */}
                 {isActive && currentConfidence !== null && (
                   <div className="absolute right-3 top-3 z-[35] sm:right-4 sm:top-4 md:right-5 md:top-5">
-                    <div className="min-w-[112px] rounded-sm border border-white/15 bg-cohere-primary/70 px-2.5 py-1.5 text-cohere-canvas backdrop-blur-sm sm:min-w-[128px] sm:px-3 sm:py-2">
+                    <div className="min-w-[112px] rounded-sm border border-white/15 bg-cohere-primary/80 px-2.5 py-1.5 text-white backdrop-blur-sm sm:min-w-[128px] sm:px-3 sm:py-2">
                       <div className="mb-1.5 flex items-center justify-between gap-2 sm:mb-2">
-                        <span className="text-[10px] opacity-60 sm:text-[11px]">
+                        <span className="text-[10px] text-white/80 sm:text-[11px]">
                           {t("confidenceShort")}
                         </span>
-                        <span className="text-[11px] font-bold sm:text-xs">
+                        <span className="text-[11px] font-bold tabular-nums sm:text-xs">
                           {Math.round(currentConfidence * 100)}%
                         </span>
                       </div>
-                      <div className="h-0.5 w-full overflow-hidden bg-white/10">
+                      <div className="h-0.5 w-full overflow-hidden bg-white/15">
                         <div
-                          className="h-full bg-cohere-canvas transition-all duration-300"
-                          style={{ width: `${currentConfidence * 100}%` }}
+                          className="h-full w-full origin-left bg-white transition-transform duration-300"
+                          style={{ transform: `scaleX(${Math.max(0, Math.min(1, currentConfidence))})` }}
                         />
                       </div>
                     </div>
@@ -452,21 +453,28 @@ export default function TranslatePageContent() {
         {/* RIGHT COLUMN: Hasil + Kalimat + Riwayat */}
         <section className="flex shrink-0 flex-col bg-cohere-canvas lg:min-h-0 lg:flex-1">
           {/* Mobile Tab Navigation */}
-          <div className="sticky top-0 z-20 flex shrink-0 border-b border-cohere-hairline bg-cohere-canvas lg:hidden">
+          <div
+            role="tablist"
+            aria-label={t("panelsLabel")}
+            className="sticky top-0 z-20 flex shrink-0 border-b border-cohere-hairline bg-cohere-canvas lg:hidden"
+          >
             {TABS.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
+                role="tab"
+                id={`translate-tab-${tab.key}`}
+                aria-selected={mobileTab === tab.key}
+                aria-controls={`translate-panel-${tab.key}`}
                 onClick={() => setMobileTab(tab.key)}
-                aria-current={mobileTab === tab.key ? "page" : undefined}
                 className={cn(
-                  "flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors sm:flex-row sm:gap-1.5 sm:py-3 sm:text-[11px]",
+                  "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cohere-focus sm:flex-row sm:gap-1.5 sm:py-3 sm:text-[11px]",
                   mobileTab === tab.key
                     ? "border-b-2 border-cohere-ink text-cohere-ink"
                     : "text-cohere-slate hover:text-cohere-body-muted",
                 )}
               >
-                <tab.icon className="size-3.5" />
+                <tab.icon className="size-3.5" aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             ))}
@@ -476,6 +484,7 @@ export default function TranslatePageContent() {
           <div className="flex min-h-0 flex-1 flex-col">
             {/* Hasil Saat Ini */}
             <div
+              id="translate-panel-hasil"
               className={cn(
                 "p-3 sm:p-4 md:p-5 lg:border-b lg:border-cohere-hairline lg:p-6",
                 mobileTab !== "hasil" && "hidden lg:block",
@@ -494,16 +503,17 @@ export default function TranslatePageContent() {
 
             {/* Susun Kalimat */}
             <div
+              id="translate-panel-kalimat"
               className={cn(
                 "p-3 sm:p-4 md:p-5 lg:border-b lg:border-cohere-hairline lg:bg-cohere-stone/40 lg:p-6",
                 mobileTab !== "kalimat" && "hidden lg:block",
               )}
             >
               <div className="mb-3 flex items-center gap-3 lg:mb-4">
-                <Layers className="size-3.5 text-cohere-slate" />
-                <span className="text-mono-label text-[11px] text-cohere-slate">
+                <Layers className="size-3.5 text-cohere-slate" aria-hidden="true" />
+                <h2 className="text-mono-label text-[11px] text-cohere-slate">
                   {t("buildSentence")}
-                </span>
+                </h2>
                 <div className="h-px flex-1 bg-cohere-hairline" />
               </div>
               <SentenceBuilder
@@ -522,26 +532,29 @@ export default function TranslatePageContent() {
 
             {/* Riwayat */}
             <div
+              id="translate-panel-riwayat"
               className={cn(
                 "min-h-[240px] flex-1 flex-col lg:min-h-0",
                 mobileTab === "riwayat" ? "flex" : "hidden lg:flex",
               )}
             >
-              <div className="flex items-center justify-between border-b border-cohere-hairline px-3 py-3 sm:px-4 md:px-5 lg:px-6 lg:py-4">
+              <div className="flex items-center justify-between gap-2 border-b border-cohere-hairline px-3 py-3 sm:px-4 md:px-5 lg:px-6 lg:py-4">
                 <div className="flex items-center gap-3">
-                  <Activity className="size-3.5 text-cohere-slate" />
-                  <h3 className="text-mono-label text-[11px] text-cohere-slate">
+                  <Activity className="size-3.5 text-cohere-slate" aria-hidden="true" />
+                  <h2 className="text-mono-label text-[11px] text-cohere-slate">
                     {t("historyTab")}
-                  </h3>
+                  </h2>
                 </div>
                 <button
+                  type="button"
+                  disabled={transcript.length === 0}
                   onClick={() => setTranscript([])}
-                  className="text-[11px] font-medium text-cohere-slate transition-colors hover:text-cohere-ink"
+                  className="min-h-9 rounded-sm px-2 text-[11px] font-medium text-cohere-slate transition-colors hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  {t("clearSentence")}
+                  {t("clearHistory")}
                 </button>
               </div>
-              <div className="min-h-[220px] flex-1 overflow-y-auto lg:min-h-0">
+              <div className="min-h-[220px] flex-1 overflow-y-auto overscroll-contain lg:min-h-0">
                 <PredictionDisplay
                   transcript={transcript}
                   onSpeakEntry={handleSpeakEntry}
@@ -550,7 +563,7 @@ export default function TranslatePageContent() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }
