@@ -15,6 +15,7 @@
     "test:e2e": "playwright test --project=chromium",
     "test:e2e:cross-browser": "playwright test",
     "test:a11y": "playwright test --project=chromium --grep @a11y",
+    "audit:ui": "node tests/e2e/ui-audit.mjs",
     "test:watch": "vitest"
   },
   "dependencies": {
