@@ -110,6 +110,12 @@ function WorkspaceShellInner({
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-cohere-canvas text-cohere-ink antialiased">
+      <a
+        href="#workspace-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-sm focus:bg-cohere-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
+      >
+        {commonT("skipToContent")}
+      </a>
       {/* Sidebar: desktop only. Mobile/tablet use the bottom nav. */}
       <AppSidebar
         pathname={pathname}

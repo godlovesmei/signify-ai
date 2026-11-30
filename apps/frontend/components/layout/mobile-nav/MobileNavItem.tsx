@@ -42,7 +42,7 @@ function MobileNavLabel({
   return (
     <motion.span
       className="max-w-full truncate text-center font-mono text-[8px] uppercase leading-none tracking-[0.04em] min-[390px]:text-[9px] min-[390px]:tracking-wide"
-      animate={{ opacity: isActive ? 1 : 0.65 }}
+      animate={{ opacity: isActive ? 1 : 0.9 }}
       transition={createTransition(reduceMotion)}
     >
       {label}
@@ -78,17 +78,19 @@ export default function MobileNavItem({
             animate={isActive ? { y: -1 } : { y: 0 }}
             transition={createTransition(reduceMotion)}
           >
-            <Icon className="size-[18px]" strokeWidth={1.8} />
+            <Icon className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
           </motion.span>
           <MobileNavLabel
             label={t(
-              item.key === "contributions"
-                ? "contributionsShort"
-                : item.key === "collection"
-                  ? "collectionShort"
-                  : item.key === "words"
-                    ? "wordsShort"
-                    : item.key,
+              item.key === "translate"
+                ? "translateShort"
+                : item.key === "contributions"
+                  ? "contributionsShort"
+                  : item.key === "collection"
+                    ? "collectionShort"
+                    : item.key === "words"
+                      ? "wordsShort"
+                      : item.key,
             )}
             isActive={isActive}
             reduceMotion={reduceMotion}
@@ -128,7 +130,7 @@ export function MobileNavActionItem({
             animate={isActive ? { y: -1 } : { y: 0 }}
             transition={createTransition(reduceMotion)}
           >
-            <Icon className="size-[18px]" strokeWidth={1.8} />
+            <Icon className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
           </motion.span>
           <MobileNavLabel
             label={label}

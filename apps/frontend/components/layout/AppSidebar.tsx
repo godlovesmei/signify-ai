@@ -13,7 +13,7 @@ import {
   WORKSPACE_NAV_ITEMS,
   isWorkspaceNavActive,
 } from "./mobile-nav/workspaceNavConfig";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Logo } from "@/components/ui/Logo";
 import DatasetRoleNavigation from "./DatasetRoleNavigation";
 import type { DatasetAccess } from "@/lib/dataset/types";
@@ -65,6 +65,7 @@ export default function AppSidebar({
   user,
   datasetAccess,
 }: AppSidebarProps) {
+  const reduceMotion = useReducedMotion();
   const profileActive = isWorkspaceNavActive("/profile", pathname);
   const navT = useTranslations("navigation.workspace");
   const ariaT = useTranslations("navigation.aria");
@@ -103,9 +104,9 @@ export default function AppSidebar({
             >
               {active && (
                 <motion.div
-                  layoutId="sidebar-active"
+                  layoutId={reduceMotion ? undefined : "sidebar-active"}
                   className="absolute inset-0 z-0 rounded-sm border border-cohere-hairline/80 bg-cohere-stone/80 dark:border-white/8 dark:bg-white/[0.07]"
-                  transition={APPLE_SPRING}
+                  transition={reduceMotion ? { duration: 0 } : APPLE_SPRING}
                 />
               )}
               <span
@@ -116,13 +117,13 @@ export default function AppSidebar({
                     : "text-cohere-body-muted group-hover:text-cohere-ink"
                 )}
               >
-                <Icon className="size-4" />
+                <Icon className="size-4" aria-hidden="true" />
               </span>
               <span className="relative z-10 truncate text-sm font-medium text-unica-ui">
                 {label}
               </span>
               {active && (
-                <ChevronRight className="relative z-10 ml-auto size-3.5 shrink-0 opacity-40" />
+                <ChevronRight aria-hidden="true" className="relative z-10 ml-auto size-3.5 shrink-0 opacity-40" />
               )}
             </Link>
           );
@@ -138,7 +139,7 @@ export default function AppSidebar({
           onClick={onSettingsClick}
           className="group flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-cohere-body-muted transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
         >
-          <Settings className="size-4 shrink-0" />
+          <Settings className="size-4 shrink-0" aria-hidden="true" />
           <span className="text-sm font-medium text-unica-ui">{commonT("settings")}</span>
         </button>
 
@@ -190,7 +191,7 @@ export default function AppSidebar({
             className="flex size-7 shrink-0 items-center justify-center rounded-sm text-cohere-body-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
             title={commonT("signOut")}
           >
-            <LogOut className="size-3.5" />
+            <LogOut className="size-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

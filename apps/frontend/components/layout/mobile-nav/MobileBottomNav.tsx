@@ -117,7 +117,7 @@ export default function MobileBottomNav({
 
       <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
         <DialogContent
-          className="top-auto bottom-3 translate-y-0 w-[calc(100vw-1.5rem)] max-w-md rounded-md border border-cohere-hairline bg-cohere-canvas p-0 text-cohere-ink shadow-none"
+          className="top-auto bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] translate-y-0 w-[calc(100vw-1.5rem)] max-w-md overscroll-contain rounded-md border border-cohere-hairline bg-cohere-canvas p-0 text-cohere-ink shadow-none"
           aria-label={t("moreMenu")}
         >
           <DialogHeader className="border-b border-cohere-hairline px-5 py-4 pr-12 text-left">
@@ -147,9 +147,9 @@ export default function MobileBottomNav({
                           : "text-cohere-ink hover:bg-cohere-stone",
                       )}
                     >
-                      <Icon className="size-4 shrink-0" />
-                      <span className="flex-1 truncate">{label}</span>
-                      <ChevronRight className="size-4 opacity-50" />
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 truncate">{label}</span>
+                      <ChevronRight className="size-4 opacity-50" aria-hidden="true" />
                     </Link>
                   </li>
                 );
@@ -165,9 +165,9 @@ export default function MobileBottomNav({
               }}
               className="flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium text-cohere-ink transition-colors hover:bg-cohere-stone"
             >
-              <Settings className="size-4 shrink-0" />
-              <span className="flex-1 text-left">{commonT("settings")}</span>
-              <ChevronRight className="size-4 opacity-50" />
+              <Settings className="size-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 text-left">{commonT("settings")}</span>
+              <ChevronRight className="size-4 opacity-50" aria-hidden="true" />
             </button>
           </div>
         </DialogContent>

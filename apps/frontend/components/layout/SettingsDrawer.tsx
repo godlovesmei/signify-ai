@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   LogOut,
   Monitor,
@@ -66,9 +66,11 @@ export interface SettingsDrawerProps {
    SECTION HEADING — Cohere Editorial Style
    ═══════════════════════════════════════════════════════════════ */
 function SectionHeading({
+  id,
   icon,
   label,
 }: {
+  id?: string;
   icon: React.ReactNode;
   label: string;
 }) {
@@ -77,7 +79,7 @@ function SectionHeading({
       <span className="text-cohere-muted" aria-hidden="true">
         {icon}
       </span>
-      <h3 className="text-mono-label !text-[10px] text-cohere-muted">
+      <h3 id={id} className="text-mono-label !text-[10px] text-cohere-muted">
         {label}
       </h3>
     </div>
@@ -100,7 +102,7 @@ function SettingsCard({
     <div
       className={cn(
         "rounded-md bg-cohere-canvas border border-cohere-hairline",
-        "transition-all duration-200",
+        "transition-colors duration-200",
         hover && "hover:border-cohere-ink",
         className
       )}
@@ -152,17 +154,17 @@ function LabelledSlider({
   onChange: (v: number) => void;
   formatValue: (v: number) => string;
 }) {
-  const percentage = ((value - min) / (max - min)) * 100;
+  const percentage = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium text-cohere-ink text-unica-ui">{label}</span>
         <span className="font-mono text-[11px] tabular-nums text-cohere-ink bg-cohere-stone px-2 py-0.5 rounded-sm border border-cohere-hairline">
           {formatValue(value)}
         </span>
       </div>
-      <div className="relative h-5 flex items-center">
+      <div className="relative h-8 flex items-center rounded-full focus-within:ring-2 focus-within:ring-cohere-focus focus-within:ring-offset-2 focus-within:ring-offset-cohere-canvas">
         <input
           type="range"
           min={min}
@@ -177,17 +179,17 @@ function LabelledSlider({
         <div className="w-full h-1 rounded-full bg-cohere-stone overflow-hidden border border-cohere-hairline">
           {/* Filled track */}
           <div
-            className="h-full bg-cohere-ink transition-all duration-150"
-            style={{ width: `${percentage}%` }}
+            className="h-full w-full origin-left bg-cohere-ink transition-transform duration-150"
+            style={{ transform: `scaleX(${percentage / 100})` }}
           />
         </div>
         {/* Thumb visual */}
         <div
-          className="absolute h-4 w-4 rounded-full bg-cohere-ink border border-cohere-canvas pointer-events-none transition-all duration-150"
+          className="absolute h-4 w-4 rounded-full bg-cohere-ink border border-cohere-canvas pointer-events-none transition-[left] duration-150"
           style={{ left: `calc(${percentage}% - 8px)` }}
         />
       </div>
-      <div className="flex justify-between text-[10px] text-cohere-muted font-mono lowercase">
+      <div className="flex justify-between text-[10px] text-cohere-muted font-mono tabular-nums lowercase">
         <span>{formatValue(min)}</span>
         <span>{formatValue(max)}</span>
       </div>
@@ -243,7 +245,7 @@ function ThemeSegmentedControl({
             aria-label={t(opt.value)}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "relative flex flex-1 items-center justify-center gap-1.5 rounded-sm py-2 text-xs font-semibold transition-all duration-200",
+              "relative flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm py-2 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
               isActive
                 ? "text-cohere-canvas bg-cohere-ink"
                 : "text-cohere-muted hover:text-cohere-ink"
@@ -290,7 +292,7 @@ function TextScaleSelector({
             aria-checked={isActive}
             onClick={() => onChange(scale)}
             className={cn(
-              "flex flex-1 items-center justify-center rounded-md py-2.5 text-sm font-bold transition-all duration-200",
+              "flex min-h-11 flex-1 items-center justify-center rounded-md py-2.5 text-sm font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
               isActive
                 ? "bg-cohere-ink text-cohere-canvas"
                 : "bg-cohere-stone text-cohere-muted hover:text-cohere-ink border border-cohere-hairline"
@@ -331,8 +333,33 @@ export default function SettingsDrawer({
   onLogout,
 }: SettingsDrawerProps) {
   const [logoutConfirming, setLogoutConfirming] = useState(false);
+  const locale = useLocale();
   const t = useTranslations("settings");
   const commonT = useTranslations("common");
+
+  const speedFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+    [locale]
+  );
+
+  const percentFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        style: "percent",
+        maximumFractionDigits: 0,
+      }),
+    [locale]
+  );
+
+  useEffect(() => {
+    if (!logoutConfirming) return;
+    const timer = window.setTimeout(() => setLogoutConfirming(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [logoutConfirming]);
 
   function handleLogoutClick() {
     if (logoutConfirming) {
@@ -340,7 +367,6 @@ export default function SettingsDrawer({
       setLogoutConfirming(false);
     } else {
       setLogoutConfirming(true);
-      setTimeout(() => setLogoutConfirming(false), 4000);
     }
   }
 
@@ -366,10 +392,11 @@ export default function SettingsDrawer({
         </DialogHeader>
 
         {/* Scrollable Content */}
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-6">
           {/* ── Camera ── */}
           <section aria-labelledby="settings-camera">
             <SectionHeading
+              id="settings-camera"
               icon={<Camera className="h-3.5 w-3.5" />}
               label={t("camera")}
             />
@@ -385,16 +412,17 @@ export default function SettingsDrawer({
                   <div className="relative">
                     <select
                       id="camera-device"
+                      name="cameraDevice"
                       value={selectedDeviceId}
                       onChange={(e) => onDeviceChange(e.target.value)}
                       className={cn(
-                        "w-full appearance-none rounded-md border border-cohere-hairline bg-cohere-stone",
-                        "px-4 py-2.5 pr-10 text-sm text-cohere-ink focus:outline-none focus:ring-1 focus:ring-cohere-ink transition-all"
+                        "min-h-11 w-full appearance-none rounded-md border border-cohere-hairline bg-cohere-stone",
+                        "px-4 py-2.5 pr-10 text-sm text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus transition-colors"
                       )}
                     >
                       {devices.map((d) => (
                         <option key={d.deviceId} value={d.deviceId}>
-                          {d.label || `Camera ${d.deviceId.slice(0, 6)}`}
+                          {d.label || `${t("camera")} ${d.deviceId.slice(0, 6)}`}
                         </option>
                       ))}
                     </select>
@@ -406,7 +434,7 @@ export default function SettingsDrawer({
                 </div>
               )}
               <div className="flex items-center justify-between gap-4 px-4 py-3.5">
-                <div>
+                <div className="min-w-0">
                     <p className="text-sm font-medium text-cohere-ink text-unica-ui">{t("mirrorCamera")}</p>
                     <p className="mt-0.5 text-[11px] text-cohere-muted font-mono lowercase">
                     {t("mirrorCameraHelp")}
@@ -424,6 +452,7 @@ export default function SettingsDrawer({
           {/* ── Appearance ── */}
           <section aria-labelledby="settings-appearance">
             <SectionHeading
+              id="settings-appearance"
               icon={<Sparkles className="h-3.5 w-3.5" />}
               label={t("appearance")}
             />
@@ -437,11 +466,11 @@ export default function SettingsDrawer({
               </SettingsCard>
 
               <SettingsCard className="flex items-center justify-between gap-4 px-4 py-3.5">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-md bg-cohere-stone border border-cohere-hairline">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-cohere-stone border border-cohere-hairline">
                     <Contrast className="h-3.5 w-3.5 text-cohere-ink" aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-medium text-cohere-ink text-unica-ui">{t("highContrast")}</p>
                     <p className="mt-0.5 text-[11px] text-cohere-muted font-mono lowercase">
                       {t("highContrastHelp")}
@@ -457,7 +486,7 @@ export default function SettingsDrawer({
 
               <SettingsCard className="p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-md bg-cohere-stone border border-cohere-hairline">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-cohere-stone border border-cohere-hairline">
                     <Type className="h-3.5 w-3.5 text-cohere-ink" aria-hidden="true" />
                   </div>
                   <p className="text-sm font-medium text-cohere-ink text-unica-ui">{t("textSize")}</p>
@@ -473,6 +502,7 @@ export default function SettingsDrawer({
           {/* ── Text-to-Speech ── */}
           <section aria-labelledby="settings-tts">
             <SectionHeading
+              id="settings-tts"
               icon={<Volume2 className="h-3.5 w-3.5" />}
               label={t("tts")}
             />
@@ -480,11 +510,11 @@ export default function SettingsDrawer({
               {onVoiceEnabledChange && (
                 <>
                   <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-cohere-stone border border-cohere-hairline">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-cohere-stone border border-cohere-hairline">
                         <Volume2 className="h-3.5 w-3.5 text-cohere-ink" aria-hidden="true" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-sm font-medium text-cohere-ink text-unica-ui">{t("voiceFeedback")}</p>
                         <p className="mt-0.5 text-[11px] text-cohere-muted font-mono lowercase">
                           {t("voiceFeedbackHelp")}
@@ -508,7 +538,7 @@ export default function SettingsDrawer({
                 max={2.0}
                 step={0.1}
                 onChange={onTtsSpeedChange}
-                formatValue={(v) => `${v.toFixed(1)}×`}
+                formatValue={(v) => `${speedFormatter.format(v)}×`}
               />
 
               <div className="h-px bg-cohere-hairline" />
@@ -520,7 +550,7 @@ export default function SettingsDrawer({
                 max={1}
                 step={0.05}
                 onChange={onTtsVolumeChange}
-                formatValue={(v) => `${Math.round(v * 100)}%`}
+                formatValue={(v) => percentFormatter.format(v)}
               />
 
               <div className="h-px bg-cohere-hairline" />
@@ -536,6 +566,7 @@ export default function SettingsDrawer({
 
           <section aria-labelledby="settings-language">
             <SectionHeading
+              id="settings-language"
               icon={<Sliders className="h-3.5 w-3.5" />}
               label={commonT("language")}
             />
@@ -547,6 +578,7 @@ export default function SettingsDrawer({
           {/* ── Account ── */}
           <section aria-labelledby="settings-account" className="mt-auto">
             <SectionHeading
+              id="settings-account"
               icon={<Gauge className="h-3.5 w-3.5" />}
               label={t("account")}
             />
@@ -568,7 +600,7 @@ export default function SettingsDrawer({
                       {user.email}
                     </p>
                   </div>
-                  <div className="flex h-2 w-2 rounded-full bg-success opacity-50" />
+                  <div className="flex h-2 w-2 shrink-0 rounded-full bg-success opacity-50" aria-hidden="true" />
                 </div>
               </SettingsCard>
             )}
@@ -582,9 +614,9 @@ export default function SettingsDrawer({
                   : commonT("signOut")
               }
               className={cn(
-                "flex w-full items-center justify-center gap-2 rounded-md px-4 py-3.5",
+                "flex min-h-11 w-full items-center justify-center gap-2 rounded-md px-4 py-3.5",
                 "text-sm font-medium transition-colors duration-200",
-                "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-destructive",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive",
                 logoutConfirming
                   ? "bg-destructive/10 text-destructive border border-destructive/25"
                   : "bg-cohere-stone text-cohere-muted hover:bg-destructive/10 hover:text-destructive/80 border border-cohere-hairline"
@@ -594,7 +626,7 @@ export default function SettingsDrawer({
               {logoutConfirming ? t("confirmSignOut") : commonT("signOut")}
             </button>
 
-            <p className="mt-4 text-center text-[11px] leading-relaxed text-muted-foreground/35">
+            <p className="mt-4 text-center text-[11px] leading-relaxed text-cohere-muted">
               {t("googleAccountNote")}
             </p>
           </section>
