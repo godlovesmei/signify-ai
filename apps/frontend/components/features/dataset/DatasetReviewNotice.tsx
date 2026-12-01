@@ -25,8 +25,12 @@ function DatasetReviewDetails() {
   </>;
 }
 
-export default function DatasetReviewNotice() {
+export default function DatasetReviewNotice({ collapsible = false }: { collapsible?: boolean }) {
   const t = useTranslations("workspace.contributions");
+  if (collapsible) return <details className="my-3 rounded-sm border border-cohere-hairline bg-cohere-stone/40 px-4 text-sm">
+    <summary className="cursor-pointer font-medium">{t("reviewTimingTitle")}</summary>
+    <div className="space-y-2 pb-4 leading-6 text-cohere-body-muted"><DatasetReviewDetails /></div>
+  </details>;
   return <aside aria-label={t("reviewTimingTitle")} className="my-4 space-y-2 rounded-sm border border-cohere-hairline bg-cohere-stone p-4 text-xs leading-5">
     <h2 className="font-medium">{t("reviewTimingTitle")}</h2>
     <DatasetReviewDetails />
@@ -36,7 +40,7 @@ export default function DatasetReviewNotice() {
 export function DatasetReviewDialog({ onConfirm }: { onConfirm: () => void }) {
   const t = useTranslations("workspace.contributions");
   return <Dialog open>
-    <DialogContent showCloseButton={false} className="dataset-dialog dataset-surface max-h-[calc(100dvh-2rem)] overflow-y-auto"
+    <DialogContent showCloseButton={false} className="dataset-dialog dataset-surface dataset-workflow max-h-[calc(100dvh-2rem)] overflow-y-auto"
       onEscapeKeyDown={event => event.preventDefault()} onInteractOutside={event => event.preventDefault()}>
       <DialogHeader>
         <DialogTitle>{t("reviewTimingTitle")}</DialogTitle>
