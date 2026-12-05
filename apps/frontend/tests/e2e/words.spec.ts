@@ -37,13 +37,13 @@ test.describe("Word recognition workspace", () => {
     await expect(
       page.getByRole("heading", { name: "Pengenalan Kata Otomatis" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Frasa" }).click();
+    await page.getByRole("button", { name: "Frasa & Deteksi" }).click();
     await expect(
-      page.getByRole("region", { name: "Susun Frasa Kata" }),
+      page.getByRole("region", { name: "Susunan Frasa" }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Riwayat" }).click();
     await expect(
-      page.getByRole("region", { name: "Riwayat Event Kata" }),
+      page.getByRole("region", { name: "Riwayat Sesi" }),
     ).toBeVisible();
 
     const overflow = await page.evaluate(
