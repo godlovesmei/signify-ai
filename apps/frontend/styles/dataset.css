@@ -62,3 +62,25 @@
   .dataset-table td[data-primary] button { min-height: 44px; }
   .dataset-table [data-mobile-action] { display: inline; }
 }
+
+.dataset-workflow :is(h2, h3, h4) { font-family: var(--font-family-body); }
+.dataset-workflow :is(button, a, summary) {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.dataset-workflow a { display: inline-flex; align-items: center; }
+.dataset-workflow summary { padding-block: 12px; line-height: 20px; }
+.dataset-workflow :is(button, a, summary, [tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+[data-dataset-tone="total"] { background: var(--color-bg-subtle); color: var(--color-text-primary); }
+[data-dataset-tone="PENDING"] { background: var(--color-state-warning); color: var(--color-text-on-warning); }
+[data-dataset-tone="APPROVED"] { background: var(--color-state-success); color: var(--color-text-on-success); }
+[data-dataset-tone="REJECTED"] { background: var(--color-state-destructive); color: var(--color-text-on-destructive); }
+.dataset-error {
+  color: var(--color-text-primary);
+  border-color: color-mix(in srgb, var(--color-state-destructive) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-state-destructive) 8%, var(--color-bg-base));
+}

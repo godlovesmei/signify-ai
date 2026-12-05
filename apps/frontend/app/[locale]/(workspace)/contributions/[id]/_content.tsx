@@ -35,7 +35,7 @@ export default function ContributionDetailContent() {
   }, [load]);
   const title = labels.find(label => label.id === (row?.final_label_id || row?.proposed_label_id))?.display_name ||
     row?.proposed_label_text || t("detailTitle");
-  return <div className="dataset-page dataset-surface mx-auto w-full max-w-6xl p-4 md:p-8">
+  return <div className="dataset-page dataset-surface dataset-workflow mx-auto w-full max-w-6xl p-4 md:p-8">
     <BackToContributions />
     <PageHeader title={title} description={t("detailDescription")} className="mb-6" />
     {loading ? <DatasetLoading /> : error != null ? <DatasetErrorNotice error={error} retry={() => void load()} /> :
@@ -43,7 +43,7 @@ export default function ContributionDetailContent() {
         <PrivateContributionVideo key={row.id} id={row.id} />
         <section className="min-w-0 rounded-[22px] border border-cohere-hairline p-5" aria-label={t("metadata")}>
           <ContributionStatus status={row.status} />
-          <ContributionReviewFeedback contribution={row} />
+          <ContributionReviewFeedback contribution={row} catalogWord={labels.find(label => label.id === row.proposed_label_id)?.display_name} />
           {row.status === "PENDING" && <DatasetReviewNotice />}
           <h2 className="mt-5 font-medium">{t("metadata")}</h2>
           <dl className="mt-3 space-y-3 text-sm">

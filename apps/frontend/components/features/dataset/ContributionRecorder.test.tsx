@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.spyOn(navigation, "useRouter").mockReturnValue({ ...navigation.useRouter(), push: mocks.push });
   window.history.replaceState({}, "", "/contributions/new");
   mocks.policy.mockReset().mockResolvedValue(POLICY); mocks.labels.mockReset().mockResolvedValue({ items: [LABEL] });
-  mocks.upload.mockReset(); camera.phase = "idle"; camera.recording = null; camera.openCamera.mockClear();
+  mocks.upload.mockReset(); camera.phase = "idle"; camera.elapsed = 0; camera.recording = null; camera.openCamera.mockClear();
   mocks.reviewInfo.mockReset().mockResolvedValue({ available: false, target_business_days: null, can_review: false });
   camera.mirrored = false; camera.setMirrored.mockClear();
   vi.stubEnv("NEXT_PUBLIC_DATASET_CONSENT_VERSION", "synthetic-consent");
@@ -51,6 +51,7 @@ describe("contribution recording form", () => {
       });
     };
     expectStep(0);
+    expect(screen.queryByRole("link", { name: "Back to Word Sign" })).not.toBeInTheDocument();
     expect(screen.queryByText("Review process and waiting time")).not.toBeInTheDocument();
     expect(screen.queryByText("Recording guide")).not.toBeInTheDocument();
     for (const phase of ["opening", "ready", "countdown", "recording"]) {
@@ -115,6 +116,20 @@ describe("contribution recording form", () => {
     render(ui()); await screen.findByLabelText("Word to contribute");
     expect(screen.getByRole("radio", { name: "No mirror" })).toBeDisabled();
     expect(screen.getByRole("radio", { name: "Mirror" })).toBeDisabled();
+  });
+  it("uses the active duration limits and keeps elapsed time out of live announcements", async () => {
+    mocks.policy.mockResolvedValue({ ...POLICY, min_duration_ms: 1250, max_duration_ms: 2750 });
+    const view = render(ui());
+    const progress = await screen.findByRole("progressbar", { name: "Recording duration" });
+    expect(progress).toHaveAttribute("max", "2750");
+    expect(screen.getByText(/Record for 1.25 sec to 2.75 sec/)).toBeInTheDocument();
+    expect(screen.queryByText(/Recommended duration/)).not.toBeInTheDocument();
+    camera.phase = "recording";
+    camera.elapsed = 750;
+    view.rerender(ui());
+    expect(screen.getByRole("timer")).toHaveAttribute("aria-live", "off");
+    expect(progress).toHaveAttribute("value", "750");
+    expect(screen.getByText("You can stop recording after 1.25 sec.")).toBeInTheDocument();
   });
   it("blocks recording and upload when the policy has not been activated", async () => {
     mocks.policy.mockRejectedValue(new DatasetApiError(503, "video_policy_unavailable"));
@@ -188,6 +203,7 @@ describe("contribution recording form", () => {
     window.history.replaceState({}, "", `/contributions/new?word=Makan&recognition_event_id=${eventId}&returnTo=/words`);
     const view = render(ui());
     await screen.findByText(/linked to a word recognition event/i);
+    expect(screen.getByRole("link", { name: "Back to Word Sign" })).toHaveAttribute("href", "/words");
     expect(screen.getByLabelText("Word to contribute")).toHaveValue("Makan");
 
     recorded(view);

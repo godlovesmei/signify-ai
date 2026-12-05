@@ -62,6 +62,6 @@ export default function PrivateContributionVideo({ id, autoLoad = false }: { id:
     <Button variant="outline" className="min-h-11 w-full sm:w-auto" isLoading={busy} onClick={replay}>
       <RefreshCw className="size-4" />{t(url || failed ? "replayVideo" : "loadVideo")}
     </Button>
-    <p className="text-xs leading-5 text-cohere-body-muted">{t("signedNote")}</p>
+    <p className="text-sm leading-5 text-cohere-body-muted">{t("signedNote")}</p>
   </section>;
 }
