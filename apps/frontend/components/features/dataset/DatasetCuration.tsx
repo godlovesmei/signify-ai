@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, CheckCircle2, Clock3, Search, ShieldCheck, Video, X, XCircle } from "lucide-react";
+import { Check, Search, ShieldCheck, Video, X } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ContributionStatus, DatasetErrorNotice, DatasetLoading } from "./DatasetFeedback";
+import DatasetSummary from "./DatasetSummary";
 import PrivateContributionVideo from "./PrivateContributionVideo";
 import { DatasetApiError, datasetApi } from "@/lib/dataset/api";
 import { formatDuration, formatFileSize } from "@/lib/dataset/format";
@@ -13,14 +14,34 @@ import { CONTRIBUTIONS_PAGE_SIZE } from "@/lib/dataset/types";
 import { useDatasetLiveUpdates } from '@/hooks/useDatasetLiveUpdates';
 import type { Contribution, ContributionCollectionPage, ContributionSummary, DatasetLabel, ReviewInput } from "@/lib/dataset/types";
 
-function ReviewForm({ row, labels, disabled, submit }: {
-  row: Contribution; labels: DatasetLabel[]; disabled: boolean; submit: (input: ReviewInput) => void;
+function ReviewForm({ row, word, labels, disabled, submit }: {
+  row: Contribution; word: string; labels: DatasetLabel[]; disabled: boolean; submit: (input: ReviewInput) => void;
 }) {
   const t = useTranslations("workspace.contributions");
   const [reason, setReason] = useState("");
   const [label, setLabel] = useState("");
   const [newWord, setNewWord] = useState(row.proposed_label_text || "");
+  const [confirming, setConfirming] = useState(false);
+  const previousStep = useRef(false);
+  const confirmTitle = useRef<HTMLHeadingElement>(null);
+  const reasonInput = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (previousStep.current === confirming) return;
+    previousStep.current = confirming;
+    (confirming ? confirmTitle.current : reasonInput.current)?.focus();
+  }, [confirming]);
   const approve = Boolean(label) && (label !== "__new__" || Boolean(newWord.trim()));
+  if (confirming) return <section aria-labelledby="reject-confirm-title" className="space-y-4">
+    <h3 id="reject-confirm-title" ref={confirmTitle} tabIndex={-1} className="text-lg">{t("rejectConfirmTitle", { word })}</h3>
+    <p className="text-sm text-cohere-body-muted">{t("rejectConfirmBody")}</p>
+    <p className="dataset-error whitespace-pre-wrap rounded-sm border p-3 text-sm">{reason.trim()}</p>
+    <div className="dataset-actions grid gap-3 sm:grid-cols-2">
+      <Button variant="outline" disabled={disabled} onClick={() => setConfirming(false)}>{t("editReason")}</Button>
+      <Button variant="destructive" disabled={disabled} onClick={() => submit({
+        expected_revision: row.revision, decision: "REJECTED", reason: reason.trim(),
+      })}>{t("confirmRejection")}</Button>
+    </div>
+  </section>;
   return <form onSubmit={event => event.preventDefault()} className="space-y-4">
     <fieldset disabled={disabled} className="space-y-4 disabled:opacity-60">
       <label className="block text-sm font-medium">{t("reviewFinalLabel")}
@@ -37,23 +58,25 @@ function ReviewForm({ row, labels, disabled, submit }: {
       </label>}
       <div className="text-sm">
         <label htmlFor="review-reason" className="block font-medium">{t("curationNotes")}</label>
-        <textarea id="review-reason" maxLength={2000} rows={4} value={reason} aria-describedby="review-reason-hint"
+        <textarea ref={reasonInput} id="review-reason" maxLength={2000} rows={4} value={reason} aria-describedby="review-reason-hint"
           placeholder={t("reviewNotesPlaceholder")} onChange={event => setReason(event.target.value)}
           className="mt-2 block w-full rounded-sm border border-cohere-hairline bg-cohere-canvas p-3" />
-        <p id="review-reason-hint" className="mt-2 text-xs leading-5 text-cohere-body-muted">{t("reviewReasonHint")}</p>
+        <p id="review-reason-hint" className="mt-2 text-sm leading-5 text-cohere-body-muted">{t("reviewReasonHint")}</p>
       </div>
       <div className="dataset-actions grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Button type="button" disabled={!approve || disabled} onClick={() => submit({ expected_revision: row.revision, decision: "APPROVED",
           ...(label === "__new__" ? { final_label_text: newWord.trim() } : { final_label_id: label }),
           ...(reason.trim() ? { reason: reason.trim() } : {}) })}><Check className="size-4" />{t("approveAction")}</Button>
         <Button type="button" variant="destructive" disabled={!reason.trim() || disabled}
-          onClick={() => submit({ expected_revision: row.revision, decision: "REJECTED", reason: reason.trim() })}>
+          onClick={() => setConfirming(true)}>
           <X className="size-4" />{t("rejectAction")}</Button>
       </div>
-      <p className="text-xs leading-5 text-cohere-body-muted">{t("curationDecisionNote")}</p>
+      <p className="text-sm leading-5 text-cohere-body-muted">{t("curationDecisionNote")}</p>
     </fieldset>
   </form>;
 }
+
+const emptyMessage = { ALL: "emptyAll", PENDING: "reviewQueueEmpty", APPROVED: "emptyApproved", REJECTED: "emptyRejected" } as const;
 
 export default function DatasetCuration() {
   const locale = useLocale();
@@ -65,7 +88,9 @@ export default function DatasetCuration() {
   const [status, setStatus] = useState<Contribution['status'] | 'ALL'>('PENDING');
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Contribution | null>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
+  const queueSection = useRef<HTMLElement>(null);
+  const queueHeading = useRef<HTMLHeadingElement>(null);
+  const focusRow = useRef({ id: "", nextId: "", index: 0 });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -83,9 +108,12 @@ export default function DatasetCuration() {
       ]);
       if (!signal?.aborted && sequence === requestSequence.current) {
         setPage(queue); setLabels(catalog.items); setSummary(counts);
-        if (!background) { setSelected(null); setUncertain(false); }
+        if (!queue.items.length && criteria.offset > 0) {
+          setCriteria(value => ({ ...value, offset: Math.max(0, value.offset - CONTRIBUTIONS_PAGE_SIZE) }));
+        } else if (!background) {
+          setSelected(null); setUncertain(false);
+        }
         setError(null);
-        if (!queue.items.length && criteria.offset > 0) setCriteria(value => ({ ...value, offset: Math.max(0, value.offset - CONTRIBUTIONS_PAGE_SIZE) }));
       }
     } catch (cause) {
       if (!signal?.aborted && sequence === requestSequence.current) {
@@ -109,6 +137,15 @@ export default function DatasetCuration() {
   const row = selected;
   const name = (item: Contribution) => item.proposed_label_text ||
     labels.find(label => label.id === item.proposed_label_id)?.display_name || t("candidate", { id: item.id.slice(0, 8) });
+  function restoreQueueFocus() {
+    const actions = Array.from(queueSection.current?.querySelectorAll<HTMLButtonElement>("button[data-inspect-id]:enabled") ?? []);
+    const { id, nextId, index } = focusRow.current;
+    const target = actions.find(button => button.dataset.inspectId === id)
+      ?? actions.find(button => button.dataset.inspectId === nextId)
+      ?? actions[Math.min(index, actions.length - 1)]
+      ?? queueHeading.current;
+    target?.focus();
+  }
   async function submit(input: ReviewInput) {
     if (!row || lock.current || uncertain) return;
     lock.current = true; setSaving(true); setError(null); setSuccess(false);
@@ -123,31 +160,16 @@ export default function DatasetCuration() {
       }
     } finally { lock.current = false; if (!controller.signal.aborted) setSaving(false); }
   }
-  return <div className="dataset-page dataset-surface mx-auto max-w-7xl space-y-6 p-4 md:p-8">
-    <div className="flex items-center gap-2 text-xs text-cohere-body-muted"><ShieldCheck className="size-4" aria-hidden="true" />{t("curatorRole")}<span aria-hidden="true">/</span>{t("curationTitle")}</div>
+  return <div className="dataset-page dataset-surface dataset-workflow mx-auto max-w-7xl space-y-6 p-4 md:p-8">
+    <div className="hidden items-center gap-2 text-xs text-cohere-body-muted lg:flex"><ShieldCheck className="size-4" aria-hidden="true" />{t("curatorRole")}<span aria-hidden="true">/</span>{t("curationTitle")}</div>
     <PageHeader title={t("curatorPanel")} description={t("curationDescription")}
       actions={<Button variant="outline" disabled={loading || saving} onClick={() => void load()}>{t("refreshQueue")}</Button>} />
-    <p className="text-xs text-cohere-body-muted" role="status">{t('curationAutoUpdates')}</p>
-    <p className="flex items-start gap-3 rounded-sm border border-cohere-hairline bg-cohere-stone/40 p-4 text-sm leading-6 text-cohere-body-muted">
-      <ShieldCheck className="mt-0.5 size-5 shrink-0 text-cohere-green dark:text-emerald-300" aria-hidden="true" />{t("curationTechnicalNote")}
-    </p>
-    <section aria-label={t("curationSummary")} className="grid gap-4 sm:grid-cols-3">
-      {([
-        { status: "PENDING", note: "curationPendingNote", Icon: Clock3, color: "text-amber-600 dark:text-amber-300" },
-        { status: "APPROVED", note: "curationApprovedNote", Icon: CheckCircle2, color: "text-cohere-green dark:text-emerald-300" },
-        { status: "REJECTED", note: "curationRejectedNote", Icon: XCircle, color: "text-red-700 dark:text-red-300" },
-      ] as const).map(({ status, note, Icon, color }) => <article key={status} className="flex justify-between gap-3 rounded-sm border border-cohere-hairline bg-cohere-stone/25 p-5">
-        <div><h2 className="text-xs text-cohere-body-muted">{t("status." + status)}</h2>
-          <p className="mt-3 text-3xl font-medium tabular-nums">{loading || !summary ? "—" : new Intl.NumberFormat(locale).format(summary[status])}</p>
-          <p className="mt-3 text-xs leading-5 text-cohere-body-muted">{t(note)}</p></div>
-        <span className={"h-fit rounded-sm bg-cohere-canvas p-2 " + color}><Icon className="size-5" aria-hidden="true" /></span>
-      </article>)}
-    </section>
+    <DatasetSummary counts={loading ? null : summary} curator />
     {success && <p role="status" className="rounded-sm border border-cohere-green/30 bg-cohere-green/5 p-4 text-sm">{t("reviewSaved")}</p>}
     {error != null && !row && <DatasetErrorNotice error={error} retry={() => void load()} />}
-    <section className="overflow-hidden rounded-sm border border-cohere-hairline" aria-label={t("reviewQueue")}>
+    <section ref={queueSection} className="rounded-sm border border-cohere-hairline" aria-label={t("reviewQueue")}>
       <div className="flex flex-col justify-between gap-4 border-b border-cohere-hairline p-5 sm:flex-row sm:items-center">
-        <div><h2 className="font-medium">{t("reviewQueue")}</h2><p className="mt-1 text-xs leading-5 text-cohere-body-muted">{t("curationQueueHint")}</p></div>
+        <div><h2 ref={queueHeading} tabIndex={-1} className="text-lg">{t("reviewQueue")}</h2><p className="mt-1 text-sm leading-5 text-cohere-body-muted">{t("curationQueueHint")}</p></div>
         <label className="text-xs">{t('filterStatus')}
           <select value={status} disabled={saving || uncertain}
             onChange={event => { setStatus(event.target.value as Contribution['status'] | 'ALL'); setCriteria(value => ({ ...value, offset: 0 })); }}
@@ -168,7 +190,7 @@ export default function DatasetCuration() {
         <thead className="border-b border-cohere-hairline bg-cohere-stone/40 text-xs text-cohere-body-muted"><tr>
           {["contributionId", "proposedWord", "contributor", "durationColumn", "sizeColumn", "statusColumn", "actionsColumn"].map(key => <th key={key} scope="col" className="px-5 py-3 font-medium">{t(key)}</th>)}
         </tr></thead>
-        <tbody>{page.items.map(item => <tr key={item.id} className="border-b border-cohere-hairline last:border-0 hover:bg-cohere-stone/30">
+        <tbody>{page.items.map((item, index) => <tr key={item.id} className="border-b border-cohere-hairline last:border-0 hover:bg-cohere-stone/30">
           <td data-label={t("contributionId")} className="px-5 py-4 font-mono text-xs" title={item.id}>KON-{item.id.slice(0, 8).toUpperCase()}</td>
           <td data-primary="" data-label={t("proposedWord")} className="max-w-64 break-words px-5 py-4 font-medium">{name(item)}</td>
           <td data-label={t("contributor")} className="px-5 py-4 text-xs text-cohere-body-muted">{t("contributorCode", { id: item.user_id.slice(0, 8) })}</td>
@@ -176,11 +198,14 @@ export default function DatasetCuration() {
           <td data-label={t("sizeColumn")} className="px-5 py-4 text-xs">{formatFileSize(item.size_bytes, locale)}</td>
           <td data-wide="" data-label={t("statusColumn")} className="px-5 py-4"><ContributionStatus status={item.status} /></td>
           <td data-actions="" data-label={t("actionsColumn")} className="px-5 py-4"><Button variant="outline" disabled={saving || uncertain}
-            aria-label={t("inspectContribution", { word: name(item) })} onClick={event => { opener.current = event.currentTarget; setSelected(item); setSuccess(false); }}>
+            data-inspect-id={item.id} aria-label={t("inspectContribution", { word: name(item) })} onClick={() => {
+              focusRow.current = { id: item.id, nextId: page.items[index + 1]?.id || "", index };
+              setSelected(item); setSuccess(false);
+            }}>
             <Video className="size-4" />{t("inspectAction")}</Button></td>
         </tr>)}</tbody>
-      </table></div> : error == null && <p className="p-10 text-center text-sm text-cohere-body-muted">{t(criteria.q ? "noResultsTitle" : "reviewQueueEmpty")}</p>}
-      {!loading && error == null && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cohere-hairline px-5 py-3">
+      </table></div> : error == null && <p className="p-10 text-center text-sm text-cohere-body-muted">{t(criteria.q ? "noResultsTitle" : emptyMessage[status])}</p>}
+      {!loading && error == null && page.total > 0 && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cohere-hairline px-5 py-3">
         <p className="text-xs text-cohere-body-muted">{t("pageOf", { number: Math.floor(criteria.offset / CONTRIBUTIONS_PAGE_SIZE) + 1, total: Math.max(1, Math.ceil(page.total / CONTRIBUTIONS_PAGE_SIZE)) })}</p>
         {(criteria.offset > 0 || page.next_offset !== null) && <nav aria-label={t("pagination")} className="flex gap-2">
           <Button variant="outline" disabled={!criteria.offset || saving || uncertain} onClick={() => setCriteria(value => ({ ...value, offset: Math.max(0, value.offset - CONTRIBUTIONS_PAGE_SIZE) }))}>{t("previous")}</Button>
@@ -188,10 +213,14 @@ export default function DatasetCuration() {
         </nav>}
       </div>}
     </section>
+    <p className="text-sm text-cohere-body-muted">{t('curationAutoUpdates')}</p>
+    <p className="flex items-start gap-3 rounded-sm border border-cohere-hairline bg-cohere-stone/40 p-4 text-sm leading-6 text-cohere-body-muted">
+      <ShieldCheck className="mt-0.5 size-5 shrink-0 text-cohere-ink" aria-hidden="true" />{t("curationTechnicalNote")}
+    </p>
     <Dialog open={Boolean(row)} onOpenChange={value => { if (!value && !saving) setSelected(null); }}>
-      {row && <DialogContent className="dataset-dialog dataset-surface max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-5xl" showCloseButton={!saving}
+      {row && <DialogContent className="dataset-dialog dataset-surface dataset-workflow max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-5xl" showCloseButton={!saving}
         onEscapeKeyDown={event => { if (saving) event.preventDefault(); }} onInteractOutside={event => event.preventDefault()}
-        onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus(); }}>
+        onCloseAutoFocus={event => { event.preventDefault(); restoreQueueFocus(); }}>
         <DialogTitle>{t("reviewCandidate")} · KON-{row.id.slice(0, 8).toUpperCase()}</DialogTitle>
         <DialogDescription>{t("curationDialogHint")}</DialogDescription>
         <div className="grid gap-6 lg:grid-cols-2">
@@ -204,7 +233,7 @@ export default function DatasetCuration() {
             ].map(([term, value]) => <div key={term} className="flex justify-between gap-4 py-2.5"><dt className="text-cohere-body-muted">{term}</dt><dd className="break-words text-right font-medium">{value}</dd></div>)}</dl>
             {error != null && <DatasetErrorNotice error={error} />}
             {uncertain && <div role="alert" className="space-y-3 text-sm leading-6"><p>{t("reviewUncertain")}</p><Button variant="outline" disabled={loading || saving} onClick={() => void load()}>{t("refreshQueue")}</Button></div>}
-            {row.status === 'PENDING' ? <ReviewForm key={row.id + ":" + row.revision} row={row} labels={labels} disabled={saving || uncertain} submit={input => void submit(input)} /> :
+            {row.status === 'PENDING' ? <ReviewForm key={row.id + ":" + row.revision} row={row} word={name(row)} labels={labels} disabled={saving || uncertain} submit={input => void submit(input)} /> :
               <div className="space-y-3"><ContributionStatus status={row.status} />
                 {row.rejection_reason && <p className="whitespace-pre-line text-sm">{row.rejection_reason}</p>}
                 {row.final_label_id && <p className="text-sm">{t('reviewFinalLabel')}: {labels.find(label => label.id === row.final_label_id)?.display_name || row.final_label_id}</p>}

@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve, join, extname } from "node:path";
 import { chromium } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
 const require = createRequire(import.meta.url);
 const viteRequire = createRequire(require.resolve("vitest/package.json"));
 const { build } = await import(viteRequire.resolve("vite"));
@@ -27,7 +28,8 @@ let rows=["Terima Kasih","Makan","Saya"].map((word,index)=>({...CONTRIBUTION,id:
 let accounts=[];let approved=2,rejected=1;
 window.__submitContribution=()=>{rows.unshift({...CONTRIBUTION,id:'88000000-0000-4000-8000-000000000099',proposed_label_text:'Kiriman akun lain'});window.dispatchEvent(new Event('dataset-live-update'))};
 export const datasetApi={
- policy:async()=>({...POLICY,min_duration_ms:3000,max_duration_ms:7000,max_size_bytes:16*1048576}),
+ policy:async()=>new URLSearchParams(location.search).has("shortPolicy") ? {...POLICY,max_size_bytes:16*1048576} :
+   {...POLICY,min_duration_ms:3000,max_duration_ms:7000,max_size_bytes:16*1048576},
  list:async()=>({items:[{...CONTRIBUTION,proposed_label_id:null,proposed_label_text:"KontribusiDenganNamaPanjangTanpaSpasiUntukMengujiTampilanPadaLayarKecil",status:"REJECTED",rejection_reason:"Catatan pengirim sangat panjang untuk menguji pembungkusan teks di layar mobile."}],next_offset:null,total:1}),
  summary:async()=>({total:1,PENDING:0,APPROVED:0,REJECTED:1}),
  detail:async()=>({...CONTRIBUTION,id:ID,status:"REJECTED",rejection_reason:"Catatan pengirim sangat panjang untuk menguji pembungkusan teks di layar mobile."}),
@@ -42,8 +44,11 @@ export const datasetApi={
  grantCurator:async(email,note)=>{accounts=[{user_id:"fixture",email,display_name:"Kurator Uji",qualification_note:note,granted_at:new Date().toISOString(),revoked_at:null}];return {active:true}},
  revokeCurator:async()=>{accounts=accounts.map(x=>({...x,revoked_at:new Date().toISOString()}));return {active:false}},
 };
-export const uploadContribution=async()=>({contribution:CONTRIBUTION,replayed:false});`);
-await writeFile(join(fixtureDir, "params.ts"), `export const useParams=()=>({id:"bff6b03c-a794-431e-b974-a869727b0820"});`);
+let attempts=0;
+export const uploadContribution=async()=>{
+  if(new URLSearchParams(location.search).has("retry") && attempts++===0) throw new DatasetApiError(503,"upload_commit_unknown");
+  return {contribution:CONTRIBUTION,replayed:false};
+};`);
 await writeFile(join(fixtureDir, 'live.ts'), `import {useEffect} from 'react';
 export function useDatasetLiveUpdates(refresh){useEffect(()=>{window.addEventListener('dataset-live-update',refresh);return()=>window.removeEventListener('dataset-live-update',refresh)},[refresh])}`);
 await writeFile(join(fixtureDir, "image.tsx"), `import React from "react";export default function Image(props){return <img {...props}/>}`);
@@ -69,7 +74,7 @@ await build({ root, configFile:false, logLevel:"error", resolve:{alias:[
   {find:"@/lib/dataset/api",replacement:join(fixtureDir,"api.ts")},
   {find:'@/hooks/useDatasetLiveUpdates',replacement:join(fixtureDir,'live.ts')},
   {find:"@/i18n/navigation",replacement:join(fixtureDir,"navigation.tsx")},
-  {find:"next/navigation",replacement:join(fixtureDir,"params.ts")},
+  {find:"next/navigation",replacement:resolve("tests/datasetNavigation.ts")},
   {find:"next/image",replacement:join(fixtureDir,"image.tsx")},
   {find:"@",replacement:root},
 ]}, define:{"process.env.NODE_ENV":JSON.stringify("production"),"process.env":JSON.stringify({NODE_ENV:"production"}),"process.env.NEXT_PUBLIC_DATASET_CONSENT_VERSION":JSON.stringify("synthetic-qa"),"process.env.NEXT_PUBLIC_DATASET_CONSENT_TEXT":JSON.stringify("Synthetic QA consent"),"process.env.NEXT_PUBLIC_DATASET_API_URL":JSON.stringify("http://127.0.0.1:43210"),"process.env.NEXT_PUBLIC_SUPABASE_URL":JSON.stringify("http://127.0.0.1:43210")},
@@ -163,13 +168,28 @@ try {
           assert.equal(await page.locator(".dataset-table tbody tr").first().evaluate(row=>getComputedStyle(row).display),"grid");
           assert.ok(await page.locator(".dataset-table-container").evaluate(element=>element.scrollWidth<=element.clientWidth),`${mode}/${locale}/${theme}/${width} clips table content`);
         }
+        if (["new", "collection", "curator", "detail"].includes(mode) && [320, 1500].includes(width)) {
+          const accessibility = await new AxeBuilder({page}).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+          assert.deepEqual(accessibility.violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]), [], `Accessibility: ${mode}/${locale}/${theme}/${width}`);
+        }
+        if (mode === "new" && width === 390) {
+          const guide = page.locator("summary").filter({hasText: t.guideTitle});
+          assert.ok((await guide.boundingBox()).y < (await page.getByLabel(t.cameraTitle, {exact:true}).first().boundingBox()).y);
+          assert.ok((await guide.boundingBox()).height >= 44);
+          await guide.click();
+          await page.getByText(t.guideFrame, {exact:true}).filter({visible:true}).waitFor();
+          await guide.click();
+        }
         if(width===390||width===1500)await page.screenshot({path:join(directory,`${mode}-${locale}-${theme}-${width}.png`),fullPage:true,animations:"disabled"});
         if(["collection","curator"].includes(mode)&&width===320){
           const action=page.getByRole("button",{name:mode==="collection"?new RegExp(locale==="id"?"Putar kontribusi":"Play contribution"):new RegExp(locale==="id"?"Periksa kontribusi":"Inspect contribution")}).first();
           await action.click();const dialog=page.getByRole("dialog");await dialog.waitFor();
           const box=await dialog.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width);
+          const accessibility = await new AxeBuilder({page}).include('[role="dialog"]').withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+          assert.deepEqual(accessibility.violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]), []);
           const close=dialog.getByRole("button",{name:locale==="id"?"Tutup":"Close",exact:true});
           await close.click();await dialog.waitFor({state:"hidden"});
+          await action.evaluate(button => { if (document.activeElement !== button) throw new Error("Focus did not return to the opener"); });
         }
         checks.push(`${mode}/${locale}/${theme}/${width}`);
       }
@@ -219,7 +239,7 @@ try {
   await page.screenshot({path:join(directory,"curator-review-dialog.png"),fullPage:true,animations:"disabled"});
   assert.equal(await dialog.getByRole("button",{name:"Tolak",exact:true}).isEnabled(),false);
   await dialog.getByRole("button",{name:"Setujui",exact:true}).click();
-  await dialog.waitFor({state:"hidden"});assert.equal(await page.getByRole("row").count(),4);checks.push("Approval closes dialog and refreshes queue");
+  await dialog.waitFor({state:"hidden"});assert.equal(await page.getByRole("row").count(),4);await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Periksa kontribusi Makan");checks.push("Approval returns focus to the next review");
   await page.setViewportSize({width:390,height:844});await page.goto("http://127.0.0.1:43210/?mode=curator");await page.getByRole("table").waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));checks.push("Mobile page has no horizontal overflow");
   await page.screenshot({path:join(directory,"curator-mobile.png"),fullPage:true,animations:"disabled"});
@@ -228,7 +248,23 @@ try {
   await page.screenshot({path:join(directory,"curator-mobile-dialog.png"),fullPage:false,animations:"disabled"});checks.push("Mobile dialog fits the viewport");
   await page.getByRole("dialog").getByLabel("Catatan kurasi / alasan penolakan").fill("Alasan penolakan sintetis untuk pengujian.");
   await page.getByRole("dialog").getByRole("button",{name:"Tolak",exact:true}).click();
-  await page.getByRole("dialog").waitFor({state:"hidden"});checks.push("Mobile review controls remain usable after scrolling");
+  await dialog.getByRole("button",{name:"Edit alasan",exact:true}).click();
+  assert.equal(await dialog.getByLabel("Catatan kurasi / alasan penolakan").inputValue(), "Alasan penolakan sintetis untuk pengujian.");
+  await dialog.getByRole("button",{name:"Tolak",exact:true}).click();
+  await dialog.getByRole("button",{name:"Konfirmasi penolakan",exact:true}).click();
+  await dialog.waitFor({state:"hidden"});
+  checks.push("Mobile rejection preserves the draft until confirmation");
+  await page.goto("http://127.0.0.1:43210/?mode=collection");
+  await page.locator("#collection-search").fill("Terima Kasih");
+  await page.locator("#collection-search").press("Enter");
+  await page.locator("#collection-status").selectOption("REJECTED");
+  await page.reload();
+  assert.equal(await page.locator("#collection-search").inputValue(), "Terima Kasih");
+  assert.equal(await page.locator("#collection-status").inputValue(), "REJECTED");
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector("#collection-status")?.value === "");
+  assert.equal(await page.locator("#collection-search").inputValue(), "Terima Kasih");
+  checks.push("Collection filters survive reload and browser Back");
   await page.setViewportSize({width:1500,height:950});await page.goto("http://127.0.0.1:43210/?mode=admin");
   await page.getByText(/Belum ada akun kurator/).waitFor();
   await page.getByLabel("Email akun kurator").fill("kurator.uji@example.test");
@@ -249,6 +285,27 @@ try {
   await page.screenshot({path:join(directory,'recorder-duration-3-7.png'),fullPage:true});
   await page.getByLabel('Pratinjau rekaman', { exact: true }).waitFor();
   checks.push('Recorder blocks early stop and automatically produces preview within 7 seconds');
+  await page.goto("http://127.0.0.1:43210/?mode=new&shortPolicy=1&retry=1");
+  await page.getByLabel("Kata yang ingin dikontribusikan", {exact:true}).fill("Uji pemulihan");
+  await page.evaluate(() => {
+    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async () => {
+      navigator.mediaDevices.getUserMedia = open;
+      throw new DOMException("Synthetic permission denial", "NotAllowedError");
+    };
+  });
+  const enable = page.getByRole("button", {name:"Aktifkan kamera", exact:true});
+  await enable.click();
+  await page.getByRole("alert").filter({hasText:"Izin kamera ditolak"}).waitFor();
+  await enable.click();
+  await page.getByRole("button", {name:"Mulai merekam", exact:true}).click();
+  await page.getByLabel("Pratinjau rekaman", {exact:true}).waitFor();
+  assert.equal(await page.getByRole("progressbar",{name:"Durasi perekaman",exact:true}).getAttribute("max"), "2000");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", {name:"Kirim kontribusi", exact:true}).click();
+  await page.getByRole("button", {name:"Ulangi unggahan yang sama", exact:true}).click();
+  await page.getByRole("dialog").waitFor();
+  checks.push("Permission recovery, alternate policy and upload retry complete in the browser");
   assert.deepEqual(errors,[]);
   await page.goto("http://127.0.0.1:43210/?mode=curator");await page.getByRole("table").waitFor();await page.evaluate(()=>document.documentElement.classList.add("dark"));
   await page.screenshot({path:join(directory,"curator-desktop-dark.png"),fullPage:true,animations:"disabled"});checks.push("Dark theme rendered");

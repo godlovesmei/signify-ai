@@ -44,6 +44,7 @@ describe("curator decisions", () => {
     expect(within(dialog).getByLabelText('Curation notes / rejection reason')).toHaveValue('Draft review in progress');
     expect(api.playback).toHaveBeenCalledTimes(1);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Reject' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm rejection' }));
     await waitFor(() => expect(api.review).toHaveBeenCalledWith(CONTRIBUTION.id, expect.objectContaining({ expected_revision: CONTRIBUTION.revision }), expect.any(AbortSignal)));
   });
   it('allows viewing previously reviewed videos without offering another decision', async () => {
@@ -74,10 +75,18 @@ describe("curator decisions", () => {
     fireEvent.change(reason, { target: { value: " Keep both hands inside the frame. " } });
     api.reviewQueue.mockResolvedValue({ items: [], next_offset: null, total: 0 });
     fireEvent.click(within(dialog).getByRole("button", { name: "Reject" }));
+    expect(api.review).not.toHaveBeenCalled();
+    expect(within(dialog).getByRole("heading", { name: /Confirm rejection of.*Synthetic test label/ })).toHaveFocus();
+    expect(within(dialog).getByText("Keep both hands inside the frame.")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Edit reason" }));
+    expect(within(dialog).getByLabelText("Curation notes / rejection reason")).toHaveFocus();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reject" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm rejection" }));
     await waitFor(() => expect(api.review).toHaveBeenCalledWith(CONTRIBUTION.id,
       { expected_revision: CONTRIBUTION.revision, decision: "REJECTED", reason: "Keep both hands inside the frame." }, expect.any(AbortSignal)));
     expect(await screen.findByText(/Review decision saved/)).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Review queue" })).toHaveFocus());
   });
   it("requires an explicit final label for approval", async () => {
     render(ui()); const dialog = await inspect();
@@ -103,12 +112,24 @@ describe("curator decisions", () => {
     render(ui()); const dialog = await inspect();
     fireEvent.change(within(dialog).getByLabelText("Curation notes / rejection reason"), { target: { value: "Gesture was cut off." } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Reject" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm rejection" }));
     expect(await within(dialog).findByText(/The decision outcome is uncertain/)).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: "Reject" })).toBeDisabled();
+    expect(within(dialog).getByRole("button", { name: "Confirm rejection" })).toBeDisabled();
     expect(api.review).toHaveBeenCalledTimes(1);
     fireEvent.click(within(dialog).getByRole("button", { name: "Refresh queue" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(api.review).toHaveBeenCalledTimes(1);
+  });
+  it.each([
+    ["APPROVED", "No contributions have been approved yet."],
+    ["REJECTED", "No contributions have been rejected yet."],
+    ["ALL", "There are no contributions to review."],
+  ])("describes an empty %s queue", async (status, message) => {
+    api.reviewQueue.mockResolvedValue({ items: [], next_offset: null, total: 0 });
+    render(ui());
+    await screen.findByText("No videos are pending review on this page.");
+    fireEvent.change(screen.getByLabelText("Filter contribution status"), { target: { value: status } });
+    expect(await screen.findByText(message)).toBeInTheDocument();
   });
   it("does not expose review controls when the queue API refuses access", async () => {
     api.reviewQueue.mockRejectedValue(new DatasetApiError(403, "operation_forbidden"));

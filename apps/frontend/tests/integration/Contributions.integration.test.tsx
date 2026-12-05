@@ -8,7 +8,7 @@ import ContributionDetailContent from "@/app/[locale]/(workspace)/contributions/
 import { DatasetApiError } from "@/lib/dataset/api";
 const api = vi.hoisted(() => ({ list: vi.fn(), summary: vi.fn(), detail: vi.fn(), labels: vi.fn(), playback: vi.fn(), reviewInfo: vi.fn() }));
 vi.mock("@/lib/dataset/api", async original => ({ ...await original<typeof import("@/lib/dataset/api")>(), datasetApi: api }));
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: ID }) }));
+vi.mock("next/navigation", () => import("@/tests/datasetNavigation"));
 function ui(child: React.ReactNode) {
   return <NextIntlClientProvider locale="en" messages={messages}>{child}</NextIntlClientProvider>;
 }
@@ -66,6 +66,36 @@ describe("contribution collection", () => {
     expect(await screen.findByText("Showing Page 1 of 1")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Filter contribution status"), { target: { value: "PENDING" } });
     await waitFor(() => expect(api.list).toHaveBeenLastCalledWith(0, expect.any(AbortSignal), { q: "Synthetic proposal", status: "PENDING" }));
+  });
+  it("restores applied filters and page from the URL and clears only collection parameters", async () => {
+    window.history.replaceState(null, "", "/en/contributions?q=First&status=APPROVED&page=2&submitted=owner");
+    api.list.mockResolvedValueOnce({ items: [CONTRIBUTION], next_offset: null, total: 12 })
+      .mockResolvedValue({ items: [], next_offset: null, total: 0 });
+    render(ui(<ContributionsContent />));
+    await screen.findByText("Showing Page 2 of 2");
+    expect(api.list).toHaveBeenCalledWith(10, expect.any(AbortSignal), { q: "First", status: "APPROVED" });
+    const input = screen.getByLabelText("Search contributed words");
+    expect(input).toHaveValue("First");
+    fireEvent.change(input, { target: { value: "Second" } });
+    expect(window.location.search).toContain("q=First");
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Clear filters" }));
+    expect(window.location.pathname + window.location.search).toBe("/en/contributions?submitted=owner");
+    expect(input).toHaveValue("");
+    expect(input).toHaveFocus();
+    await screen.findByText("Your collection starts here");
+  });
+  it("prefills a rejected catalog word from both the preview and detail page", async () => {
+    const row = { ...CONTRIBUTION, status: "REJECTED" };
+    api.list.mockResolvedValue({ items: [row], next_offset: null, total: 1 });
+    api.detail.mockResolvedValue(row);
+    const view = render(ui(<ContributionsContent />));
+    fireEvent.click(await screen.findByRole("button", { name: LABEL.display_name }));
+    const corrected = "/contributions/new?word=" + encodeURIComponent(LABEL.display_name);
+    expect(within(await screen.findByRole("dialog")).getByRole("link", { name: "Record a corrected video" })).toHaveAttribute("href", corrected);
+    view.unmount();
+    render(ui(<ContributionDetailContent />));
+    expect(await screen.findByRole("link", { name: "Record a corrected video" })).toHaveAttribute("href", corrected);
   });
   it("handles empty collections", async () => {
     api.list.mockResolvedValue({ items: [], next_offset: null, total: 0 });
