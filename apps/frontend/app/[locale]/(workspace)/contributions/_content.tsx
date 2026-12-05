@@ -6,7 +6,6 @@ import { Plus, Video, Play, Search, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import PageHeader from "@/components/layout/PageHeader";
 import PrivateContributionVideo from "@/components/features/dataset/PrivateContributionVideo";
 import { ContributionStatus, ContributionReviewFeedback, DatasetErrorNotice, DatasetLoading } from "@/components/features/dataset/DatasetFeedback";
 import DatasetSummary from "@/components/features/dataset/DatasetSummary";
@@ -93,17 +92,16 @@ export default function ContributionsContent() {
   }
   function open(item: Contribution, button: HTMLButtonElement) { opener.current = button; setSelected(item); }
   const confirmed = !loading && error == null && page.items.some(item => item.id === submitted);
-  return <div className="dataset-page dataset-surface dataset-workflow mx-auto w-full max-w-6xl p-4 md:p-8">
-    <PageHeader title={t("title")} description={t("description")} className="mb-6"
-      actions={<Button asChild><Link href="/contributions/new"><Plus className="size-4" />{t("new")}</Link></Button>} />
-    {confirmed && <div role="status" className="mb-5 flex items-start gap-3 rounded-sm border border-cohere-green/30 bg-cohere-green/5 p-4">
+  return <div className="dataset-page dataset-surface dataset-workflow mx-auto w-full max-w-6xl px-4 py-3 md:px-5">
+    <h1 className="sr-only">{t("title")}</h1>
+    {confirmed && <div role="status" className="mb-3 flex items-start gap-3 rounded-sm border border-cohere-green/30 bg-cohere-green/5 p-4">
       <Check className="mt-0.5 size-5 shrink-0 text-cohere-ink" aria-hidden="true" />
       <div><p className="text-sm font-medium">{t("sentTitle")}</p><p className="mt-1 text-xs leading-5 text-cohere-body-muted">{t("sentBody")}</p></div>
     </div>}
     <DatasetSummary counts={loading ? null : summary} />
     <DatasetReviewNotice collapsible />
     <form role="search" onSubmit={event => { event.preventDefault(); applyCriteria({ ...criteria, offset: 0, q: searchInput.current?.value.trim() ?? "" }); }}
-      className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:gap-3">
+      className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:gap-3">
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-3 size-4 text-cohere-slate" aria-hidden="true" />
         <label htmlFor="collection-search" className="sr-only">{t("searchLabel")}</label>
@@ -120,11 +118,12 @@ export default function ContributionsContent() {
       </select>
     </form>
     <section aria-label={t("recentTitle")} className="overflow-hidden rounded-sm border border-cohere-hairline">
-      <div className="border-b border-cohere-hairline px-4 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-cohere-hairline px-4 py-2">
         <h2 className="text-sm font-medium">{t("recentTitle")}</h2>
+        <Button asChild><Link href="/contributions/new"><Plus className="size-4" />{t("new")}</Link></Button>
       </div>
       {loading ? <DatasetLoading /> : error != null ? <div className="p-4"><DatasetErrorNotice error={error} retry={() => setAttempt(value => value + 1)} /></div> :
-        !page.items.length ? <div className="flex min-h-64 flex-col items-center justify-center bg-cohere-stone/30 p-8 text-center">
+        !page.items.length ? <div className="flex flex-col items-center justify-center bg-cohere-stone/30 px-4 py-6 text-center">
           <Video className="mb-4 size-8 text-cohere-slate" aria-hidden="true" />
           <h3 className="text-xl">{t(criteria.q || criteria.status ? "noResultsTitle" : "emptyTitle")}</h3>
           <p className="mt-3 max-w-md text-sm leading-6 text-cohere-body-muted">{t(criteria.q || criteria.status ? "noResultsBody" : "emptyBody")}</p>

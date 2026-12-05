@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Circle, Square, RotateCcw, Send, ShieldCheck, Play } from "lucide-react";
+import { Camera, Circle, Square, RotateCcw, Send, ShieldCheck, Play, FileVideo } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
 import { DatasetErrorNotice, DatasetLoading, VideoSizeError } from "./DatasetFeedback";
 import { DatasetReviewDialog } from "./DatasetReviewNotice";
@@ -112,27 +112,37 @@ export default function ContributionRecorder() {
   function replay() {
     if (preview.current) { preview.current.currentTime = 0; void preview.current.play().catch(() => undefined); }
   }
-  if (loading) return <DatasetLoading />;
-  return <div className="dataset-surface min-w-0 space-y-5">
+  return <div className="dataset-surface min-w-0 space-y-3">
+    <div className="flex items-center justify-between gap-3">
+      <ol aria-label={t("stepsLabel")} className="grid min-w-0 max-w-lg flex-1 grid-cols-4 gap-1 sm:gap-2">
+        {["stepWord", "stepRecord", "stepReview", "stepSend"].map((key, index) => <li key={key}
+          aria-current={index === currentStep ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-xs sm:flex-row sm:gap-2 sm:text-left">
+          <span className={"flex size-7 shrink-0 items-center justify-center rounded-full border " +
+            (index === currentStep ? "border-cohere-primary bg-cohere-primary text-white dark:border-cohere-ink dark:bg-cohere-ink dark:text-cohere-canvas" : "border-cohere-hairline bg-cohere-stone text-cohere-body-muted")}>
+            {index + 1}
+          </span>
+          <span className={index === currentStep ? "font-medium" : "text-cohere-body-muted"}>{t(key)}</span>
+        </li>)}
+      </ol>
+      <Button variant="outline" asChild>
+        <Link href="/contributions">
+          <FileVideo className="size-4" aria-hidden="true" /><span className="max-[23rem]:sr-only">{t("title")}</span>
+        </Link>
+      </Button>
+    </div>
     {loadError != null && <DatasetErrorNotice error={loadError} retry={() => void load()} />}
     {policyMissing && <div role="status" className="rounded-sm border border-cohere-hairline bg-cohere-stone p-5">
       <h2 className="font-medium">{t("policyMissingTitle")}</h2>
       <p className="mt-2 text-sm leading-6 text-cohere-body-muted">{t("policyMissingBody")}</p>
       <Button variant="outline" className="mt-3" onClick={() => void load()}>{t("retry")}</Button>
     </div>}
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="min-w-0 space-y-4">
-        <ol aria-label={t("stepsLabel")} className="grid grid-cols-4 gap-2 pb-1">
-          {["stepWord", "stepRecord", "stepReview", "stepSend"].map((key, index) => <li key={key}
-            aria-current={index === currentStep ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-xs sm:flex-row sm:gap-2 sm:text-left">
-            <span className={"flex size-7 shrink-0 items-center justify-center rounded-full border " +
-              (index === currentStep ? "border-cohere-primary bg-cohere-primary text-white dark:border-cohere-ink dark:bg-cohere-ink dark:text-cohere-canvas" : "border-cohere-hairline bg-cohere-stone text-cohere-body-muted")}>
-              {index + 1}
-            </span>
-            <span className={index === currentStep ? "font-medium" : "text-cohere-body-muted"}>{t(key)}</span>
-          </li>)}
-        </ol>
-        <section className="rounded-sm border border-cohere-hairline bg-cohere-canvas p-4">
+    {loading ? <DatasetLoading /> : <div className="grid items-start gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="min-w-0 space-y-2">
+        <details className="rounded-sm border border-cohere-hairline bg-cohere-stone/60 px-4 text-sm lg:hidden">
+          <summary className="cursor-pointer font-medium">{t("guideTitle")}</summary>
+          <div className="pb-4"><RecordingTips /></div>
+        </details>
+        <section className="rounded-sm border border-cohere-hairline bg-cohere-canvas px-4 py-2">
           <label htmlFor="contribution-word" className="block text-sm font-medium">{t("wordLabel")}</label>
           <input id="contribution-word" type="text" value={word} list="contribution-catalog" maxLength={160}
             autoComplete="off" disabled={activeCamera || Boolean(capture.recording) || frozen}
@@ -140,20 +150,16 @@ export default function ContributionRecorder() {
             onChange={event => { setWord(event.target.value); setConsent(false); }}
             className="mt-2 w-full rounded-sm border border-cohere-hairline bg-cohere-canvas px-3 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus" />
           <datalist id="contribution-catalog">{labels.map(item => <option key={item.id} value={item.display_name} />)}</datalist>
-          <p id="contribution-word-hint" className="mt-2 text-sm leading-5 text-cohere-body-muted">{t("wordHint")}</p>
-          {validWord && <p role="status" className="mt-3 rounded-sm bg-cohere-stone px-3 py-2 text-sm leading-5">
+          <p id="contribution-word-hint" className="mt-1 text-sm leading-5 text-cohere-body-muted">{t("wordHint")}</p>
+          {validWord && <p role="status" className="mt-2 rounded-sm bg-cohere-stone px-3 py-2 text-sm leading-5">
             {t(catalogLabel ? "wordExisting" : "wordProposed")}
           </p>}
           {!labels.length && <p className="mt-2 text-sm leading-5 text-cohere-body-muted">{t("labelsEmpty")}</p>}
         </section>
-        <details className="rounded-sm border border-cohere-hairline bg-cohere-stone/60 px-4 text-sm lg:hidden">
-          <summary className="cursor-pointer font-medium">{t("guideTitle")}</summary>
-          <div className="pb-4"><RecordingTips /></div>
-        </details>
         <section aria-label={t("cameraTitle")} className="min-w-0">
           <p role="status" className="sr-only">{phaseMessage && t(phaseMessage)}</p>
           <div className="overflow-hidden rounded-sm border border-white/10 bg-cohere-primary p-1.5 text-white">
-            <div className="flex items-center justify-between px-2 py-2 text-xs text-white/80">
+            <div className="flex items-center justify-between px-2 py-1 text-xs text-white/80">
               <span className="flex items-center gap-2"><span aria-hidden="true" className={"size-1.5 rounded-full " + (activeCamera ? "bg-white" : "bg-white/30")} />{t("cameraTitle")}</span>
             </div>
             <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-black/25">
@@ -259,7 +265,7 @@ export default function ContributionRecorder() {
         </details>
       </div>
       <ContributionGuide />
-    </div>
+    </div>}
     {submittedId !== null && <DatasetReviewDialog onConfirm={() => router.push("/contributions?submitted=" + encodeURIComponent(submittedId))} />}
   </div>;
 }
