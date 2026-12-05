@@ -509,12 +509,7 @@ export default function WordsPageContent() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-cohere-canvas text-cohere-ink selection:bg-cohere-coral-soft selection:text-cohere-primary">
-      <div
-        className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6"
-        style={{
-          paddingBottom: "calc(1.5rem + var(--workspace-mobile-nav-offset, 0px))",
-        }}
-      >
+      <div className="workspace-page-container flex flex-1 flex-col gap-5">
         {/* Minimalist, Jargon-Free Editorial Header */}
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-cohere-hairline pb-4">
           <div className="min-w-0 max-w-2xl space-y-1">

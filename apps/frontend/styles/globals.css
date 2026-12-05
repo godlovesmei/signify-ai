@@ -372,6 +372,11 @@
   .workspace-height {
     height: calc(100dvh - var(--workspace-mobile-nav-offset, 0px));
   }
+
+  .workspace-page-container {
+    @apply mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8 lg:pt-6;
+    padding-bottom: calc(1.5rem + var(--workspace-mobile-nav-offset, 0px));
+  }
 }
 
 @keyframes word-scanline {

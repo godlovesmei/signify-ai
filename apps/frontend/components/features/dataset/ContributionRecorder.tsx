@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Camera, Circle, Square, RotateCcw, Send, ShieldCheck, Play, FileVideo } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
+import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { DatasetErrorNotice, DatasetLoading, VideoSizeError } from "./DatasetFeedback";
 import { DatasetReviewDialog } from "./DatasetReviewNotice";
@@ -132,33 +133,33 @@ export default function ContributionRecorder() {
   function replay() {
     if (preview.current) { preview.current.currentTime = 0; void preview.current.play().catch(() => undefined); }
   }
-  return <div className="dataset-surface min-w-0 space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-      <ol aria-label={t("stepsLabel")} className="grid min-w-0 max-w-lg flex-1 grid-cols-4 gap-1 sm:gap-2">
-        {["stepWord", "stepRecord", "stepReview", "stepSend"].map((key, index) => <li key={key}
-          aria-current={index === currentStep ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-xs sm:flex-row sm:gap-2 sm:text-left">
-          <span className={"flex size-7 shrink-0 items-center justify-center rounded-full border " +
-            (index === currentStep ? "border-cohere-primary bg-cohere-primary text-white dark:border-cohere-ink dark:bg-cohere-ink dark:text-cohere-canvas" : "border-cohere-hairline bg-cohere-stone text-cohere-body-muted")}>
-            {index + 1}
-          </span>
-          <span className={index === currentStep ? "font-medium" : "text-cohere-body-muted"}>{t(key)}</span>
-        </li>)}
-      </ol>
-      <div className="flex shrink-0 items-center gap-2">
+  return <div className="min-w-0 space-y-5">
+    <PageHeader title={t("newTitle")} description={t("newDescription")} actions={
+      <div className="flex flex-wrap items-center gap-2">
         {returnToWords && (
           <Button variant="outline" asChild>
             <Link href="/words">
-              <ArrowLeft className="size-4" aria-hidden="true" /><span className="max-[28rem]:sr-only">{t("backToWords")}</span>
+              <ArrowLeft className="size-4" aria-hidden="true" />{t("backToWords")}
             </Link>
           </Button>
         )}
         <Button variant="outline" asChild>
           <Link href="/contributions">
-            <FileVideo className="size-4" aria-hidden="true" /><span className="max-[23rem]:sr-only">{t("title")}</span>
+            <FileVideo className="size-4" aria-hidden="true" />{t("title")}
           </Link>
         </Button>
       </div>
-    </div>
+    } />
+    <ol aria-label={t("stepsLabel")} className="grid grid-cols-4 gap-2">
+      {["stepWord", "stepRecord", "stepReview", "stepSend"].map((key, index) => <li key={key}
+        aria-current={index === currentStep ? "step" : undefined} className="flex min-w-0 flex-col items-center justify-center gap-1.5 text-center text-xs sm:flex-row sm:gap-2 sm:text-sm">
+        <span className={"flex size-7 shrink-0 items-center justify-center rounded-full border " +
+          (index === currentStep ? "border-cohere-primary bg-cohere-primary text-white dark:border-cohere-ink dark:bg-cohere-ink dark:text-cohere-canvas" : "border-cohere-hairline bg-cohere-stone text-cohere-body-muted")}>
+          {index + 1}
+        </span>
+        <span className={index === currentStep ? "font-medium" : "text-cohere-body-muted"}>{t(key)}</span>
+      </li>)}
+    </ol>
     {loadError != null && <DatasetErrorNotice error={loadError} retry={() => void load()} />}
     {policyMissing && <div role="status" className="rounded-sm border border-cohere-hairline bg-cohere-stone p-5">
       <h2 className="font-medium">{t("policyMissingTitle")}</h2>
@@ -171,8 +172,8 @@ export default function ContributionRecorder() {
           {t("recognitionContextBanner")}
         </p>
       )}
-      <div className="grid items-start gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="min-w-0 space-y-2">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
+      <div className="min-w-0 space-y-3 lg:col-span-7">
         <details className="rounded-sm border border-cohere-hairline bg-cohere-stone/60 px-4 text-sm lg:hidden">
           <summary className="cursor-pointer font-medium">{t("guideTitle")}</summary>
           <div className="pb-4"><RecordingTips /></div>

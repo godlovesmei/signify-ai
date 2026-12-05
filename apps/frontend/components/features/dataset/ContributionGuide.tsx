@@ -23,7 +23,7 @@ export function RecordingTips() {
 export default function ContributionGuide() {
   const t = useTranslations("workspace.contributions");
   const [letter, setLetter] = useState("A");
-  return <aside className="min-w-0 space-y-4">
+  return <aside className="min-w-0 space-y-4 lg:col-span-5">
     <section className="overflow-hidden rounded-sm border border-cohere-hairline bg-cohere-canvas">
       <div className="border-b border-cohere-hairline p-4">
         <h2 className="flex items-center gap-2 text-sm font-medium"><BookOpen className="size-4" aria-hidden="true" />{t("referenceTitle")}</h2>
@@ -37,7 +37,7 @@ export default function ContributionGuide() {
         </select>
         <figure className="mt-3 overflow-hidden rounded-sm border border-cohere-hairline">
           <Image src={`/alfabet/${letter}.jpg`} alt={t("referenceAlphabet", { letter })} width={360} height={360}
-            className="aspect-[4/3] w-full object-contain bg-cohere-stone" />
+            className="aspect-[4/3] max-h-64 w-full object-contain bg-cohere-stone" />
           <figcaption className="border-t border-cohere-hairline px-3 py-2 text-sm">{t("referenceAlphabet", { letter })}</figcaption>
         </figure>
         <p className="mt-3 text-sm leading-5 text-cohere-body-muted">{t("wordReferenceMissing")}</p>
