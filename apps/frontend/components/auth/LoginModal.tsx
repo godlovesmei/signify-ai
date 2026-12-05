@@ -18,7 +18,9 @@ interface LoginModalProps {
 export function LoginModal({ open, onClose, nextPath }: LoginModalProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const t = useTranslations("auth.modal");
 
   useEffect(() => {
@@ -32,11 +34,37 @@ export function LoginModal({ open, onClose, nextPath }: LoginModalProps) {
 
   useEffect(() => {
     if (!open) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+
     const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    return () => {
+      window.removeEventListener("keydown", handler);
+      previousFocusRef.current?.focus();
+    };
   }, [open, onClose]);
 
   useEffect(() => {
@@ -44,11 +72,6 @@ export function LoginModal({ open, onClose, nextPath }: LoginModalProps) {
     return () => {
       document.body.style.overflow = "";
     };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    closeButtonRef.current?.focus();
   }, [open]);
 
   async function handleGoogleSignIn() {
@@ -91,7 +114,10 @@ export function LoginModal({ open, onClose, nextPath }: LoginModalProps) {
         onClick={onClose}
       />
 
-      <div className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-[520px] overflow-y-auto rounded-[22px] border border-cohere-hairline bg-cohere-canvas text-cohere-ink">
+      <div
+        ref={dialogRef}
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[22px] border border-cohere-hairline bg-cohere-canvas text-cohere-ink"
+      >
         <div className="flex items-center justify-between border-b border-cohere-hairline px-6 py-5">
           <Logo href={false} size="md" />
           <button
@@ -99,20 +125,20 @@ export function LoginModal({ open, onClose, nextPath }: LoginModalProps) {
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="flex size-9 items-center justify-center rounded-sm border border-cohere-hairline text-cohere-ink transition-colors hover:bg-cohere-stone"
+            className="flex size-11 items-center justify-center rounded-sm border border-cohere-hairline text-cohere-ink transition-colors hover:bg-cohere-stone"
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="px-6 py-8 sm:px-8">
           <p className="text-mono-label text-[12px] text-cohere-ink">{t("eyebrow")}</p>
-          <h1
+          <h2
             id="sign-in-title"
             className="mt-3 max-w-sm font-display text-[42px] leading-none text-cohere-ink sm:text-[48px]"
           >
             {t("title")}
-          </h1>
+          </h2>
           <p
             id="sign-in-description"
             className="mt-5 max-w-md text-[16px] leading-[1.5] text-cohere-body-muted"
@@ -128,9 +154,9 @@ export function LoginModal({ open, onClose, nextPath }: LoginModalProps) {
             ].map((item) => (
               <div key={item.title} className="flex gap-4 border-t border-cohere-hairline pt-4">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-cohere-stone text-cohere-ink">
-                  <item.icon className="size-4" />
+                  <item.icon className="size-4" aria-hidden="true" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[14px] font-medium text-cohere-ink">{item.title}</p>
                   <p className="mt-1 text-[13px] leading-[1.4] text-cohere-ink">{item.body}</p>
                 </div>
@@ -145,7 +171,7 @@ export function LoginModal({ open, onClose, nextPath }: LoginModalProps) {
             className="mt-8 flex h-12 w-full items-center justify-center gap-3 rounded-[32px] bg-cohere-primary px-6 text-[14px] font-medium text-white transition-colors hover:bg-cohere-ink/90 disabled:opacity-50"
           >
             {loading ? (
-              <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
             ) : (
               <GoogleMark />
             )}

@@ -1,0 +1,66 @@
+{
+  "artifact_hash": "3cc64ff6b06ae66cd90af788f4a5752e6702e72fdcd489f87b832b63fa9abfc8",
+  "source_subset": "validation",
+  "auth": "isolated fixture; real JWT validation tested separately",
+  "event_store": "temporary SQLite",
+  "training_device": "cuda:0",
+  "inference_device": "cpu",
+  "recognized_requests": 10,
+  "replayed_without_duplicate": true,
+  "unrecognized_requests": 1,
+  "invalid_input_requests": 1,
+  "history_events": 12,
+  "timings_ms": [
+    {
+      "inference_ms": 1.035,
+      "processing_ms": 10.422
+    },
+    {
+      "inference_ms": 0.931,
+      "processing_ms": 5.038
+    },
+    {
+      "inference_ms": 0.896,
+      "processing_ms": 4.795
+    },
+    {
+      "inference_ms": 0.922,
+      "processing_ms": 4.983
+    },
+    {
+      "inference_ms": 0.964,
+      "processing_ms": 5.965
+    },
+    {
+      "inference_ms": 0.929,
+      "processing_ms": 4.868
+    },
+    {
+      "inference_ms": 0.927,
+      "processing_ms": 4.816
+    },
+    {
+      "inference_ms": 0.894,
+      "processing_ms": 4.759
+    },
+    {
+      "inference_ms": 1.393,
+      "processing_ms": 5.259
+    },
+    {
+      "inference_ms": 0.989,
+      "processing_ms": 4.805
+    }
+  ],
+  "camera_to_render_measured": false,
+  "latency_summary_ms": {
+    "inference_ms": {
+      "median": 0.93,
+      "p95": 1.2318999999999996
+    },
+    "processing_ms": {
+      "median": 4.9254999999999995,
+      "p95": 8.416349999999996
+    }
+  }
+}

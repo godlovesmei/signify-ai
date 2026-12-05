@@ -1,0 +1,449 @@
+{
+  "threshold": 0.8,
+  "margin": 0.15,
+  "known_coverage": 0.9849056603773585,
+  "known_accepted_precision": 0.9923371647509579,
+  "known_final_success": 0.9773584905660377,
+  "synthetic_prefix_acceptance": 0.3264150943396226,
+  "constraints_met": false,
+  "status": "development_only",
+  "ood_validated": false,
+  "validation_samples": 265,
+  "synthetic_prefix_samples": 530,
+  "origin": "provisional_defaults_constraints_not_met",
+  "note": "No verified outside-vocabulary/incomplete-gesture/stream dataset has been evaluated.",
+  "search": [
+    {
+      "threshold": 0.5,
+      "margin": 0.0,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.6830188679245283,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.5,
+      "margin": 0.05,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.6830188679245283,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.5,
+      "margin": 0.1,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.6811320754716981,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.5,
+      "margin": 0.15,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.6773584905660377,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.5,
+      "margin": 0.2,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.6698113207547169,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.5,
+      "margin": 0.3,
+      "known_coverage": 0.9924528301886792,
+      "known_accepted_precision": 0.9885931558935361,
+      "known_final_success": 0.9811320754716981,
+      "synthetic_prefix_acceptance": 0.6320754716981132,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.6,
+      "margin": 0.0,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.5358490566037736,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.6,
+      "margin": 0.05,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.5358490566037736,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.6,
+      "margin": 0.1,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.5358490566037736,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.6,
+      "margin": 0.15,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.5358490566037736,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.6,
+      "margin": 0.2,
+      "known_coverage": 0.9962264150943396,
+      "known_accepted_precision": 0.9886363636363636,
+      "known_final_success": 0.9849056603773585,
+      "synthetic_prefix_acceptance": 0.5358490566037736,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.6,
+      "margin": 0.3,
+      "known_coverage": 0.9924528301886792,
+      "known_accepted_precision": 0.9885931558935361,
+      "known_final_success": 0.9811320754716981,
+      "synthetic_prefix_acceptance": 0.5339622641509434,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.7,
+      "margin": 0.0,
+      "known_coverage": 0.9886792452830189,
+      "known_accepted_precision": 0.9923664122137404,
+      "known_final_success": 0.9811320754716981,
+      "synthetic_prefix_acceptance": 0.4056603773584906,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.7,
+      "margin": 0.05,
+      "known_coverage": 0.9886792452830189,
+      "known_accepted_precision": 0.9923664122137404,
+      "known_final_success": 0.9811320754716981,
+      "synthetic_prefix_acceptance": 0.4056603773584906,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.7,
+      "margin": 0.1,
+      "known_coverage": 0.9886792452830189,
+      "known_accepted_precision": 0.9923664122137404,
+      "known_final_success": 0.9811320754716981,
+      "synthetic_prefix_acceptance": 0.4056603773584906,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.7,
+      "margin": 0.15,
+      "known_coverage": 0.9886792452830189,
+      "known_accepted_precision": 0.9923664122137404,
+      "known_final_success": 0.9811320754716981,
+      "synthetic_prefix_acceptance": 0.4056603773584906,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.7,
+      "margin": 0.2,
+      "known_coverage": 0.9886792452830189,
+      "known_accepted_precision": 0.9923664122137404,
+      "known_final_success": 0.9811320754716981,
+      "synthetic_prefix_acceptance": 0.4056603773584906,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.7,
+      "margin": 0.3,
+      "known_coverage": 0.9886792452830189,
+      "known_accepted_precision": 0.9923664122137404,
+      "known_final_success": 0.9811320754716981,
+      "synthetic_prefix_acceptance": 0.4056603773584906,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.8,
+      "margin": 0.0,
+      "known_coverage": 0.9849056603773585,
+      "known_accepted_precision": 0.9923371647509579,
+      "known_final_success": 0.9773584905660377,
+      "synthetic_prefix_acceptance": 0.3264150943396226,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.8,
+      "margin": 0.05,
+      "known_coverage": 0.9849056603773585,
+      "known_accepted_precision": 0.9923371647509579,
+      "known_final_success": 0.9773584905660377,
+      "synthetic_prefix_acceptance": 0.3264150943396226,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.8,
+      "margin": 0.1,
+      "known_coverage": 0.9849056603773585,
+      "known_accepted_precision": 0.9923371647509579,
+      "known_final_success": 0.9773584905660377,
+      "synthetic_prefix_acceptance": 0.3264150943396226,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.8,
+      "margin": 0.15,
+      "known_coverage": 0.9849056603773585,
+      "known_accepted_precision": 0.9923371647509579,
+      "known_final_success": 0.9773584905660377,
+      "synthetic_prefix_acceptance": 0.3264150943396226,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.8,
+      "margin": 0.2,
+      "known_coverage": 0.9849056603773585,
+      "known_accepted_precision": 0.9923371647509579,
+      "known_final_success": 0.9773584905660377,
+      "synthetic_prefix_acceptance": 0.3264150943396226,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.8,
+      "margin": 0.3,
+      "known_coverage": 0.9849056603773585,
+      "known_accepted_precision": 0.9923371647509579,
+      "known_final_success": 0.9773584905660377,
+      "synthetic_prefix_acceptance": 0.3264150943396226,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.9,
+      "margin": 0.0,
+      "known_coverage": 0.9660377358490566,
+      "known_accepted_precision": 0.99609375,
+      "known_final_success": 0.9622641509433962,
+      "synthetic_prefix_acceptance": 0.23773584905660378,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.9,
+      "margin": 0.05,
+      "known_coverage": 0.9660377358490566,
+      "known_accepted_precision": 0.99609375,
+      "known_final_success": 0.9622641509433962,
+      "synthetic_prefix_acceptance": 0.23773584905660378,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.9,
+      "margin": 0.1,
+      "known_coverage": 0.9660377358490566,
+      "known_accepted_precision": 0.99609375,
+      "known_final_success": 0.9622641509433962,
+      "synthetic_prefix_acceptance": 0.23773584905660378,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.9,
+      "margin": 0.15,
+      "known_coverage": 0.9660377358490566,
+      "known_accepted_precision": 0.99609375,
+      "known_final_success": 0.9622641509433962,
+      "synthetic_prefix_acceptance": 0.23773584905660378,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.9,
+      "margin": 0.2,
+      "known_coverage": 0.9660377358490566,
+      "known_accepted_precision": 0.99609375,
+      "known_final_success": 0.9622641509433962,
+      "synthetic_prefix_acceptance": 0.23773584905660378,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.9,
+      "margin": 0.3,
+      "known_coverage": 0.9660377358490566,
+      "known_accepted_precision": 0.99609375,
+      "known_final_success": 0.9622641509433962,
+      "synthetic_prefix_acceptance": 0.23773584905660378,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.95,
+      "margin": 0.0,
+      "known_coverage": 0.9547169811320755,
+      "known_accepted_precision": 0.9960474308300395,
+      "known_final_success": 0.9509433962264151,
+      "synthetic_prefix_acceptance": 0.17358490566037735,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.95,
+      "margin": 0.05,
+      "known_coverage": 0.9547169811320755,
+      "known_accepted_precision": 0.9960474308300395,
+      "known_final_success": 0.9509433962264151,
+      "synthetic_prefix_acceptance": 0.17358490566037735,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.95,
+      "margin": 0.1,
+      "known_coverage": 0.9547169811320755,
+      "known_accepted_precision": 0.9960474308300395,
+      "known_final_success": 0.9509433962264151,
+      "synthetic_prefix_acceptance": 0.17358490566037735,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.95,
+      "margin": 0.15,
+      "known_coverage": 0.9547169811320755,
+      "known_accepted_precision": 0.9960474308300395,
+      "known_final_success": 0.9509433962264151,
+      "synthetic_prefix_acceptance": 0.17358490566037735,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.95,
+      "margin": 0.2,
+      "known_coverage": 0.9547169811320755,
+      "known_accepted_precision": 0.9960474308300395,
+      "known_final_success": 0.9509433962264151,
+      "synthetic_prefix_acceptance": 0.17358490566037735,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.95,
+      "margin": 0.3,
+      "known_coverage": 0.9547169811320755,
+      "known_accepted_precision": 0.9960474308300395,
+      "known_final_success": 0.9509433962264151,
+      "synthetic_prefix_acceptance": 0.17358490566037735,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.98,
+      "margin": 0.0,
+      "known_coverage": 0.9358490566037736,
+      "known_accepted_precision": 0.9959677419354839,
+      "known_final_success": 0.9320754716981132,
+      "synthetic_prefix_acceptance": 0.11320754716981132,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.98,
+      "margin": 0.05,
+      "known_coverage": 0.9358490566037736,
+      "known_accepted_precision": 0.9959677419354839,
+      "known_final_success": 0.9320754716981132,
+      "synthetic_prefix_acceptance": 0.11320754716981132,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.98,
+      "margin": 0.1,
+      "known_coverage": 0.9358490566037736,
+      "known_accepted_precision": 0.9959677419354839,
+      "known_final_success": 0.9320754716981132,
+      "synthetic_prefix_acceptance": 0.11320754716981132,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.98,
+      "margin": 0.15,
+      "known_coverage": 0.9358490566037736,
+      "known_accepted_precision": 0.9959677419354839,
+      "known_final_success": 0.9320754716981132,
+      "synthetic_prefix_acceptance": 0.11320754716981132,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.98,
+      "margin": 0.2,
+      "known_coverage": 0.9358490566037736,
+      "known_accepted_precision": 0.9959677419354839,
+      "known_final_success": 0.9320754716981132,
+      "synthetic_prefix_acceptance": 0.11320754716981132,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.98,
+      "margin": 0.3,
+      "known_coverage": 0.9358490566037736,
+      "known_accepted_precision": 0.9959677419354839,
+      "known_final_success": 0.9320754716981132,
+      "synthetic_prefix_acceptance": 0.11320754716981132,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.99,
+      "margin": 0.0,
+      "known_coverage": 0.8377358490566038,
+      "known_accepted_precision": 1.0,
+      "known_final_success": 0.8377358490566038,
+      "synthetic_prefix_acceptance": 0.0509433962264151,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.99,
+      "margin": 0.05,
+      "known_coverage": 0.8377358490566038,
+      "known_accepted_precision": 1.0,
+      "known_final_success": 0.8377358490566038,
+      "synthetic_prefix_acceptance": 0.0509433962264151,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.99,
+      "margin": 0.1,
+      "known_coverage": 0.8377358490566038,
+      "known_accepted_precision": 1.0,
+      "known_final_success": 0.8377358490566038,
+      "synthetic_prefix_acceptance": 0.0509433962264151,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.99,
+      "margin": 0.15,
+      "known_coverage": 0.8377358490566038,
+      "known_accepted_precision": 1.0,
+      "known_final_success": 0.8377358490566038,
+      "synthetic_prefix_acceptance": 0.0509433962264151,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.99,
+      "margin": 0.2,
+      "known_coverage": 0.8377358490566038,
+      "known_accepted_precision": 1.0,
+      "known_final_success": 0.8377358490566038,
+      "synthetic_prefix_acceptance": 0.0509433962264151,
+      "constraints_met": false
+    },
+    {
+      "threshold": 0.99,
+      "margin": 0.3,
+      "known_coverage": 0.8377358490566038,
+      "known_accepted_precision": 1.0,
+      "known_final_success": 0.8377358490566038,
+      "synthetic_prefix_acceptance": 0.0509433962264151,
+      "constraints_met": false
+    }
+  ]
+}

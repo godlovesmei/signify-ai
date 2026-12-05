@@ -37,7 +37,13 @@ export default function DatasetReviewNotice({ collapsible = false }: { collapsib
   </aside>;
 }
 
-export function DatasetReviewDialog({ onConfirm }: { onConfirm: () => void }) {
+export function DatasetReviewDialog({
+  onConfirm,
+  confirmLabel,
+}: {
+  onConfirm: () => void;
+  confirmLabel?: string;
+}) {
   const t = useTranslations("workspace.contributions");
   return <Dialog open>
     <DialogContent showCloseButton={false} className="dataset-dialog dataset-surface dataset-workflow max-h-[calc(100dvh-2rem)] overflow-y-auto"
@@ -48,7 +54,7 @@ export function DatasetReviewDialog({ onConfirm }: { onConfirm: () => void }) {
       <DialogDescription asChild>
         <div className="space-y-3 text-sm leading-6 text-cohere-body-muted"><DatasetReviewDetails /></div>
       </DialogDescription>
-      <DialogFooter><Button onClick={onConfirm}>{t("reviewConfirm")}</Button></DialogFooter>
+      <DialogFooter><Button onClick={onConfirm}>{confirmLabel ?? t("reviewConfirm")}</Button></DialogFooter>
     </DialogContent>
   </Dialog>;
 }

@@ -2,7 +2,7 @@
 
 import type { ComponentType, SVGProps } from 'react';
 import { useTranslations } from 'next-intl';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { type AlphabetLetter } from '@/lib/userData';
 import { cn } from '@/lib/utils';
 
@@ -57,6 +57,7 @@ function GenericSkeleton({ className }: { className?: string }) {
 
 export function GhostSkeleton({ letter, visible = true, className }: GhostSkeletonProps) {
   const t = useTranslations('workspace.practice');
+  const shouldReduceMotion = useReducedMotion();
   const LetterSvg = LETTER_SVGS[letter];
 
   if (!visible) return null;
@@ -73,10 +74,10 @@ export function GhostSkeleton({ letter, visible = true, className }: GhostSkelet
         <motion.div
           key={letter}
           className="flex flex-col items-center justify-center"
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.1 }}
-          transition={{ duration: 0.5, ease: 'backOut' }}
+          exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 1.1 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.5, ease: 'backOut' }}
         >
           {LetterSvg ? (
             <LetterSvg className="h-[60%] w-auto text-white" />
@@ -84,7 +85,7 @@ export function GhostSkeleton({ letter, visible = true, className }: GhostSkelet
             <div className="relative">
               <GenericSkeleton className="h-[60%] w-auto text-white/80" />
               <div className="mt-8 flex flex-col items-center gap-2">
-                <span className="text-mono-label text-[11px] text-white/65">{t('masterGuidance')}</span>
+                <span className="text-mono-label text-[11px] text-white/85">{t('masterGuidance')}</span>
               </div>
             </div>
           )}

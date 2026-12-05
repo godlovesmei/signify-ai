@@ -15,7 +15,6 @@ import {
 import { Button } from "@/components/ui/Button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -23,6 +22,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import {
+  classifyCameraError,
+  useCameraStream,
+  type CameraFacing,
+} from "@/hooks/useCameraStream";
 import { predictFromVideoFrame, type TranslateDetection } from "@/lib/translateApi";
 import {
   ALPHABET_LETTERS,
@@ -216,29 +220,37 @@ function resolvePracticeWsUrl(): string | null {
 
 export default function PracticePageContent() {
   const t = useTranslations("workspace.practice");
+  const commonT = useTranslations("common");
 
   // ── Camera state ──────────────────────────────────────────────────
+  const {
+    streamRef,
+    selectedDeviceId,
+    facingMode,
+    isMirrored,
+    openStream,
+    stopStream: releaseCameraStream,
+    nextFacingMode,
+  } = useCameraStream();
   const [appState, setAppState] = useState<CameraState>("idle");
-  const [isMirrored, setIsMirrored] = useState(true);
-  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [apiError, setApiError] = useState(false);
   const [detections, setDetections] = useState<TranslateDetection[]>([]);
   const [currentLetter, setCurrentLetter] = useState<string | null>(null);
-  const [isDesktop, setIsDesktop] = useState(() => {
-    if (typeof window === "undefined") return true;
-    return window.matchMedia("(min-width: 768px)").matches;
-  });
+  const prevDeviceIdRef = useRef(selectedDeviceId);
+  const [isDesktop, setIsDesktop] = useState(true);
 
   // ── Practice state ────────────────────────────────────────────────
   const [stats, setStats] = useState<PracticeStats>(createDefaultPracticeStats);
-  const [target, setTarget] = useState<AlphabetLetter>(randomLetter);
+  const [target, setTarget] = useState<AlphabetLetter>("A");
   const [isStatsLoading, setIsStatsLoading] = useState(true);
   const [statsLoadError, setStatsLoadError] = useState(false);
   const [holdProgress, setHoldProgress] = useState(0);
   const [isSuccessFlash, setSuccessFlash] = useState(false);
-  const [trail, setTrail] = useState<AlphabetLetter[]>(() => [target]);
+  const [trail, setTrail] = useState<AlphabetLetter[]>(["A"]);
   const [ghostVisible, setGhostVisible] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [configOpen, setConfigOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   // ── Micro feedback ───────────────────────────────────────────────
   const microX = useMotionValue(50);
@@ -248,7 +260,6 @@ export default function PracticePageContent() {
 
   // ── Refs ──────────────────────────────────────────────────────────
   const webcamRef = useRef<WebcamCaptureHandle>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const captureCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const isBusy = useRef(false);
@@ -418,7 +429,7 @@ export default function PracticePageContent() {
       video.srcObject = stream;
     }
     video.play().catch(() => {});
-  }, [isDesktop]);
+  }, [isDesktop, streamRef]);
 
   useEffect(() => {
     return () => {
@@ -500,11 +511,8 @@ export default function PracticePageContent() {
   // ── Camera helpers ────────────────────────────────────────────────
 
   const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    const video = webcamRef.current?.videoElement;
-    if (video) video.srcObject = null;
-  }, []);
+    releaseCameraStream(webcamRef.current?.videoElement);
+  }, [releaseCameraStream]);
 
   // ── Success handler ───────────────────────────────────────────────
 
@@ -610,35 +618,35 @@ export default function PracticePageContent() {
     startInferenceLoop();
   }, [startInferenceLoop]);
 
-  const startCamera = useCallback(async (facing: "user" | "environment" = facingMode) => {
-    setAppState("requesting");
-    setApiError(false);
-    stopStream();
-    isSucceeding.current = false;
-    holdProgressRef.current = 0;
-    setHoldProgress(0);
+  const startCamera = useCallback(
+    async (options: { facingMode?: CameraFacing; deviceId?: string } = {}) => {
+      setAppState("requesting");
+      setApiError(false);
+      stopStream();
+      isSucceeding.current = false;
+      holdProgressRef.current = 0;
+      setHoldProgress(0);
 
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      const video = webcamRef.current?.videoElement;
-      if (video) { video.srcObject = stream; await video.play(); }
-      setAppState("loading");
-      setTimeout(() => {
-        startDetection();
-      }, MODEL_INIT_MS);
-    } catch (err: unknown) {
-      const e = err as { name?: string };
-      setAppState(
-        e?.name === "NotAllowedError" || e?.name === "PermissionDeniedError"
-          ? "error-permission"
-          : "error-device",
-      );
-    }
-  }, [facingMode, stopStream, startDetection]);
+      try {
+        const stream = await openStream({
+          facingMode: options.facingMode ?? facingMode,
+          deviceId: options.deviceId,
+        });
+        const video = webcamRef.current?.videoElement;
+        if (video) {
+          video.srcObject = stream;
+          await video.play();
+        }
+        setAppState("loading");
+        setTimeout(() => {
+          startDetection();
+        }, MODEL_INIT_MS);
+      } catch (err: unknown) {
+        setAppState(classifyCameraError(err));
+      }
+    },
+    [facingMode, openStream, stopStream, startDetection],
+  );
 
   const stopDetection = useCallback(() => {
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
@@ -651,6 +659,15 @@ export default function PracticePageContent() {
     setHoldProgress(0);
     if (appState === "detecting") setAppState("ready");
   }, [appState, clearMicroFeedback]);
+
+  useEffect(() => {
+    if (prevDeviceIdRef.current === selectedDeviceId) return;
+    prevDeviceIdRef.current = selectedDeviceId;
+    if ((appState === "ready" || appState === "detecting") && selectedDeviceId) {
+      stopDetection();
+      void startCamera({ deviceId: selectedDeviceId });
+    }
+  }, [appState, selectedDeviceId, startCamera, stopDetection]);
 
   const handleReset = useCallback(() => {
     stopStream();
@@ -668,12 +685,10 @@ export default function PracticePageContent() {
   }, [clearMicroFeedback, stopStream]);
 
   const flipCamera = useCallback(() => {
-    const next = facingMode === "user" ? "environment" : "user";
-    setFacingMode(next);
-    setIsMirrored(next === "user");
+    const next = nextFacingMode();
     stopDetection();
-    startCamera(next);
-  }, [facingMode, stopDetection, startCamera]);
+    void startCamera({ facingMode: next, deviceId: "" });
+  }, [nextFacingMode, stopDetection, startCamera]);
 
   const handleResetProgress = useCallback(() => {
     const revision = ++statsRevisionRef.current;
@@ -731,11 +746,17 @@ export default function PracticePageContent() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-cohere-canvas text-cohere-ink">
-      <main className="workspace-height min-h-0 overflow-y-auto">
-        <div className="grid min-h-full gap-5 p-4 md:p-6 lg:grid-cols-[280px_minmax(0,1fr)_320px] lg:p-8">
-          <aside className="flex min-w-0 flex-col gap-5">
-            <section className="rounded-sm border border-cohere-hairline bg-cohere-stone p-5">
-              <p className="mb-5 text-mono-label text-[12px] text-cohere-slate">{t("target")}</p>
+      <h1 className="sr-only">{t("title")}</h1>
+      <div className="workspace-height min-h-0 overflow-y-auto">
+        <div
+          className="grid min-h-full gap-4 p-3 md:gap-5 md:p-6 lg:grid-cols-[280px_minmax(0,1fr)_320px] lg:p-8"
+          style={{
+            paddingBottom: "calc(1.5rem + var(--workspace-mobile-nav-offset, 0px))",
+          }}
+        >
+          <div className="flex min-w-0 flex-col gap-4 md:gap-5">
+            <section className="rounded-sm border border-cohere-hairline bg-cohere-stone p-4 md:p-5">
+              <p className="mb-3 text-mono-label text-[12px] text-cohere-slate md:mb-5">{t("target")}</p>
               <div className="hidden lg:block">
                 <TargetBlock letter={target} />
               </div>
@@ -744,23 +765,25 @@ export default function PracticePageContent() {
               </div>
             </section>
 
-            <section className="rounded-sm border border-cohere-hairline bg-cohere-canvas p-5">
+            <section className="rounded-sm border border-cohere-hairline bg-cohere-canvas p-4 md:p-5">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-mono-label text-[12px] text-cohere-slate">{t("performance")}</p>
                 {isStatsLoading ? (
-                  <Loader2 className="size-4 animate-spin text-cohere-slate" aria-label={t("loading")} />
+                  <span role="status" aria-label={t("loading")}>
+                    <Loader2 className="size-4 animate-spin text-cohere-slate" aria-hidden="true" />
+                  </span>
                 ) : statsLoadError ? (
                   <button
                     type="button"
                     onClick={() => void loadPracticeStats({ notify: true })}
-                    className="text-cohere-error transition-opacity hover:opacity-70"
+                    className="inline-flex size-9 items-center justify-center rounded-sm text-cohere-error transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
                     aria-label={t("retry")}
                   >
-                    <RefreshCw className="size-4" />
+                    <RefreshCw className="size-4" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
-              <div className="mt-5 grid grid-cols-3 gap-3 lg:grid-cols-1">
+              <div className="mt-4 grid grid-cols-3 gap-3 md:mt-5 lg:grid-cols-1">
                 {[
                   [t("samples"), stats.totalAttempts],
                   [t("precision"), `${stats.totalAttempts === 0 ? 0 : Math.round((stats.correctAttempts / stats.totalAttempts) * 100)}%`],
@@ -783,7 +806,7 @@ export default function PracticePageContent() {
                         className={cn(
                           "rounded-[30px] border px-3 py-1 text-[12px]",
                           letter === target
-                            ? "border-cohere-green bg-cohere-pale-green text-cohere-green"
+                            ? "border-cohere-green bg-cohere-pale-green text-cohere-green dark:border-emerald-400/40 dark:bg-emerald-950/70 dark:text-emerald-300"
                             : "border-cohere-hairline bg-cohere-canvas text-cohere-slate"
                         )}
                       >
@@ -794,15 +817,15 @@ export default function PracticePageContent() {
                 </div>
               )}
             </section>
-          </aside>
+          </div>
 
-          <section className="flex min-h-[560px] min-w-0 flex-col gap-4 lg:min-h-0">
+          <section className="flex min-h-[460px] min-w-0 flex-col gap-3 md:min-h-[560px] md:gap-4 lg:min-h-0">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <StatusBadge status={statusTone} />
               <TrailIndicator trail={breadcrumb} />
             </div>
 
-            <div className="relative min-h-[420px] flex-1 xl:h-[clamp(520px,70vh,780px)] xl:max-h-[780px]">
+            <div className="relative min-h-[380px] flex-1 md:min-h-[420px] xl:h-[clamp(520px,70vh,780px)] xl:max-h-[780px]">
               <CameraFrame
                 isActive={isActive}
                 isDetecting={isActive && detections.length > 0}
@@ -840,7 +863,7 @@ export default function PracticePageContent() {
             </div>
           </section>
 
-          <aside className="flex min-w-0 flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-4 md:gap-5">
             <section className="rounded-sm border border-cohere-hairline bg-cohere-canvas p-5">
               <p className="text-mono-label text-[12px] text-cohere-slate">{t("holdProgress")}</p>
               <div className="mt-6 flex flex-col items-center gap-6">
@@ -848,8 +871,8 @@ export default function PracticePageContent() {
                 <div className="w-full">
                   <div className="h-1 w-full overflow-hidden bg-cohere-hairline">
                     <div
-                      className="h-full bg-cohere-green transition-all duration-300"
-                      style={{ width: `${Math.min(100, (holdProgress / HOLD_FRAMES_NEEDED) * 100)}%` }}
+                      className="h-full w-full origin-left bg-cohere-green transition-transform duration-300 dark:bg-emerald-400"
+                      style={{ transform: `scaleX(${Math.min(1, holdProgress / HOLD_FRAMES_NEEDED)})` }}
                     />
                   </div>
                   <p className="mt-3 text-center text-[12px] text-cohere-slate">{t("maintainGesture")}</p>
@@ -861,18 +884,25 @@ export default function PracticePageContent() {
               <p className="mb-5 text-mono-label text-[12px] text-cohere-slate">{t("controls")}</p>
               <div className="flex flex-col gap-3">
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={handleSkip}
                   disabled={!isActive || isSuccessFlash}
-                  className="justify-between"
+                  className="min-h-11 justify-between sm:min-h-10"
                 >
-                  {t("skipTarget")} <ChevronRight className="size-4" />
+                  {t("skipTarget")} <ChevronRight className="size-4" aria-hidden="true" />
                 </Button>
 
-                <Dialog>
+                <Dialog
+                  open={configOpen}
+                  onOpenChange={(nextOpen) => {
+                    setConfigOpen(nextOpen);
+                    if (!nextOpen) setConfirmReset(false);
+                  }}
+                >
                   <DialogTrigger asChild>
-                    <Button variant="outline" className="justify-between">
-                      {t("sessionConfigShort")} <Sliders className="size-4" />
+                    <Button type="button" variant="outline" className="min-h-11 justify-between sm:min-h-10">
+                      {t("sessionConfigShort")} <Sliders className="size-4" aria-hidden="true" />
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-[420px] rounded-lg border-cohere-hairline bg-cohere-canvas p-6 text-cohere-ink">
@@ -883,39 +913,88 @@ export default function PracticePageContent() {
                       </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4">
-                      <div className="flex items-center justify-between border-t border-cohere-hairline pt-4">
-                        <span className="text-[14px] text-cohere-ink">{t("guideOverlay")}</span>
-                        <Switch checked={ghostVisible} onCheckedChange={setGhostVisible} />
+                      <div className="flex items-center justify-between gap-4 border-t border-cohere-hairline pt-4">
+                        <label htmlFor="practice-guide-overlay" className="text-[14px] text-cohere-ink">
+                          {t("guideOverlay")}
+                        </label>
+                        <Switch
+                          id="practice-guide-overlay"
+                          checked={ghostVisible}
+                          onCheckedChange={setGhostVisible}
+                          aria-label={t("guideOverlay")}
+                        />
                       </div>
-                      <div className="flex items-center justify-between border-t border-cohere-hairline pt-4">
-                        <span className="text-[14px] text-cohere-ink">{t("insightMetrics")}</span>
-                        <Switch checked={statsOpen} onCheckedChange={setStatsOpen} />
+                      <div className="flex items-center justify-between gap-4 border-t border-cohere-hairline pt-4">
+                        <label htmlFor="practice-insight-metrics" className="text-[14px] text-cohere-ink">
+                          {t("insightMetrics")}
+                        </label>
+                        <Switch
+                          id="practice-insight-metrics"
+                          checked={statsOpen}
+                          onCheckedChange={setStatsOpen}
+                          aria-label={t("insightMetrics")}
+                        />
                       </div>
-                      <DialogClose asChild>
+                      {confirmReset ? (
+                        <div className="space-y-3 rounded-md border border-cohere-error/40 bg-cohere-stone p-4">
+                          <p className="text-sm font-medium text-cohere-ink">
+                            {t("resetConfirmTitle")}
+                          </p>
+                          <p className="text-xs leading-relaxed text-cohere-body-muted">
+                            {t("resetConfirmBody")}
+                          </p>
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="min-h-10 flex-1"
+                              onClick={() => setConfirmReset(false)}
+                            >
+                              {commonT("cancel")}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="min-h-10 flex-1 border-cohere-error/50 text-cohere-error hover:bg-cohere-error/10 hover:text-cohere-error"
+                              onClick={() => {
+                                handleResetProgress();
+                                setConfirmReset(false);
+                                setConfigOpen(false);
+                              }}
+                            >
+                              {t("confirmReset")}
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
                         <Button
                           type="button"
                           variant="outline"
-                          className="w-full"
-                          onClick={handleResetProgress}
+                          className="min-h-11 w-full text-cohere-error hover:text-cohere-error"
+                          onClick={() => setConfirmReset(true)}
                         >
                           {t("resetProgress")}
                         </Button>
-                      </DialogClose>
+                      )}
                     </div>
                   </DialogContent>
                 </Dialog>
 
-                <Button variant="secondary" onClick={handleReset}>
+                <Button type="button" variant="outline" className="min-h-11 justify-between sm:min-h-10" onClick={handleReset}>
                   {t("resetCamera")}
                 </Button>
 
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => setGhostVisible(!ghostVisible)}
-                  className="rounded-sm border border-cohere-hairline bg-cohere-canvas px-4 py-3 text-left text-[14px] text-cohere-ink transition-colors hover:bg-cohere-stone"
+                  aria-pressed={ghostVisible}
+                  className="min-h-11 justify-between sm:min-h-10"
                 >
                   {ghostVisible ? t("hideGuide") : t("showGuide")}
-                </button>
+                </Button>
               </div>
             </section>
 
@@ -925,9 +1004,9 @@ export default function PracticePageContent() {
               weakLetters={weakLetters}
               target={target}
             />
-          </aside>
+          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

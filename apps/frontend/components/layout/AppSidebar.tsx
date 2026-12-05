@@ -1,38 +1,23 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
-  BookOpen,
-  FileVideo,
-  Video,
-  Camera,
   ChevronRight,
-  History,
   LogOut,
   Settings,
-  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
+  WORKSPACE_NAV_ICONS,
   WORKSPACE_NAV_ITEMS,
   isWorkspaceNavActive,
 } from "./mobile-nav/workspaceNavConfig";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Logo } from "@/components/ui/Logo";
 import DatasetRoleNavigation from "./DatasetRoleNavigation";
 import type { DatasetAccess } from "@/lib/dataset/types";
 import { AutoAvatar } from "@/components/ui/AutoAvatar";
-
-const ICON_MAP: Record<string, ReactNode> = {
-  translate: <Camera className="size-4" />,
-  practice: <Target className="size-4" />,
-  history: <History className="size-4" />,
-  reference: <BookOpen className="size-4" />,
-  contributions: <Video className="size-4" />,
-  collection: <FileVideo className="size-4" />,
-};
 
 const SIDEBAR_NAV_ITEMS = WORKSPACE_NAV_ITEMS.filter(
   (item) => item.key !== "profile"
@@ -80,6 +65,7 @@ export default function AppSidebar({
   user,
   datasetAccess,
 }: AppSidebarProps) {
+  const reduceMotion = useReducedMotion();
   const profileActive = isWorkspaceNavActive("/profile", pathname);
   const navT = useTranslations("navigation.workspace");
   const ariaT = useTranslations("navigation.aria");
@@ -103,6 +89,7 @@ export default function AppSidebar({
         {SIDEBAR_NAV_ITEMS.map((item) => {
           const active = isWorkspaceNavActive(item.href, pathname);
           const label = navT(item.key);
+          const Icon = WORKSPACE_NAV_ICONS[item.icon];
           return (
             <Link
               key={item.key}
@@ -112,14 +99,14 @@ export default function AppSidebar({
                 "group relative isolate flex items-center gap-2.5 overflow-hidden rounded-sm px-3 py-2.5 transition-colors duration-200",
                 active
                   ? "text-cohere-body-muted dark:text-cohere-body-muted"
-                  : "text-cohere-muted hover:bg-cohere-stone hover:text-cohere-ink"
+                  : "text-cohere-body-muted hover:bg-cohere-stone hover:text-cohere-ink"
               )}
             >
               {active && (
                 <motion.div
-                  layoutId="sidebar-active"
+                  layoutId={reduceMotion ? undefined : "sidebar-active"}
                   className="absolute inset-0 z-0 rounded-sm border border-cohere-hairline/80 bg-cohere-stone/80 dark:border-white/8 dark:bg-white/[0.07]"
-                  transition={APPLE_SPRING}
+                  transition={reduceMotion ? { duration: 0 } : APPLE_SPRING}
                 />
               )}
               <span
@@ -127,16 +114,16 @@ export default function AppSidebar({
                   "relative z-10 shrink-0 transition-colors duration-200",
                   active
                     ? "text-cohere-slate dark:text-cohere-body-muted"
-                    : "text-cohere-muted group-hover:text-cohere-ink"
+                    : "text-cohere-body-muted group-hover:text-cohere-ink"
                 )}
               >
-                {ICON_MAP[item.key]}
+                <Icon className="size-4" aria-hidden="true" />
               </span>
               <span className="relative z-10 truncate text-sm font-medium text-unica-ui">
                 {label}
               </span>
               {active && (
-                <ChevronRight className="relative z-10 ml-auto size-3.5 shrink-0 opacity-40" />
+                <ChevronRight aria-hidden="true" className="relative z-10 ml-auto size-3.5 shrink-0 opacity-40" />
               )}
             </Link>
           );
@@ -150,9 +137,9 @@ export default function AppSidebar({
         <button
           type="button"
           onClick={onSettingsClick}
-          className="group flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-cohere-muted transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
+          className="group flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-cohere-body-muted transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
         >
-          <Settings className="size-4 shrink-0" />
+          <Settings className="size-4 shrink-0" aria-hidden="true" />
           <span className="text-sm font-medium text-unica-ui">{commonT("settings")}</span>
         </button>
 
@@ -186,8 +173,8 @@ export default function AppSidebar({
               </span>
               <span
                 className={cn(
-                  "truncate font-mono text-[10px] lowercase leading-tight text-cohere-muted",
-                  profileActive && "text-cohere-slate dark:text-cohere-muted"
+                  "truncate font-mono text-[10px] lowercase leading-tight text-cohere-body-muted",
+                  profileActive && "text-cohere-slate dark:text-cohere-body-muted"
                 )}
               >
                 {activeUser.email.split("@")[0]}
@@ -201,10 +188,10 @@ export default function AppSidebar({
               e.preventDefault();
               onLogout();
             }}
-            className="flex size-7 shrink-0 items-center justify-center rounded-sm text-cohere-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
+            className="flex size-7 shrink-0 items-center justify-center rounded-sm text-cohere-body-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
             title={commonT("signOut")}
           >
-            <LogOut className="size-3.5" />
+            <LogOut className="size-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -32,6 +32,7 @@ test("TC-028 mobile workspace exposes Settings in the bottom navigation", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/translate");
 
+  await page.getByRole("button", { name: "Lainnya" }).click();
   await page.getByRole("button", { name: "Pengaturan" }).click();
 
   await expect(page.getByRole("dialog", { name: "Pengaturan" })).toBeVisible();
@@ -43,6 +44,7 @@ test("TC-028 tablet workspace exposes Settings in the bottom navigation", async 
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto("/translate");
 
+  await page.getByRole("button", { name: "Lainnya" }).click();
   await page.getByRole("button", { name: "Pengaturan" }).click();
 
   await expect(page.getByRole("dialog", { name: "Pengaturan" })).toBeVisible();

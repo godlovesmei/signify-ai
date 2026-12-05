@@ -13,6 +13,10 @@ import MobileBottomNav from "./mobile-nav/MobileBottomNav";
 import SettingsDrawer from "./SettingsDrawer";
 import { useTheme } from "@/hooks/useTheme";
 import { useAccessibilityPrefs } from "@/hooks/useAccessibilityPrefs";
+import {
+  CameraPreferencesProvider,
+  useCameraPreferences,
+} from "@/components/providers/CameraPreferencesProvider";
 import { getAccountProfile } from "@/lib/accountData";
 import { localizePathname, type Locale } from "@/i18n/config";
 import { createClient } from "@/utils/supabase/client";
@@ -25,6 +29,18 @@ const FALLBACK_WORKSPACE_EMAIL = "account@signify.ai";
  * Mobile and tablet navigation lives in MobileBottomNav; desktop uses AppSidebar.
  */
 export default function WorkspaceShell({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <CameraPreferencesProvider>
+      <WorkspaceShellInner>{children}</WorkspaceShellInner>
+    </CameraPreferencesProvider>
+  );
+}
+
+function WorkspaceShellInner({
   children,
 }: {
   children: React.ReactNode;
@@ -83,13 +99,23 @@ export default function WorkspaceShell({
     return () => { controller.abort(); window.removeEventListener("focus", refreshAccess); };
   }, []);
 
-  const [devices] = useState([]);
-  const [selectedDeviceId, setSelectedDeviceId] = useState("");
-  const [isMirrored, setIsMirrored] = useState(true);
+  const {
+    devices,
+    selectedDeviceId,
+    setSelectedDeviceId,
+    isMirrored,
+    toggleMirrored,
+  } = useCameraPreferences();
   const prefs = useAccessibilityPrefs();
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-cohere-canvas text-cohere-ink antialiased">
+      <a
+        href="#workspace-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-sm focus:bg-cohere-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
+      >
+        {commonT("skipToContent")}
+      </a>
       {/* Sidebar: desktop only. Mobile/tablet use the bottom nav. */}
       <AppSidebar
         pathname={pathname}
@@ -122,7 +148,7 @@ export default function WorkspaceShell({
         selectedDeviceId={selectedDeviceId}
         onDeviceChange={setSelectedDeviceId}
         isMirrored={isMirrored}
-        onMirrorToggle={() => setIsMirrored((v) => !v)}
+        onMirrorToggle={toggleMirrored}
         highContrast={prefs.highContrast}
         onHighContrastToggle={() => prefs.setHighContrast(!prefs.highContrast)}
         textScale={prefs.textScale}

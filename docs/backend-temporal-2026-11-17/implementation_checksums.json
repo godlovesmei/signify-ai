@@ -1,0 +1,16 @@
+{
+  "apps/backend/app/words/__init__.py": "3b8a9e6a281716893cac82e8f66208eb65234ec0efe4b0d3c3320f9991cb692f",
+  "apps/backend/app/words/artifacts.py": "94680fc6247caa4c1a950e7decac7fc32910bcd2cdce5b378cbc75f77977bc7c",
+  "apps/backend/app/words/contract.py": "aef625c458b13cf0abf18969a8da8f0ce2980edf211256a57f1976ac22e0dca8",
+  "apps/backend/app/words/events.py": "0c13500a62c0b477713e36ef48c73b002a2737174ee99cfb904e60b254240854",
+  "apps/backend/app/words/features.py": "eb10843e9328a72d56de3d13b40dee202df44129a0148dd97181c25ece4108d1",
+  "apps/backend/app/words/model.py": "f222cadfda9fc894140d4b2b3d0aa6a0901634d2c08ad40d5c7e6972b8553f3a",
+  "apps/backend/app/words/runtime.py": "5b4358f6918ccd8e9c5067cb6baf97e8c63c6553cf80fb5a610d175c5ec8e825",
+  "apps/backend/app/words/segmentation.py": "0dccc608429eac70b27590b38275260ee388560d51e951ab68ee8431563dc80b",
+  "apps/backend/scripts/words.py": "01041d5a30578b8f326ef04f1b5b96d02f4d11732db0ff4c847199f44df570be",
+  "apps/backend/training/words/__init__.py": "d5d43e241a71cac19be47149a5239f1978a69e1853774a5b7a68ecd9b924adc8",
+  "apps/backend/training/words/data.py": "29914e6b663855674a1d82dd14646af11eda05ff8ad3b381b47faa7faa622b69",
+  "apps/backend/training/words/extraction.py": "411a5f88ae023e96168e5df48cb31ddd8382f6f62091b8432ce29ab5fa6dcb3d",
+  "apps/backend/training/words/training.py": "a65d5e924fde7565950913bf35e91f9d0aa560bc1636f7899fc2cd046870354a",
+  "apps/backend/word_main.py": "df811873e50ed6a0a26f1b2ef163b7814646250ebd497d6b50f3d5499a850eb5"
+}

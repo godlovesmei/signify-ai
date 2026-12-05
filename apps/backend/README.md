@@ -38,3 +38,9 @@ python -m pytest tests -q
 
 Optional model parity checks can be enabled with `RUN_MODEL_PARITY=1` when the
 local `.pt`, ONNX artifact, and runtime dependencies are available.
+
+## Temporal 40 kata
+
+Backend temporal memakai entrypoint `word_main:app`. Pipeline data, training
+CUDA-only, kontrak API, dan konfigurasi tersedia pada [WORDS_API.md](WORDS_API.md).
+Layanan ini terpisah dari YOLO alfabet dan API kontribusi.

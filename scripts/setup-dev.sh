@@ -66,11 +66,11 @@ main() {
 [setup-dev] Done.
 
 Next steps:
-	1) Backend API:
-		 conda run -n signify-backend uvicorn apps.backend.main:app --host 0.0.0.0 --port 8000 --reload
-
-	2) Frontend:
+	1) Frontend (includes browser ONNX for alphabet & 40-word BISINDO):
 		 cd apps/frontend && pnpm dev
+
+	2) Optional local temporal words parity API (when NEXT_PUBLIC_WORDS_INFERENCE_MODE=api):
+		 cd apps/backend && conda run -n signify-backend uvicorn word_main:app --host 127.0.0.1 --port 8001
 
 	3) Backend tests:
 		 conda run -n signify-backend python -m pytest apps/backend/tests -q

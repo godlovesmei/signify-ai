@@ -35,6 +35,10 @@ describe("hosted dataset configuration", () => {
     vi.stubEnv("NEXT_PUBLIC_DATASET_LOCAL", "true");
     expect(() => getDatasetConfig()).toThrow();
     expect(developmentLoginEnabled()).toBe(false);
+
+    vi.stubEnv("NEXT_PUBLIC_DATASET_LOCAL", "false");
+    vi.stubEnv("NEXT_PUBLIC_ALLOW_LOCAL_API_IN_DEV", "true");
+    expect(() => getDatasetConfig()).toThrow(/cannot be used in production/i);
   });
   it("rejects privileged browser keys in production", () => {
     for (const key of ["sb_secret_synthetic", "e30." + btoa(JSON.stringify({ role: "service_role" })) + ".synthetic"]) {

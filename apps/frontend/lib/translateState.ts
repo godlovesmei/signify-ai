@@ -1,4 +1,6 @@
-import type { CameraState, DetectionStatusState } from '@/components/features/translation';
+import type { CameraState } from '@/components/features/translation';
+
+export type DetectionStatusState = 'idle' | 'loading' | 'ready' | 'detecting' | 'error';
 
 export type LetterVoteEntry = {
   letter: string;

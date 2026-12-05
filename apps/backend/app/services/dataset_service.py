@@ -95,6 +95,8 @@ class DatasetService:
         cid = UUID(bytes=digest[:16], version=5)
         path = str(actor.id) + "/" + str(cid) + "/video"
         self.gateway.check_label(metadata.proposed_label_id, actor.token)
+        if metadata.recognition_event_id is not None:
+            self.gateway.check_recognition_event(metadata.recognition_event_id, actor.id, actor.token)
         root = self.settings.work_dir
         root.mkdir(parents=True, exist_ok=True, mode=0o700)
         with self.operation(cid) as (journal, state), tempfile.TemporaryDirectory(dir=root) as temp:

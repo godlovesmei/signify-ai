@@ -61,12 +61,12 @@ export default function TermsConditionPage() {
         className="border-b border-[var(--color-border)] lg:hidden"
       >
         <div className="cohere-container overflow-x-auto py-4">
-          <nav className="flex w-max gap-2">
+          <nav aria-label={`${t("contents")} (mobile)`} className="flex w-max gap-2">
             {sections.map((section) => (
               <a
                 key={section.id}
                 href={`#${section.id}`}
-                className="rounded-xl border border-[var(--color-border)] px-3 py-1.5 text-[13px] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-action)] hover:text-[var(--color-action)]"
+                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--color-border)] px-3 py-2 text-[13px] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-action)] hover:text-[var(--color-action)]"
               >
                 {section.title}
               </a>
@@ -77,10 +77,10 @@ export default function TermsConditionPage() {
 
       <section className="py-20 md:py-24">
         <div className="cohere-container grid gap-12 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16">
-            <aside className="hidden lg:block">
+            <div className="hidden lg:block">
               <div className="sticky top-32">
                 <div className="mb-5 flex items-center gap-2 text-[var(--color-text-secondary)]">
-                  <FileText className="size-4" />
+                  <FileText className="size-4" aria-hidden="true" />
                   <p className="text-mono-label text-[12px]">{t("meta.onThisPage")}</p>
                 </div>
                 <nav aria-label={t("contents")} className="border-t border-[var(--color-border)]">
@@ -95,7 +95,7 @@ export default function TermsConditionPage() {
                   ))}
                 </nav>
               </div>
-            </aside>
+            </div>
 
             <div className="min-w-0 max-w-4xl">
               <Card
@@ -103,7 +103,7 @@ export default function TermsConditionPage() {
                 data-animate
                 className="mb-12 gap-0"
               >
-                <p className="text-mono-label text-[12px] text-[var(--color-accent)]">
+                <p className="text-mono-label text-[12px] text-[var(--color-accent-text)]">
                   {t("plainSummary")}
                 </p>
                 <p className="mt-4 max-w-3xl text-[16px] leading-[1.5] text-[var(--color-text-secondary)]">
@@ -157,9 +157,9 @@ export default function TermsConditionPage() {
                 className="mt-12 flex-col gap-6 p-8 md:flex-row md:items-center"
               >
                 <div className="flex size-12 shrink-0 items-center justify-center rounded-sm bg-[var(--color-bg-subtle)]">
-                  <Mail className="size-5" />
+                  <Mail className="size-5" aria-hidden="true" />
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <h3 className="text-[24px] leading-[1.3]">{t("contact.title")}</h3>
                   <p className="mt-2 text-[14px] leading-[1.5] text-[var(--color-text-secondary)]">
                     {t("contact.body")}
@@ -168,7 +168,7 @@ export default function TermsConditionPage() {
                 <Button asChild variant="primary">
                   <Link href="mailto:legal@signify.ai">
                     {t("contact.button")}
-                    <ChevronRight className="size-4" />
+                    <ChevronRight className="size-4" aria-hidden="true" />
                   </Link>
                 </Button>
               </Card>

@@ -52,7 +52,7 @@ export default function SentenceBuilder({
     <div
       aria-label={t("sentenceBuilder")}
       className={cn(
-        "flex flex-col border transition-all duration-300",
+        "flex flex-col border transition-colors duration-300",
         "bg-cohere-canvas",
         "border-cohere-hairline",
         isSticky
@@ -76,7 +76,7 @@ export default function SentenceBuilder({
           isSticky && "min-h-6 sm:min-h-7"
         )}
         aria-label={t("confirmedLetters")}
-        role="list"
+        role={isEmpty ? undefined : "list"}
       >
         {isEmpty ? (
           <span className="select-none py-1 font-mono text-[10px] uppercase tracking-normal text-cohere-muted">
@@ -89,9 +89,9 @@ export default function SentenceBuilder({
               <span
                 key={i}
                 role="listitem"
-                aria-label={`${token}${isLatest ? ", latest" : ""}`}
+                aria-label={isLatest ? t("latestLetter", { token }) : token}
                 className={cn(
-                  "inline-flex shrink-0 items-center justify-center rounded-sm border font-mono text-[10px] transition-all duration-150 sm:text-xs",
+                  "inline-flex shrink-0 items-center justify-center rounded-sm border font-mono text-[10px] transition-colors duration-150 sm:text-xs",
                   isSticky
                     ? "h-6 w-6 sm:h-7 sm:w-7"
                     : "h-7 w-7 sm:h-8 sm:w-8",
@@ -131,20 +131,20 @@ export default function SentenceBuilder({
       <div
         className={cn(
           "flex items-center justify-between gap-2",
-          isSticky ? "flex-nowrap" : "flex-wrap sm:flex-nowrap"
+          isSticky ? "flex-nowrap" : "flex-wrap"
         )}
       >
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {onAddSpace && (
             <button
               type="button"
               onClick={onAddSpace}
               aria-label={t("addSpace")}
               className={cn(
-                "flex items-center gap-1 rounded-[30px] border border-cohere-hairline transition-colors duration-200",
+                "flex items-center justify-center gap-1 whitespace-nowrap rounded-[30px] border border-cohere-hairline transition-colors duration-200",
                 "bg-cohere-stone text-cohere-ink",
-                "hover:bg-cohere-hairline",
-                "h-9 px-2.5 text-[11px] font-medium sm:h-9 sm:px-4 sm:text-sm",
+                "hover:bg-cohere-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
+                "min-h-11 px-3 text-xs font-medium sm:min-h-9 sm:px-3.5 sm:text-xs",
                 "min-w-[44px] touch-manipulation"
               )}
             >
@@ -167,7 +167,7 @@ export default function SentenceBuilder({
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           {!isEmpty && !isSticky && (
-            <span className="hidden font-mono text-[10px] uppercase tracking-normal text-cohere-muted sm:inline">
+            <span className="hidden whitespace-nowrap font-mono text-[10px] uppercase tabular-nums tracking-normal text-cohere-muted sm:inline">
               {t("characters", { count: sentence.length })}
             </span>
           )}

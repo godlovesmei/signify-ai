@@ -62,7 +62,7 @@ export function LanguageSwitcher({
               }}
               disabled={isPending || active}
               className={cn(
-                "min-w-14 rounded-sm px-3 py-1.5 text-[11px] font-semibold transition-colors",
+                "min-h-11 min-w-14 flex-1 rounded-sm px-3 py-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
                 active
                   ? "bg-cohere-ink text-cohere-canvas"
                   : "text-cohere-muted hover:text-cohere-ink"

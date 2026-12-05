@@ -42,7 +42,7 @@ export default function PredictionBadge({
       {/* Badge card */}
       <div
         className={cn(
-          "relative flex items-center justify-center transition-all duration-300",
+          "relative flex items-center justify-center transition-colors duration-300",
           "h-28 px-6 rounded-sm overflow-hidden sm:h-32 sm:px-8 md:h-40 md:px-10",
           isNoHand || isIdle
             ? "border border-dashed border-cohere-hairline bg-cohere-stone"
@@ -102,12 +102,12 @@ export default function PredictionBadge({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={t("confidence", { value: pct })}
-            className="h-[1px] w-full bg-cohere-hairline"
+            className="h-[1px] w-full overflow-hidden bg-cohere-hairline"
           >
             <div
               key={letterKey}
-              className="h-full bg-cohere-ink transition-[width] duration-500 ease-out"
-              style={{ width: `${hasHand ? pct : 0}%` }}
+              className="h-full w-full origin-left bg-cohere-ink transition-transform duration-500 ease-out"
+              style={{ transform: `scaleX(${(hasHand ? pct : 0) / 100})` }}
             />
           </div>
         </div>

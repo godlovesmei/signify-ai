@@ -1,0 +1,43 @@
+{
+  "date_jakarta": "2026-11-16",
+  "source": "Klarifikasi Meiske dalam percakapan setelah audit",
+  "dataset": {
+    "reported_source": "Kaggle",
+    "owner_slug": "anggiyohanespardede",
+    "title": "BISINDO 40 Kata mp4",
+    "url": "https://www.kaggle.com/datasets/anggiyohanespardede/bisindo-40-kata-mp4/data",
+    "reported_visible_signers": 1,
+    "signer_evidence": "Pengamatan Meiske atas video; bukan pemeriksaan identitas orang oleh agent",
+    "reported_license": "MIT",
+    "license_text_url": "https://www.mit.edu/~amini/LICENSE.md",
+    "license_text_retrieved": true,
+    "kaggle_license_metadata_independently_retrieved": false,
+    "download_date": null,
+    "downloaded_dataset_version": null,
+    "source_recording_relationships": "Belum diketahui apakah semua file adalah take terpisah atau turunan rekaman induk",
+    "note": "Inventaris CSV audit awal tetap dipertahankan sebagai bukti pemeriksaan teknis sebelum klarifikasi; UNKNOWN bukan penolakan atas informasi baru pengguna."
+  },
+  "ownership": {
+    "meiske": "Pengenal temporal 40 kata, segmentasi otomatis, umpan balik, API/event/riwayat, evaluasi model/layanan, dan pemicu kontribusi",
+    "bunga": "Modul kontribusi dan kurasi; pembahasan pemeriksa BISINDO serta pemeraga tambahan dikoordinasikan Meiske dengan Bunga",
+    "new_signer_availability": "Belum dikonfirmasi; tidak menjadi fakta tersirat atau janji pengumpulan",
+    "evaluation_accountability": "Meiske tetap mendokumentasikan sumber label, protokol evaluasi, dan batas generalisasi model yang digunakan"
+  },
+  "product": {
+    "targets": ["Desktop", "Mobile"],
+    "specific_devices_and_browsers": null,
+    "recognition_trigger": "Otomatis mengenali kata berulang tanpa tombol Mulai/Selesai per kata",
+    "requested_speed": "Secepat mungkin; target numerik dan perangkat benchmark harus ditetapkan sebagai rancangan lalu diukur",
+    "handoff": "Hasil belum dikenali dapat dilanjutkan secara mulus ke kontribusi Bunga dan kembali ke pengenalan",
+    "automatic_retraining": false,
+    "automatic_upload_without_consent": false
+  },
+  "schedule": {
+    "registration_date": "2026-12-07",
+    "defense_date": null,
+    "days_before_registration_from_2026_11_16": 21,
+    "weekdays_before_registration_excluding_weekends": 15,
+    "recommended_candidate_ready_date": "2026-12-04",
+    "note": "Tanggal pendaftaran tidak disamakan dengan tanggal pelaksanaan sidang. Estimasi belum memperhitungkan kalender akademik/libur atau ketersediaan pribadi."
+  }
+}

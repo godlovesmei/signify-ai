@@ -2,10 +2,8 @@
 
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
   useRef,
-  useState,
 } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -19,8 +17,9 @@ import {
   ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
+import { useFullscreen } from "@/hooks/useFullscreen";
 import type { TranslateDetection } from "@/lib/translateApi";
 import { YOLO_MODEL_MANIFEST } from "@/lib/yoloModel";
 import { cn } from "@/lib/utils";
@@ -69,17 +68,17 @@ function TechnicalBadge({
       className={cn(
         "flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] sm:gap-2 sm:px-2.5 sm:py-1 sm:text-[11px]",
         variant === "default" &&
-          "border-white/10 bg-white/5 text-white/50",
+          "border-white/15 bg-white/5 text-white/80",
         variant === "active" &&
           "border-white/20 bg-white/10 text-white",
         variant === "error" &&
           "border-cohere-error/20 bg-cohere-error/10 text-cohere-error"
       )}
     >
-      {Icon && <Icon className="size-2 sm:size-2.5" />}
+      {Icon && <Icon className="size-2 sm:size-2.5" aria-hidden="true" />}
       <span>{label}</span>
       {value !== undefined && (
-        <span className="ml-0.5 opacity-50 sm:ml-1">{value}</span>
+        <span className="ml-0.5 text-white/75 sm:ml-1">{value}</span>
       )}
     </div>
   );
@@ -102,29 +101,16 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
     ref
   ) => {
     const t = useTranslations("workspace.translate");
+    const shouldReduceMotion = useReducedMotion();
     const videoRef = useRef<HTMLVideoElement>(null);
     const sectionRef = useRef<HTMLElement>(null);
-    const [isFullscreen, setIsFullscreen] = useState(false);
+    const { isFullscreen, toggleFullscreen: handleFullscreen } = useFullscreen(sectionRef);
 
     useImperativeHandle(ref, () => ({
       get videoElement() {
         return videoRef.current;
       },
     }));
-
-    useEffect(() => {
-      const handler = () => setIsFullscreen(!!document.fullscreenElement);
-      document.addEventListener("fullscreenchange", handler);
-      return () => document.removeEventListener("fullscreenchange", handler);
-    }, []);
-
-    const handleFullscreen = () => {
-      if (!document.fullscreenElement) {
-        sectionRef.current?.requestFullscreen();
-      } else {
-        document.exitFullscreen();
-      }
-    };
 
     const isLive = state === "ready" || state === "detecting";
     const isActive = state === "detecting";
@@ -139,10 +125,10 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
         className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-white/10 bg-cohere-primary sm:rounded-lg lg:rounded-[22px]"
       >
         {/* Header */}
-        <div className="z-20 flex items-center justify-between border-b border-white/10 bg-cohere-primary px-2.5 py-1.5 sm:px-3 sm:py-2 md:px-4">
-          <div className="flex items-center gap-1.5 text-white/45">
+        <div className="z-20 flex items-center justify-between border-b border-white/10 bg-cohere-primary px-2.5 py-1 sm:px-3 sm:py-1.5 md:px-4">
+          <div className="flex items-center gap-1.5 text-white/80">
             <span
-              className="size-1 rounded-full bg-white/20"
+              className="size-1 rounded-full bg-white/40"
               aria-hidden="true"
             />
             <span className="text-[10px] font-medium sm:text-[11px]">
@@ -155,15 +141,15 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
               variant="ghostOnDark"
               size="icon-xs"
               onClick={handleFullscreen}
-              className="size-6 sm:size-7"
+              className="size-11 sm:size-8"
               aria-label={
                 isFullscreen ? t("exitFullscreen") : t("enterFullscreen")
               }
             >
               {isFullscreen ? (
-                <Minimize2 className="size-3 sm:size-3.5" />
+                <Minimize2 className="size-3.5" aria-hidden="true" />
               ) : (
-                <Maximize2 className="size-3 sm:size-3.5" />
+                <Maximize2 className="size-3.5" aria-hidden="true" />
               )}
             </Button>
           </div>
@@ -186,9 +172,10 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
           <AnimatePresence>
             {isActive && (
               <motion.div
-                initial={{ opacity: 0 }}
+                initial={shouldReduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                 className="pointer-events-none absolute inset-0"
               >
                 <div className="absolute left-3 top-3 size-3 border-l border-t border-white/20 sm:left-4 sm:top-4 sm:size-4" />
@@ -196,8 +183,9 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
 
                 {detections.length > 0 && (
                   <motion.div
-                    initial={{ scale: 0.9, opacity: 0 }}
+                    initial={shouldReduceMotion ? false : { scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                     className="absolute left-3 top-6 sm:left-6 sm:top-8"
                   >
                     <TechnicalBadge
@@ -222,8 +210,9 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
                       key={`${detection.class}-${index}-${detection.confidence}`}
                       data-detection-box
                       aria-label={`${detection.class} ${Math.round(detection.confidence * 100)}%`}
-                      initial={{ opacity: 0, scale: 0.98 }}
+                      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.98 }}
                       animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
                       className="absolute rounded-sm border border-cohere-green bg-cohere-green/10 shadow-[0_0_0_1px_rgba(255,255,255,0.25)]"
                       style={{
                         left: `${visualLeft}%`,
@@ -232,7 +221,7 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
                         height: `${height}%`,
                       }}
                     >
-                      <span className="absolute left-0 top-0 -translate-y-full rounded-sm bg-cohere-green px-2 py-1 font-mono text-[10px] text-cohere-canvas">
+                      <span className="absolute left-0 top-0 -translate-y-full rounded-sm bg-cohere-green px-2 py-1 font-mono text-[10px] tabular-nums text-cohere-canvas">
                         {detection.class} {Math.round(detection.confidence * 100)}%
                       </span>
                     </motion.div>
@@ -245,13 +234,17 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
           <AnimatePresence>
             {apiError && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
+                exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 10 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                 className="absolute inset-x-0 bottom-4 z-30 flex justify-center px-4 sm:bottom-6"
               >
-                <div className="flex items-center gap-2 rounded-sm bg-cohere-error px-3 py-2 text-[11px] font-medium text-cohere-canvas sm:gap-3 sm:px-4 sm:py-2.5 sm:text-xs">
-                  <ShieldAlert className="size-3 sm:size-3.5" />
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 rounded-sm bg-cohere-error px-3 py-2 text-[11px] font-medium text-cohere-canvas sm:gap-3 sm:px-4 sm:py-2.5 sm:text-xs"
+                >
+                  <ShieldAlert className="size-3 sm:size-3.5" aria-hidden="true" />
                   {t("connectionLost")}
                 </div>
               </motion.div>
@@ -262,22 +255,22 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
             {(!isLive || isLoading || isError) && (
               <motion.div
                 key={state}
-                initial={{ opacity: 0 }}
+                initial={shouldReduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
                 className="absolute inset-0 z-30 flex items-center justify-center bg-cohere-primary"
               >
                 {state === "idle" && (
                   <div className="flex max-w-xs flex-col items-center gap-4 px-6 text-center sm:max-w-sm sm:gap-6 sm:px-8">
-                    <div className="flex size-14 items-center justify-center rounded-sm border border-white/15 sm:size-16 md:size-20">
-                      <Camera className="size-6 text-white/20 sm:size-7 md:size-8" />
+                    <div className="flex size-14 items-center justify-center rounded-sm border border-white/20 sm:size-16 md:size-20">
+                      <Camera className="size-6 text-white/55 sm:size-7 md:size-8" aria-hidden="true" />
                     </div>
                     <div className="space-y-1.5 sm:space-y-2">
-                      <h3 className="text-sm font-medium text-white sm:text-base">
+                      <h2 className="text-sm font-medium text-white sm:text-base">
                         {t("startCameraTitle")}
-                      </h3>
-                      <p className="text-xs leading-relaxed text-white/45 sm:text-sm">
+                      </h2>
+                      <p className="text-xs leading-relaxed text-white/80 sm:text-sm">
                         {t("startCameraBody")}
                       </p>
                     </div>
@@ -286,6 +279,7 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
                       onClick={onRequestCamera}
                       variant="onDark"
                       size="sm"
+                      className="min-h-11 sm:min-h-9"
                     >
                       {t("enableCamera")}
                     </Button>
@@ -293,26 +287,26 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
                 )}
 
                 {isLoading && (
-                  <div className="flex flex-col items-center gap-4 sm:gap-6">
-                    <Loader2 className="size-6 animate-spin text-white/10 sm:size-8" />
-                    <span className="text-[11px] text-white/45 sm:text-xs">
+                  <div role="status" aria-live="polite" className="flex flex-col items-center gap-4 sm:gap-6">
+                    <Loader2 className="size-6 animate-spin text-white/60 sm:size-8" aria-hidden="true" />
+                    <span className="text-[11px] text-white/80 sm:text-xs">
                       {t("preparingCamera")}
                     </span>
                   </div>
                 )}
 
                 {isError && (
-                  <div className="flex flex-col items-center gap-6 px-6 text-center sm:gap-8 sm:px-10">
-                    <div className="flex size-16 items-center justify-center rounded-full border border-cohere-error/10 bg-cohere-error/5 sm:size-20">
-                      <ShieldAlert className="size-6 text-cohere-error sm:size-8" />
+                  <div role="alert" className="flex flex-col items-center gap-6 px-6 text-center sm:gap-8 sm:px-10">
+                    <div className="flex size-16 items-center justify-center rounded-full border border-cohere-error/25 bg-cohere-error/10 sm:size-20">
+                      <ShieldAlert className="size-6 text-cohere-error sm:size-8" aria-hidden="true" />
                     </div>
                     <div className="space-y-2 sm:space-y-3">
-                      <h3 className="text-sm font-medium text-white sm:text-base">
+                      <h2 className="text-sm font-medium text-white sm:text-base">
                         {state === "error-permission"
                           ? t("permissionDenied")
                           : t("cameraMissing")}
-                      </h3>
-                      <p className="text-xs leading-relaxed text-white/30 sm:text-[13px]">
+                      </h2>
+                      <p className="text-xs leading-relaxed text-white/80 sm:text-[13px]">
                         {state === "error-permission"
                           ? t("permissionHelp")
                           : t("cameraMissingHelp")}
@@ -323,6 +317,7 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
                       onClick={onRequestCamera}
                       variant="outlineOnDark"
                       size="sm"
+                      className="min-h-11 sm:min-h-9"
                     >
                       {t("retry")}
                     </Button>
@@ -343,7 +338,7 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
                   onClick={onStartDetection}
                   variant="onDark"
                   size="sm"
-                  className="min-h-10 flex-1 py-2 text-[13px] sm:min-h-11 sm:py-2.5"
+                  className="min-h-11 flex-1 py-2 text-[13px] sm:py-2.5"
                 >
                   {t("startTranslation")}
                 </Button>
@@ -353,7 +348,7 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
                   onClick={onStopDetection}
                   variant="outlineOnDark"
                   size="sm"
-                  className="min-h-10 flex-1 py-2 text-[13px] sm:min-h-11 sm:py-2.5"
+                  className="min-h-11 flex-1 py-2 text-[13px] sm:py-2.5"
                 >
                   {t("pauseTranslation")}
                 </Button>
@@ -361,14 +356,14 @@ const WebcamCapture = forwardRef<WebcamCaptureHandle, WebcamCaptureProps>(
 
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <ControlIconBtn onClick={onReset} label={t("reset")}>
-                  <RotateCcw className="size-3.5 sm:size-4" />
+                  <RotateCcw className="size-3.5 sm:size-4" aria-hidden="true" />
                 </ControlIconBtn>
                 <ControlIconBtn
                   onClick={onFlipCamera}
                   label={t("switchCamera")}
                   disabled={!hasMultipleCameras}
                 >
-                  <FlipHorizontal className="size-3.5 sm:size-4" />
+                  <FlipHorizontal className="size-3.5 sm:size-4" aria-hidden="true" />
                 </ControlIconBtn>
               </div>
             </div>
@@ -400,7 +395,7 @@ function ControlIconBtn({
       aria-label={label}
       variant="ghostOnDark"
       size="icon-xs"
-      className="size-9 border border-white/15 sm:size-10"
+      className="size-11 border border-white/15 sm:size-10"
     >
       {children}
     </Button>

@@ -58,6 +58,7 @@ class DatasetSettings(BaseSettings):
     playback_max_bytes: int = Field(default=52428800, ge=1048576, le=104857600)
     review_workflow_ready: bool = True
     review_target_business_days: int = Field(default=3, ge=1, le=60)
+    allow_hosted_supabase_in_local: bool = False
 
     @classmethod
     def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings):
@@ -69,7 +70,8 @@ class DatasetSettings(BaseSettings):
     @model_validator(mode="after")
     def validate_environment(self):
         production = self.environment == "production"
-        self.supabase_url = validated_origin(self.supabase_url, local=not production)
+        hosted_supabase = production or self.allow_hosted_supabase_in_local
+        self.supabase_url = validated_origin(self.supabase_url, local=not hosted_supabase)
         if not self.allowed_origins:
             raise ValueError("At least one frontend origin is required.")
         if production:
@@ -80,8 +82,14 @@ class DatasetSettings(BaseSettings):
                 raise ValueError("A stable idempotency secret of at least 32 characters is required.")
             if not self.work_dir.is_absolute() or self.work_dir == BACKEND / ".dataset-runtime":
                 raise ValueError("Set DATASET_WORK_DIR to an absolute path on persistent storage.")
-        elif any(origin not in ("http://localhost:3000", "http://127.0.0.1:3000") for origin in self.allowed_origins):
-            raise ValueError("Local CORS origins must use localhost or loopback port 3000.")
+        else:
+            if any(origin not in ("http://localhost:3000", "http://127.0.0.1:3000") for origin in self.allowed_origins):
+                raise ValueError("Local CORS origins must use localhost or loopback port 3000.")
+            if self.allow_hosted_supabase_in_local:
+                if not self.anon_key.get_secret_value() or not self.service_role_key.get_secret_value():
+                    raise ValueError("Hosted Supabase in local mode requires public and server keys.")
+                if len(self.idempotency_secret.get_secret_value()) < 32:
+                    raise ValueError("A stable idempotency secret of at least 32 characters is required.")
         return self
 
     @property

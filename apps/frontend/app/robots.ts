@@ -6,7 +6,18 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/translate", "/practice", "/history", "/reference", "/profile", "/button"],
+      disallow: [
+        "/translate",
+        "/words",
+        "/practice",
+        "/history",
+        "/reference",
+        "/profile",
+        "/contributions",
+        "/curator",
+        "/admin",
+        "/button",
+      ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

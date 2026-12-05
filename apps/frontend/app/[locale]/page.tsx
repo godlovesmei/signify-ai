@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { Link, useRouter } from "@/i18n/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import {
   ArrowRight,
@@ -93,6 +93,7 @@ function PageMotionStyles() {
       }
 
       .dark .landing-page {
+        --accent-green: #6ee7b7;
         --shadow-ambient: 0 0 0 1px color-mix(in srgb, var(--color-border) 50%, transparent);
         --shadow-elevated: 0 0 0 1px color-mix(in srgb, var(--color-border) 65%, transparent);
         --shadow-floating: 0 0 0 1px color-mix(in srgb, var(--color-border) 85%, transparent);
@@ -115,28 +116,25 @@ function PageMotionStyles() {
 
       /* ── Core Animation System ── */
       [data-animate] {
-        transform: translate3d(0, 52px, 0);
+        transform: translate3d(0, 24px, 0);
         transition:
-          transform 1100ms cubic-bezier(0.16, 1, 0.3, 1),
-          clip-path 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+          transform 900ms cubic-bezier(0.16, 1, 0.3, 1),
+          clip-path 900ms cubic-bezier(0.16, 1, 0.3, 1);
         transition-delay: var(--delay, 0ms);
         will-change: transform;
       }
 
       [data-animate="fade-down"] {
-        transform: translate3d(0, -44px, 0);
+        transform: translate3d(0, -24px, 0);
       }
 
-      [data-animate="fade-left"] {
-        transform: translate3d(56px, 0, 0);
-      }
-
+      [data-animate="fade-left"],
       [data-animate="fade-right"] {
-        transform: translate3d(-56px, 0, 0);
+        transform: translate3d(0, 20px, 0);
       }
 
       [data-animate="scale-in"] {
-        transform: translate3d(0, 28px, 0) scale(0.96);
+        transform: translate3d(0, 20px, 0) scale(0.98);
       }
 
       [data-animate="clip"] {
@@ -370,7 +368,9 @@ function PageMotionStyles() {
       .research-row .row-arrow {
         opacity: 0;
         transform: translateX(-8px);
-        transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
+        transition:
+          opacity 300ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       .research-row:hover .row-arrow {
@@ -610,12 +610,18 @@ function useCohereLikeMotion() {
       const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
       document.documentElement.style.setProperty("--scroll-progress", String(progress));
 
-      document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((element) => {
+      const parallaxNodes = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+      const measurements = parallaxNodes.map((element) => {
         const speed = Number(element.dataset.parallax || 0.08);
         const rect = element.getBoundingClientRect();
-        const distanceFromCenter = rect.top + rect.height / 2 - window.innerHeight / 2;
-        element.style.setProperty("--parallax-y", `${distanceFromCenter * speed * -0.1}px`);
+        return {
+          element,
+          offset: (rect.top + rect.height / 2 - window.innerHeight / 2) * speed * -0.1,
+        };
       });
+      for (const { element, offset } of measurements) {
+        element.style.setProperty("--parallax-y", `${offset}px`);
+      }
     };
 
     const requestScrollMotion = () => {
@@ -647,12 +653,31 @@ function useCohereLikeMotion() {
   }, []);
 }
 
+function subscribeReducedMotion(callback: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function getReducedMotionServerSnapshot() {
+  return false;
+}
+
 function useTypewriter(phrases: string[]) {
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [text, setText] = useState("");
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
 
   useEffect(() => {
-    if (phrases.length === 0) {
+    if (phrases.length === 0 || prefersReducedMotion) {
       return;
     }
 
@@ -669,9 +694,9 @@ function useTypewriter(phrases: string[]) {
       setPhraseIndex((index) => (index + 1) % phrases.length);
     }, 1800);
     return () => window.clearTimeout(timeoutId);
-  }, [phraseIndex, phrases, text]);
+  }, [phraseIndex, phrases, prefersReducedMotion, text]);
 
-  return text;
+  return prefersReducedMotion ? (phrases[0] ?? "") : text;
 }
 
 /* ────────────────────────────────────────────────────────────────
@@ -720,6 +745,7 @@ function MacSignScannerCard() {
               height={900}
               className="h-full w-full object-contain object-center opacity-[0.92]"
               priority
+              fetchPriority="high"
             />
 
             {/* glass wash */}
@@ -776,13 +802,13 @@ function MacSignScannerCard() {
             tabIndex={0}
           >
             <div className="rounded-[18px] border border-white/[0.06] bg-white/[0.025] p-4">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-white/35">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-white/65">
                 {t("sessionLabel")}
               </p>
-              <h3 className="mt-2 text-[21px] font-medium text-white">
+              <p className="mt-2 text-[21px] font-medium text-white">
                 {t("sessionTitle")}
-              </h3>
-              <p className="mt-2 text-[13px] leading-[1.5] text-white/50">
+              </p>
+              <p className="mt-2 text-[13px] leading-[1.5] text-white/70">
                 {t("sessionBody")}
               </p>
             </div>
@@ -856,11 +882,11 @@ function HeroSection({ onStartTranslating }: { onStartTranslating: ProtectedNavi
       <div className="hero-motion-content cohere-container pb-12 pt-8 md:pb-16">
         <div className="mx-auto max-w-5xl text-center">
           <Reveal delay={130}>
-            <h1 className="font-display text-[52px] leading-[1.05] text-[var(--ink-primary)] sm:text-[68px] lg:text-[88px]">
+            <h1 className="font-display text-[clamp(2.15rem,10vw,3.25rem)] leading-[1.06] break-words text-[var(--ink-primary)] sm:text-[68px] lg:text-[88px]">
               {t("titleBefore")}{" "}
               <span className="relative inline-block">
                 {t("titleAccent")}
-                <svg className="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg aria-hidden="true" className="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M2 8C50 2 150 2 198 8" stroke="var(--accent-warm)" strokeWidth="3" strokeLinecap="round" strokeOpacity="0.45"/>
                 </svg>
               </span>{" "}
@@ -952,7 +978,7 @@ function CapabilitySection() {
   ];
 
   return (
-    <section id="how-it-works" className="bg-[var(--surface-0)] pt-12 pb-20 md:pt-14 md:pb-28">
+    <section id="how-it-works" className="scroll-mt-28 bg-[var(--surface-0)] pt-12 pb-20 md:pt-14 md:pb-28">
       <div className="cohere-container">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.5fr] lg:items-end">
           <div>
@@ -1105,10 +1131,10 @@ function ProductCards() {
                   asChild
                   variant="secondary"
                   size="sm"
-                  className="mt-8 justify-start text-[var(--ink-primary)] hover:text-[var(--accent-warm)]"
+                  className="mt-8 min-h-11 justify-start text-[var(--ink-primary)] hover:text-[var(--accent-warm)]"
                 >
                   <Link href={product.href} data-arrow-link>
-                    {t("openModule")} <ArrowRight className="size-4" />
+                    {t("openModule")} <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 </Button>
               </article>
@@ -1133,8 +1159,8 @@ function ResearchRows() {
   const rowStyles = [
     {
       icon: FlaskConical,
-      iconClassName: "bg-[var(--accent-warm-light)] text-[#8f321f]",
-      badgeClassName: "bg-[var(--accent-warm-light)] text-[#8f321f]",
+      iconClassName: "bg-[var(--accent-warm-light)] text-[#8f321f] dark:text-[#ffb4a2]",
+      badgeClassName: "bg-[var(--accent-warm-light)] text-[#8f321f] dark:text-[#ffb4a2]",
     },
     {
       icon: Shield,
@@ -1168,7 +1194,7 @@ function ResearchRows() {
                 {t("titleBefore")}{" "}
                 <span className="relative inline-block">
                   {t("titleAccent")}
-                  <svg className="absolute -bottom-1 left-0 w-full" viewBox="0 0 120 8" fill="none">
+                  <svg aria-hidden="true" className="absolute -bottom-1 left-0 w-full" viewBox="0 0 120 8" fill="none">
                     <path d="M2 5C30 1 90 1 118 5" stroke="var(--accent-warm)" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.42"/>
                   </svg>
                 </span>{" "}
@@ -1181,11 +1207,11 @@ function ResearchRows() {
               asChild
               variant="outline"
               size="sm"
-              className="group rounded-full px-4"
+              className="group min-h-11 rounded-full px-4"
             >
               <Link href="/research">
                 {navT("public.research")}
-                <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </Button>
           </Reveal>
@@ -1206,16 +1232,16 @@ function ResearchRows() {
             >
               {/* Icon */}
               <div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${style.iconClassName}`}>
-                <Icon className="size-4.5" />
+                <Icon className="size-4.5" aria-hidden="true" />
               </div>
 
               {/* Title */}
-              <span className="flex-1 text-[17px] font-medium leading-[1.4] md:text-[18px]">
+              <span className="min-w-0 flex-1 text-[17px] font-medium leading-[1.4] md:text-[18px]">
                 {row.title}
               </span>
 
               {/* Arrow (hidden until hover) */}
-              <ChevronRight className="row-arrow size-5 shrink-0 text-[var(--ink-muted)]" />
+              <ChevronRight aria-hidden="true" className="row-arrow size-5 shrink-0 text-[var(--ink-muted)]" />
 
               {/* Meta group */}
               <div className="row-meta flex shrink-0 items-center gap-3">
@@ -1226,7 +1252,7 @@ function ResearchRows() {
                   {row.topic}
                 </Badge>
                 <span className="hidden items-center gap-1.5 text-[13px] text-[var(--ink-tertiary)] md:flex">
-                  <MetaIcon className="size-3.5" />
+                  <MetaIcon className="size-3.5" aria-hidden="true" />
                   {row.meta}
                 </span>
               </div>
@@ -1280,6 +1306,7 @@ function CtaSection({ onOpenWorkspace }: { onOpenWorkspace: ProtectedNavigateHan
 
 export default function HomePage() {
   useCohereLikeMotion();
+  const commonT = useTranslations("common");
   const router = useRouter();
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginNextPath, setLoginNextPath] = useState<string | null>(null);
@@ -1309,6 +1336,12 @@ export default function HomePage() {
 
   return (
     <div className="landing-page min-h-screen overflow-x-clip bg-[var(--surface-0)] text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-sm focus:bg-cohere-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
+      >
+        {commonT("skipToContent")}
+      </a>
       <PageMotionStyles />
       <div className="scroll-progress" aria-hidden="true" />
       <LandingNavbar

@@ -1,0 +1,2001 @@
+path,opened,decoded_frames,header_samples,matches_header_samples,decoded_dimensions
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_001.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_002.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_003.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_004.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_005.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_006.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_007.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_008.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_009.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_010.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_011.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_012.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_013.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_014.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_015.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_016.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_017.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_018.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_019.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_020.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_021.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_022.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_023.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_024.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_025.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_026.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_027.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_028.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_029.mp4,True,52,52,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_030.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_031.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_032.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_033.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_034.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_035.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_036.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_037.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_038.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_039.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_040.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_041.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_042.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_043.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_044.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_045.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_046.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_047.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_048.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_049.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Apa/BISINDO_Apa_050.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_001.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_002.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_003.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_004.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_005.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_006.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_007.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_008.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_009.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_010.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_011.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_012.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_013.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_014.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_015.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_016.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_017.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_018.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_019.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_020.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_021.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_022.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_023.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_024.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_025.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_026.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_027.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_028.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_029.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_030.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_031.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_032.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_033.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_034.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_035.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_036.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_037.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_038.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_039.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_040.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_041.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_042.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_043.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_044.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_045.mp4,True,101,101,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_046.mp4,True,99,99,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_047.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_048.mp4,True,100,100,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_049.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Apa Kabar/BISINDO_Apa Kabar_050.mp4,True,99,99,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_001.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_002.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_003.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_004.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_005.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_006.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_007.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_008.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_009.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_010.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_011.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_012.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_013.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_014.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_015.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_016.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_017.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_018.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_019.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_020.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_021.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_022.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_023.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_024.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_025.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_026.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_027.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_028.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_029.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_030.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_031.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_032.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_033.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_034.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_035.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_036.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_037.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_038.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_039.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_040.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_041.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_042.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_043.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_044.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_045.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_046.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_047.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_048.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_049.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Bagaimana/BISINDO_Bagaimana_050.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_001.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_002.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_003.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_004.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_005.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_006.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_007.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_008.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_009.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_010.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_011.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_012.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_013.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_014.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_015.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_016.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_017.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_018.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_019.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_020.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_021.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_022.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_023.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_024.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_025.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_026.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_027.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_028.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_029.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_030.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_031.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_032.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_033.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_034.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_035.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_036.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_037.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_038.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_039.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_040.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_041.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_042.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_043.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_044.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_045.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_046.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_047.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_048.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_049.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Baik/BISINDO_Baik_050.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_001.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_002.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_003.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_004.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_005.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_006.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_007.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_008.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_009.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_010.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_011.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_012.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_013.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_014.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_015.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_016.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_017.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_018.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_019.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_020.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_021.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_022.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_023.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_024.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_025.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_026.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_027.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_028.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_029.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_030.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_031.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_032.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_033.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_034.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_035.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_036.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_037.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_038.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_039.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_040.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_041.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_042.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_043.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_044.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_045.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_046.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_047.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_048.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_049.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Belajar/BISINDO_Belajar_050.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_001.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_002.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_003.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_004.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_005.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_006.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_007.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_008.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_009.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_010.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_011.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_012.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_013.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_014.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_015.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_016.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_017.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_018.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_019.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_020.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_021.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_022.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_023.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_024.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_025.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_026.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_027.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_028.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_029.mp4,True,49,49,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_030.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_031.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_032.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_033.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_034.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_035.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_036.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_037.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_038.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_039.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_040.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_041.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_042.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_043.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_044.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_045.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_046.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_047.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_048.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_049.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Berapa/BISINDO_Berapa_050.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_001.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_002.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_003.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_004.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_005.mp4,True,52,52,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_006.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_007.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_008.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_009.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_010.mp4,True,51,51,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_011.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_012.mp4,True,51,51,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_013.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_014.mp4,True,51,51,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_015.mp4,True,51,51,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_016.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_017.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_018.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_019.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_020.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_021.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_022.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_023.mp4,True,52,52,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_024.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_025.mp4,True,46,46,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_026.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_027.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_028.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_029.mp4,True,51,51,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_030.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_031.mp4,True,51,51,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_032.mp4,True,49,49,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_033.mp4,True,48,48,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_034.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_035.mp4,True,47,47,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_036.mp4,True,48,48,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_037.mp4,True,48,48,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_038.mp4,True,51,51,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_039.mp4,True,48,48,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_040.mp4,True,48,48,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_041.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_042.mp4,True,48,48,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_043.mp4,True,47,47,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_044.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_045.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_046.mp4,True,49,49,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_047.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_048.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_049.mp4,True,51,51,True,400x300
+data/bisindo_kata/raw_video/Berdiri/BISINDO_Berdiri_050.mp4,True,44,44,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_001.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_002.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_003.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_004.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_005.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_006.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_007.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_008.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_009.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_010.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_011.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_012.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_013.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_014.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_015.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_016.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_017.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_018.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_019.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_020.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_021.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_022.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_023.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_024.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_025.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_026.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_027.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_028.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_029.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_030.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_031.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_032.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_033.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_034.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_035.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_036.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_037.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_038.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_039.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_040.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_041.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_042.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_043.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_044.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_045.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_046.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_047.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_048.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_049.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Bingung/BISINDO_Bingung_050.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_001.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_002.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_003.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_004.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_005.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_006.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_007.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_008.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_009.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_010.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_011.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_012.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_013.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_014.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_015.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_016.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_017.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_018.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_019.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_020.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_021.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_022.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_023.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_024.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_025.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_026.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_027.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_028.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_029.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_030.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_031.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_032.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_033.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_034.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_035.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_036.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_037.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_038.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_039.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_040.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_041.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_042.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_043.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_044.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_045.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_046.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_047.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_048.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_049.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Dia/BISINDO_Dia_050.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_001.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_002.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_003.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_004.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_005.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_006.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_007.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_008.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_009.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_010.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_011.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_012.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_013.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_014.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_015.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_016.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_017.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_018.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_019.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_020.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_021.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_022.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_023.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_024.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_025.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_026.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_027.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_028.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_029.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_030.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_031.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_032.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_033.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_034.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_035.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_036.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_037.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_038.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_039.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_040.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_041.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_042.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_043.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_044.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_045.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_046.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_047.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_048.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_049.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Dimana/BISINDO_Dimana_050.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_001.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_002.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_003.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_004.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_005.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_006.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_007.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_008.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_009.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_010.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_011.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_012.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_013.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_014.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_015.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_016.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_017.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_018.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_019.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_020.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_021.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_022.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_023.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_024.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_025.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_026.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_027.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_028.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_029.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_030.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_031.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_032.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_033.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_034.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_035.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_036.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_037.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_038.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_039.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_040.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_041.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_042.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_043.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_044.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_045.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_046.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_047.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_048.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_049.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Duduk/BISINDO_Duduk_050.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_001.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_002.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_003.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_004.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_005.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_006.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_007.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_008.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_009.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_010.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_011.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_012.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_013.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_014.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_015.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_016.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_017.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_018.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_019.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_020.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_021.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_022.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_023.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_024.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_025.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_026.mp4,True,114,114,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_027.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_028.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_029.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_030.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_031.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_032.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_033.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_034.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_035.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_036.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_037.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_038.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_039.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_040.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_041.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_042.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_043.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_044.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_045.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_046.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_047.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_048.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_049.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Halo/BISINDO_Halo_050.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_001.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_002.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_003.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_004.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_005.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_006.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_007.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_008.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_009.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_010.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_011.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_012.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_013.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_014.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_015.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_016.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_017.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_018.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_019.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_020.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_021.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_022.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_023.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_024.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_025.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_026.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_027.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_028.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_029.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_030.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_031.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_032.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_033.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_034.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_035.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_036.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_037.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_038.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_039.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_040.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_041.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_042.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_043.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_044.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_045.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_046.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_047.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_048.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_049.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Kalian/BISINDO_Kalian_050.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_001.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_002.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_003.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_004.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_005.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_006.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_007.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_008.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_009.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_010.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_011.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_012.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_013.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_014.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_015.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_016.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_017.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_018.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_019.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_020.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_021.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_022.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_023.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_024.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_025.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_026.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_027.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_028.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_029.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_030.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_031.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_032.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_033.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_034.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_035.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_036.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_037.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_038.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_039.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_040.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_041.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_042.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_043.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_044.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_045.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_046.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_047.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_048.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_049.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kami/BISINDO_Kami_050.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_001.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_002.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_003.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_004.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_005.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_006.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_007.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_008.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_009.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_010.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_011.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_012.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_013.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_014.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_015.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_016.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_017.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_018.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_019.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_020.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_021.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_022.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_023.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_024.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_025.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_026.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_027.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_028.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_029.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_030.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_031.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_032.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_033.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_034.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_035.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_036.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_037.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_038.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_039.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_040.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_041.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_042.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_043.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_044.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_045.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_046.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_047.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_048.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_049.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kamu/BISINDO_Kamu_050.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_001.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_002.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_003.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_004.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_005.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_006.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_007.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_008.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_009.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_010.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_011.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_012.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_013.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_014.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_015.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_016.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_017.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_018.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_019.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_020.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_021.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_022.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_023.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_024.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_025.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_026.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_027.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_028.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_029.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_030.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_031.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_032.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_033.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_034.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_035.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_036.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_037.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_038.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_039.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_040.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_041.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_042.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_043.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_044.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_045.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_046.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_047.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_048.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_049.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kapan/BISINDO_Kapan_050.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_001.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_002.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_003.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_004.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_005.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_006.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_007.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_008.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_009.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_010.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_011.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_012.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_013.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_014.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_015.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_016.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_017.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_018.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_019.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_020.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_021.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_022.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_023.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_024.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_025.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_026.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_027.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_028.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_029.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_030.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_031.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_032.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_033.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_034.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_035.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_036.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_037.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_038.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_039.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_040.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_041.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_042.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_043.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_044.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_045.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_046.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_047.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_048.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_049.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Kemana/BISINDO_Kemana_050.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_001.mp4,True,93,93,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_002.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_003.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_004.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_005.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_006.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_007.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_008.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_009.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_010.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_011.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_012.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_013.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_014.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_015.mp4,True,93,93,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_016.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_017.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_018.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_019.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_020.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_021.mp4,True,98,98,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_022.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_023.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_024.mp4,True,98,98,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_025.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_026.mp4,True,99,99,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_027.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_028.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_029.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_030.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_031.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_032.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_033.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_034.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_035.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_036.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_037.mp4,True,99,99,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_038.mp4,True,97,97,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_039.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_040.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_041.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_042.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_043.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_044.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_045.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_046.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_047.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_048.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_049.mp4,True,104,104,True,400x300
+data/bisindo_kata/raw_video/Kita/BISINDO_Kita_050.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_001.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_002.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_003.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_004.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_005.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_006.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_007.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_008.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_009.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_010.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_011.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_012.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_013.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_014.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_015.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_016.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_017.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_018.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_019.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_020.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_021.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_022.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_023.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_024.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_025.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_026.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_027.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_028.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_029.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_030.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_031.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_032.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_033.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_034.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_035.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_036.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_037.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_038.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_039.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_040.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_041.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_042.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_043.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_044.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_045.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_046.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_047.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_048.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_049.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Makan/BISINDO_Makan_050.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_001.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_002.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_003.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_004.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_005.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_006.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_007.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_008.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_009.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_010.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_011.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_012.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_013.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_014.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_015.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_016.mp4,True,52,52,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_017.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_018.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_019.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_020.mp4,True,52,52,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_021.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_022.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_023.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_024.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_025.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_026.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_027.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_028.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_029.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_030.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_031.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_032.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_033.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_034.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_035.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_036.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_037.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_038.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_039.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_040.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_041.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_042.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_043.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_044.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_045.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_046.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_047.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_048.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_049.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Mandi/BISINDO_Mandi_050.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_001.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_002.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_003.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_004.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_005.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_006.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_007.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_008.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_009.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_010.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_011.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_012.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_013.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_014.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_015.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_016.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_017.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_018.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_019.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_020.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_021.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_022.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_023.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_024.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_025.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_026.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_027.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_028.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_029.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_030.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_031.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_032.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_033.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_034.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_035.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_036.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_037.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_038.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_039.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_040.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_041.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_042.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_043.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_044.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_045.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_046.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_047.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_048.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_049.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Marah/BISINDO_Marah_050.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_001.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_002.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_003.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_004.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_005.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_006.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_007.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_008.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_009.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_010.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_011.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_012.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_013.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_014.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_015.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_016.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_017.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_018.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_019.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_020.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_021.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_022.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_023.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_024.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_025.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_026.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_027.mp4,True,52,52,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_028.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_029.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_030.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_031.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_032.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_033.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_034.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_035.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_036.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_037.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_038.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_039.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_040.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_041.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_042.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_043.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_044.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_045.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_046.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_047.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_048.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_049.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Melihat/BISINDO_Melihat_050.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_001.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_002.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_003.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_004.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_005.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_006.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_007.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_008.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_009.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_010.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_011.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_012.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_013.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_014.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_015.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_016.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_017.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_018.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_019.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_020.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_021.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_022.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_023.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_024.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_025.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_026.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_027.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_028.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_029.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_030.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_031.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_032.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_033.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_034.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_035.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_036.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_037.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_038.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_039.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_040.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_041.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_042.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_043.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_044.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_045.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_046.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_047.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_048.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_049.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Membaca/BISINDO_Membaca_050.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_001.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_002.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_003.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_004.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_005.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_006.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_007.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_008.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_009.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_010.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_011.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_012.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_013.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_014.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_015.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_016.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_017.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_018.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_019.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_020.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_021.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_022.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_023.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_024.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_025.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_026.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_027.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_028.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_029.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_030.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_031.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_032.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_033.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_034.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_035.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_036.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_037.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_038.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_039.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_040.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_041.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_042.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_043.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_044.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_045.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_046.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_047.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_048.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_049.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Menulis/BISINDO_Menulis_050.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_001.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_002.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_003.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_004.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_005.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_006.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_007.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_008.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_009.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_010.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_011.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_012.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_013.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_014.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_015.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_016.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_017.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_018.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_019.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_020.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_021.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_022.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_023.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_024.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_025.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_026.mp4,True,97,97,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_027.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_028.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_029.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_030.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_031.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_032.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_033.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_034.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_035.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_036.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_037.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_038.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_039.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_040.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_041.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_042.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_043.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_044.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_045.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_046.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_047.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_048.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_049.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Mereka/BISINDO_Mereka_050.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_001.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_002.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_003.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_004.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_005.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_006.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_007.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_008.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_009.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_010.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_011.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_012.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_013.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_014.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_015.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_016.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_017.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_018.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_019.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_020.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_021.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_022.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_023.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_024.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_025.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_026.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_027.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_028.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_029.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_030.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_031.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_032.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_033.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_034.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_035.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_036.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_037.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_038.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_039.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_040.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_041.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_042.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_043.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_044.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_045.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_046.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_047.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_048.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_049.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Minum/BISINDO_Minum_050.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_001.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_002.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_003.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_004.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_005.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_006.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_007.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_008.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_009.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_010.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_011.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_012.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_013.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_014.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_015.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_016.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_017.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_018.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_019.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_020.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_021.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_022.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_023.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_024.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_025.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_026.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_027.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_028.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_029.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_030.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_031.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_032.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_033.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_034.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_035.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_036.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_037.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_038.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_039.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_040.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_041.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_042.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_043.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_044.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_045.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_046.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_047.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_048.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_049.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Pendek/BISINDO_Pendek_050.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_001.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_002.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_003.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_004.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_005.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_006.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_007.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_008.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_009.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_010.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_011.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_012.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_013.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_014.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_015.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_016.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_017.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_018.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_019.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_020.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_021.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_022.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_023.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_024.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_025.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_026.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_027.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_028.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_029.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_030.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_031.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_032.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_033.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_034.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_035.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_036.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_037.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_038.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_039.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_040.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_041.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_042.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_043.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_044.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_045.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_046.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_047.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_048.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_049.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Ramah/BISINDO_Ramah_050.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_001.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_002.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_003.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_004.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_005.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_006.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_007.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_008.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_009.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_010.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_011.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_012.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_013.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_014.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_015.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_016.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_017.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_018.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_019.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_020.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_021.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_022.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_023.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_024.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_025.mp4,True,50,50,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_026.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_027.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_028.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_029.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_030.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_031.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_032.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_033.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_034.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_035.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_036.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_037.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_038.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_039.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_040.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_041.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_042.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_043.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_044.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_045.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_046.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_047.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_048.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_049.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sabar/BISINDO_Sabar_050.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_001.mp4,True,93,93,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_002.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_003.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_004.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_005.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_006.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_007.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_008.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_009.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_010.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_011.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_012.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_013.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_014.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_015.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_016.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_017.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_018.mp4,True,77,77,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_019.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_020.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_021.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_022.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_023.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_024.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_025.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_026.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_027.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_028.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_029.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_030.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_031.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_032.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_033.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_034.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_035.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_036.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_037.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_038.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_039.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_040.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_041.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_042.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_043.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_044.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_045.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_046.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_047.mp4,True,99,99,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_048.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_049.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Saya/BISINDO_Saya_050.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_001.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_002.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_003.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_004.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_005.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_006.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_007.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_008.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_009.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_010.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_011.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_012.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_013.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_014.mp4,True,56,56,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_015.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_016.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_017.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_018.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_019.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_020.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_021.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_022.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_023.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_024.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_025.mp4,True,46,46,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_026.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_027.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_028.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_029.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_030.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_031.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_032.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_033.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_034.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_035.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_036.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_037.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_038.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_039.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_040.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_041.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_042.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_043.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_044.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_045.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_046.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_047.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_048.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_049.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Sedih/BISINDO_Sedih_050.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_001.mp4,True,98,98,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_002.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_003.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_004.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_005.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_006.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_007.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_008.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_009.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_010.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_011.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_012.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_013.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_014.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_015.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_016.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_017.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_018.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_019.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_020.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_021.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_022.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_023.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_024.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_025.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_026.mp4,True,99,99,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_027.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_028.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_029.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_030.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_031.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_032.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_033.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_034.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_035.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_036.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_037.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_038.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_039.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_040.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_041.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_042.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_043.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_044.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_045.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_046.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_047.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_048.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_049.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Malam/BISINDO_Selamat Malam_050.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_001.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_002.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_003.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_004.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_005.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_006.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_007.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_008.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_009.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_010.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_011.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_012.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_013.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_014.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_015.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_016.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_017.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_018.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_019.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_020.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_021.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_022.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_023.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_024.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_025.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_026.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_027.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_028.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_029.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_030.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_031.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_032.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_033.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_034.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_035.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_036.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_037.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_038.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_039.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_040.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_041.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_042.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_043.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_044.mp4,True,95,95,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_045.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_046.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_047.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_048.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_049.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Pagi/BISINDO_Selamat Pagi_050.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_001.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_002.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_003.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_004.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_005.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_006.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_007.mp4,True,95,95,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_008.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_009.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_010.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_011.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_012.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_013.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_014.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_015.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_016.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_017.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_018.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_019.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_020.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_021.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_022.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_023.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_024.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_025.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_026.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_027.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_028.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_029.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_030.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_031.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_032.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_033.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_034.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_035.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_036.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_037.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_038.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_039.mp4,True,97,97,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_040.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_041.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_042.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_043.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_044.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_045.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_046.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_047.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_048.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_049.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Siang/BISINDO_Selamat Siang_050.mp4,True,102,102,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_001.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_002.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_003.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_004.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_005.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_006.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_007.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_008.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_009.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_010.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_011.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_012.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_013.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_014.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_015.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_016.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_017.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_018.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_019.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_020.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_021.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_022.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_023.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_024.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_025.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_026.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_027.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_028.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_029.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_030.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_031.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_032.mp4,True,84,84,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_033.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_034.mp4,True,81,81,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_035.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_036.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_037.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_038.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_039.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_040.mp4,True,80,80,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_041.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_042.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_043.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_044.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_045.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_046.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_047.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_048.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_049.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Selamat Sore/BISINDO_Selamat Sore_050.mp4,True,79,79,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_001.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_002.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_003.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_004.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_005.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_006.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_007.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_008.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_009.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_010.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_011.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_012.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_013.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_014.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_015.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_016.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_017.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_018.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_019.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_020.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_021.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_022.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_023.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_024.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_025.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_026.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_027.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_028.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_029.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_030.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_031.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_032.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_033.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_034.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_035.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_036.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_037.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_038.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_039.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_040.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_041.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_042.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_043.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_044.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_045.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_046.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_047.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_048.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_049.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Senang/BISINDO_Senang_050.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_001.mp4,True,54,54,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_002.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_003.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_004.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_005.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_006.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_007.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_008.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_009.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_010.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_011.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_012.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_013.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_014.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_015.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_016.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_017.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_018.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_019.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_020.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_021.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_022.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_023.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_024.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_025.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_026.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_027.mp4,True,58,58,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_028.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_029.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_030.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_031.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_032.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_033.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_034.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_035.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_036.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_037.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_038.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_039.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_040.mp4,True,52,52,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_041.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_042.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_043.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_044.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_045.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_046.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_047.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_048.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_049.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Siapa/BISINDO_Siapa_050.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_001.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_002.mp4,True,93,93,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_003.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_004.mp4,True,86,86,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_005.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_006.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_007.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_008.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_009.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_010.mp4,True,94,94,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_011.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_012.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_013.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_014.mp4,True,104,104,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_015.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_016.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_017.mp4,True,97,97,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_018.mp4,True,95,95,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_019.mp4,True,93,93,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_020.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_021.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_022.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_023.mp4,True,93,93,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_024.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_025.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_026.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_027.mp4,True,87,87,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_028.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_029.mp4,True,83,83,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_030.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_031.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_032.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_033.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_034.mp4,True,95,95,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_035.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_036.mp4,True,85,85,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_037.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_038.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_039.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_040.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_041.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_042.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_043.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_044.mp4,True,96,96,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_045.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_046.mp4,True,90,90,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_047.mp4,True,91,91,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_048.mp4,True,92,92,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_049.mp4,True,88,88,True,400x300
+data/bisindo_kata/raw_video/Terima Kasih/BISINDO_Terima Kasih_050.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_001.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_002.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_003.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_004.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_005.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_006.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_007.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_008.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_009.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_010.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_011.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_012.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_013.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_014.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_015.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_016.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_017.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_018.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_019.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_020.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_021.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_022.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_023.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_024.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_025.mp4,True,53,53,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_026.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_027.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_028.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_029.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_030.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_031.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_032.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_033.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_034.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_035.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_036.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_037.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_038.mp4,True,78,78,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_039.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_040.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_041.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_042.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_043.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_044.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_045.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_046.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_047.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_048.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_049.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tidur/BISINDO_Tidur_050.mp4,True,55,55,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_001.mp4,True,82,82,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_002.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_003.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_004.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_005.mp4,True,75,75,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_006.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_007.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_008.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_009.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_010.mp4,True,69,69,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_011.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_012.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_013.mp4,True,72,72,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_014.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_015.mp4,True,70,70,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_016.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_017.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_018.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_019.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_020.mp4,True,68,68,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_021.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_022.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_023.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_024.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_025.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_026.mp4,True,61,61,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_027.mp4,True,89,89,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_028.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_029.mp4,True,76,76,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_030.mp4,True,73,73,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_031.mp4,True,74,74,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_032.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_033.mp4,True,71,71,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_034.mp4,True,63,63,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_035.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_036.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_037.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_038.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_039.mp4,True,60,60,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_040.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_041.mp4,True,62,62,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_042.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_043.mp4,True,64,64,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_044.mp4,True,66,66,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_045.mp4,True,59,59,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_046.mp4,True,65,65,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_047.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_048.mp4,True,67,67,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_049.mp4,True,57,57,True,400x300
+data/bisindo_kata/raw_video/Tinggi/BISINDO_Tinggi_050.mp4,True,55,55,True,400x300

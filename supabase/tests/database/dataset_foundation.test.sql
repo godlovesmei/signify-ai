@@ -11,7 +11,7 @@ select is((select count(*)::integer from private.dataset_curator_grants), 0, 'No
 
 select is((select count(*)::integer from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('dataset_labels','dataset_contributions','dataset_curation_reviews','dataset_notifications','dataset_exports','dataset_export_items','dataset_video_policies') and c.relrowsecurity), 7, 'Every public dataset table has RLS');
 
-select ok(not exists (select 1 from pg_constraint c join pg_attribute a on a.attrelid=c.conrelid and a.attnum=any(c.conkey) where c.conrelid='public.dataset_contributions'::regclass and c.contype='f' and a.attname='recognition_event_id'), 'Optional recognition reference has no FK to Meiske tables');
+select ok(exists (select 1 from pg_constraint c where c.conrelid='public.dataset_contributions'::regclass and c.conname='dataset_recognition_event_owner'), 'Optional recognition reference enforces temporal event ownership');
 
 select is((select count(*)::integer from storage.buckets where id in ('dataset-contribution-videos','dataset-export-archives') and not public), 2, 'Video and export buckets are private');
 
@@ -48,6 +48,14 @@ create function pg_temp.dataset_seed(
  values (p_id,p_owner,p_event,'30000000-0000-4000-8000-000000000001',p_owner::text||'/'||p_id::text||'/video',p_size,4000,120,160,
  'video/webm',repeat('a',64),p_policy,now(),'synthetic-consent-v1',now(),'synthetic-signer');
 $seed$;
+-- Synthetic owned temporal context for the integration fixture. No model/data is seeded in production.
+insert into public.word_model_versions(model_version,artifact_hash,labels,feature_version,preprocess_hash,release_stage)
+values('dataset-fixture-word-model',repeat('b',64),(select jsonb_agg('Test '||i) from generate_series(0,39) i),
+       'synthetic-feature',repeat('c',64),'experimental');
+insert into public.word_recognition_events(id,user_id,attempt_id,model_version,payload_hash,result)
+values('90000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',
+       '91000000-0000-4000-8000-000000000001','dataset-fixture-word-model',repeat('d',64),
+       '{"decision":"RECOGNIZED","label":"Test 0","class_index":0,"attempt_id":"91000000-0000-4000-8000-000000000001","model_version":"dataset-fixture-word-model"}');
 select pg_temp.dataset_seed('50000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001');
 select pg_temp.dataset_seed('50000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002');
 select pg_temp.dataset_seed('50000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000001');
@@ -70,7 +78,8 @@ select is((select status from public.dataset_contributions where id='50000000-00
 
 select ok((select recognition_event_id is null and final_label_id is null from public.dataset_contributions where id='50000000-0000-4000-8000-000000000001'), 'Standalone input needs neither a prediction nor a final label');
 
-select is((select recognition_event_id from public.dataset_contributions where id='50000000-0000-4000-8000-000000000003'), '90000000-0000-4000-8000-000000000001'::uuid, 'Unresolved optional recognition UUID is retained without a temporal table');
+select is((select recognition_event_id from public.dataset_contributions where id='50000000-0000-4000-8000-000000000003'), '90000000-0000-4000-8000-000000000001'::uuid, 'Owned temporal event context is retained');
+select throws_ok($$select pg_temp.dataset_seed('50000000-0000-4000-8000-000000000098','10000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000001')$$, '23503', null, 'Contribution cannot claim another user temporal event');
 
 select throws_ok($$select pg_temp.dataset_seed('50000000-0000-4000-8000-000000000010','10000000-0000-4000-8000-000000000099')$$, '23503', null, 'Contribution must reference an existing profile');
 

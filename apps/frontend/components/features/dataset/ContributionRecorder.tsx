@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Circle, Square, RotateCcw, Send, ShieldCheck, Play, FileVideo } from "lucide-react";
+import { ArrowLeft, Camera, Circle, Square, RotateCcw, Send, ShieldCheck, Play, FileVideo } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
@@ -14,18 +14,33 @@ import { useDatasetRecorder } from "@/hooks/useDatasetRecorder";
 import type { DatasetLabel, UploadMetadata, VideoPolicy } from "@/lib/dataset/types";
 
 const normalizeWord = (value: string) => value.trim().replace(/\s+/g, " ").normalize("NFC").toLocaleLowerCase("id");
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function readInitialSearchContext() {
+  if (typeof window === "undefined") {
+    return { word: "", recognitionEventId: null as string | null, returnTo: null as "/words" | null };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const rawWord = params.get("word");
+  const rawEventId = params.get("recognition_event_id")?.trim() ?? "";
+  const rawReturnTo = params.get("returnTo");
+  return {
+    word: rawWord && rawWord.length <= 160 ? rawWord : "",
+    recognitionEventId: UUID_PATTERN.test(rawEventId) ? rawEventId.toLowerCase() : null,
+    returnTo: rawReturnTo === "/words" ? ("/words" as const) : null,
+  };
+}
 
 export default function ContributionRecorder() {
   const t = useTranslations("workspace.contributions");
   const router = useRouter();
   const locale = useLocale();
+  const [initialContext] = useState(readInitialSearchContext);
   const [policy, setPolicy] = useState<VideoPolicy | null>(null);
   const [labels, setLabels] = useState<DatasetLabel[]>([]);
-  const [word, setWord] = useState(() => {
-    if (typeof window === "undefined") return "";
-    const value = new URLSearchParams(window.location.search).get("word");
-    return value && value.length <= 160 ? value : "";
-  });
+  const [word, setWord] = useState(() => initialContext.word);
+  const recognitionEventId = initialContext.recognitionEventId;
+  const returnToWords = initialContext.returnTo === "/words";
   const [loading, setLoading] = useState(true);
   const [policyMissing, setPolicyMissing] = useState(false);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -45,7 +60,7 @@ export default function ContributionRecorder() {
   const validWord = cleanWord.length > 0 && cleanWord.length <= 160 && !/[\u0000-\u001f\u007f]/.test(cleanWord);
   const catalogLabel = labels.find(item => normalizeWord(item.display_name) === normalizeWord(cleanWord));
   const proposal = catalogLabel ? { proposed_label_id: catalogLabel.id } : { proposed_label_text: cleanWord };
-  const proposalKey = JSON.stringify(proposal);
+  const proposalKey = JSON.stringify({ ...proposal, recognitionEventId });
   const activeCamera = ["opening", "ready", "countdown", "recording"].includes(capture.phase);
   const frozen = busy || uncertain || submittedId !== null;
   const currentStep = frozen ? 3 : capture.recording ? 2 : activeCamera ? 1 : 0;
@@ -94,7 +109,12 @@ export default function ContributionRecorder() {
     const controller = new AbortController();
     uploadAbort.current = controller;
     try {
-      const metadata: UploadMetadata = { ...proposal, consent: true, consent_version: approvedConsent.version };
+      const metadata: UploadMetadata = {
+        ...proposal,
+        consent: true,
+        consent_version: approvedConsent.version,
+        ...(recognitionEventId ? { recognition_event_id: recognitionEventId } : {}),
+      };
       const result = await uploadContribution(recording.blob, metadata, operation.current.key, setProgress, controller.signal);
       setUncertain(false);
       setSubmittedId(result.contribution.id);
@@ -113,7 +133,7 @@ export default function ContributionRecorder() {
     if (preview.current) { preview.current.currentTime = 0; void preview.current.play().catch(() => undefined); }
   }
   return <div className="dataset-surface min-w-0 space-y-3">
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <ol aria-label={t("stepsLabel")} className="grid min-w-0 max-w-lg flex-1 grid-cols-4 gap-1 sm:gap-2">
         {["stepWord", "stepRecord", "stepReview", "stepSend"].map((key, index) => <li key={key}
           aria-current={index === currentStep ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-xs sm:flex-row sm:gap-2 sm:text-left">
@@ -124,11 +144,20 @@ export default function ContributionRecorder() {
           <span className={index === currentStep ? "font-medium" : "text-cohere-body-muted"}>{t(key)}</span>
         </li>)}
       </ol>
-      <Button variant="outline" asChild>
-        <Link href="/contributions">
-          <FileVideo className="size-4" aria-hidden="true" /><span className="max-[23rem]:sr-only">{t("title")}</span>
-        </Link>
-      </Button>
+      <div className="flex shrink-0 items-center gap-2">
+        {returnToWords && (
+          <Button variant="outline" asChild>
+            <Link href="/words">
+              <ArrowLeft className="size-4" aria-hidden="true" /><span className="max-[28rem]:sr-only">{t("backToWords")}</span>
+            </Link>
+          </Button>
+        )}
+        <Button variant="outline" asChild>
+          <Link href="/contributions">
+            <FileVideo className="size-4" aria-hidden="true" /><span className="max-[23rem]:sr-only">{t("title")}</span>
+          </Link>
+        </Button>
+      </div>
     </div>
     {loadError != null && <DatasetErrorNotice error={loadError} retry={() => void load()} />}
     {policyMissing && <div role="status" className="rounded-sm border border-cohere-hairline bg-cohere-stone p-5">
@@ -136,7 +165,13 @@ export default function ContributionRecorder() {
       <p className="mt-2 text-sm leading-6 text-cohere-body-muted">{t("policyMissingBody")}</p>
       <Button variant="outline" className="mt-3" onClick={() => void load()}>{t("retry")}</Button>
     </div>}
-    {loading ? <DatasetLoading /> : <div className="grid items-start gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
+    {loading ? <DatasetLoading /> : <>
+      {recognitionEventId && (
+        <p role="status" className="rounded-sm border border-[var(--color-highlight-border)] bg-[var(--color-highlight-bg)] px-4 py-3 text-sm leading-5 text-[var(--color-text-on-highlight)]">
+          {t("recognitionContextBanner")}
+        </p>
+      )}
+      <div className="grid items-start gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="min-w-0 space-y-2">
         <details className="rounded-sm border border-cohere-hairline bg-cohere-stone/60 px-4 text-sm lg:hidden">
           <summary className="cursor-pointer font-medium">{t("guideTitle")}</summary>
@@ -265,7 +300,18 @@ export default function ContributionRecorder() {
         </details>
       </div>
       <ContributionGuide />
-    </div>}
-    {submittedId !== null && <DatasetReviewDialog onConfirm={() => router.push("/contributions?submitted=" + encodeURIComponent(submittedId))} />}
+    </div></>}
+    {submittedId !== null && (
+      <DatasetReviewDialog
+        confirmLabel={returnToWords ? t("reviewConfirmWords") : undefined}
+        onConfirm={() =>
+          router.push(
+            returnToWords
+              ? "/words?contributed=" + encodeURIComponent(submittedId)
+              : "/contributions?submitted=" + encodeURIComponent(submittedId),
+          )
+        }
+      />
+    )}
   </div>;
 }

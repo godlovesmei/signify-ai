@@ -149,14 +149,14 @@ function SampleRow({
       <div className="flex flex-wrap items-center gap-3">
         <Button variant={variant}>
           {label}
-          <Icon />
+          <Icon aria-hidden="true" />
         </Button>
         <Button variant={variant} disabled>
           {disabledLabel}
         </Button>
         <Button variant={variant} isLoading loadingLabel={loadingLabel} />
         <Button variant={variant} size="icon" aria-label={iconLabel}>
-          <Icon />
+          <Icon aria-hidden="true" />
         </Button>
       </div>
     </article>

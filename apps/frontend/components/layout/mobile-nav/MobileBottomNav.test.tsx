@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import MobileBottomNav from "./MobileBottomNav";
 import messages from "@/messages/id.json";
 
-function renderMobileBottomNav(onSettingsClick = vi.fn()) {
-  window.history.pushState({}, "", "/translate");
+function renderMobileBottomNav(onSettingsClick = vi.fn(), path = "/translate") {
+  window.history.pushState({}, "", path);
 
   render(
     <NextIntlClientProvider locale="id" messages={messages}>
@@ -14,31 +14,48 @@ function renderMobileBottomNav(onSettingsClick = vi.fn()) {
         reserveSpace={false}
         onSettingsClick={onSettingsClick}
       />
-    </NextIntlClientProvider>
+    </NextIntlClientProvider>,
   );
 
   return onSettingsClick;
 }
 
 describe("MobileBottomNav", () => {
-  it("shows Settings as a mobile/tablet dialog action", () => {
+  it("renders 4 primary workspace links plus a More menu button instead of 9 cramped slots", () => {
     renderMobileBottomNav();
 
-    const settingsButton = screen.getByRole("button", { name: "Pengaturan" });
+    const nav = screen.getByRole("navigation", { name: "Navigasi ruang kerja" });
+    const links = nav.querySelectorAll("a");
+    expect(links).toHaveLength(4);
 
-    expect(settingsButton).toBeInTheDocument();
-    expect(settingsButton).toHaveAttribute("aria-haspopup", "dialog");
-    expect(screen.getByRole("link", { name: "Profil" })).toHaveAttribute(
-      "href",
-      "/profile"
-    );
+    const moreButton = screen.getByRole("button", { name: "Lainnya" });
+    expect(moreButton).toBeInTheDocument();
+    expect(moreButton).toHaveAttribute("aria-haspopup", "dialog");
   });
 
-  it("opens Settings through the provided action handler", () => {
+  it("opens overflow sheet containing Profile, History, Reference, Collection, and Settings", () => {
     const onSettingsClick = renderMobileBottomNav();
 
-    fireEvent.click(screen.getByRole("button", { name: "Pengaturan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lainnya" }));
 
+    expect(screen.getByRole("link", { name: "Profil" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
+    expect(screen.getByRole("link", { name: "Riwayat" })).toHaveAttribute(
+      "href",
+      "/history",
+    );
+    expect(screen.getByRole("link", { name: "Referensi" })).toHaveAttribute(
+      "href",
+      "/reference",
+    );
+    expect(screen.getByRole("link", { name: "Koleksi Saya" })).toHaveAttribute(
+      "href",
+      "/contributions",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Pengaturan" }));
     expect(onSettingsClick).toHaveBeenCalledTimes(1);
   });
 });

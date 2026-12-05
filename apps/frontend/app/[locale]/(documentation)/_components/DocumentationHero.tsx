@@ -24,7 +24,7 @@ export default function DocumentationHero({
           className={cn(
             "text-mono-label text-[12px]",
             tone === "accent"
-              ? "text-[var(--color-accent)]"
+              ? "text-[var(--color-accent-text)]"
               : "text-[var(--color-text-secondary)]",
           )}
         >

@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowRight,
@@ -7,7 +10,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Logo } from "@/components/ui/Logo";
 
@@ -22,9 +25,32 @@ const socialLinks: Array<
 ];
 
 export default function Footer() {
+  const locale = useLocale();
   const navT = useTranslations("navigation");
   const linkT = useTranslations("navigation.footer.links");
   const socialT = useTranslations("navigation.footer.social");
+  const [email, setEmail] = useState("");
+  const [subscribeNotice, setSubscribeNotice] = useState<string | null>(null);
+  const [cookieNoticeVisible, setCookieNoticeVisible] = useState(false);
+
+  const handleSubscribe = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setSubscribeNotice(
+        locale === "en"
+          ? "Enter an email address to receive product updates."
+          : "Masukkan alamat email terlebih dahulu untuk menerima pembaruan.",
+      );
+      return;
+    }
+    setEmail("");
+    setSubscribeNotice(
+      locale === "en"
+        ? "Thank you — update notifications are currently announced via the Research page."
+        : "Terima kasih — kabar pembaruan SignifyAI saat ini diumumkan melalui halaman Riset.",
+    );
+  };
 
   const footerGroups = [
     {
@@ -96,31 +122,41 @@ export default function Footer() {
                 {navT("footer.title")}
               </h2>
 
-              <p className="mt-5 max-w-[380px] text-[14px] leading-[1.55] text-white/45">
+              <p className="mt-5 max-w-[380px] text-[14px] leading-[1.55] text-white/75">
                 {navT("footer.description")}
               </p>
 
-              <form className="mt-12 max-w-[430px]" action="#">
+              <form className="mt-12 max-w-[430px]" onSubmit={handleSubscribe} noValidate>
                 <label htmlFor="footer-email" className="sr-only">
                   {navT("footer.emailLabel")}
                 </label>
 
-                <div className="group flex items-center border-b border-white/65 pb-4 transition-colors duration-300 focus-within:border-white hover:border-white">
+                <div className="group flex items-center border-b border-white/65 pb-2 transition-colors duration-300 focus-within:border-white hover:border-white">
                   <input
                     id="footer-email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
+                    spellCheck={false}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
                     placeholder={navT("footer.emailPlaceholder")}
-                    className="min-w-0 flex-1 bg-transparent text-[16px] font-medium text-white outline-none placeholder:text-white/45"
+                    className="min-h-11 min-w-0 flex-1 rounded-xs bg-transparent text-[16px] font-medium text-white placeholder:text-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                   />
 
                   <button
                     type="submit"
                     aria-label={navT("footer.subscribe")}
-                    className="ml-4 flex size-9 items-center justify-center text-white/45 transition-all duration-300 group-hover:translate-x-1 group-hover:text-white"
+                    className="ml-3 flex size-11 shrink-0 items-center justify-center rounded-xs text-white/75 transition-[transform,color] duration-300 group-hover:translate-x-1 group-hover:text-white"
                   >
-                    <ArrowRight className="size-5" />
+                    <ArrowRight className="size-5" aria-hidden="true" />
                   </button>
                 </div>
+                {subscribeNotice ? (
+                  <p role="status" aria-live="polite" className="mt-3 text-[13px] text-white/80">
+                    {subscribeNotice}
+                  </p>
+                ) : null}
               </form>
             </div>
           </section>
@@ -134,20 +170,20 @@ export default function Footer() {
                 <h3 className="flex items-center gap-1 text-[20px] font-semibold leading-none tracking-[-0.035em] text-white">
                   {group.heading}
                   {group.withArrow ? (
-                    <ArrowRight className="mt-0.5 size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    <ArrowRight aria-hidden="true" className="mt-0.5 size-4 transition-transform duration-300 group-hover:translate-x-1" />
                   ) : null}
                 </h3>
 
-                <ul className="mt-9 space-y-[18px]">
+                <ul className="mt-9 space-y-3">
                   {group.links.map((link) => (
                     <li key={`${group.heading}-${link.label}`}>
                       <Link
                         href={link.href}
-                        className="group inline-flex items-center text-[16px] font-medium leading-none tracking-[-0.025em] text-white/82 transition-colors duration-300 hover:text-white"
+                        className="group inline-flex min-h-9 items-center text-[16px] font-medium leading-none tracking-[-0.025em] text-white/85 transition-colors duration-300 hover:text-white"
                       >
                         <span className="relative">
                           {link.label}
-                          <span className="absolute -bottom-1 left-0 h-px w-0 bg-white/70 transition-all duration-300 group-hover:w-full" />
+                          <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-white/70 transition-transform duration-300 group-hover:scale-x-100" />
                         </span>
                       </Link>
                     </li>
@@ -159,7 +195,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-24 flex flex-col gap-8 md:mt-28 lg:mt-36">
-          <div className="flex items-center justify-end gap-5">
+          <div className="flex items-center justify-end gap-2">
             {socialLinks.map((item) => {
               const Icon = item.icon;
               const label =
@@ -170,31 +206,45 @@ export default function Footer() {
                   key={label}
                   href={item.href}
                   aria-label={label}
-                  className="flex size-6 items-center justify-center text-white/85 transition-all duration-300 hover:-translate-y-0.5 hover:text-white"
+                  className="flex size-11 items-center justify-center rounded-full text-white/85 transition-[transform,color] duration-300 hover:-translate-y-0.5 hover:text-white"
                 >
-                  <Icon className="size-[18px]" />
+                  <Icon className="size-[18px]" aria-hidden="true" />
                 </Link>
               );
             })}
           </div>
 
-          <div className="flex flex-col gap-5 text-[13px] font-medium text-white/70 md:flex-row md:items-center md:justify-end md:gap-8">
-            <p>SignifyAI © 2026</p>
+          <div className="flex flex-col gap-4 text-[13px] font-medium text-white/75 md:flex-row md:items-center md:justify-end md:gap-8">
+            <p>
+              <span translate="no">SignifyAI</span> © 2026
+            </p>
 
-            <Link href="/terms-condition" className="transition-colors hover:text-white">
+            <Link href="/terms-condition" className="inline-flex min-h-11 items-center transition-colors hover:text-white md:min-h-0">
               {navT("footer.privacy")}
             </Link>
 
-            <Link href="/terms-condition" className="transition-colors hover:text-white">
+            <Link href="/terms-condition" className="inline-flex min-h-11 items-center transition-colors hover:text-white md:min-h-0">
               {navT("footer.terms")}
             </Link>
 
-            <button type="button" className="text-left transition-colors hover:text-white">
+            <button
+              type="button"
+              aria-expanded={cookieNoticeVisible}
+              onClick={() => setCookieNoticeVisible((prev) => !prev)}
+              className="inline-flex min-h-11 items-center text-left transition-colors hover:text-white md:min-h-0"
+            >
               {navT("footer.cookies")}
             </button>
 
             <LanguageSwitcher variant="footer" />
           </div>
+          {cookieNoticeVisible ? (
+            <p role="status" aria-live="polite" className="text-right text-[12px] text-white/75">
+              {locale === "en"
+                ? "SignifyAI uses only essential authentication and local theme preference cookies; no third-party advertising cookies are set."
+                : "SignifyAI hanya menggunakan cookie esensial untuk autentikasi dan preferensi tema lokal; tidak ada cookie iklan pihak ketiga."}
+            </p>
+          ) : null}
         </div>
       </div>
     </footer>

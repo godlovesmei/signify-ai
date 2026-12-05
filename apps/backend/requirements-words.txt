@@ -1,0 +1,13 @@
+# Temporal API / GPU training. Install a CUDA wheel of Torch, never a CPU-only wheel.
+# Extraction is isolated in requirements-word-extraction.txt.
+torch==2.11.0
+numpy>=1.26,<3
+fastapi==0.136.0
+starlette==0.52.1
+anyio==4.13.0
+uvicorn[standard]>=0.34,<1
+pydantic-settings>=2.7,<3
+httpx>=0.28,<1
+PyJWT==2.15.1
+cryptography>=43,<47
+

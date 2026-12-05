@@ -26,10 +26,14 @@ require_cmd() {
 select_compose_file() {
 	case "$TARGET_ENV" in
 		staging|dev)
-			printf '%s\n' "$ROOT_DIR/infrastructure/docker-compose.yml"
+			printf '%s\n' "$ROOT_DIR/docker-compose.yml"
 			;;
 		production|prod)
-			printf '%s\n' "$ROOT_DIR/infrastructure/docker-compose.prod.yml"
+			if [[ -s "$ROOT_DIR/docker-compose.prod.yml" ]]; then
+				printf '%s\n' "$ROOT_DIR/docker-compose.prod.yml"
+			else
+				printf '%s\n' "$ROOT_DIR/docker-compose.yml"
+			fi
 			;;
 		*)
 			fail "Unsupported environment '$TARGET_ENV'. Use staging|dev|production|prod."
@@ -101,14 +105,14 @@ wait_http_health() {
 run_post_deploy_health_checks() {
 	case "$SERVICE" in
 		backend)
-			wait_http_health "Backend" "${BACKEND_HEALTH_URL:-http://localhost:8000/health}"
+			wait_http_health "Backend" "${BACKEND_HEALTH_URL:-http://127.0.0.1:8000/health}"
 			;;
 		frontend)
-			wait_http_health "Frontend" "${FRONTEND_HEALTH_URL:-http://localhost:3000/}"
+			wait_http_health "Frontend" "${FRONTEND_HEALTH_URL:-http://127.0.0.1:3000/}"
 			;;
 		all)
-			wait_http_health "Backend" "${BACKEND_HEALTH_URL:-http://localhost:8000/health}"
-			wait_http_health "Frontend" "${FRONTEND_HEALTH_URL:-http://localhost:3000/}"
+			wait_http_health "Backend" "${BACKEND_HEALTH_URL:-http://127.0.0.1:8000/health}"
+			wait_http_health "Frontend" "${FRONTEND_HEALTH_URL:-http://127.0.0.1:3000/}"
 			;;
 		ml)
 			log "Skipping HTTP health check for service: ml"

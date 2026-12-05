@@ -10,7 +10,7 @@ import {
   Download,
   Activity,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { getLocaleConfig, type Locale } from "@/i18n/config";
@@ -56,18 +56,20 @@ function TechnicalLabel({
 }
 
 function ConfidenceIndicator({ value }: { value: number }) {
+  const shouldReduceMotion = useReducedMotion();
+  const clamped = Math.max(0, Math.min(1, value));
   return (
     <div className="flex items-center gap-2 sm:gap-3">
       <div className="relative h-[1px] w-12 overflow-hidden bg-cohere-hairline sm:w-16">
         <motion.div
-          className="absolute inset-y-0 left-0 bg-cohere-ink"
-          initial={{ width: 0 }}
-          animate={{ width: `${value * 100}%` }}
-          transition={{ duration: 0.5, ease: "circOut" }}
+          className="absolute inset-y-0 left-0 w-full origin-left bg-cohere-ink"
+          initial={shouldReduceMotion ? false : { scaleX: 0 }}
+          animate={{ scaleX: clamped }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.5, ease: "circOut" }}
         />
       </div>
       <span className="font-mono text-[10px] tabular-nums text-cohere-slate sm:text-[11px]">
-        {Math.round(value * 100)}%
+        {Math.round(clamped * 100)}%
       </span>
     </div>
   );
@@ -84,6 +86,7 @@ export function PredictionDisplay({
   const locale = useLocale() as Locale;
   const localeConfig = getLocaleConfig(locale);
   const t = useTranslations("workspace.translate");
+  const shouldReduceMotion = useReducedMotion();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -130,20 +133,22 @@ export function PredictionDisplay({
     <div className="flex h-full min-h-full flex-col bg-cohere-canvas text-cohere-ink selection:bg-cohere-ink selection:text-cohere-canvas">
       <div
         ref={scrollContainerRef}
-        className="flex-1 space-y-6 overflow-y-auto px-3 py-4 scroll-smooth scrollbar-none sm:space-y-8 sm:px-4 sm:py-6 md:px-6 lg:px-8"
+        className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-3 py-4 motion-safe:scroll-smooth scrollbar-none sm:space-y-8 sm:px-4 sm:py-6 md:px-6 lg:px-8"
       >
         <AnimatePresence initial={false} mode="popLayout">
           {transcript.length === 0 ? (
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={shouldReduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
               className="flex min-h-[180px] flex-col items-center justify-center space-y-4 py-8 sm:min-h-[220px] sm:space-y-6 sm:py-10"
             >
               <Activity
                 size={40}
                 strokeWidth={0.5}
                 className="text-cohere-hairline sm:size-12"
+                aria-hidden="true"
               />
               <div className="space-y-1.5 text-center sm:space-y-2">
                 <p className="text-sm text-cohere-muted sm:text-base">
@@ -156,15 +161,16 @@ export function PredictionDisplay({
             </motion.div>
           ) : (
             transcript.map((entry) => (
-              <motion.section
+              <motion.article
                 key={entry.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
                 className="group relative"
               >
                 <div className="flex items-center justify-between border-b border-cohere-hairline pb-2 mb-4 sm:pb-3 sm:mb-6">
                   <div className="flex items-center gap-4 sm:gap-8">
-                    <TechnicalLabel>
+                    <TechnicalLabel className="tabular-nums">
                       {entry.timestamp.toLocaleTimeString(localeConfig.intlLocale, {
                         hour12: false,
                         hour: "2-digit",
@@ -175,25 +181,25 @@ export function PredictionDisplay({
                     <ConfidenceIndicator value={entry.confidence} />
                   </div>
 
-                  <div className="flex items-center gap-2 opacity-100 transition-opacity duration-300 sm:gap-4 sm:opacity-0 sm:group-hover:opacity-100">
+                  <div className="flex items-center gap-2 opacity-100 transition-opacity duration-300 sm:gap-3 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
                     <button
                       type="button"
                       aria-label={t("speakEntry", { text: entry.text })}
                       onClick={() => onSpeakEntry?.(entry.text)}
-                      className="p-1.5 text-cohere-slate transition-opacity hover:opacity-60 sm:p-1"
+                      className="inline-flex size-9 items-center justify-center rounded-sm text-cohere-slate transition-colors hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus sm:size-8"
                     >
-                      <Volume2 size={15} strokeWidth={1.5} />
+                      <Volume2 size={15} strokeWidth={1.5} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       aria-label={t("copyEntry", { text: entry.text })}
                       onClick={() => handleCopy(entry.text, entry.id)}
-                      className="p-1.5 text-cohere-slate transition-opacity hover:opacity-60 sm:p-1"
+                      className="inline-flex size-9 items-center justify-center rounded-sm text-cohere-slate transition-colors hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus sm:size-8"
                     >
                       {copiedId === entry.id ? (
-                        <Check size={15} />
+                        <Check size={15} aria-hidden="true" />
                       ) : (
-                        <Copy size={15} strokeWidth={1.5} />
+                        <Copy size={15} strokeWidth={1.5} aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -202,14 +208,14 @@ export function PredictionDisplay({
                 <h3 className="font-display text-2xl leading-[1.2] tracking-normal text-cohere-ink sm:text-[32px]">
                   {entry.text}
                 </h3>
-              </motion.section>
+              </motion.article>
             ))
           )}
         </AnimatePresence>
       </div>
 
       {/* Footer Actions */}
-      <footer className="shrink-0 border-t border-cohere-hairline bg-cohere-stone px-3 py-2.5 sm:px-4 sm:py-3">
+      <div className="shrink-0 border-t border-cohere-hairline bg-cohere-stone px-3 py-2.5 sm:px-4 sm:py-3">
         <div className="flex justify-center gap-2 sm:gap-2.5">
           <Button
             type="button"
@@ -217,9 +223,9 @@ export function PredictionDisplay({
             onClick={handleExport}
             disabled={transcript.length === 0}
             variant="outline"
-            className="!h-9 min-w-[118px] !px-4 !py-0 text-[13px] sm:min-w-[132px]"
+            className="min-h-11 min-w-[118px] !px-4 !py-0 text-[13px] sm:min-h-9 sm:min-w-[132px]"
           >
-            <Download className="size-3.5" />
+            <Download className="size-3.5" aria-hidden="true" />
             <span>{t("download")}</span>
           </Button>
 
@@ -228,13 +234,13 @@ export function PredictionDisplay({
             aria-label={t("shareTranscript")}
             onClick={handleShare}
             disabled={transcript.length === 0}
-            className="!h-9 min-w-[118px] !px-4 !py-0 text-[13px] sm:min-w-[132px]"
+            className="min-h-11 min-w-[118px] !px-4 !py-0 text-[13px] sm:min-h-9 sm:min-w-[132px]"
           >
-            <Share2 className="size-3.5" />
+            <Share2 className="size-3.5" aria-hidden="true" />
             <span>{t("share")}</span>
           </Button>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

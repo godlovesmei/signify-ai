@@ -45,7 +45,7 @@ export interface ContributionPage { items: Contribution[]; next_offset: number |
 export type ContributionStatusValue = Contribution["status"];
 export interface ContributionSummary { total: number; PENDING: number; APPROVED: number; REJECTED: number }
 export interface CollectionFilters { status?: ContributionStatusValue; q?: string }
-export type UploadMetadata = { consent: true; consent_version: string } & (
+export type UploadMetadata = { consent: true; consent_version: string; recognition_event_id?: string | null } & (
   { proposed_label_id: string; proposed_label_text?: never } |
   { proposed_label_id?: never; proposed_label_text: string }
 );

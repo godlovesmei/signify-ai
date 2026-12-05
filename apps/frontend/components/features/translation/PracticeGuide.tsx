@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   ChevronLeft,
@@ -12,7 +12,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Link } from "@/i18n/navigation";
 
 type SignCard = {
@@ -33,9 +33,34 @@ const LETTER_IMAGES: Record<string, string> = Object.fromEntries(
 
 export default function PracticeGuide() {
   const t = useTranslations("workspace.practiceGuide");
+  const shouldReduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
+  const triggerButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true;
+      closeButtonRef.current?.focus();
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      triggerButtonRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || chartOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, chartOpen]);
 
   const items: SignCard[] = ALPHABET.map((letter) => {
     const tip = t(`letters.${letter}.tip`);
@@ -61,13 +86,15 @@ export default function PracticeGuide() {
   return (
     <>
       <button
+        ref={triggerButtonRef}
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="group relative flex w-full items-center gap-4 rounded-sm border border-cohere-hairline bg-cohere-canvas px-4 py-3.5 transition-colors hover:bg-cohere-stone"
+        className="group relative flex min-h-11 w-full items-center gap-4 rounded-sm border border-cohere-hairline bg-cohere-canvas px-4 py-3.5 transition-colors hover:bg-cohere-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
       >
-        <div className="flex size-9 items-center justify-center text-cohere-ink">
-          <Sparkles className="size-5 stroke-[1.5]" />
+        <div className="flex size-9 shrink-0 items-center justify-center text-cohere-ink">
+          <Sparkles className="size-5 stroke-[1.5]" aria-hidden="true" />
         </div>
-        <div className="flex flex-col items-start text-left leading-none">
+        <div className="flex min-w-0 flex-col items-start text-left leading-none">
           <span className="mb-1.5 font-cohere-mono text-[10px] uppercase tracking-normal text-cohere-muted">
             {t("triggerLabel")}
           </span>
@@ -75,57 +102,65 @@ export default function PracticeGuide() {
             {t("triggerTitle")}
           </span>
         </div>
-        <Maximize2 className="ml-auto size-4 text-cohere-hairline transition-colors group-hover:text-cohere-muted" />
+        <Maximize2 className="ml-auto size-4 shrink-0 text-cohere-muted transition-colors group-hover:text-cohere-ink" aria-hidden="true" />
       </button>
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("title")}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={{ duration: 0.3, ease: [0.2, 1, 0.2, 1] }}
+            exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 10 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: [0.2, 1, 0.2, 1] }}
             className="fixed inset-4 z-[100] flex w-auto flex-col overflow-hidden rounded-lg border border-cohere-hairline bg-cohere-canvas shadow-none md:bottom-24 md:right-8 md:top-24 md:inset-x-auto md:w-[420px]"
           >
             <div className="flex items-center justify-between border-b border-cohere-hairline bg-cohere-stone/30 px-6 py-4">
               <div className="flex items-center gap-3">
-                <div className="size-1.5 rounded-full bg-cohere-ink" />
+                <div className="size-1.5 rounded-full bg-cohere-ink" aria-hidden="true" />
                 <span className="font-cohere-mono text-[11px] font-medium uppercase tracking-normal text-cohere-ink">
                   {t("title")}
                 </span>
               </div>
               <div className="flex items-center gap-1">
                 <button
+                  type="button"
                   onClick={() => setChartOpen(true)}
-                  className="flex size-9 items-center justify-center rounded-md text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
+                  className="flex size-10 items-center justify-center rounded-md text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus sm:size-9"
                   title={t("openGrid")}
                   aria-label={t("openGrid")}
                 >
-                  <Grid className="size-4.5 stroke-[1.5]" />
+                  <Grid className="size-4.5 stroke-[1.5]" aria-hidden="true" />
                 </button>
                 <Link
                   href="/reference"
-                  className="flex items-center gap-2 px-3 font-cohere-mono text-[10px] uppercase tracking-normal text-cohere-slate transition-colors hover:text-cohere-ink"
+                  className="flex min-h-9 items-center gap-2 rounded-md px-3 font-cohere-mono text-[10px] uppercase tracking-normal text-cohere-slate transition-colors hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
                 >
-                  {t("referenceLink")} <ExternalLink className="size-3.5 stroke-[1.5]" />
+                  {t("referenceLink")} <ExternalLink className="size-3.5 stroke-[1.5]" aria-hidden="true" />
                 </Link>
-                <div className="mx-1 h-4 w-px bg-cohere-hairline" />
+                <div className="mx-1 h-4 w-px bg-cohere-hairline" aria-hidden="true" />
                 <button
+                  ref={closeButtonRef}
+                  type="button"
                   onClick={() => setIsOpen(false)}
-                  className="flex size-9 items-center justify-center rounded-md text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
+                  className="flex size-10 items-center justify-center rounded-md text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus sm:size-9"
                   aria-label={t("close")}
                 >
-                  <X className="size-4.5 stroke-[1.5]" />
+                  <X className="size-4.5 stroke-[1.5]" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="custom-scrollbar flex-1 space-y-8 overflow-y-auto p-6">
+            <div className="custom-scrollbar flex-1 space-y-8 overflow-y-auto overscroll-contain p-6">
               <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-md border border-cohere-hairline bg-cohere-stone/50">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/alfabet/${active.id}.jpg`}
                   alt={active.name}
+                  width={400}
+                  height={500}
                   className="size-full object-cover grayscale-[0.2] contrast-[1.05]"
                 />
                 <div className="absolute left-6 top-6">
@@ -171,18 +206,20 @@ export default function PracticeGuide() {
 
             <div className="mt-auto grid grid-cols-2 gap-px border-t border-cohere-hairline bg-cohere-hairline">
               <button
+                type="button"
                 onClick={() => setActive(index - 1)}
                 disabled={index === 0}
-                className="flex h-16 items-center justify-center gap-3 bg-cohere-canvas font-cohere-mono text-[11px] uppercase tracking-normal text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink disabled:opacity-30 disabled:hover:bg-cohere-canvas"
+                className="flex h-16 items-center justify-center gap-3 bg-cohere-canvas font-cohere-mono text-[11px] uppercase tracking-normal text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cohere-focus disabled:opacity-30 disabled:hover:bg-cohere-canvas"
               >
-                <ChevronLeft className="size-4 stroke-[1.5]" /> {t("previous")}
+                <ChevronLeft className="size-4 stroke-[1.5]" aria-hidden="true" /> {t("previous")}
               </button>
               <button
+                type="button"
                 onClick={() => setActive(index + 1)}
                 disabled={index === items.length - 1}
-                className="flex h-16 items-center justify-center gap-3 bg-cohere-canvas font-cohere-mono text-[11px] uppercase tracking-normal text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink disabled:opacity-30 disabled:hover:bg-cohere-canvas"
+                className="flex h-16 items-center justify-center gap-3 bg-cohere-canvas font-cohere-mono text-[11px] uppercase tracking-normal text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cohere-focus disabled:opacity-30 disabled:hover:bg-cohere-canvas"
               >
-                {t("next")} <ChevronRight className="size-4 stroke-[1.5]" />
+                {t("next")} <ChevronRight className="size-4 stroke-[1.5]" aria-hidden="true" />
               </button>
             </div>
           </motion.div>
@@ -223,7 +260,7 @@ function ChartModal({ open, onClose }: { open: boolean; onClose: () => void }) {
     >
       <div
         className={cn(
-          "relative h-[85vh] rounded-t-lg border-l border-cohere-hairline bg-cohere-canvas shadow-none transition-all duration-300 sm:h-full sm:rounded-none",
+          "relative h-[85vh] rounded-t-lg border-l border-cohere-hairline bg-cohere-canvas shadow-none transition-[width] duration-300 sm:h-full sm:rounded-none",
           expanded ? "w-full" : "w-full sm:w-[420px] lg:w-[480px]",
         )}
         onClick={(e) => e.stopPropagation()}
@@ -240,23 +277,23 @@ function ChartModal({ open, onClose }: { open: boolean; onClose: () => void }) {
               <button
                 type="button"
                 onClick={() => setExpanded((prev) => !prev)}
-                className="flex size-9 items-center justify-center rounded-md text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
+                className="flex size-10 items-center justify-center rounded-md text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus sm:size-9"
                 aria-label={t("expand")}
               >
-                <Maximize2 className="h-4 w-4 stroke-[1.5]" />
+                <Maximize2 className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex size-9 items-center justify-center rounded-md text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink"
+                className="flex size-10 items-center justify-center rounded-md text-cohere-slate transition-colors hover:bg-cohere-stone hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus sm:size-9"
                 aria-label={t("closeChart")}
               >
-                <X className="h-4 w-4 stroke-[1.5]" />
+                <X className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="custom-scrollbar flex-1 overflow-y-auto p-6">
+          <div className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain p-6">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {ALPHABET.map((letter) => (
                 <LetterCard key={letter} letter={letter} src={LETTER_IMAGES[letter]} />
@@ -267,7 +304,7 @@ function ChartModal({ open, onClose }: { open: boolean; onClose: () => void }) {
           <div className="flex items-center justify-center border-t border-cohere-hairline bg-cohere-stone/20 px-6 py-4">
             <button
               type="button"
-              className="font-cohere-mono text-[11px] uppercase tracking-normal text-cohere-slate transition-colors hover:text-cohere-ink"
+              className="min-h-10 rounded-md px-3 font-cohere-mono text-[11px] uppercase tracking-normal text-cohere-slate transition-colors hover:text-cohere-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
               onClick={onClose}
             >
               {t("close")}
@@ -291,6 +328,8 @@ function LetterCard({ letter, src }: { letter: string; src: string }) {
           <img
             src={src}
             alt={t("letterAlt", { letter })}
+            width={400}
+            height={500}
             className="h-full w-full object-cover grayscale-[0.3] contrast-[1.05]"
             loading="lazy"
             onError={() => setHasError(true)}
