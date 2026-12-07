@@ -26,7 +26,7 @@ function renderSidebar(pathname = "/translate") {
 
 describe("AppSidebar", () => {
   it("keeps the desktop nav order stable and marks the active workspace page", () => {
-    renderSidebar("/translate");
+    renderSidebar("/recognize");
 
     const nav = screen.getByRole("navigation", {
       name: "Workspace navigation",
@@ -34,8 +34,7 @@ describe("AppSidebar", () => {
     const links = within(nav).getAllByRole("link");
 
     expect(links.map((link) => link.textContent)).toEqual([
-      "Translate",
-      "Word Sign",
+      "Recognition",
       "Practice",
       "History",
       "Reference",
@@ -44,12 +43,18 @@ describe("AppSidebar", () => {
     ]);
     expect(within(nav).queryByRole("link", { name: "Profile" })).not.toBeInTheDocument();
 
-    const translateLink = within(nav).getByRole("link", { name: "Translate" });
-    expect(translateLink).toHaveAttribute("aria-current", "page");
-    expect(translateLink).toHaveClass("text-cohere-body-muted");
-    const activeBackground = translateLink.querySelector(".absolute.inset-0");
+    const recognizeLink = within(nav).getByRole("link", { name: "Recognition" });
+    expect(recognizeLink).toHaveAttribute("aria-current", "page");
+    expect(recognizeLink).toHaveClass("text-cohere-body-muted");
+    const activeBackground = recognizeLink.querySelector(".absolute.inset-0");
     expect(activeBackground).toHaveClass("z-0", "bg-cohere-stone/80");
     expect(activeBackground).not.toHaveClass("-z-10");
+
+    // Brand logo links back to the public landing page.
+    const homeLogoLink = screen.getByRole("link", {
+      name: "Go to SignifyAI homepage",
+    });
+    expect(homeLogoLink).toHaveAttribute("href", "/");
   });
 
   it("uses the account row as the profile navigation target on desktop", () => {

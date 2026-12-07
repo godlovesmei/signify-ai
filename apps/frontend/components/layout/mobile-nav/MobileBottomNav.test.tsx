@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import MobileBottomNav from "./MobileBottomNav";
 import messages from "@/messages/id.json";
 
-function renderMobileBottomNav(onSettingsClick = vi.fn(), path = "/translate") {
+function renderMobileBottomNav(onSettingsClick = vi.fn(), path = "/recognize") {
   window.history.pushState({}, "", path);
 
   render(
@@ -33,8 +33,13 @@ describe("MobileBottomNav", () => {
     expect(moreButton).toHaveAttribute("aria-haspopup", "dialog");
   });
 
-  it("opens overflow sheet containing Profile, History, Reference, Collection, and Settings", () => {
+  it("opens overflow sheet containing Profile, History, Collection, Landing Page link, and Settings", () => {
     const onSettingsClick = renderMobileBottomNav();
+
+    expect(screen.getByRole("link", { name: "Referensi" })).toHaveAttribute(
+      "href",
+      "/reference",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Lainnya" }));
 
@@ -46,13 +51,17 @@ describe("MobileBottomNav", () => {
       "href",
       "/history",
     );
-    expect(screen.getByRole("link", { name: "Referensi" })).toHaveAttribute(
-      "href",
-      "/reference",
-    );
     expect(screen.getByRole("link", { name: "Koleksi Saya" })).toHaveAttribute(
       "href",
       "/contributions",
+    );
+    expect(screen.getByRole("link", { name: "Halaman Beranda" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    expect(screen.getByRole("link", { name: "Buka beranda SignifyAI" })).toHaveAttribute(
+      "href",
+      "/",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Pengaturan" }));

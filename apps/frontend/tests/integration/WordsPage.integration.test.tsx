@@ -175,7 +175,10 @@ describe("WordsPageContent integration", () => {
     const vocabButton = await screen.findByRole("button", { name: "2 Active Words" });
     fireEvent.click(vocabButton);
     expect(await screen.findByText("2 Active BISINDO Words")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Makan/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Practice word Makan/i }));
+    expect(mocks.push).toHaveBeenCalledWith(
+      "/practice?mode=words&target=Makan&from=vocab",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Diagnostics" }));
     expect(await screen.findByText("Extraction Telemetry")).toBeInTheDocument();
@@ -262,7 +265,7 @@ describe("WordsPageContent integration", () => {
     expect(mocks.stopTrack).toHaveBeenCalled();
     expect(mocks.closeExtractor).toHaveBeenCalled();
     expect(mocks.push).toHaveBeenCalledWith(
-      "/contributions/new?returnTo=%2Fwords&recognition_event_id=20000000-0000-4000-8000-000000000003&word=Minum",
+      "/contributions/new?returnTo=%2Frecognize%3Fmode%3Dwords&recognition_event_id=20000000-0000-4000-8000-000000000003&word=Minum",
     );
   });
 

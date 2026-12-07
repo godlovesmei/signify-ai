@@ -319,8 +319,8 @@ describe("WordPhraseBar & WordHistoryList", () => {
 });
 
 describe("WordVocabularyModal & WordDiagnosticsDrawer", () => {
-  it("filters active vocabulary by search and category and lets user pin a test target", () => {
-    const onSelectTargetWord = vi.fn();
+  it("filters active vocabulary by search and category and triggers practice shortcut", () => {
+    const onPracticeWord = vi.fn();
     const onOpenChange = vi.fn();
 
     render(
@@ -329,8 +329,7 @@ describe("WordVocabularyModal & WordDiagnosticsDrawer", () => {
           open
           onOpenChange={onOpenChange}
           labels={["Halo", "Saya", "Makan", "Senang", "Apa"]}
-          activeTargetWord={null}
-          onSelectTargetWord={onSelectTargetWord}
+          onPracticeWord={onPracticeWord}
         />,
       ),
     );
@@ -343,8 +342,8 @@ describe("WordVocabularyModal & WordDiagnosticsDrawer", () => {
     expect(screen.getByText("Makan")).toBeInTheDocument();
     expect(screen.queryByText("Halo")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Makan/i }));
-    expect(onSelectTargetWord).toHaveBeenCalledWith("Makan");
+    fireEvent.click(screen.getByRole("button", { name: /Practice word Makan/i }));
+    expect(onPracticeWord).toHaveBeenCalledWith("Makan");
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 

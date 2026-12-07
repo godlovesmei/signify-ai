@@ -22,12 +22,12 @@ test("TC-004 English protected route keeps locale in login redirect", async ({
   await expect(page.getByRole("button", { name: "Close sign in" })).toBeFocused();
 });
 
-test("TC-004 landing start translating opens login without a redirect query", async ({
+test("TC-004 landing start recognition opens login without a redirect query", async ({
   page,
 }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Mulai menerjemahkan" }).click();
+  await page.getByRole("button", { name: "Mulai pengenalan" }).click();
 
   await expect(page.getByRole("dialog", { name: "Masuk untuk melanjutkan." })).toBeVisible();
   await expect(page).toHaveURL("/");

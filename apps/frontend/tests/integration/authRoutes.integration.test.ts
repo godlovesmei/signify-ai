@@ -140,11 +140,16 @@ describe("auth route integration", () => {
     );
 
     expect(response.headers.get("location")).toBe(
-      "https://signify.local/translate",
+      "https://signify.local/recognize",
     );
   });
 
-  it.each([['/translate', '/curator'], ['/en/translate', '/en/curator']])(
+  it.each([
+    ['/recognize', '/curator'],
+    ['/en/recognize', '/en/curator'],
+    ['/translate', '/curator'],
+    ['/en/translate', '/en/curator'],
+  ])(
     'sends an assigned curator from %s to %s', async (next, expected) => {
       exchangeCodeForSession.mockResolvedValue({ error: null });
       accessInfo.mockResolvedValue({ data: { is_curator: true }, error: null });
@@ -168,13 +173,13 @@ describe("auth route integration", () => {
     accessInfo.mockRejectedValue(new Error('Unavailable'));
     const { GET } = await import('@/app/auth/callback/route');
     const response = await GET(new NextRequest('https://signify.local/auth/callback?code=ok'));
-    expect(response.headers.get('location')).toBe('https://signify.local/translate');
+    expect(response.headers.get('location')).toBe('https://signify.local/recognize');
     expect(response.headers.get('set-cookie')).toContain('sb-test-auth-token=session-cookie');
   });
 });
 
 describe("dataset route protection", () => {
-  it.each(["/contributions", "/contributions/new", "/contributions/bff6b03c-a794-431e-b974-a869727b0820", "/en/contributions/new"])(
+  it.each(["/recognize", "/en/recognize", "/contributions", "/contributions/new", "/contributions/bff6b03c-a794-431e-b974-a869727b0820", "/en/contributions/new"])(
     "redirects unauthenticated access to %s", async path => {
       getUser.mockResolvedValue({ data: { user: null } });
       const { proxy } = await import("@/proxy");

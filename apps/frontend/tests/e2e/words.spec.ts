@@ -9,6 +9,7 @@ test.describe("Word recognition workspace", () => {
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
     await page.goto("/words");
+    await expect(page).toHaveURL(/\/recognize\?mode=words$/);
     await expect(
       page.getByRole("heading", { name: "Pengenalan Kata Otomatis" }),
     ).toBeVisible();
@@ -32,7 +33,8 @@ test.describe("Word recognition workspace", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/words");
+    await page.goto("/words?contributed=demo-123");
+    await expect(page).toHaveURL(/\/recognize\?mode=words&contributed=demo-123$/);
 
     await expect(
       page.getByRole("heading", { name: "Pengenalan Kata Otomatis" }),
@@ -50,5 +52,42 @@ test.describe("Word recognition workspace", () => {
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(overflow).toBe(false);
+  });
+
+  test("@a11y word mode switchers on /reference, /practice, /history, and /profile render cleanly", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+
+    await page.goto("/reference?mode=words");
+    await expect(page.getByText("Menampilkan 40 dari 40 kata")).toBeVisible();
+    let results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations.filter(
+        (item) => item.impact === "serious" || item.impact === "critical",
+      ),
+    ).toEqual([]);
+
+    await page.goto("/practice?mode=words&target=Terima+Kasih&from=reference");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Terima Kasih" }),
+    ).toBeVisible();
+    results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations.filter(
+        (item) => item.impact === "serious" || item.impact === "critical",
+      ),
+    ).toEqual([]);
+
+    await page.goto("/history?mode=words");
+    await expect(
+      page.getByRole("heading", { name: "Riwayat", exact: true }),
+    ).toBeVisible();
+
+    await page.goto("/profile");
+    await page.getByRole("tab", { name: "Kata" }).click();
+    await expect(page.getByText("Fokus latihan kata")).toBeVisible();
+    expect(pageErrors).toEqual([]);
   });
 });

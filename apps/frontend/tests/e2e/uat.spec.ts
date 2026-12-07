@@ -86,12 +86,12 @@ test.describe("UAT Acceptance Evidence", () => {
     page,
   }, testInfo) => {
     await enableTranslateTestApi(page);
-    await page.goto("/translate");
+    await page.goto("/recognize");
     await waitForTranslateTestApi(page);
     await callTranslateTestApi(page, "setCameraState", "ready");
 
-    await expect(page.getByLabel("Kamera penerjemah")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Mulai terjemah" })).toBeVisible();
+    await expect(page.getByLabel("Kamera pengenalan alfabet")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mulai pengenalan" })).toBeVisible();
     await attachScreenshot(page, testInfo, "UAT-004-translate-camera-ready");
   });
 

@@ -223,4 +223,30 @@ describe("contribution recording form", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Return to Word Sign" }));
     expect(mocks.push).toHaveBeenCalledWith("/words?contributed=" + encodeURIComponent(CONTRIBUTION.id));
   });
+
+  it("supports canonical returnTo=/recognize?mode=words and rejects arbitrary paths", async () => {
+    window.history.replaceState(
+      {},
+      "",
+      "/contributions/new?word=Halo&returnTo=" + encodeURIComponent("/recognize?mode=words"),
+    );
+    const view = render(ui());
+    await screen.findByLabelText("Word to contribute");
+    expect(screen.getByRole("link", { name: "Back to Word Sign" })).toHaveAttribute(
+      "href",
+      "/recognize?mode=words",
+    );
+
+    recorded(view);
+    mocks.upload.mockResolvedValue({ contribution: CONTRIBUTION, replayed: false });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Submit contribution" }));
+    await waitFor(() => expect(mocks.upload).toHaveBeenCalledTimes(1));
+
+    const dialog = await screen.findByRole("dialog", { name: "Review process and waiting time" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Return to Word Sign" }));
+    expect(mocks.push).toHaveBeenCalledWith(
+      "/recognize?mode=words&contributed=" + encodeURIComponent(CONTRIBUTION.id),
+    );
+  });
 });

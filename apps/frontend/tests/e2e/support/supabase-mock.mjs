@@ -170,6 +170,21 @@ const server = http.createServer((request, response) => {
       });
       return;
     }
+    if (
+      rpc === "get_word_practice_stats" ||
+      rpc === "record_word_practice_attempt" ||
+      rpc === "reset_word_practice_stats"
+    ) {
+      json(response, 200, {
+        totalAttempts: 0,
+        correctAttempts: 0,
+        currentStreak: 0,
+        bestStreak: 0,
+        lastPlayedAt: null,
+        byWord: {},
+      });
+      return;
+    }
     if (rpc === "get_translation_history_totals") {
       json(response, 200, { session_count: 0, entry_count: 0 });
       return;

@@ -11,11 +11,13 @@ import {
 
 describe('workspaceNavConfig', () => {
   it('TC-026 matches active workspace routes including querystring input', () => {
-    expect(isWorkspaceNavActive('/translate', '/translate')).toBe(true);
-    expect(isWorkspaceNavActive('/translate', '/en/translate')).toBe(true);
-    expect(isWorkspaceNavActive('/translate', '/translate?mode=word')).toBe(true);
-    expect(isWorkspaceNavActive('/words', '/words')).toBe(true);
-    expect(isWorkspaceNavActive('/words', '/en/words')).toBe(true);
+    expect(isWorkspaceNavActive('/recognize', '/recognize')).toBe(true);
+    expect(isWorkspaceNavActive('/recognize', '/en/recognize')).toBe(true);
+    expect(isWorkspaceNavActive('/recognize', '/recognize?mode=words')).toBe(true);
+    expect(isWorkspaceNavActive('/recognize', '/translate')).toBe(true);
+    expect(isWorkspaceNavActive('/recognize', '/en/translate')).toBe(true);
+    expect(isWorkspaceNavActive('/recognize', '/words')).toBe(true);
+    expect(isWorkspaceNavActive('/recognize', '/en/words')).toBe(true);
     expect(isWorkspaceNavActive('/practice', '/practice')).toBe(true);
     expect(isWorkspaceNavActive('/history', '/history')).toBe(true);
     expect(isWorkspaceNavActive('/reference', '/reference')).toBe(true);
@@ -26,31 +28,31 @@ describe('workspaceNavConfig', () => {
   });
 
   it('TC-026 returns false for non-workspace paths', () => {
-    expect(isWorkspaceNavActive('/translate', '/')).toBe(false);
+    expect(isWorkspaceNavActive('/recognize', '/')).toBe(false);
     expect(isWorkspaceRoute('/auth/login')).toBe(false);
     expect(getActiveWorkspaceNavItem('/collect')).toBeNull();
   });
 
   it('TC-026 resolves the active nav item from a pathname', () => {
-    expect(getActiveWorkspaceNavItem('/translate')?.key).toBe('translate');
-    expect(getActiveWorkspaceNavItem('/translate/session/abc')?.key).toBe('translate');
-    expect(getActiveWorkspaceNavItem('/words')?.key).toBe('words');
+    expect(getActiveWorkspaceNavItem('/recognize')?.key).toBe('recognize');
+    expect(getActiveWorkspaceNavItem('/translate')?.key).toBe('recognize');
+    expect(getActiveWorkspaceNavItem('/translate/session/abc')?.key).toBe('recognize');
+    expect(getActiveWorkspaceNavItem('/words')?.key).toBe('recognize');
     expect(getActiveWorkspaceNavItem('/practice')?.key).toBe('practice');
     expect(getActiveWorkspaceNavItem('/history')?.key).toBe('history');
     expect(getActiveWorkspaceNavItem('/reference')?.key).toBe('reference');
   });
 
-  it('partitions mobile navigation into 4 primary and 4 overflow items with shared icons', () => {
+  it('partitions mobile navigation into 4 primary and 3 overflow items with shared icons', () => {
     expect(MOBILE_PRIMARY_NAV_ITEMS.map((item) => item.key)).toEqual([
-      'translate',
-      'words',
+      'recognize',
       'practice',
+      'reference',
       'contributions',
     ]);
     expect(MOBILE_OVERFLOW_NAV_ITEMS.map((item) => item.key)).toEqual([
       'collection',
       'history',
-      'reference',
       'profile',
     ]);
     for (const item of WORKSPACE_NAV_ITEMS) {
