@@ -1,18 +1,18 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { type AlphabetLetter } from '@/lib/userData';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 
 interface SuccessOverlayProps {
   show: boolean;
-  letter: AlphabetLetter;
+  letter: string;
 }
 
 export function SuccessOverlay({ show, letter }: SuccessOverlayProps) {
   const t = useTranslations('workspace.practice');
   const shouldReduceMotion = useReducedMotion();
+  const isWord = letter.length > 1;
 
   return (
     <AnimatePresence>
@@ -20,7 +20,10 @@ export function SuccessOverlay({ show, letter }: SuccessOverlayProps) {
         <motion.div
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center overflow-hidden"
+          className={cn(
+            'pointer-events-none absolute inset-0 z-50 flex items-center justify-center overflow-hidden',
+            isWord && 'bg-cohere-primary/65 backdrop-blur-[2px] px-6',
+          )}
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -43,7 +46,10 @@ export function SuccessOverlay({ show, letter }: SuccessOverlayProps) {
               exit={{ scale: shouldReduceMotion ? 1 : 1.1, opacity: 0 }}
               transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.4, type: 'spring', bounce: 0.2 }}
               className={cn(
-                'relative z-10 select-none font-display text-[12rem] font-normal text-white md:text-[20rem]',
+                'relative z-10 select-none text-center font-display font-normal text-white',
+                isWord
+                  ? 'max-w-[90%] text-4xl leading-tight sm:text-5xl md:text-6xl'
+                  : 'text-[12rem] md:text-[20rem]',
               )}
             >
               {letter}

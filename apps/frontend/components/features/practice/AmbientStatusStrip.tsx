@@ -3,12 +3,11 @@
 import { type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { type AlphabetLetter } from '@/lib/userData';
 
 type AmbientStatusTone = 'no-hand' | 'hand' | 'processing';
 
 interface AmbientStatusStripProps {
-  trail: AlphabetLetter[];
+  trail: string[];
   status: AmbientStatusTone;
   children: ReactNode;
   actions?: ReactNode;
@@ -52,7 +51,7 @@ export function AmbientStatusStrip({ trail, status, children, actions }: Ambient
 
 // New: TrailIndicator component (extracted from AmbientStatusStrip)
 interface TrailIndicatorProps {
-  trail: AlphabetLetter[];
+  trail: string[];
   className?: string;
 }
 
@@ -62,26 +61,32 @@ export function TrailIndicator({ trail, className }: TrailIndicatorProps) {
   if (trail.length === 0) return null;
 
   return (
-    <div className={cn("flex items-center gap-4", className)}>
+    <div className={cn("flex flex-wrap items-center gap-2 sm:gap-4", className)}>
       <span className="text-mono-label text-[11px] text-cohere-slate">{t('sequence')}</span>
-      <div className="flex items-center gap-2">
-        {trail.map((letter, index) => (
-          <span key={`${letter}-${index}`} className="flex items-center gap-2">
-            <span
-              className={cn(
-                "flex size-10 items-center justify-center rounded-sm border text-[14px] transition-colors duration-200",
-                index === trail.length - 1
-                  ? "border-cohere-ink bg-cohere-ink text-cohere-canvas"
-                  : "bg-cohere-stone text-cohere-slate border-cohere-hairline"
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {trail.map((item, index) => {
+          const isWord = item.length > 1;
+          return (
+            <span key={`${item}-${index}`} className="flex items-center gap-1.5 sm:gap-2">
+              <span
+                className={cn(
+                  "flex items-center justify-center rounded-sm border transition-colors duration-200",
+                  isWord
+                    ? "h-9 max-w-[140px] truncate px-2.5 text-xs font-medium"
+                    : "size-10 text-[14px]",
+                  index === trail.length - 1
+                    ? "border-cohere-ink bg-cohere-ink text-cohere-canvas"
+                    : "bg-cohere-stone text-cohere-slate border-cohere-hairline"
+                )}
+              >
+                {item}
+              </span>
+              {index < trail.length - 1 && (
+                <span className="text-cohere-slate" aria-hidden="true">/</span>
               )}
-            >
-              {letter}
             </span>
-            {index < trail.length - 1 && (
-              <span className="text-cohere-slate" aria-hidden="true">/</span>
-            )}
-          </span>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

@@ -1,18 +1,32 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { type AlphabetLetter, type PracticeStats } from '@/lib/userData';
 import { useTranslations } from 'next-intl';
+
+interface PracticeSummaryItem {
+  attempts: number;
+  correct: number;
+}
+
+interface GenericPracticeStats {
+  totalAttempts: number;
+  correctAttempts: number;
+  currentStreak: number;
+  bestStreak: number;
+  byLetter?: Record<string, PracticeSummaryItem>;
+  byWord?: Record<string, PracticeSummaryItem>;
+}
 
 interface StatsDrawerProps {
   open: boolean;
-  stats: PracticeStats;
-  weakLetters: AlphabetLetter[];
-  target: AlphabetLetter;
+  stats: GenericPracticeStats;
+  weakLetters: string[];
+  target: string;
 }
 
 export function StatsDrawer({ open, stats, weakLetters, target }: StatsDrawerProps) {
   const t = useTranslations('workspace.practice');
+  const breakdown = stats.byLetter ?? stats.byWord ?? {};
   const accuracy = stats.totalAttempts === 0
     ? 0
     : Math.round((stats.correctAttempts / stats.totalAttempts) * 100);
@@ -58,20 +72,21 @@ export function StatsDrawer({ open, stats, weakLetters, target }: StatsDrawerPro
           <div className="mt-5 border-t border-cohere-hairline pt-5">
             <p className="mb-3 text-mono-label text-[11px] text-cohere-slate">{t('optimizationQueue')}</p>
             <div className="flex flex-wrap gap-2">
-              {weakLetters.map((letter) => {
-                const s = stats.byLetter[letter];
+              {weakLetters.map((item) => {
+                const s = breakdown[item] ?? { attempts: 0, correct: 0 };
                 const pct = s.attempts === 0 ? 0 : Math.round((s.correct / s.attempts) * 100);
                 return (
                   <div
-                    key={letter}
+                    key={item}
                     className={cn(
-                      'rounded-[30px] border px-3 py-1 text-[12px] uppercase tabular-nums',
-                      letter === target
+                      'rounded-[30px] border px-3 py-1 text-[12px] tabular-nums',
+                      item.length === 1 && 'uppercase',
+                      item === target
                         ? 'border-cohere-green bg-cohere-pale-green text-cohere-green dark:border-emerald-400/40 dark:bg-emerald-950/70 dark:text-emerald-300'
                         : 'border-cohere-hairline bg-cohere-canvas text-cohere-slate',
                     )}
                   >
-                   {letter} <span className="ml-1 opacity-80">{pct}%</span>
+                   {item} <span className="ml-1 opacity-80">{pct}%</span>
                   </div>
                 );
               })}
