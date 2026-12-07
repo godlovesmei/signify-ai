@@ -80,7 +80,7 @@ export default function AppSidebar({
     <div className="flex h-full w-56 flex-col bg-cohere-canvas">
       {/* Brand header */}
       <div className="flex h-12 shrink-0 items-center border-b border-cohere-hairline px-4">
-        <Logo href="/translate" size="sm" />
+        <Logo href="/" size="sm" ariaLabel={ariaT("home")} title={ariaT("home")} />
       </div>
 
       {/* Nav items */}

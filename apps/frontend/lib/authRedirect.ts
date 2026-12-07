@@ -1,6 +1,6 @@
 import { defaultLocale, localizePathname, type Locale } from "@/i18n/config";
 
-export const DEFAULT_AUTH_DESTINATION = "/translate";
+export const DEFAULT_AUTH_DESTINATION = "/recognize";
 
 export function sanitizeRelativePath(
   value: string | null | undefined,

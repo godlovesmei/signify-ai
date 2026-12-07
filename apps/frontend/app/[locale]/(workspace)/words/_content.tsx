@@ -72,7 +72,11 @@ const INITIAL_SNAPSHOT: WordStreamSnapshot = {
   },
 };
 
-export default function WordsPageContent() {
+interface WordsPageContentProps {
+  embedded?: boolean;
+}
+
+export default function WordsPageContent({ embedded = false }: WordsPageContentProps = {}) {
   const t = useTranslations("workspace.words");
   const contribT = useTranslations("workspace.contributions");
   const locale = useLocale() as Locale;
@@ -119,7 +123,6 @@ export default function WordsPageContent() {
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [showLandmarks, setShowLandmarks] = useState(true);
   const [showScanline, setShowScanline] = useState(true);
-  const [practiceTargetWord, setPracticeTargetWord] = useState<string | null>(null);
   const [dismissedEventId, setDismissedEventId] = useState<string | null>(null);
   const [liveCaption, setLiveCaption] = useState<WordLiveCaption | null>(null);
   const [justRecognized, setJustRecognized] = useState(false);
@@ -131,13 +134,8 @@ export default function WordsPageContent() {
   const mountedRef = useRef(true);
   const committedEventIdsRef = useRef(new Set<string>());
   const prevDeviceIdRef = useRef(selectedDeviceId);
-  const practiceTargetRef = useRef(practiceTargetWord);
   const captionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recognizedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    practiceTargetRef.current = practiceTargetWord;
-  }, [practiceTargetWord]);
 
   const showTransientCaption = useCallback((caption: WordLiveCaption, durationMs = 2600) => {
     if (captionTimerRef.current) clearTimeout(captionTimerRef.current);
@@ -299,9 +297,6 @@ export default function WordsPageContent() {
           id: prediction.event_id,
           kind: "recognized",
           word: prediction.label,
-          matchedTarget:
-            Boolean(practiceTargetRef.current) &&
-            practiceTargetRef.current === prediction.label,
         });
       } else if (prediction.decision === "UNRECOGNIZED") {
         showTransientCaption({
@@ -473,13 +468,27 @@ export default function WordsPageContent() {
     }
   }, [streamSnapshot.latestPrediction?.event_id]);
 
+  const handlePracticeWordShortcut = useCallback(
+    (word: string) => {
+      stopSessionResources();
+      setCameraPhase("idle");
+      const params = new URLSearchParams({
+        mode: "words",
+        target: word,
+        from: "vocab",
+      });
+      router.push(`/practice?${params.toString()}`);
+    },
+    [router, stopSessionResources],
+  );
+
   const handleContributeHandoff = useCallback(
     ({ eventId, word }: { eventId?: string; word?: string }) => {
       // Stop camera, worker, and active prediction requests before navigating to Bunga's recorder.
       stopSessionResources();
       setCameraPhase("idle");
 
-      const params = new URLSearchParams({ returnTo: "/words" });
+      const params = new URLSearchParams({ returnTo: "/recognize?mode=words" });
       if (eventId) {
         const matched = events.find((item) => item.event_id === eventId);
         if (matched?.persisted !== false) {
@@ -509,7 +518,12 @@ export default function WordsPageContent() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-cohere-canvas text-cohere-ink selection:bg-cohere-coral-soft selection:text-cohere-primary">
-      <div className="workspace-page-container flex flex-1 flex-col gap-5">
+      <div
+        className={cn(
+          "workspace-page-container flex flex-1 flex-col gap-5",
+          embedded && "pt-4 sm:pt-5",
+        )}
+      >
         {/* Minimalist, Jargon-Free Editorial Header */}
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-cohere-hairline pb-4">
           <div className="min-w-0 max-w-2xl space-y-1">
@@ -611,8 +625,6 @@ export default function WordsPageContent() {
               showScanline={showScanline}
               liveCaption={liveCaption}
               justRecognized={justRecognized}
-              practiceTargetWord={practiceTargetWord}
-              onClearPracticeTarget={() => setPracticeTargetWord(null)}
               onStartCamera={() => void startCameraSession({ facingMode })}
               onStopCamera={stopCameraSession}
               onToggleMirror={toggleMirrored}
@@ -711,13 +723,12 @@ export default function WordsPageContent() {
         </div>
       </div>
 
-      {/* Active 40-Word Vocabulary Modal */}
+      {/* Active 40-Word Vocabulary Modal (shortcut to /practice?mode=words&target=...) */}
       <WordVocabularyModal
         open={vocabModalOpen}
         onOpenChange={setVocabModalOpen}
         labels={activeLabels}
-        activeTargetWord={practiceTargetWord}
-        onSelectTargetWord={setPracticeTargetWord}
+        onPracticeWord={handlePracticeWordShortcut}
         onContributeMissing={() => handleContributeHandoff({})}
       />
 

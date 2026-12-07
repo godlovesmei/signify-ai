@@ -82,15 +82,13 @@ export default function MobileNavItem({
           </motion.span>
           <MobileNavLabel
             label={t(
-              item.key === "translate"
-                ? "translateShort"
+              item.key === "recognize"
+                ? "recognizeShort"
                 : item.key === "contributions"
                   ? "contributionsShort"
                   : item.key === "collection"
                     ? "collectionShort"
-                    : item.key === "words"
-                      ? "wordsShort"
-                      : item.key,
+                    : item.key,
             )}
             isActive={isActive}
             reduceMotion={reduceMotion}

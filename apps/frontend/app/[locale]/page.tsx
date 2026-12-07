@@ -906,7 +906,7 @@ function HeroSection({ onStartTranslating }: { onStartTranslating: ProtectedNavi
                 variant="primary"
                 size="lg"
                 data-arrow-link
-                onClick={() => onStartTranslating("/translate")}
+                onClick={() => onStartTranslating("/recognize")}
                 className="magnetic-btn h-12 px-8"
               >
                 {ctaT("start")}
@@ -1067,7 +1067,7 @@ function ProductCards() {
     {
       title: t("translateTitle"),
       body: t("translateBody"),
-      href: "/translate",
+      href: "/recognize",
       checks: [t("checks.realtime"), t("checks.buffer"), t("checks.export")],
     },
     {
@@ -1287,7 +1287,7 @@ function CtaSection({ onOpenWorkspace }: { onOpenWorkspace: ProtectedNavigateHan
               <Button
                 variant="primary"
                 size="lg"
-                onClick={() => onOpenWorkspace("/translate")}
+                onClick={() => onOpenWorkspace("/recognize")}
               >
                 {t("button")}
                 <ArrowRight className="size-4" />
@@ -1317,7 +1317,7 @@ export default function HomePage() {
   }, []);
 
   const navigateProtected = useCallback(
-    async (nextPath = "/translate") => {
+    async (nextPath = "/recognize") => {
       const safeNextPath = sanitizeRelativePath(nextPath);
       const supabase = createClient();
       const {
@@ -1345,7 +1345,7 @@ export default function HomePage() {
       <PageMotionStyles />
       <div className="scroll-progress" aria-hidden="true" />
       <LandingNavbar
-        onLoginRequest={(nextPath) => void navigateProtected(nextPath ?? "/translate")}
+        onLoginRequest={(nextPath) => void navigateProtected(nextPath ?? "/recognize")}
       />
       <main id="main-content">
         <HeroSection onStartTranslating={(nextPath) => void navigateProtected(nextPath)} />

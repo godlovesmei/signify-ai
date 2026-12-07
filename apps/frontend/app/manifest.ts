@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "SignifyAI",
     short_name: "SignifyAI",
-    description: "Penerjemah dan ruang latihan alfabet BISINDO berbasis AI.",
+    description: "Pengenalan dan ruang latihan bahasa isyarat BISINDO berbasis AI.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

@@ -15,7 +15,7 @@ export const PUBLIC_ROUTES = [
 ] as const;
 
 export const WORKSPACE_ROUTES = [
-  "/translate",
+  "/recognize",
   "/practice",
   "/history",
   "/reference",

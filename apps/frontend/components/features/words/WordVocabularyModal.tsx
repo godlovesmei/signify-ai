@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Grid2X2, Search, Video, X } from "lucide-react";
+import { ArrowUpRight, Grid2X2, Search, Video, X } from "lucide-react";
 
 import {
   Dialog,
@@ -13,87 +13,19 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import {
+  WORD_CATEGORY_ORDER,
+  categorizeBisindoWord,
+  type WordCategoryKey,
+} from "@/lib/words/wordCatalog";
 
-export type WordCategoryKey =
-  | "all"
-  | "greetings"
-  | "pronouns"
-  | "questions"
-  | "activities"
-  | "traits"
-  | "other";
-
-const LABEL_CATEGORY_MAP: Record<string, Exclude<WordCategoryKey, "all" | "other">> = {
-  // Sapaan & Etika (7)
-  "Apa Kabar": "greetings",
-  Halo: "greetings",
-  "Selamat Malam": "greetings",
-  "Selamat Pagi": "greetings",
-  "Selamat Siang": "greetings",
-  "Selamat Sore": "greetings",
-  "Terima Kasih": "greetings",
-
-  // Kata Ganti (7)
-  Dia: "pronouns",
-  Kalian: "pronouns",
-  Kami: "pronouns",
-  Kamu: "pronouns",
-  Kita: "pronouns",
-  Mereka: "pronouns",
-  Saya: "pronouns",
-
-  // Pertanyaan (7)
-  Apa: "questions",
-  Bagaimana: "questions",
-  Berapa: "questions",
-  Dimana: "questions",
-  Kapan: "questions",
-  Kemana: "questions",
-  Siapa: "questions",
-
-  // Aktivitas (10)
-  Belajar: "activities",
-  Berdiri: "activities",
-  Duduk: "activities",
-  Makan: "activities",
-  Mandi: "activities",
-  Melihat: "activities",
-  Membaca: "activities",
-  Menulis: "activities",
-  Minum: "activities",
-  Tidur: "activities",
-
-  // Sifat & Perasaan (9)
-  Baik: "traits",
-  Bingung: "traits",
-  Marah: "traits",
-  Pendek: "traits",
-  Ramah: "traits",
-  Sabar: "traits",
-  Sedih: "traits",
-  Senang: "traits",
-  Tinggi: "traits",
-};
-
-const CATEGORY_ORDER: ReadonlyArray<Exclude<WordCategoryKey, "other">> = [
-  "all",
-  "greetings",
-  "pronouns",
-  "questions",
-  "activities",
-  "traits",
-];
-
-export function categorizeBisindoWord(label: string): Exclude<WordCategoryKey, "all"> {
-  return LABEL_CATEGORY_MAP[label] ?? "other";
-}
+export { categorizeBisindoWord, type WordCategoryKey };
 
 export interface WordVocabularyModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   labels: string[];
-  activeTargetWord: string | null;
-  onSelectTargetWord: (word: string | null) => void;
+  onPracticeWord: (word: string) => void;
   onContributeMissing?: () => void;
 }
 
@@ -101,8 +33,7 @@ export default function WordVocabularyModal({
   open,
   onOpenChange,
   labels,
-  activeTargetWord,
-  onSelectTargetWord,
+  onPracticeWord,
   onContributeMissing,
 }: WordVocabularyModalProps) {
   const t = useTranslations("workspace.words");
@@ -135,7 +66,7 @@ export default function WordVocabularyModal({
   }, [categorizedItems]);
 
   const availableCategories = useMemo(() => {
-    const base: WordCategoryKey[] = CATEGORY_ORDER.filter(
+    const base: WordCategoryKey[] = WORD_CATEGORY_ORDER.filter(
       (cat) => cat === "all" || categoryCounts[cat] > 0,
     );
     if (categoryCounts.other > 0) {
@@ -155,9 +86,9 @@ export default function WordVocabularyModal({
     });
   }, [categorizedItems, query, selectedCategory]);
 
-  const handleSelectWord = (word: string) => {
-    onSelectTargetWord(activeTargetWord === word ? null : word);
+  const handlePracticeClick = (word: string) => {
     onOpenChange(false);
+    onPracticeWord(word);
   };
 
   return (
@@ -211,7 +142,11 @@ export default function WordVocabularyModal({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("vocabCategoryLabel")}>
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label={t("vocabCategoryLabel")}
+          >
             {availableCategories.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -228,7 +163,7 @@ export default function WordVocabularyModal({
                   )}
                 >
                   <span>{t(`vocabCategories.${category}`)}</span>
-                  <span className="font-mono text-[10px] tabular-nums opacity-85">
+                  <span className="font-mono text-[10px] tabular-nums">
                     {categoryCounts[category]}
                   </span>
                 </button>
@@ -246,15 +181,9 @@ export default function WordVocabularyModal({
                 total: labels.length,
               })}
             </span>
-            {activeTargetWord && (
-              <button
-                type="button"
-                onClick={() => onSelectTargetWord(null)}
-                className="font-mono text-[11px] text-cohere-ink underline underline-offset-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus rounded-sm"
-              >
-                {t("vocabClearTarget")}
-              </button>
-            )}
+            <span className="font-mono text-[10px] uppercase tracking-wide text-cohere-slate">
+              {t("vocabPracticeBadge")}
+            </span>
           </div>
 
           {filteredItems.length === 0 ? (
@@ -263,33 +192,28 @@ export default function WordVocabularyModal({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-              {filteredItems.map(({ label, category }) => {
-                const isSelected = activeTargetWord === label;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => handleSelectWord(label)}
-                    aria-pressed={isSelected}
-                    className={cn(
-                      "group flex min-h-14 flex-col items-start justify-between gap-1 rounded-[10px] border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
-                      isSelected
-                        ? "border-[#cfe3c9] bg-[var(--color-highlight-bg)] text-cohere-green dark:border-[#1e5a49] dark:text-[#d5fbe3]"
-                        : "border-cohere-hairline bg-cohere-canvas text-cohere-ink hover:border-cohere-ink/50 hover:bg-cohere-stone/50",
-                    )}
-                  >
-                    <div className="flex w-full items-center justify-between gap-1">
-                      <span className="font-display text-sm font-medium leading-tight">
-                        {label}
-                      </span>
-                      {isSelected && <Check className="size-3.5 shrink-0" aria-hidden="true" />}
-                    </div>
-                    <span className="font-mono text-[10px] opacity-80">
-                      {t(`vocabCategories.${category}`)}
+              {filteredItems.map(({ label, category }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => handlePracticeClick(label)}
+                  aria-label={t("vocabPracticeWordAria", { word: label })}
+                  className="group flex min-h-14 flex-col items-start justify-between gap-1 rounded-[10px] border border-cohere-hairline bg-cohere-canvas px-3 py-2.5 text-left text-cohere-ink transition-colors hover:border-cohere-ink/50 hover:bg-cohere-stone/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
+                >
+                  <div className="flex w-full items-center justify-between gap-1">
+                    <span className="font-display text-sm font-medium leading-tight">
+                      {label}
                     </span>
-                  </button>
-                );
-              })}
+                    <ArrowUpRight
+                      className="size-3.5 shrink-0 text-cohere-slate transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cohere-ink"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <span className="font-mono text-[10px] text-cohere-body-muted">
+                    {t(`vocabCategories.${category}`)}
+                  </span>
+                </button>
+              ))}
             </div>
           )}
         </div>

@@ -145,8 +145,8 @@ export default function LandingNavbar({ onLoginRequest }: LandingNavbarProps = {
       description: navT("landing.product.description"),
       links: [
         {
-          label: navT("workspace.translate"),
-          href: "/translate",
+          label: navT("workspace.recognize"),
+          href: "/recognize",
           description: navT("landing.links.translateDescription"),
           icon: Camera,
         },

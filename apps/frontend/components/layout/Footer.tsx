@@ -57,7 +57,7 @@ export default function Footer() {
       heading: navT("footer.groups.products"),
       withArrow: true,
       links: [
-        { label: navT("workspace.translate"), href: "/translate" },
+        { label: navT("workspace.recognize"), href: "/recognize" },
         { label: navT("workspace.practice"), href: "/practice" },
         { label: navT("workspace.reference"), href: "/reference" },
         { label: linkT("gestureLibrary"), href: "/reference" },

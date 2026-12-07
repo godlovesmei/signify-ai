@@ -5,6 +5,7 @@ import { buildLoginPath } from '@/lib/authRedirect';
 import { createClient } from '@/utils/supabase/middleware';
 
 const PROTECTED_PREFIXES = [
+  '/recognize',
   '/translate',
   '/words',
   '/practice',

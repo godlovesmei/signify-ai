@@ -17,9 +17,27 @@ import type { DatasetLabel, UploadMetadata, VideoPolicy } from "@/lib/dataset/ty
 const normalizeWord = (value: string) => value.trim().replace(/\s+/g, " ").normalize("NFC").toLocaleLowerCase("id");
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+type AllowedWordReturnTo = "/words" | "/recognize?mode=words";
+
+function parseWordReturnTo(raw: string | null): AllowedWordReturnTo | null {
+  if (raw === "/recognize?mode=words") return "/recognize?mode=words";
+  if (raw === "/words") return "/words";
+  return null;
+}
+
+function buildWordReturnWithContributed(
+  returnTo: AllowedWordReturnTo,
+  submittedId: string,
+): string {
+  const encoded = encodeURIComponent(submittedId);
+  return returnTo === "/recognize?mode=words"
+    ? `/recognize?mode=words&contributed=${encoded}`
+    : `/words?contributed=${encoded}`;
+}
+
 function readInitialSearchContext() {
   if (typeof window === "undefined") {
-    return { word: "", recognitionEventId: null as string | null, returnTo: null as "/words" | null };
+    return { word: "", recognitionEventId: null as string | null, returnTo: null as AllowedWordReturnTo | null };
   }
   const params = new URLSearchParams(window.location.search);
   const rawWord = params.get("word");
@@ -28,7 +46,7 @@ function readInitialSearchContext() {
   return {
     word: rawWord && rawWord.length <= 160 ? rawWord : "",
     recognitionEventId: UUID_PATTERN.test(rawEventId) ? rawEventId.toLowerCase() : null,
-    returnTo: rawReturnTo === "/words" ? ("/words" as const) : null,
+    returnTo: parseWordReturnTo(rawReturnTo),
   };
 }
 
@@ -41,7 +59,8 @@ export default function ContributionRecorder() {
   const [labels, setLabels] = useState<DatasetLabel[]>([]);
   const [word, setWord] = useState(() => initialContext.word);
   const recognitionEventId = initialContext.recognitionEventId;
-  const returnToWords = initialContext.returnTo === "/words";
+  const returnToPath = initialContext.returnTo;
+  const returnToWords = returnToPath !== null;
   const [loading, setLoading] = useState(true);
   const [policyMissing, setPolicyMissing] = useState(false);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -136,9 +155,9 @@ export default function ContributionRecorder() {
   return <div className="min-w-0 space-y-5">
     <PageHeader title={t("newTitle")} description={t("newDescription")} actions={
       <div className="flex flex-wrap items-center gap-2">
-        {returnToWords && (
+        {returnToPath && (
           <Button variant="outline" asChild>
-            <Link href="/words">
+            <Link href={returnToPath}>
               <ArrowLeft className="size-4" aria-hidden="true" />{t("backToWords")}
             </Link>
           </Button>
@@ -307,8 +326,8 @@ export default function ContributionRecorder() {
         confirmLabel={returnToWords ? t("reviewConfirmWords") : undefined}
         onConfirm={() =>
           router.push(
-            returnToWords
-              ? "/words?contributed=" + encodeURIComponent(submittedId)
+            returnToPath
+              ? buildWordReturnWithContributed(returnToPath, submittedId)
               : "/contributions?submitted=" + encodeURIComponent(submittedId),
           )
         }

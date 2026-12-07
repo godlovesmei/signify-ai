@@ -211,7 +211,7 @@ export default function HowItWorksPage() {
                   {t("ctaTitle")}
                 </h2>
                 <Button asChild variant="primary" size="lg">
-                  <Link href="/translate">
+                  <Link href="/recognize">
                     {t("ctaButton")}
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>

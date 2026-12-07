@@ -19,6 +19,9 @@ interface LogoProps {
   showWordmark?: boolean;
   priority?: boolean;
   className?: string;
+  ariaLabel?: string;
+  title?: string;
+  onClick?: () => void;
 }
 
 const sizeMap: Record<LogoSize, number> = {
@@ -77,6 +80,9 @@ export function Logo({
   showWordmark = true,
   priority = false,
   className = '',
+  ariaLabel,
+  title,
+  onClick,
 }: LogoProps) {
   const content = <LogoContent size={size} showWordmark={showWordmark} priority={priority} />;
 
@@ -85,7 +91,13 @@ export function Logo({
   }
 
   return (
-    <Link href={href} className={`group inline-flex ${className}`}>
+    <Link
+      href={href}
+      aria-label={ariaLabel}
+      title={title}
+      onClick={onClick}
+      className={`group inline-flex rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus ${className}`}
+    >
       {content}
     </Link>
   );

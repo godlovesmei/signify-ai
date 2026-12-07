@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import { getLocaleConfig, type Locale } from "@/i18n/config";
 
 const descriptions: Record<Locale, string> = {
-  id: "Penerjemah dan ruang latihan alfabet BISINDO berbasis AI.",
-  en: "AI-powered BISINDO translator and alphabet practice workspace.",
+  id: "Pengenalan dan ruang latihan bahasa isyarat BISINDO berbasis AI.",
+  en: "AI-powered BISINDO sign language recognition and practice workspace.",
 };
 
 export default async function manifest({

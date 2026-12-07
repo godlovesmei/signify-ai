@@ -34,7 +34,12 @@ export async function GET(request: NextRequest) {
     if (!error) {
       let destination = next;
       // Preserve explicit return paths; use the curator panel for the default landing.
-      if (next === '/translate' || next === '/en/translate') {
+      if (
+        next === '/recognize' ||
+        next === '/en/recognize' ||
+        next === '/translate' ||
+        next === '/en/translate'
+      ) {
         try {
           const { data: access } = await supabase.rpc('dataset_access_info');
           if (access?.is_curator === true) {

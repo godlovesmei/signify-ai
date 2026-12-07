@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Menu, Settings } from "lucide-react";
+import { ChevronRight, Home, Menu, Settings } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
+import { Logo } from "@/components/ui/Logo";
 import {
   Dialog,
   DialogContent,
@@ -121,9 +122,18 @@ export default function MobileBottomNav({
           aria-label={t("moreMenu")}
         >
           <DialogHeader className="border-b border-cohere-hairline px-5 py-4 pr-12 text-left">
-            <DialogTitle className="text-sm font-medium text-cohere-ink">
-              {navT("more")}
-            </DialogTitle>
+            <div className="flex items-center justify-between gap-3">
+              <Logo
+                href="/"
+                size="sm"
+                ariaLabel={t("home")}
+                title={t("home")}
+                onClick={() => setMoreOpen(false)}
+              />
+              <DialogTitle className="text-mono-label text-[11px] font-medium text-cohere-slate">
+                {navT("more")}
+              </DialogTitle>
+            </div>
             <DialogDescription className="sr-only">
               {t("moreMenu")}
             </DialogDescription>
@@ -156,6 +166,15 @@ export default function MobileBottomNav({
               })}
             </ul>
             <div className="my-2 h-px bg-cohere-hairline" />
+            <Link
+              href="/"
+              onClick={() => setMoreOpen(false)}
+              className="flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium text-cohere-ink transition-colors hover:bg-cohere-stone"
+            >
+              <Home className="size-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 text-left">{navT("landingHome")}</span>
+              <ChevronRight className="size-4 opacity-50" aria-hidden="true" />
+            </Link>
             <button
               type="button"
               aria-haspopup="dialog"

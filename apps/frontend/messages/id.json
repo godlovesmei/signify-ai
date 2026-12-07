@@ -37,8 +37,8 @@
       "moreMenu": "Menu navigasi lainnya"
     },
     "workspace": {
-      "translate": "Terjemahkan",
-      "translateShort": "Terjemah",
+      "translate": "Pengenalan",
+      "translateShort": "Kenali",
       "practice": "Latihan",
       "history": "Riwayat",
       "reference": "Referensi",
@@ -49,7 +49,10 @@
       "collectionShort": "Koleksi",
       "words": "Kata BISINDO",
       "wordsShort": "Kata",
-      "more": "Lainnya"
+      "more": "Lainnya",
+      "recognize": "Pengenalan",
+      "recognizeShort": "Kenali",
+      "landingHome": "Halaman Beranda"
     },
     "public": {
       "howItWorks": "Cara kerja",
@@ -60,8 +63,8 @@
       "product": {
         "label": "Produk",
         "eyebrow": "Platform SignifyAI",
-        "title": "Ruang kerja AI terarah untuk terjemahan dan latihan BISINDO.",
-        "description": "Tangkap gestur, terjemahkan gerakan, tinjau hasil, dan simpan riwayat belajar dalam satu antarmuka peramban.",
+        "title": "Ruang kerja AI terarah untuk pengenalan dan latihan BISINDO.",
+        "description": "Tangkap gestur, kenali huruf dan kata, tinjau hasil, dan simpan riwayat belajar dalam satu antarmuka peramban.",
         "featuredLabel": "Alur baru",
         "featuredTitle": "Gestur ke teks dalam hitungan detik",
         "featuredDescription": "Dirancang untuk demo kelas, pengujian riset, dan pembelajaran mandiri."
@@ -79,8 +82,8 @@
         "translateDescription": "Ubah input kamera langsung menjadi teks dan keluaran siap suara.",
         "practiceDescription": "Latih akurasi pengenalan dengan pengulangan dan umpan balik.",
         "referenceDescription": "Jelajahi gestur BISINDO dan referensi belajar terkurasi.",
-        "historyDescription": "Tinjau sesi, transkrip, dan aktivitas terjemahan sebelumnya.",
-        "howItWorksDescription": "Ikuti alur lengkap dari kamera ke terjemahan.",
+        "historyDescription": "Tinjau sesi, transkrip, dan aktivitas pengenalan sebelumnya.",
+        "howItWorksDescription": "Ikuti alur lengkap dari kamera ke pengenalan.",
         "researchDescription": "Baca alasan teknis dan asumsi evaluasi.",
         "termsDescription": "Tinjau penggunaan, privasi, dan batas AI yang bertanggung jawab.",
         "profileDescription": "Kelola pengaturan akun dan rekam belajar pribadi."
@@ -197,10 +200,10 @@
   },
   "workspace": {
     "translate": {
-      "title": "Terjemahkan",
-      "cameraLabel": "Kamera penerjemah",
+      "title": "Pengenalan Alfabet",
+      "cameraLabel": "Kamera pengenalan alfabet",
       "enableCamera": "Aktifkan kamera",
-      "syncError": "Huruf terjemahan gagal disinkronkan.",
+      "syncError": "Huruf hasil pengenalan gagal disinkronkan.",
       "sentenceBuilder": "Penyusun kalimat",
       "confirmedLetters": "Riwayat huruf terkonfirmasi",
       "emptyLetters": "Belum ada huruf",
@@ -217,9 +220,9 @@
       "voiceLanguage": "Suara Indonesia",
       "transcriptEmpty": "Belum ada riwayat.",
       "transcriptEmptyHelp": "Mulai kamera, lalu arahkan tangan.",
-      "downloadTranscript": "Unduh transkrip terjemahan",
+      "downloadTranscript": "Unduh transkrip pengenalan",
       "download": "Unduh",
-      "shareTranscript": "Bagikan transkrip terjemahan",
+      "shareTranscript": "Bagikan transkrip pengenalan",
       "share": "Bagikan",
       "shareTitle": "Transkrip SignifyAI",
       "speakEntry": "Dengarkan entri transkrip {text}",
@@ -227,8 +230,8 @@
       "currentPrediction": "Prediksi isyarat saat ini",
       "confidence": "Keyakinan deteksi: {value}%",
       "confidenceShort": "Keyakinan",
-      "pageTitle": "Terjemah Bahasa Isyarat",
-      "panelsLabel": "Panel terjemahan",
+      "pageTitle": "Pengenalan Alfabet BISINDO",
+      "panelsLabel": "Panel pengenalan",
       "resultTab": "Hasil",
       "sentenceTab": "Kalimat",
       "historyTab": "Riwayat",
@@ -247,14 +250,14 @@
       "handDetected": "Gerakan terdeteksi",
       "connectionLost": "Koneksi terputus",
       "startCameraTitle": "Mulai kamera",
-      "startCameraBody": "Izinkan akses kamera untuk mulai menerjemahkan BISINDO.",
+      "startCameraBody": "Izinkan akses kamera untuk mulai mengenali isyarat BISINDO.",
       "preparingCamera": "Menyiapkan kamera",
       "permissionDenied": "Izin kamera ditolak",
       "cameraMissing": "Kamera tidak ditemukan",
       "permissionHelp": "Beri izin kamera dari peramban, lalu coba lagi.",
       "cameraMissingHelp": "Pastikan kamera terhubung dan tidak sedang dipakai aplikasi lain.",
-      "startTranslation": "Mulai terjemah",
-      "pauseTranslation": "Jeda terjemah",
+      "startTranslation": "Mulai pengenalan",
+      "pauseTranslation": "Jeda pengenalan",
       "reset": "Mulai ulang",
       "switchCamera": "Ganti kamera",
       "retry": "Coba lagi",
@@ -282,14 +285,14 @@
     },
     "history": {
       "title": "Riwayat",
-      "loadError": "Riwayat terjemahan tidak dapat dimuat.",
-      "deleteSuccess": "Sesi terjemahan dihapus.",
+      "loadError": "Riwayat pengenalan tidak dapat dimuat.",
+      "deleteSuccess": "Sesi pengenalan dihapus.",
       "deleteError": "Penghapusan sesi gagal. Sesi dipulihkan.",
-      "clearSuccess": "Riwayat terjemahan dibersihkan.",
+      "clearSuccess": "Riwayat pengenalan dibersihkan.",
       "clearError": "Riwayat tidak dapat dibersihkan.",
       "loadMoreError": "Riwayat tambahan tidak dapat dimuat.",
       "loading": "Memuat riwayat",
-      "startTranslation": "Mulai terjemahan",
+      "startTranslation": "Mulai pengenalan",
       "copySession": "Salin sesi dari {date}",
       "expandSession": "Buka sesi dari {date}",
       "collapseSession": "Tutup sesi dari {date}",
@@ -298,17 +301,22 @@
       "clearAll": "Bersihkan semua",
       "unavailable": "Riwayat sementara tidak tersedia.",
       "emptyTitle": "Belum ada riwayat",
-      "emptyBody": "Isyarat yang diterjemahkan waktu nyata akan muncul di sini setelah sesi terjemahan dimulai.",
+      "emptyBody": "Isyarat yang dikenali waktu nyata akan muncul di sini setelah sesi pengenalan dimulai.",
       "session": "Sesi {date}",
       "entries": "{count} entri",
       "confidenceValue": "keyakinan {value}%",
       "emptyTranscript": "Transkrip kosong",
       "loadMore": "Muat lagi",
-      "confirmClearTitle": "Bersihkan seluruh riwayat?",
-      "confirmClearBody": "Semua sesi terjemahan yang tersimpan pada akun ini akan dihapus permanen.",
+      "confirmClearTitle": "Bersihkan seluruh riwayat alfabet?",
+      "confirmClearBody": "Semua sesi pengenalan alfabet yang tersimpan pada akun ini akan dihapus permanen.",
       "confirmDeleteTitle": "Hapus sesi ini?",
       "confirmDeleteBody": "Sesi {date} akan dihapus permanen dari riwayat Anda.",
-      "confirmDeleteAction": "Hapus permanen"
+      "confirmDeleteAction": "Hapus permanen",
+      "switcherAria": "Pilih riwayat alfabet atau kata",
+      "wordSummary": "{count} event pengenalan kata tercatat",
+      "wordEmptyTitle": "Belum ada riwayat kata",
+      "wordEmptyBody": "Mulai pengenalan 40 kata di mode Pengenalan untuk menyimpan riwayat kata di sini.",
+      "startWordRecognition": "Mulai pengenalan kata"
     },
     "practice": {
       "title": "Latihan",
@@ -355,7 +363,44 @@
       "analyticsEngine": "Mesin analitik",
       "momentum": "Momentum",
       "record": "Rekor",
-      "optimizationQueue": "Antrean optimasi"
+      "optimizationQueue": "Antrean optimasi",
+      "modeEyebrow": "LATIHAN TERARAH",
+      "alphabetHint": "Tahan gestur huruf target hingga cincin progres penuh.",
+      "wordsHint": "Tiru video panduan, lalu beri jeda diam singkat agar gerakan dievaluasi.",
+      "switcherAria": "Pilih mode latihan BISINDO",
+      "categoryFilter": "Kategori latihan",
+      "chooseTarget": "Pilih kata target",
+      "segmentStatusTitle": "Status segmen",
+      "segmentHint": "Beri jeda netral singkat setelah selesai memperagakan kata.",
+      "segmentSteps": {
+        "ready": "Siap (bahu & tangan)",
+        "signing": "Merekam gerakan",
+        "predicting": "Mengevaluasi kata"
+      },
+      "feedback": {
+        "idle": "Aktifkan kamera lalu peragakan kata target secara alami.",
+        "matched": "Tepat! Gerakan \"{word}\" berhasil dikenali.",
+        "mismatched": "Terdeteksi \"{predicted}\" ({confidence}%). Coba ulangi \"{target}\".",
+        "unrecognized": "Gerakan belum cukup jelas. Tidak memutus runtun — silakan ulangi.",
+        "unrecognizedHint": "Hampir pas! Target \"{target}\" masuk kandidat teratas ({confidence}%).",
+        "invalid": "Posisi kurang terbaca. Pastikan kedua bahu dan tangan masuk bingkai kamera.",
+        "dropped": "Gerakan terlalu singkat atau terputus. Coba peragakan sedikit lebih tenang."
+      },
+      "wordLoadError": "Progres latihan kata tidak dapat dimuat.",
+      "wordSyncError": "Percobaan latihan kata tidak dapat disinkronkan.",
+      "wordResetSuccess": "Progres latihan kata direset.",
+      "wordResetError": "Progres latihan kata tidak dapat direset.",
+      "wordResetConfirmTitle": "Reset semua progres latihan kata?",
+      "wordResetConfirmBody": "Semua statistik percobaan, akurasi, dan runtun untuk 40 kata akan dihapus permanen.",
+      "wordConfigError": "Konfigurasi model kata tidak dapat dimuat.",
+      "wordModelNotReady": "Model pengenalan kata belum siap dijalankan.",
+      "reloadConfig": "Muat ulang konfigurasi",
+      "skeletonOverlay": "Overlay landmark skeleton",
+      "showSkeleton": "Tampilkan landmark",
+      "hideSkeleton": "Sembunyikan landmark",
+      "openReference": "Lihat referensi kata",
+      "focusWordAria": "Latih kata fokus {word}",
+      "wordMasteredBadge": "Cocok"
     },
     "reference": {
       "title": "Referensi",
@@ -367,15 +412,30 @@
       "totalAttempts": "Total percobaan",
       "verifiedSigns": "Isyarat terverifikasi",
       "letterAlt": "Referensi untuk huruf {letter}",
-      "verified": "{correct} / {attempts} terverifikasi"
+      "verified": "{correct} / {attempts} terverifikasi",
+      "descriptionWords": "Katalog 40 kata BISINDO dengan video contoh gerakan dan progres latihan tersinkron.",
+      "switcherAria": "Pilih kategori referensi BISINDO",
+      "practiceLetter": "Latih",
+      "practiceLetterAria": "Latih huruf {letter}",
+      "practiceWord": "Latih",
+      "practiceWordAria": "Latih kata {word}",
+      "searchPlaceholder": "Cari kata BISINDO...",
+      "clearSearch": "Hapus pencarian",
+      "categoryLabel": "Filter kategori kata",
+      "showingCount": "Menampilkan {shown} dari {total} kata",
+      "noResults": "Tidak ada kata yang cocok dengan filter atau pencarian Anda.",
+      "openVideoDetail": "Perbesar video {word}",
+      "videoDetailHint": "Amati posisi bahu, arah tangan, dan jeda netral di akhir gerakan sebelum mencoba di halaman Latihan.",
+      "wordLoadError": "Progres latihan kata tidak dapat dimuat.",
+      "wordMastered": "{count} / {total} kata pernah dilatih"
     },
     "profile": {
       "title": "Profil",
-      "description": "Detail akun, riwayat terjemahan, analitik latihan, dan preferensi ruang kerja.",
+      "description": "Detail akun, riwayat pengenalan, analitik latihan, dan preferensi ruang kerja.",
       "loadError": "Analitik profil tidak dapat dimuat.",
       "loading": "Memuat profil",
       "primaryLanguage": "Bahasa utama",
-      "initializeTranslate": "Mulai terjemahan",
+      "initializeTranslate": "Mulai pengenalan",
       "signingOut": "Sedang keluar…",
       "fallbackName": "Pengguna Signify",
       "emptyTranscript": "(transkrip kosong)",
@@ -405,7 +465,7 @@
         "lastSignInSubtle": "Peristiwa autentikasi terbaru",
         "accountId": "ID akun",
         "accountIdSubtle": "Berguna saat merujuk dukungan atau log",
-        "translationTarget": "Target terjemahan ruang kerja"
+        "translationTarget": "Target pengenalan ruang kerja"
       },
       "metrics": {
         "precision": "Presisi",
@@ -417,19 +477,27 @@
         "label": "Analitik gestur",
         "title": "Huruf yang paling sering dilatih",
         "openPractice": "Buka latihan",
-        "empty": "Menunggu telemetri latihan."
+        "empty": "Menunggu telemetri latihan.",
+        "wordTitle": "Fokus latihan kata",
+        "wordEmpty": "Belum ada percobaan latihan 40 kata tersinkron."
       },
       "activity": {
         "label": "Aktivitas terbaru",
         "title": "Riwayat sesi",
         "totalSessions": "Total sesi: {count}",
         "totalFrames": "Total bingkai: {count}",
-        "empty": "Belum ada sesi terjemahan tersinkron."
+        "empty": "Belum ada sesi pengenalan alfabet tersinkron.",
+        "wordEmpty": "Belum ada event pengenalan kata tersinkron.",
+        "wordTotalEvents": "{count} event terbaru",
+        "openWordHistory": "Lihat semua riwayat kata",
+        "startWordRecognition": "Mulai pengenalan kata",
+        "wordDecisionUnrecognized": "Belum jelas",
+        "wordDecisionInvalid": "Input kurang jelas"
       },
       "shortcuts": {
         "label": "Akses cepat",
-        "translate": "Terjemahkan",
-        "translateDescription": "Kembali ke inti terjemahan",
+        "translate": "Pengenalan",
+        "translateDescription": "Kembali ke ruang pengenalan",
         "history": "Riwayat",
         "historyDescription": "Lihat log sesi lengkap",
         "reference": "Referensi",
@@ -443,7 +511,9 @@
         "ttsVolume": "Volume TTS",
         "on": "Aktif",
         "off": "Nonaktif"
-      }
+      },
+      "switcherAria": "Pilih ringkasan metrik alfabet atau kata",
+      "wordGesture": "Kata {word}"
     },
     "practiceGuide": {
       "triggerLabel": "Panduan",
@@ -1057,14 +1127,14 @@
         "history": "Riwayat"
       },
       "vocabModalTitle": "{count} Kosakata BISINDO Aktif",
-      "vocabModalSubtitle": "Daftar kata yang dikenali model saat ini. Klik kata mana saja untuk menjadikannya target uji langsung di kamera.",
+      "vocabModalSubtitle": "Daftar kata yang dikenali model saat ini. Klik kata mana saja untuk langsung berlatih di halaman Latihan.",
       "vocabSearchPlaceholder": "Cari kata BISINDO...",
       "vocabClearSearch": "Hapus pencarian",
       "vocabCategoryLabel": "Filter kategori kosakata",
       "vocabShowingCount": "Menampilkan {shown} dari {total} kata aktif",
       "vocabClearTarget": "Hapus target uji",
       "vocabNoResults": "Tidak ada kosakata yang cocok dengan pencarian Anda.",
-      "vocabSelectHint": "Klik salah satu kata untuk menampilkannya sebagai target uji di kamera.",
+      "vocabSelectHint": "Klik kata untuk membuka sesi latihan terarah lengkap dengan video contoh.",
       "vocabContributeMissing": "Ajukan kata baru",
       "vocabCategories": {
         "all": "Semua",
@@ -1100,7 +1170,31 @@
       "diagnosticsStreamState": "Status segmen",
       "diagnosticsSampledFrames": "Frame tersampel",
       "diagnosticsDroppedFrames": "Frame terlewat",
-      "diagnosticsLatency": "Latensi inferensi terakhir"
+      "diagnosticsLatency": "Latensi inferensi terakhir",
+      "vocabPracticeBadge": "Klik untuk latih",
+      "vocabPracticeWordAria": "Latih kata {word}",
+      "referenceVideo": {
+        "play": "Putar video {word}",
+        "pause": "Jeda video {word}",
+        "replay": "Ulangi video {word}",
+        "speedLabel": "Kecepatan {rate}",
+        "speedToggleAria": "Ubah kecepatan video menjadi {rate}",
+        "unavailable": "Video panduan belum tersedia",
+        "unavailableHint": "Pastikan 40 klip referensi sudah diunggah ke Supabase Storage.",
+        "retry": "Muat ulang video",
+        "ariaLabel": "Video panduan isyarat kata {word}"
+      }
+    },
+    "modeSwitcher": {
+      "ariaLabel": "Pilih mode BISINDO",
+      "alphabet": "Alfabet",
+      "words": "Kata"
+    },
+    "recognize": {
+      "eyebrow": "PENGENALAN BISINDO",
+      "alphabetHint": "Pengenalan huruf statis A–Z secara langsung di peramban.",
+      "wordsHint": "Pengenalan 40 kata dinamis dengan pemisahan gerakan otomatis.",
+      "switcherAria": "Pilih mode pengenalan BISINDO"
     }
   },
   "landing": {
@@ -1116,7 +1210,7 @@
       "sectionBody": "Antarmuka menghindari elemen yang tidak perlu: kamera, prediksi, penyusunan kalimat, dan kontrol suara tetap terlihat tepat di tempat tugas membutuhkannya."
     },
     "products": {
-      "translateTitle": "Workspace terjemahan",
+      "translateTitle": "Workspace pengenalan",
       "translateBody": "Area produk gelap untuk input kamera, skor keyakinan, penyusunan kalimat, dan log sesi.",
       "practiceTitle": "Studio latihan",
       "practiceBody": "Drill alfabet bertarget dengan antrean huruf lemah adaptif dan progres lokal.",
@@ -1134,7 +1228,7 @@
         "context": "Konteks model"
       },
       "sectionLabel": "Modul ruang kerja",
-      "sectionTitle": "Permukaan produk untuk terjemahan, latihan, dan riset.",
+      "sectionTitle": "Permukaan produk untuk pengenalan, latihan, dan riset.",
       "openModule": "Buka modul"
     },
     "trust": [
@@ -1146,7 +1240,7 @@
       "BISINDO"
     ],
     "cta": {
-      "start": "Mulai menerjemahkan",
+      "start": "Mulai pengenalan",
       "explore": "Jelajahi sistem",
       "research": "Baca riset"
     },
@@ -1195,7 +1289,7 @@
       "title": "Kerja kamera tetap terkendali.",
       "bullets": [
         "Bingkai video diproses untuk alur pengenalan aktif.",
-        "Riwayat tersimpan berisi teks terjemahan, bukan rekaman kamera mentah."
+        "Riwayat tersimpan berisi teks hasil pengenalan, bukan rekaman kamera mentah."
       ]
     },
     "researchRows": {
@@ -1226,7 +1320,7 @@
     },
     "finalCta": {
       "label": "Coba ruang kerja",
-      "title": "Terjemahkan, latihan, dan tinjau dalam satu ruang kerja yang tenang.",
+      "title": "Kenali, latih, dan tinjau dalam satu ruang kerja yang tenang.",
       "button": "Buka SignifyAI"
     },
     "deviceShowcase": {
@@ -1237,7 +1331,7 @@
       "mobileLabel": "Seluler",
       "sidebarSubtitle": "Studio responsif",
       "workspaceLabel": "Ruang kerja",
-      "translateSession": "Sesi terjemahan",
+      "translateSession": "Sesi pengenalan",
       "confidence": "Keyakinan 98%",
       "cameraActive": "Kamera aktif",
       "recognizedOutput": "Keluaran dikenali",
@@ -1249,8 +1343,8 @@
       "practice": "latihan",
       "voiceReady": "Keluaran suara siap",
       "tabletMode": "Mode tablet",
-      "practiceAndTranslate": "Latihan dan terjemahkan",
-      "translate": "Terjemahkan",
+      "practiceAndTranslate": "Latihan dan pengenalan",
+      "translate": "Pengenalan",
       "cameraFramed": "Kamera terbingkai",
       "output": "Keluaran",
       "tabletOutput": "Saya butuh bantuan.",
@@ -1258,15 +1352,15 @@
       "nextDrill": "Latihan berikutnya",
       "letterS": "Huruf S",
       "mobile": "Seluler",
-      "quickTranslate": "Terjemahan cepat",
+      "quickTranslate": "Pengenalan cepat",
       "camera": "Kamera",
-      "translationResult": "Hasil terjemahan",
+      "translationResult": "Hasil pengenalan",
       "mobileOutput": "Halo, nama saya Rina.",
       "saved": "tersimpan",
       "startPractice": "Mulai latihan",
       "sectionLabel": "Pratinjau responsif",
       "sectionTitle": "Satu ruang kerja, tersusun untuk setiap layar.",
-      "sectionBody": "Pratinjau halaman menunjukkan bagaimana SignifyAI menjaga terjemahan, latihan, progres, dan keluaran suara tetap mudah dibaca di tata letak seluler, tablet, dan desktop.",
+      "sectionBody": "Pratinjau halaman menunjukkan bagaimana SignifyAI menjaga pengenalan, latihan, progres, dan keluaran suara tetap mudah dibaca di tata letak seluler, tablet, dan desktop.",
       "bullets": [
         {
           "label": "Tata letak adaptif",
@@ -1356,7 +1450,7 @@
         },
         {
           "question": "Apakah inferensi produksi membutuhkan FastAPI?",
-          "answer": "Tidak. Alur translate dan practice produksi menjalankan model ONNX di peramban. FastAPI tetap menjadi batas legacy atau dev-only untuk contract testing dan parity testing."
+          "answer": "Tidak. Alur pengenalan dan latihan produksi menjalankan model ONNX di peramban. FastAPI tetap menjadi batas legacy atau dev-only untuk contract testing dan parity testing."
         },
         {
           "question": "Apakah video saya disimpan?",
@@ -1369,7 +1463,7 @@
       ],
       "ctaLabel": "Coba ruang kerja",
       "ctaTitle": "Buka sesi kamera dan uji alur inferensi peramban.",
-      "ctaButton": "Mulai menerjemahkan"
+      "ctaButton": "Mulai pengenalan"
     },
     "research": {
       "title": "Pengenalan alfabet BISINDO berbasis peramban di SignifyAI.",
@@ -1434,7 +1528,7 @@
               "text": "Umpan Balik untuk Belajar"
             },
             {
-              "text": "Halaman translate dan practice berbagi batas pengenalan yang sama. Translate mengunci huruf menjadi teks, sementara practice meminta pengguna menahan huruf target sampai pengenalan cukup stabil."
+              "text": "Halaman pengenalan dan latihan berbagi batas pengenalan yang sama. Mode pengenalan mengunci isyarat menjadi teks, sementara latihan memandu pengguna menyempurnakan target isyarat."
             },
             {
               "type": "heading",
@@ -1533,7 +1627,7 @@
               "text": "Batas Data"
             },
             {
-              "text": "Supabase mendukung autentikasi, riwayat, profil, progres, dan preferensi. Supabase bukan jalur model-serving produksi untuk inferensi translate dan practice."
+              "text": "Supabase mendukung autentikasi, riwayat, profil, progres, dan preferensi. Supabase bukan jalur model-serving produksi untuk inferensi pengenalan dan latihan."
             },
             {
               "text": "Arsitektur ini menjaga eksekusi model dekat dengan sesi kamera, tetapi tetap memungkinkan data pengguna disinkronkan melalui layanan backend aplikasi yang memang diperlukan."
@@ -1771,7 +1865,7 @@
         {
           "id": "description",
           "title": "2. Deskripsi Layanan",
-          "content": "SignifyAI menyediakan platform terjemahan bahasa isyarat berbasis AI yang mengubah gestur dari kamera menjadi teks dan suara sintetis."
+          "content": "SignifyAI menyediakan platform pengenalan bahasa isyarat berbasis AI yang mengubah gestur dari kamera menjadi teks dan suara sintetis."
         },
         {
           "id": "account",
@@ -1781,7 +1875,7 @@
         {
           "id": "privacy",
           "title": "4. Privasi & Data",
-          "content": "SignifyAI dirancang dengan pemrosesan video sesi aktif. Teks terjemahan dapat disimpan di riwayat lokal ketika pengguna menyimpan catatan sesi."
+          "content": "SignifyAI dirancang dengan pemrosesan video sesi aktif. Teks hasil pengenalan dapat disimpan di riwayat akun ketika pengguna menjalankan sesi."
         },
         {
           "id": "ip",
@@ -1796,7 +1890,7 @@
         {
           "id": "disclaimer",
           "title": "7. Penafian Jaminan",
-          "content": "Layanan disediakan apa adanya. Akurasi terjemahan dapat berbeda tergantung pencahayaan, kualitas kamera, kecepatan berisyarat, dan cakupan model."
+          "content": "Layanan disediakan apa adanya. Akurasi pengenalan dapat berbeda tergantung pencahayaan, kualitas kamera, kecepatan berisyarat, dan cakupan model."
         },
         {
           "id": "liability",
@@ -1829,18 +1923,18 @@
   },
   "seo": {
     "siteName": "SignifyAI",
-    "defaultTitle": "SignifyAI - Penerjemah Bahasa Isyarat BISINDO Real-Time",
+    "defaultTitle": "SignifyAI - Pengenalan Bahasa Isyarat BISINDO Real-Time",
     "titleTemplate": "%s · SignifyAI",
     "description": "Kenali bentuk tangan alfabet BISINDO secara waktu nyata dengan inferensi YOLO11n ONNX berbasis peramban. Dirancang untuk belajar, demo, dan riset aksesibilitas.",
     "keywords": [
       "BISINDO",
       "bahasa isyarat Indonesia",
-      "penerjemah isyarat",
+      "pengenalan isyarat",
       "AI aksesibilitas",
-      "terjemahan waktu nyata",
+      "pengenalan waktu nyata",
       "visi komputer"
     ],
-    "imageAlt": "SignifyAI - Penerjemah Bahasa Isyarat BISINDO Real-Time",
+    "imageAlt": "SignifyAI - Pengenalan Bahasa Isyarat BISINDO Real-Time",
     "jsonLdDescription": "Workspace AI berbasis peramban untuk pengenalan alfabet BISINDO waktu nyata dengan ONNX Runtime Web.",
     "features": [
       "Pengenalan alfabet BISINDO waktu nyata",
@@ -1868,7 +1962,7 @@
       },
       "workspace": {
         "title": "{page} · SignifyAI",
-        "description": "Workspace SignifyAI untuk terjemahan, latihan, dan pengelolaan progres."
+        "description": "Workspace SignifyAI untuk pengenalan, latihan, dan pengelolaan progres."
       }
     }
   },

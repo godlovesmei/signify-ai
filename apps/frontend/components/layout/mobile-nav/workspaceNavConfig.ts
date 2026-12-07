@@ -2,7 +2,6 @@ import {
   BookOpen,
   Camera,
   FileVideo,
-  Hand,
   History,
   Target,
   User,
@@ -11,8 +10,8 @@ import {
 } from "lucide-react";
 import { stripLocalePrefix } from "@/i18n/config";
 
-export type WorkspaceNavKey = 'translate' | 'words' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'profile';
-export type WorkspaceNavIcon = 'translate' | 'words' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'user';
+export type WorkspaceNavKey = 'recognize' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'profile';
+export type WorkspaceNavIcon = 'recognize' | 'practice' | 'history' | 'reference' | 'contributions' | 'collection' | 'user';
 
 export interface WorkspaceNavItem {
   key: WorkspaceNavKey;
@@ -21,8 +20,7 @@ export interface WorkspaceNavItem {
 }
 
 export const WORKSPACE_NAV_ICONS: Record<WorkspaceNavIcon, LucideIcon> = {
-  translate: Camera,
-  words: Hand,
+  recognize: Camera,
   practice: Target,
   history: History,
   reference: BookOpen,
@@ -32,8 +30,7 @@ export const WORKSPACE_NAV_ICONS: Record<WorkspaceNavIcon, LucideIcon> = {
 };
 
 export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavItem[] = [
-  { key: 'translate', href: '/translate', icon: 'translate' },
-  { key: 'words', href: '/words', icon: 'words' },
+  { key: 'recognize', href: '/recognize', icon: 'recognize' },
   { key: 'practice', href: '/practice', icon: 'practice' },
   { key: 'history', href: '/history', icon: 'history' },
   { key: 'reference', href: '/reference', icon: 'reference' },
@@ -43,16 +40,15 @@ export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavItem[] = [
 ] as const;
 
 export const MOBILE_PRIMARY_NAV_KEYS: readonly WorkspaceNavKey[] = [
-  'translate',
-  'words',
+  'recognize',
   'practice',
+  'reference',
   'contributions',
 ] as const;
 
 export const MOBILE_OVERFLOW_NAV_KEYS: readonly WorkspaceNavKey[] = [
   'collection',
   'history',
-  'reference',
   'profile',
 ] as const;
 
@@ -88,6 +84,15 @@ function normalizePath(input: string): string {
 export function isWorkspaceNavActive(href: string, currentPath: string): boolean {
   const target = normalizePath(href);
   const current = normalizePath(currentPath);
+  if (
+    target === '/recognize' &&
+    (current === '/translate' ||
+      current.startsWith('/translate/') ||
+      current === '/words' ||
+      current.startsWith('/words/'))
+  ) {
+    return true;
+  }
   if (target === '/contributions' && current === '/contributions/review') return false;
   if (target === '/contributions' && (current === '/contributions/new' || current.startsWith('/contributions/new/'))) return false;
   return current === target || current.startsWith(`${target}/`);

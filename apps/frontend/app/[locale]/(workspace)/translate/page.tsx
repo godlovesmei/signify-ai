@@ -1,7 +1,11 @@
-"use client";
+import { redirect } from "next/navigation";
+import { localizePathname, type Locale } from "@/i18n/config";
 
-import TranslatePageContent from "./_content";
-
-export default function TranslatePage() {
-  return <TranslatePageContent />;
+export default async function TranslateRedirectPage({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) {
+  const { locale } = await params;
+  redirect(localizePathname("/recognize", locale));
 }

@@ -37,8 +37,8 @@
       "moreMenu": "More navigation menu"
     },
     "workspace": {
-      "translate": "Translate",
-      "translateShort": "Translate",
+      "translate": "Recognition",
+      "translateShort": "Recognize",
       "practice": "Practice",
       "history": "History",
       "reference": "Reference",
@@ -49,7 +49,10 @@
       "collectionShort": "Clips",
       "words": "Word Sign",
       "wordsShort": "Words",
-      "more": "More"
+      "more": "More",
+      "recognize": "Recognition",
+      "recognizeShort": "Recognize",
+      "landingHome": "Landing Page"
     },
     "public": {
       "howItWorks": "How it works",
@@ -60,8 +63,8 @@
       "product": {
         "label": "Product",
         "eyebrow": "SignifyAI platform",
-        "title": "A focused AI workspace for BISINDO translation and practice.",
-        "description": "Capture gestures, translate movement, review outputs, and keep learning history in one browser-based interface.",
+        "title": "A focused AI workspace for BISINDO recognition and practice.",
+        "description": "Capture gestures, recognize letters and words, review outputs, and keep learning history in one browser-based interface.",
         "featuredLabel": "New workflow",
         "featuredTitle": "Gesture to text in seconds",
         "featuredDescription": "Designed for fast classroom demos, research testing, and independent learning."
@@ -79,8 +82,8 @@
         "translateDescription": "Turn live camera input into text and speech-ready output.",
         "practiceDescription": "Train recognition accuracy with guided repetition and feedback.",
         "referenceDescription": "Browse curated BISINDO gestures and learning references.",
-        "historyDescription": "Review past sessions, transcripts, and translation activity.",
-        "howItWorksDescription": "Follow the full camera-to-translation pipeline.",
+        "historyDescription": "Review past sessions, transcripts, and recognition activity.",
+        "howItWorksDescription": "Follow the full camera-to-recognition pipeline.",
         "researchDescription": "Read the technical rationale and evaluation assumptions.",
         "termsDescription": "Review usage, privacy, and responsible AI boundaries.",
         "profileDescription": "Manage account settings and personal learning records."
@@ -197,10 +200,10 @@
   },
   "workspace": {
     "translate": {
-      "title": "Translate",
-      "cameraLabel": "Translation camera",
+      "title": "Alphabet Recognition",
+      "cameraLabel": "Alphabet recognition camera",
       "enableCamera": "Enable camera",
-      "syncError": "A translated letter could not be synced.",
+      "syncError": "A recognized letter could not be synced.",
       "sentenceBuilder": "Sentence builder",
       "confirmedLetters": "Confirmed letter history",
       "emptyLetters": "No letters yet",
@@ -217,9 +220,9 @@
       "voiceLanguage": "English voice",
       "transcriptEmpty": "No history yet.",
       "transcriptEmptyHelp": "Start the camera, then frame your hand.",
-      "downloadTranscript": "Download translation transcript",
+      "downloadTranscript": "Download recognition transcript",
       "download": "Download",
-      "shareTranscript": "Share translation transcript",
+      "shareTranscript": "Share recognition transcript",
       "share": "Share",
       "shareTitle": "SignifyAI Transcript",
       "speakEntry": "Speak transcript entry {text}",
@@ -227,8 +230,8 @@
       "currentPrediction": "Current sign prediction",
       "confidence": "Detection confidence: {value}%",
       "confidenceShort": "Confidence",
-      "pageTitle": "Sign Language Translator",
-      "panelsLabel": "Translation panels",
+      "pageTitle": "BISINDO Alphabet Recognition",
+      "panelsLabel": "Recognition panels",
       "resultTab": "Result",
       "sentenceTab": "Sentence",
       "historyTab": "History",
@@ -247,14 +250,14 @@
       "handDetected": "Gesture detected",
       "connectionLost": "Connection lost",
       "startCameraTitle": "Start camera",
-      "startCameraBody": "Allow camera access to start translating BISINDO.",
+      "startCameraBody": "Allow camera access to start recognizing BISINDO.",
       "preparingCamera": "Preparing camera",
       "permissionDenied": "Camera permission denied",
       "cameraMissing": "Camera not found",
       "permissionHelp": "Allow camera access in your browser, then try again.",
       "cameraMissingHelp": "Make sure the camera is connected and not being used by another app.",
-      "startTranslation": "Start translation",
-      "pauseTranslation": "Pause translation",
+      "startTranslation": "Start recognition",
+      "pauseTranslation": "Pause recognition",
       "reset": "Reset",
       "switchCamera": "Switch camera",
       "retry": "Try again",
@@ -282,14 +285,14 @@
     },
     "history": {
       "title": "History",
-      "loadError": "Translation history could not be loaded.",
-      "deleteSuccess": "Translation session deleted.",
+      "loadError": "Recognition history could not be loaded.",
+      "deleteSuccess": "Recognition session deleted.",
       "deleteError": "Session deletion failed. Restored the session.",
-      "clearSuccess": "Translation history cleared.",
+      "clearSuccess": "Recognition history cleared.",
       "clearError": "History could not be cleared.",
       "loadMoreError": "More history could not be loaded.",
       "loading": "Loading history",
-      "startTranslation": "Start translation",
+      "startTranslation": "Start recognition",
       "copySession": "Copy session from {date}",
       "expandSession": "Expand session from {date}",
       "collapseSession": "Collapse session from {date}",
@@ -298,17 +301,22 @@
       "clearAll": "Clear all",
       "unavailable": "History is temporarily unavailable.",
       "emptyTitle": "No history yet",
-      "emptyBody": "Real-time decoded signs will appear here once a translation session starts.",
+      "emptyBody": "Real-time recognized signs will appear here once a recognition session starts.",
       "session": "Session {date}",
       "entries": "{count} entries",
       "confidenceValue": "{value}% confidence",
       "emptyTranscript": "Empty transcript",
       "loadMore": "Load more",
-      "confirmClearTitle": "Clear all translation history?",
-      "confirmClearBody": "All saved translation sessions on this account will be permanently deleted.",
+      "confirmClearTitle": "Clear all alphabet history?",
+      "confirmClearBody": "All saved alphabet recognition sessions on this account will be permanently deleted.",
       "confirmDeleteTitle": "Delete this session?",
       "confirmDeleteBody": "The {date} session will be permanently removed from your history.",
-      "confirmDeleteAction": "Delete permanently"
+      "confirmDeleteAction": "Delete permanently",
+      "switcherAria": "Switch between alphabet and word history",
+      "wordSummary": "{count} word recognition events loaded",
+      "wordEmptyTitle": "No word history yet",
+      "wordEmptyBody": "Start 40-word recognition in the Recognition workspace to record events here.",
+      "startWordRecognition": "Start word recognition"
     },
     "practice": {
       "title": "Practice",
@@ -355,7 +363,44 @@
       "analyticsEngine": "Analytics engine",
       "momentum": "Momentum",
       "record": "Record",
-      "optimizationQueue": "Optimization queue"
+      "optimizationQueue": "Optimization queue",
+      "modeEyebrow": "GUIDED PRACTICE",
+      "alphabetHint": "Hold the target letter gesture until the progress ring completes.",
+      "wordsHint": "Follow the reference clip, then pause briefly for automatic evaluation.",
+      "switcherAria": "Switch BISINDO practice mode",
+      "categoryFilter": "Practice category",
+      "chooseTarget": "Choose target word",
+      "segmentStatusTitle": "Segment status",
+      "segmentHint": "Hold a brief neutral pause after completing each sign.",
+      "segmentSteps": {
+        "ready": "Ready (shoulders & hands)",
+        "signing": "Capturing movement",
+        "predicting": "Evaluating sign"
+      },
+      "feedback": {
+        "idle": "Enable the camera and perform the target word naturally.",
+        "matched": "Nice! \"{word}\" matched the target.",
+        "mismatched": "Detected \"{predicted}\" ({confidence}%). Try \"{target}\" again.",
+        "unrecognized": "Movement unclear. Your streak is safe — try again.",
+        "unrecognizedHint": "Close! Target \"{target}\" appeared in top candidates ({confidence}%).",
+        "invalid": "Framing unclear. Keep both shoulders and hands visible in frame.",
+        "dropped": "Segment was too short or interrupted. Try signing slightly steadier."
+      },
+      "wordLoadError": "Word practice progress could not be loaded.",
+      "wordSyncError": "Word practice attempt could not be synced.",
+      "wordResetSuccess": "Word practice progress reset.",
+      "wordResetError": "Word practice progress could not be reset.",
+      "wordResetConfirmTitle": "Reset all word practice progress?",
+      "wordResetConfirmBody": "All attempts, accuracy, and streak statistics for the 40 words will be permanently deleted.",
+      "wordConfigError": "Word model configuration could not be loaded.",
+      "wordModelNotReady": "Word recognition model is not ready yet.",
+      "reloadConfig": "Reload configuration",
+      "skeletonOverlay": "Landmark skeleton overlay",
+      "showSkeleton": "Show landmarks",
+      "hideSkeleton": "Hide landmarks",
+      "openReference": "Open word reference",
+      "focusWordAria": "Practice focus word {word}",
+      "wordMasteredBadge": "Matched"
     },
     "reference": {
       "title": "Reference",
@@ -367,15 +412,30 @@
       "totalAttempts": "Total attempts",
       "verifiedSigns": "Verified signs",
       "letterAlt": "Reference for letter {letter}",
-      "verified": "{correct} / {attempts} verified"
+      "verified": "{correct} / {attempts} verified",
+      "descriptionWords": "Catalog of 40 BISINDO words with looping reference videos and synced practice progress.",
+      "switcherAria": "Switch BISINDO reference category",
+      "practiceLetter": "Practice",
+      "practiceLetterAria": "Practice letter {letter}",
+      "practiceWord": "Practice",
+      "practiceWordAria": "Practice word {word}",
+      "searchPlaceholder": "Search BISINDO words...",
+      "clearSearch": "Clear search",
+      "categoryLabel": "Filter word categories",
+      "showingCount": "Showing {shown} of {total} words",
+      "noResults": "No words match your current filter or search.",
+      "openVideoDetail": "Expand {word} video",
+      "videoDetailHint": "Watch shoulder framing, hand trajectory, and the brief neutral pause before practicing.",
+      "wordLoadError": "Word practice progress could not be loaded.",
+      "wordMastered": "{count} / {total} words attempted"
     },
     "profile": {
       "title": "Profile",
-      "description": "Account details, translation history, practice analytics, and workspace preferences.",
+      "description": "Account details, recognition history, practice analytics, and workspace preferences.",
       "loadError": "Profile analytics could not be loaded.",
       "loading": "Loading profile",
       "primaryLanguage": "Primary language",
-      "initializeTranslate": "Initialize translate",
+      "initializeTranslate": "Start recognition",
       "signingOut": "Signing out…",
       "fallbackName": "Signify user",
       "emptyTranscript": "(empty transcript)",
@@ -405,7 +465,7 @@
         "lastSignInSubtle": "Most recent authentication event",
         "accountId": "Account ID",
         "accountIdSubtle": "Useful when referencing support or logs",
-        "translationTarget": "Workspace translation target"
+        "translationTarget": "Workspace recognition target"
       },
       "metrics": {
         "precision": "Precision",
@@ -417,19 +477,27 @@
         "label": "Gesture analytics",
         "title": "Most practiced letters",
         "openPractice": "Open practice",
-        "empty": "Awaiting practice telemetry."
+        "empty": "Awaiting practice telemetry.",
+        "wordTitle": "Word practice focus",
+        "wordEmpty": "No synced 40-word practice attempts yet."
       },
       "activity": {
         "label": "Recent activity",
         "title": "Session history",
         "totalSessions": "Total sessions: {count}",
         "totalFrames": "Total frames: {count}",
-        "empty": "No synced translation sessions yet."
+        "empty": "No synced alphabet recognition sessions yet.",
+        "wordEmpty": "No synced word recognition events yet.",
+        "wordTotalEvents": "{count} recent events",
+        "openWordHistory": "View all word history",
+        "startWordRecognition": "Start word recognition",
+        "wordDecisionUnrecognized": "Unclear sign",
+        "wordDecisionInvalid": "Unclear framing"
       },
       "shortcuts": {
         "label": "Quick access",
-        "translate": "Translate",
-        "translateDescription": "Return to translation core",
+        "translate": "Recognition",
+        "translateDescription": "Return to recognition workspace",
         "history": "History",
         "historyDescription": "View complete session logs",
         "reference": "Reference",
@@ -443,7 +511,9 @@
         "ttsVolume": "TTS volume",
         "on": "On",
         "off": "Off"
-      }
+      },
+      "switcherAria": "Switch profile metrics between alphabet and words",
+      "wordGesture": "Word {word}"
     },
     "practiceGuide": {
       "triggerLabel": "Guide",
@@ -1057,14 +1127,14 @@
         "history": "History"
       },
       "vocabModalTitle": "{count} Active BISINDO Words",
-      "vocabModalSubtitle": "Words supported by the active model. Click any word to pin it as a live camera test target.",
+      "vocabModalSubtitle": "Words supported by the active model. Click any word to open guided practice.",
       "vocabSearchPlaceholder": "Search BISINDO words...",
       "vocabClearSearch": "Clear search",
       "vocabCategoryLabel": "Filter vocabulary categories",
       "vocabShowingCount": "Showing {shown} of {total} active words",
       "vocabClearTarget": "Clear test target",
       "vocabNoResults": "No matching words found.",
-      "vocabSelectHint": "Click a word to pin it as your live camera test target.",
+      "vocabSelectHint": "Click a word to start a guided practice session with its reference clip.",
       "vocabContributeMissing": "Contribute new word",
       "vocabCategories": {
         "all": "All",
@@ -1100,7 +1170,31 @@
       "diagnosticsStreamState": "Segment state",
       "diagnosticsSampledFrames": "Sampled frames",
       "diagnosticsDroppedFrames": "Dropped frames",
-      "diagnosticsLatency": "Last inference latency"
+      "diagnosticsLatency": "Last inference latency",
+      "vocabPracticeBadge": "Click to practice",
+      "vocabPracticeWordAria": "Practice word {word}",
+      "referenceVideo": {
+        "play": "Play {word} video",
+        "pause": "Pause {word} video",
+        "replay": "Replay {word} video",
+        "speedLabel": "{rate} speed",
+        "speedToggleAria": "Switch video speed to {rate}",
+        "unavailable": "Reference clip unavailable",
+        "unavailableHint": "Ensure the 40 reference clips are uploaded to Supabase Storage.",
+        "retry": "Reload video",
+        "ariaLabel": "Reference sign video for {word}"
+      }
+    },
+    "modeSwitcher": {
+      "ariaLabel": "Choose BISINDO mode",
+      "alphabet": "Alphabet",
+      "words": "Words"
+    },
+    "recognize": {
+      "eyebrow": "BISINDO RECOGNITION",
+      "alphabetHint": "Real-time static A–Z alphabet recognition in the browser.",
+      "wordsHint": "40-word dynamic sign recognition with automatic gesture segmentation.",
+      "switcherAria": "Switch BISINDO recognition mode"
     }
   },
   "landing": {
@@ -1116,7 +1210,7 @@
       "sectionBody": "The interface avoids unnecessary chrome: camera, prediction, sentence assembly, and speech controls stay visible exactly where the task needs them."
     },
     "products": {
-      "translateTitle": "Translate workspace",
+      "translateTitle": "Recognition workspace",
       "translateBody": "A dark product field for camera input, confidence scoring, sentence assembly, and session logs.",
       "practiceTitle": "Practice studio",
       "practiceBody": "Targeted alphabet drills with adaptive weak-letter queues and local progress tracking.",
@@ -1134,7 +1228,7 @@
         "context": "Model context"
       },
       "sectionLabel": "Workspace modules",
-      "sectionTitle": "Product surfaces for translation, practice, and research.",
+      "sectionTitle": "Product surfaces for recognition, practice, and research.",
       "openModule": "Open module"
     },
     "trust": [
@@ -1146,7 +1240,7 @@
       "BISINDO"
     ],
     "cta": {
-      "start": "Start translating",
+      "start": "Start recognition",
       "explore": "Explore the system",
       "research": "Read the research"
     },
@@ -1195,7 +1289,7 @@
       "title": "Camera work stays controlled.",
       "bullets": [
         "Video frames are processed for the active recognition flow.",
-        "Saved history stores translated text, not raw camera footage."
+        "Saved history stores recognized text, not raw camera footage."
       ]
     },
     "researchRows": {
@@ -1226,7 +1320,7 @@
     },
     "finalCta": {
       "label": "Try the workspace",
-      "title": "Translate, practice, and review in one calm workspace.",
+      "title": "Recognize, practice, and review in one calm workspace.",
       "button": "Open SignifyAI"
     },
     "deviceShowcase": {
@@ -1237,7 +1331,7 @@
       "mobileLabel": "Mobile",
       "sidebarSubtitle": "Responsive studio",
       "workspaceLabel": "Workspace",
-      "translateSession": "Translate session",
+      "translateSession": "Recognition session",
       "confidence": "98% confidence",
       "cameraActive": "Camera active",
       "recognizedOutput": "Recognized output",
@@ -1249,8 +1343,8 @@
       "practice": "practice",
       "voiceReady": "Voice output ready",
       "tabletMode": "Tablet mode",
-      "practiceAndTranslate": "Practice and translate",
-      "translate": "Translate",
+      "practiceAndTranslate": "Practice and recognition",
+      "translate": "Recognition",
       "cameraFramed": "Camera framed",
       "output": "Output",
       "tabletOutput": "I need help.",
@@ -1258,15 +1352,15 @@
       "nextDrill": "Next drill",
       "letterS": "Letter S",
       "mobile": "Mobile",
-      "quickTranslate": "Quick translate",
+      "quickTranslate": "Quick recognition",
       "camera": "Camera",
-      "translationResult": "Translation result",
+      "translationResult": "Recognition result",
       "mobileOutput": "Hello, my name is Rina.",
       "saved": "saved",
       "startPractice": "Start practice",
       "sectionLabel": "Responsive preview",
       "sectionTitle": "One workspace, composed for every screen.",
-      "sectionBody": "The landing preview shows how SignifyAI keeps translate, practice, progress, and voice output readable across mobile, tablet, and desktop layouts.",
+      "sectionBody": "The landing preview shows how SignifyAI keeps recognition, practice, progress, and voice output readable across mobile, tablet, and desktop layouts.",
       "bullets": [
         {
           "label": "Adaptive layout",
@@ -1356,7 +1450,7 @@
         },
         {
           "question": "Does production inference need FastAPI?",
-          "answer": "No. The production translate and practice flows run the ONNX model in the browser. FastAPI remains a legacy or development-only boundary for contract and parity testing."
+          "answer": "No. The production recognition and practice flows run the ONNX model in the browser. FastAPI remains a legacy or development-only boundary for contract and parity testing."
         },
         {
           "question": "Is my video stored?",
@@ -1369,7 +1463,7 @@
       ],
       "ctaLabel": "Try the workspace",
       "ctaTitle": "Open a camera session and test the browser inference loop.",
-      "ctaButton": "Start translating"
+      "ctaButton": "Start recognition"
     },
     "research": {
       "title": "Browser-native BISINDO alphabet recognition in SignifyAI.",
@@ -1434,7 +1528,7 @@
               "text": "Learning-Oriented Feedback"
             },
             {
-              "text": "The translate and practice surfaces share the same recognition boundary. Translation commits letters into text, while practice asks users to hold a target letter long enough for stable recognition."
+              "text": "The recognition and practice surfaces share the same recognition boundary. Recognition commits signs into text, while practice guides users through target signs."
             },
             {
               "type": "heading",
@@ -1533,7 +1627,7 @@
               "text": "Data Boundary"
             },
             {
-              "text": "Supabase supports authentication, history, profile, progress, and preferences. It is not the production model-serving path for translate and practice inference."
+              "text": "Supabase supports authentication, history, profile, progress, and preferences. It is not the production model-serving path for recognition and practice inference."
             },
             {
               "text": "This architecture keeps model execution close to the camera session while still allowing user data to sync through the application backend services that are actually needed."
@@ -1771,7 +1865,7 @@
         {
           "id": "description",
           "title": "2. Description of Service",
-          "content": "SignifyAI provides an AI-powered sign language translation platform that converts camera-captured gestures into text and synthesized speech."
+          "content": "SignifyAI provides an AI-powered sign language recognition platform that converts camera-captured gestures into text and synthesized speech."
         },
         {
           "id": "account",
@@ -1781,7 +1875,7 @@
         {
           "id": "privacy",
           "title": "4. Privacy & Data",
-          "content": "SignifyAI is designed around active-session video processing. Translated text may be stored in local history when users keep session records."
+          "content": "SignifyAI is designed around active-session video processing. Recognized text may be stored in account history when users keep session records."
         },
         {
           "id": "ip",
@@ -1796,7 +1890,7 @@
         {
           "id": "disclaimer",
           "title": "7. Disclaimer of Warranties",
-          "content": "The Service is provided as is. Translation accuracy may vary based on lighting, camera quality, signing speed, and model coverage."
+          "content": "The Service is provided as is. Recognition accuracy may vary based on lighting, camera quality, signing speed, and model coverage."
         },
         {
           "id": "liability",
@@ -1829,18 +1923,18 @@
   },
   "seo": {
     "siteName": "SignifyAI",
-    "defaultTitle": "SignifyAI - Real-Time BISINDO Sign Language Translator",
+    "defaultTitle": "SignifyAI - Real-Time BISINDO Sign Language Recognition",
     "titleTemplate": "%s · SignifyAI",
     "description": "Recognize BISINDO alphabet hand shapes in real time with browser-based YOLO11n ONNX inference. Designed for learning, demos, and accessibility research.",
     "keywords": [
       "BISINDO",
       "Indonesian sign language",
-      "sign language translator",
+      "sign language recognition",
       "accessibility AI",
-      "real-time translation",
+      "real-time recognition",
       "computer vision"
     ],
-    "imageAlt": "SignifyAI - Real-Time BISINDO Sign Language Translator",
+    "imageAlt": "SignifyAI - Real-Time BISINDO Sign Language Recognition",
     "jsonLdDescription": "Browser-based AI workspace for real-time BISINDO alphabet recognition with ONNX Runtime Web.",
     "features": [
       "Real-time BISINDO alphabet recognition",
@@ -1868,7 +1962,7 @@
       },
       "workspace": {
         "title": "{page} · SignifyAI",
-        "description": "SignifyAI workspace for translation, practice, and progress management."
+        "description": "SignifyAI workspace for recognition, practice, and progress management."
       }
     }
   },

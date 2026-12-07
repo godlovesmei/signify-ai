@@ -21,6 +21,7 @@ import {
   type CameraFacing,
 } from "@/hooks/useCameraStream";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { disposeBrowserYolo } from "@/lib/browserYoloRuntime";
 import { predictFromVideoFrame, type TranslateDetection } from "@/lib/translateApi";
 import {
   createLetterAccumulatorState,
@@ -64,7 +65,13 @@ function uid() {
   return crypto.randomUUID();
 }
 
-export default function TranslatePageContent() {
+interface TranslatePageContentProps {
+  embedded?: boolean;
+}
+
+export default function TranslatePageContent({
+  embedded = false,
+}: TranslatePageContentProps = {}) {
   const locale = useLocale() as Locale;
   const localeConfig = getLocaleConfig(locale);
   const t = useTranslations("workspace.translate");
@@ -198,8 +205,11 @@ export default function TranslatePageContent() {
     return () => {
       stopCameraStream();
       if (timerRef.current) clearInterval(timerRef.current);
+      if (embedded) {
+        disposeBrowserYolo();
+      }
     };
-  }, [stopCameraStream]);
+  }, [embedded, stopCameraStream]);
 
   const wasDetectingRef = useRef(false);
   const resumeAfterVisibilityRef = useRef(false);
