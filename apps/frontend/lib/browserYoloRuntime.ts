@@ -142,3 +142,15 @@ export async function predictWithBrowserYolo(
     return fallback.predict(imageData);
   }
 }
+
+export function disposeBrowserYolo(): void {
+  const pending = predictorPromise;
+  predictorPromise = null;
+  if (!pending) return;
+
+  void pending
+    .then((predictor) => {
+      predictor.dispose?.();
+    })
+    .catch(() => undefined);
+}

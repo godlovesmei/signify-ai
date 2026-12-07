@@ -246,7 +246,11 @@ export const wordApi = {
 
   async predict(
     payload: WordPredictRequest,
-    options: { signal?: AbortSignal; maxBodyBytes?: number } = {},
+    options: {
+      signal?: AbortSignal;
+      maxBodyBytes?: number;
+      persistEvent?: boolean;
+    } = {},
   ): Promise<WordPredictionResponse> {
     if (payload.final !== true || payload.orientation !== 'unmirrored') {
       throw new WordApiError(422, 'invalid_sequence', false);
@@ -255,6 +259,15 @@ export const wordApi = {
     const bodyText = serializedBody(payload, maxBodyBytes);
     if (getWordInferenceMode() === 'browser-onnx') {
       const inferred = await runBrowserWordPrediction(payload, options.signal);
+      if (options.persistEvent === false) {
+        return {
+          ...inferred,
+          event_id: payload.attempt_id,
+          created_at: new Date().toISOString(),
+          replayed: false,
+          persisted: false,
+        };
+      }
       return recordClientWordEvent(payload, inferred);
     }
     return request<WordPredictionResponse>('/api/v1/words/predict', {
