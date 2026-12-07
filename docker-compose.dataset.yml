@@ -1,0 +1,48 @@
+# Local Docker deployment for Dataset API matching Render's 512 MiB memory budget.
+# Usage:
+#   docker compose -f docker-compose.dataset.yml up --build
+# Requires apps/backend/.env.dataset.local (see apps/backend/.env.dataset.local.example).
+services:
+  dataset-api:
+    image: signify-ai-dataset-api:local
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile.dataset
+    ports:
+      - "8001:8001"
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    volumes:
+      # Persistent scratch & operation journal only; videos/artifacts live in private Supabase Storage.
+      - dataset_work:/var/data/dataset
+    env_file:
+      - ./apps/backend/.env.dataset.local
+    environment:
+      PORT: "8001"
+      DATASET_ENVIRONMENT: "local"
+      DATASET_WORK_DIR: "/var/data/dataset"
+      DATASET_PROCESS_MEMORY_MIB: "512"
+      DATASET_MAX_PARALLEL_UPLOADS: "1"
+      DATASET_REVIEW_TARGET_DAYS: "7"
+      DATASET_REVIEW_TARGET_BUSINESS_DAYS: "7"
+      DATASET_PREPROCESS_SHORT_SIDE_PX: "360"
+      DATASET_PREPROCESS_TARGET_FPS: "15"
+      DATASET_WORKER_ENABLED: "true"
+    command: ["python", "-m", "uvicorn", "dataset_main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1"]
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=4).read()",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  dataset_work:

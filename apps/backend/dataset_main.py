@@ -15,9 +15,12 @@ from app.api.v1.endpoints.dataset import router
 from app.config.dataset_settings import DatasetSettings
 from app.services.dataset_auth import DatasetAuth
 from app.services.dataset_errors import DatasetError
+from app.services.dataset_exports import DatasetExporter
 from app.services.dataset_gateway import DatasetGateway
 from app.services.dataset_media import VideoInspector
+from app.services.dataset_preprocessing import DatasetPreprocessor
 from app.services.dataset_service import DatasetService
+from app.services.dataset_worker import DatasetPipelineWorker
 
 # No URLs with signed query strings or request headers in application logs.
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -45,7 +48,9 @@ class DatasetGate:
         self.app, self.auth, self.gateway, self.slots = app, auth, gateway, slots
 
     async def __call__(self, scope, receive, send):
-        protected = scope["type"] == "http" and scope["path"].startswith(("/api/v1/contributions", "/api/v1/dataset"))
+        protected = scope["type"] == "http" and scope["path"].startswith(
+            ("/api/v1/contributions", "/api/v1/dataset", "/api/v1/dataset-exports")
+        )
         if not protected or scope.get("method") == "OPTIONS":
             return await self.app(scope, receive, send)
         acquired = False
@@ -89,26 +94,40 @@ class DatasetGate:
                 self.slots.release()
 
 
-def create_app(settings=None, transport=None):
+def create_app(settings=None, transport=None, *, start_worker: bool | None = None):
     settings = settings or DatasetSettings()
     gateway = DatasetGateway(settings, transport)
     auth = DatasetAuth(gateway)
+    inspector = VideoInspector(settings)
+    media_slot = threading.BoundedSemaphore(settings.max_parallel_uploads)
+    preprocessor = DatasetPreprocessor(gateway, inspector)
+    exporter = DatasetExporter(gateway)
+    worker = DatasetPipelineWorker(gateway, preprocessor, exporter, media_slot)
+    run_worker = (transport is None and settings.worker_enabled) if start_worker is None else bool(start_worker)
 
     @asynccontextmanager
     async def lifespan(_app):
-        yield
-        gateway.close()
+        if run_worker:
+            worker.start()
+        try:
+            yield
+        finally:
+            worker.stop()
+            gateway.close()
 
     application = FastAPI(title="Signify AI - Dataset API", lifespan=lifespan)
     application.state.dataset_gateway = gateway
     application.state.dataset_auth = auth
-    application.state.dataset_service = DatasetService(gateway, VideoInspector(settings))
+    application.state.dataset_service = DatasetService(gateway, inspector, media_slot=media_slot)
+    application.state.dataset_preprocessor = preprocessor
+    application.state.dataset_exporter = exporter
+    application.state.dataset_worker = worker
     application.add_middleware(DatasetGate, auth=auth, gateway=gateway,
                                slots=threading.BoundedSemaphore(settings.max_parallel_uploads))
     application.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins,
                                allow_methods=["GET", "POST", "OPTIONS"],
                                allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
-                               expose_headers=["Retry-After"])
+                               expose_headers=["Retry-After", "Content-Disposition"])
 
     @application.exception_handler(DatasetError)
     async def handle_error(_request, error):

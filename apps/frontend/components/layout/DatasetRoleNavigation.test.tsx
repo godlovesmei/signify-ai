@@ -19,5 +19,6 @@ describe("role navigation", () => {
     show(true, false);
     expect(screen.queryByRole("link", { name: "Curator access" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Video curation panel" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Preprocessing & dataset export" })).toHaveAttribute("href", "/admin/dataset");
   });
 });

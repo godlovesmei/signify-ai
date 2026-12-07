@@ -23,6 +23,16 @@ def upstream_error(status: int, body: dict, operation: str = "") -> DatasetError
         return DatasetError(503, "database_serialization_failure", "Transaksi belum dapat diselesaikan.", True)
     if code == "22023" and operation == "dataset_review_contribution":
         return DatasetError(422, "invalid_review", "Keputusan, label final, atau alasan penolakan tidak valid.")
+    if code == "22023" and operation == "dataset_retry_preprocessing":
+        return DatasetError(422, "preprocessing_retry_invalid", "Kontribusi aktif berstatus APPROVED diperlukan untuk retry preprocessing.")
+    if code == "23514" and operation == "dataset_retry_preprocessing":
+        if "purged" in str(body.get("message", "")).lower():
+            return DatasetError(409, "raw_video_already_purged", "Video mentah sudah dihapus sesuai kebijakan retensi sehingga tidak dapat diproses ulang.")
+        return DatasetError(409, "preprocessing_retry_not_allowed", "Hanya pekerjaan preprocessing berstatus FAILED atau kedaluwarsa yang dapat diulang.")
+    if code == "22023" and operation == "dataset_create_export":
+        return DatasetError(422, "invalid_export_request", "Pilih 1 sampai 50 kontribusi unik untuk diekspor.")
+    if code == "23514" and operation == "dataset_create_export":
+        return DatasetError(409, "export_items_not_ready", "Semua kontribusi yang dipilih harus aktif, berstatus APPROVED, dan preprocessing READY.")
     if status in (401, 403) or code == "42501":
         return DatasetError(403, "operation_forbidden", "Akses tidak diizinkan.")
     if code == "23514":

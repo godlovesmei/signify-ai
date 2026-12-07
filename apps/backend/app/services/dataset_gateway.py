@@ -1,4 +1,5 @@
 """Configured Supabase HTTP adapter. No automatic retry, redirect, or proxy."""
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from uuid import UUID
@@ -10,6 +11,15 @@ from app.config.dataset_settings import DatasetSettings
 from app.services.dataset_errors import DatasetError, upstream_error
 
 BUCKET = "dataset-contribution-videos"
+PREPROCESSED_BUCKET = "dataset-preprocessed-artifacts"
+EXPORT_BUCKET = "dataset-export-archives"
+CONTRIBUTION_SELECT = (
+    "*,preprocessing:dataset_preprocessing_jobs("
+    "status,preprocess_version,attempt_count,frame_count,target_fps,"
+    "output_width,output_height,frame_format,artifact_size_bytes,"
+    "artifact_sha256,frames_json_sha256,integrity_verified_at,"
+    "error_code,error_message,started_at,completed_at,last_retry_at,updated_at)"
+)
 
 
 class DatasetGateway:
@@ -79,7 +89,7 @@ class DatasetGateway:
             raise DatasetError(503, "video_policy_invalid", "Konfigurasi unggahan video tidak lengkap.") from None
 
     def row(self, cid: UUID, uid: UUID, token: str, *, service=False, owner_only=True, include_deleted=False):
-        params = {"id": "eq." + str(cid), "select": "*", "limit": "1"}
+        params = {"id": "eq." + str(cid), "select": CONTRIBUTION_SELECT, "limit": "1"}
         if not include_deleted:
             params["deleted_at"] = "is.null"
         if owner_only:
@@ -93,7 +103,7 @@ class DatasetGateway:
     def list_rows(self, uid, token, limit, offset, *, status=None, search=""):
         params = {"user_id": "eq." + str(uid), "deleted_at": "is.null",
                   "order": "created_at.desc,id.desc", "limit": str(limit + 1),
-                  "offset": str(offset), "select": "*"}
+                  "offset": str(offset), "select": CONTRIBUTION_SELECT}
         if status:
             params["status"] = "eq." + status
         self._search_filter(params, token, search)
@@ -153,7 +163,7 @@ class DatasetGateway:
             operation="dataset_curator_access", json={"p_user_id": str(uid), "p_expected_granted_at": data.expected_granted_at.isoformat()}).json()
 
     def review_queue(self, token, limit, offset, search="", status="PENDING"):
-        params = {"deleted_at": "is.null", "select": "*",
+        params = {"deleted_at": "is.null", "select": CONTRIBUTION_SELECT,
                   "order": "created_at.desc,id.desc", "limit": str(limit + 1), "offset": str(offset)}
         if status != "ALL":
             params["status"] = "eq." + status
@@ -163,6 +173,17 @@ class DatasetGateway:
         if not total.isascii() or not total.isdigit():
             raise DatasetError(503, "invalid_upstream_response", "Jumlah antrean belum tersedia.")
         return response.json(), int(total)
+
+    def review_sla_summary(self, token):
+        days = int(self.settings.review_target_days)
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+        response = self.request("HEAD", "/rest/v1/dataset_contributions", token=token, exact_count=True,
+                                params={"deleted_at": "is.null", "status": "eq.PENDING",
+                                        "created_at": "lt." + cutoff, "select": "id", "limit": "0"})
+        total = response.headers.get("content-range", "").rsplit("/", 1)[-1]
+        if not total.isascii() or not total.isdigit():
+            raise DatasetError(503, "invalid_upstream_response", "Ringkasan keterlambatan kurasi belum tersedia.")
+        return {"target_days": days, "overdue_pending": int(total), "cutoff_at": cutoff}
 
     def review_summary(self, token):
         counts = {}
@@ -203,21 +224,27 @@ class DatasetGateway:
         return self.request("POST", "/rest/v1/dataset_contributions", service=True,
                             operation="contribution_insert", json=row)
 
-    def upload(self, path, source: Path, mime):
-        # No upsert: a retry must never overwrite an already committed source.
+    def upload_bucket_object(self, bucket: str, path: str, source: Path, mime: str, *, upsert: bool = False):
         try:
             with source.open("rb") as data:
-                response = self.client.post(self.url("/storage/v1/object/" + BUCKET + "/" + path),
-                    headers={**self.headers(service=True), "Content-Type": mime, "x-upsert": "false"}, content=data)
+                response = self.client.post(
+                    self.url("/storage/v1/object/" + bucket + "/" + path),
+                    headers={**self.headers(service=True), "Content-Type": mime,
+                             "x-upsert": "true" if upsert else "false"},
+                    content=data,
+                )
         except httpx.HTTPError:
             raise DatasetError(503, "storage_write_uncertain", "Hasil penyimpanan belum dapat dipastikan.", True) from None
         if response.status_code >= 300:
-            # Duplicate/ambiguous writes are reconciled by digest under the operation lock.
             raise DatasetError(503, "storage_write_uncertain", "Hasil penyimpanan belum dapat dipastikan.", True)
 
-    def object_digest(self, path, maximum):
+    def upload(self, path, source: Path, mime):
+        # No upsert: a retry must never overwrite an already committed source.
+        self.upload_bucket_object(BUCKET, path, source, mime, upsert=False)
+
+    def object_digest(self, path, maximum, *, bucket: str = BUCKET):
         try:
-            with self.client.stream("GET", self.url("/storage/v1/object/" + BUCKET + "/" + path),
+            with self.client.stream("GET", self.url("/storage/v1/object/" + bucket + "/" + path),
                                     headers=self.headers(service=True)) as response:
                 if response.status_code in (400, 404):
                     try:
@@ -229,7 +256,7 @@ class DatasetGateway:
                         return None
                     raw = response.read()
                     try:
-                        body = __import__("json").loads(raw)
+                        body = json.loads(raw)
                     except ValueError:
                         body = {}
                     if body.get("error") == "NoSuchKey" or str(body.get("statusCode")) == "404":
@@ -247,16 +274,314 @@ class DatasetGateway:
         except httpx.HTTPError:
             raise DatasetError(503, "storage_read_uncertain", "Keadaan objek belum dapat dipastikan.", True) from None
 
-    def delete_object(self, path):
-        self.request("DELETE", "/storage/v1/object/" + BUCKET, service=True, json={"prefixes": [path]})
+    def delete_object(self, path, *, bucket: str = BUCKET):
+        self.request("DELETE", "/storage/v1/object/" + bucket, service=True, json={"prefixes": [path]})
+
+    def download_bucket_object(self, bucket: str, path: str, target: Path, *, max_bytes: int,
+                               expected_size: int | None = None, expected_sha256: str | None = None,
+                               token: str | None = None, service: bool = False):
+        try:
+            with self.client.stream("GET", self.url("/storage/v1/object/" + bucket + "/" + path),
+                                    headers=self.headers(token, service=service)) as response:
+                if response.status_code != 200:
+                    raise DatasetError(403 if response.status_code in (400, 401, 403, 404) else 503,
+                                       "storage_object_unavailable", "Berkas penyimpanan belum dapat dimuat.")
+                size, digest = 0, hashlib.sha256()
+                with target.open("wb") as output:
+                    for block in response.iter_bytes(65536):
+                        size += len(block)
+                        if size > max_bytes:
+                            raise DatasetError(413, "storage_object_too_large", "Ukuran berkas melebihi batas pemrosesan.")
+                        digest.update(block)
+                        output.write(block)
+                if not size:
+                    raise DatasetError(422, "storage_object_empty", "Berkas penyimpanan kosong.")
+                if expected_size is not None and size != expected_size:
+                    raise DatasetError(422, "storage_integrity_mismatch", "Ukuran berkas tidak sesuai catatan integritas.")
+                if expected_sha256 is not None and digest.hexdigest() != expected_sha256:
+                    raise DatasetError(422, "storage_integrity_mismatch", "Checksum berkas tidak sesuai catatan integritas.")
+                return digest.hexdigest(), size
+        except httpx.HTTPError:
+            raise DatasetError(503, "storage_object_unavailable", "Berkas penyimpanan belum dapat dimuat.", True) from None
+
+    def download_raw_for_service(self, job: dict, target: Path):
+        if job.get("video_bucket_id", BUCKET) != BUCKET:
+            raise DatasetError(422, "invalid_object_reference", "Bucket video sumber tidak valid.")
+        return self.download_bucket_object(
+            BUCKET,
+            str(job["video_object_path"]),
+            target,
+            max_bytes=self.settings.playback_max_bytes,
+            expected_size=int(job["size_bytes"]),
+            expected_sha256=str(job["source_sha256"]),
+            service=True,
+        )
 
     def video_reference(self, row):
+        if row.get("raw_retention_state") == "PURGED" or row.get("raw_video_purged_at"):
+            raise DatasetError(
+                410, "raw_video_purged",
+                "Video mentah telah dihapus sesuai kebijakan retensi setelah preprocessing dan ekspor terverifikasi.",
+            )
         expected = str(UUID(row["user_id"])) + "/" + str(UUID(row["id"])) + "/video"
         if row["video_object_path"] != expected or row["video_bucket_id"] != BUCKET:
             raise DatasetError(503, "invalid_object_reference", "Referensi video tidak valid.")
         if not row.get("consent_version") or not row.get("consented_at") or row.get("deleted_at"):
             raise DatasetError(403, "operation_forbidden", "Persetujuan video tidak tersedia.")
         return expected
+
+    # --- Preprocessing & Export Admin + Worker Gateway Operations ---
+
+    def preprocessing_list(self, token, limit, offset, *, status=None, retention=None, search=""):
+        select = (
+            "*,preprocessing:dataset_preprocessing_jobs!inner("
+            "status,preprocess_version,attempt_count,frame_count,target_fps,"
+            "output_width,output_height,frame_format,artifact_size_bytes,"
+            "artifact_sha256,frames_json_sha256,integrity_verified_at,"
+            "error_code,error_message,started_at,completed_at,last_retry_at,updated_at)"
+            if status else CONTRIBUTION_SELECT
+        )
+        params = {
+            "deleted_at": "is.null",
+            "status": "eq.APPROVED",
+            "order": "updated_at.desc,id.desc",
+            "limit": str(limit + 1),
+            "offset": str(offset),
+            "select": select,
+        }
+        if status:
+            params["dataset_preprocessing_jobs.status"] = "eq." + status
+        if retention:
+            params["raw_retention_state"] = "eq." + retention
+        self._search_filter(params, token, search)
+        response = self.request("GET", "/rest/v1/dataset_contributions", token=token, exact_count=True, params=params)
+        total = response.headers.get("content-range", "").rsplit("/", 1)[-1]
+        if not total.isascii() or not total.isdigit():
+            raise DatasetError(503, "invalid_upstream_response", "Jumlah daftar preprocessing belum tersedia.")
+        return response.json(), int(total)
+
+    def preprocessing_summary(self, token):
+        rows = self.request(
+            "GET", "/rest/v1/dataset_contributions", token=token,
+            params={
+                "deleted_at": "is.null",
+                "status": "eq.APPROVED",
+                "select": "size_bytes,raw_retention_state,preprocessing:dataset_preprocessing_jobs(status,artifact_size_bytes,frame_count)",
+                "limit": "2000",
+            },
+        ).json()
+        if not isinstance(rows, list):
+            raise DatasetError(503, "invalid_upstream_response", "Ringkasan preprocessing belum tersedia.")
+        counts = {"QUEUED": 0, "PROCESSING": 0, "READY": 0, "FAILED": 0, "NOT_STARTED": 0}
+        retention = {"RETAINED": 0, "PURGE_PENDING": 0, "PURGED": 0}
+        total_source_bytes = 0
+        total_preprocessed_bytes = 0
+        total_frames = 0
+        ready_source_bytes = 0
+        for row in rows:
+            src = int(row.get("size_bytes") or 0)
+            total_source_bytes += src
+            ret = str(row.get("raw_retention_state") or "RETAINED")
+            if ret in retention:
+                retention[ret] += 1
+            prep = row.get("preprocessing")
+            if isinstance(prep, list):
+                prep = prep[0] if prep else None
+            pstatus = str(prep.get("status")) if isinstance(prep, dict) and prep.get("status") else "NOT_STARTED"
+            if pstatus in counts:
+                counts[pstatus] += 1
+            if pstatus == "READY" and isinstance(prep, dict):
+                ready_source_bytes += src
+                total_preprocessed_bytes += int(prep.get("artifact_size_bytes") or 0)
+                total_frames += int(prep.get("frame_count") or 0)
+        return {
+            "approved_total": len(rows),
+            **counts,
+            "ready_for_export": counts["READY"],
+            "raw_retained": retention["RETAINED"],
+            "raw_purge_pending": retention["PURGE_PENDING"],
+            "raw_purged": retention["PURGED"],
+            "total_source_bytes": total_source_bytes,
+            "ready_source_bytes": ready_source_bytes,
+            "total_preprocessed_bytes": total_preprocessed_bytes,
+            "total_frames": total_frames,
+        }
+
+    def retry_preprocessing(self, contribution_id: UUID, token: str):
+        return self.request(
+            "POST", "/rest/v1/rpc/dataset_retry_preprocessing", token=token,
+            operation="dataset_retry_preprocessing",
+            json={"p_contribution_id": str(contribution_id)},
+        ).json()
+
+    def create_export(self, token: str, contribution_ids: list[UUID], purge_raw_on_verify: bool):
+        return self.request(
+            "POST", "/rest/v1/rpc/dataset_create_export", token=token,
+            operation="dataset_create_export",
+            json={
+                "p_contribution_ids": [str(cid) for cid in contribution_ids],
+                "p_purge_raw_on_verify": bool(purge_raw_on_verify),
+                "p_manifest_version": self.settings.preprocess_version,
+            },
+        ).json()
+
+    def list_exports(self, token: str, limit: int, offset: int):
+        response = self.request(
+            "GET", "/rest/v1/dataset_exports", token=token, exact_count=True,
+            params={"order": "created_at.desc,id.desc", "limit": str(limit + 1),
+                    "offset": str(offset), "select": "*"},
+        )
+        total = response.headers.get("content-range", "").rsplit("/", 1)[-1]
+        if not total.isascii() or not total.isdigit():
+            raise DatasetError(503, "invalid_upstream_response", "Jumlah riwayat ekspor belum tersedia.")
+        return response.json(), int(total)
+
+    def get_export(self, export_id: UUID, token: str | None = None, *, service: bool = False):
+        rows = self.request(
+            "GET", "/rest/v1/dataset_exports", token=token, service=service,
+            params={"id": "eq." + str(export_id), "select": "*", "limit": "1"},
+        ).json()
+        if not isinstance(rows, list):
+            raise DatasetError(503, "invalid_upstream_response", "Detail ekspor tidak valid.")
+        return rows[0] if rows else None
+
+    def export_items(self, export_id: str | UUID, token: str | None = None, *, service: bool = False):
+        rows = self.request(
+            "GET", "/rest/v1/dataset_export_items", token=token, service=service,
+            params={"export_id": "eq." + str(export_id), "order": "created_at.asc,contribution_id.asc", "select": "*"},
+        ).json()
+        if not isinstance(rows, list):
+            raise DatasetError(503, "invalid_upstream_response", "Daftar item ekspor tidak valid.")
+        return rows
+
+    def open_export_archive_stream(self, export_row: dict, token: str):
+        path = export_row.get("archive_object_path")
+        expected = str(UUID(str(export_row["requested_by"]))) + "/" + str(UUID(str(export_row["id"]))) + "/archive.zip"
+        if export_row.get("processing_state") != "READY" or not export_row.get("verified_at") or path != expected:
+            raise DatasetError(409, "export_not_ready", "Arsip ekspor belum siap atau belum terverifikasi.")
+        request = self.client.build_request(
+            "GET", self.url("/storage/v1/object/" + EXPORT_BUCKET + "/" + expected),
+            headers=self.headers(token),
+        )
+        try:
+            response = self.client.send(request, stream=True)
+        except httpx.HTTPError:
+            raise DatasetError(503, "export_download_unavailable", "Arsip ekspor belum dapat diunduh.", True) from None
+        if response.status_code != 200:
+            response.close()
+            raise DatasetError(
+                403 if response.status_code in (400, 401, 403, 404) else 503,
+                "export_download_forbidden",
+                "Arsip ekspor tidak tersedia atau sudah tidak memenuhi ketentuan integritas.",
+            )
+        return response
+
+    def claim_next_preprocessing_job(self, *, lease_id: str, lease_seconds: int, max_attempts: int):
+        response = self.request(
+            "POST", "/rest/v1/rpc/dataset_claim_next_preprocessing_job", service=True,
+            json={"p_lease_id": lease_id, "p_lease_seconds": lease_seconds, "p_max_attempts": max_attempts},
+        )
+        return response.json() if response.content.strip() else None
+
+    def complete_preprocessing_job(
+        self, *, contribution_id: str, lease_id: str, preprocess_version: str,
+        artifact_object_path: str, artifact_sha256: str, artifact_size_bytes: int,
+        frame_count: int, target_fps: float, output_width: int, output_height: int,
+        frame_format: str, frames_json_sha256: str,
+    ):
+        return self.request(
+            "POST", "/rest/v1/rpc/dataset_complete_preprocessing_job", service=True,
+            json={
+                "p_contribution_id": contribution_id, "p_lease_id": lease_id,
+                "p_preprocess_version": preprocess_version, "p_artifact_object_path": artifact_object_path,
+                "p_artifact_sha256": artifact_sha256, "p_artifact_size_bytes": artifact_size_bytes,
+                "p_frame_count": frame_count, "p_target_fps": target_fps,
+                "p_output_width": output_width, "p_output_height": output_height,
+                "p_frame_format": frame_format, "p_frames_json_sha256": frames_json_sha256,
+            },
+        ).json()
+
+    def fail_preprocessing_job(self, contribution_id: str, lease_id: str, error_code: str, error_message: str):
+        return self.request(
+            "POST", "/rest/v1/rpc/dataset_fail_preprocessing_job", service=True,
+            json={"p_contribution_id": contribution_id, "p_lease_id": lease_id,
+                  "p_error_code": error_code[:80], "p_error_message": error_message[:500]},
+        ).json()
+
+    def claim_next_export_job(self, *, lease_id: str, lease_seconds: int):
+        response = self.request(
+            "POST", "/rest/v1/rpc/dataset_claim_next_export_job", service=True,
+            json={"p_lease_id": lease_id, "p_lease_seconds": lease_seconds},
+        )
+        return response.json() if response.content.strip() else None
+
+    def complete_export(
+        self, *, export_id: str, lease_id: str, archive_object_path: str, archive_sha256: str,
+        archive_size_bytes: int, item_count: int, total_source_bytes: int, total_preprocessed_bytes: int,
+    ):
+        return self.request(
+            "POST", "/rest/v1/rpc/dataset_complete_export", service=True,
+            json={
+                "p_export_id": export_id, "p_lease_id": lease_id,
+                "p_archive_object_path": archive_object_path, "p_archive_sha256": archive_sha256,
+                "p_archive_size_bytes": archive_size_bytes, "p_item_count": item_count,
+                "p_total_source_bytes": total_source_bytes, "p_total_preprocessed_bytes": total_preprocessed_bytes,
+            },
+        ).json()
+
+    def fail_export(self, export_id: str, lease_id: str, error_message: str):
+        return self.request(
+            "POST", "/rest/v1/rpc/dataset_fail_export", service=True,
+            json={"p_export_id": export_id, "p_lease_id": lease_id, "p_error_message": error_message[:500]},
+        ).json()
+
+    def mark_raw_purge_pending(self, export_id: str):
+        result = self.request(
+            "POST", "/rest/v1/rpc/dataset_mark_raw_purge_pending", service=True,
+            json={"p_export_id": export_id},
+        ).json()
+        return result if isinstance(result, list) else []
+
+    def confirm_raw_purged(self, contribution_id: str, export_id: str):
+        return self.request(
+            "POST", "/rest/v1/rpc/dataset_confirm_raw_purged", service=True,
+            json={"p_contribution_id": contribution_id, "p_export_id": export_id},
+        ).json()
+
+    def record_raw_purge_failure(self, export_id: str):
+        self.request(
+            "POST", "/rest/v1/rpc/dataset_record_raw_purge_failure", service=True,
+            json={"p_export_id": export_id},
+        )
+
+    def list_pending_raw_purges(self):
+        rows = self.request(
+            "GET", "/rest/v1/dataset_contributions", service=True,
+            params={
+                "raw_retention_state": "eq.PURGE_PENDING",
+                "status": "eq.APPROVED",
+                "deleted_at": "is.null",
+                "select": "id,video_object_path,items:dataset_export_items(export_id,export:dataset_exports(id,processing_state,verified_at))",
+                "limit": "50",
+            },
+        ).json()
+        if not isinstance(rows, list):
+            return []
+        targets = []
+        for row in rows:
+            export_id = None
+            for item in row.get("items") or []:
+                exp = item.get("export")
+                if isinstance(exp, dict) and exp.get("processing_state") == "READY" and exp.get("verified_at"):
+                    export_id = str(exp["id"])
+                    break
+            if export_id:
+                targets.append({
+                    "contribution_id": str(row["id"]),
+                    "video_object_path": str(row["video_object_path"]),
+                    "export_id": export_id,
+                })
+        return targets
 
     def download_video(self, row, token, target):
         expected = self.video_reference(row)

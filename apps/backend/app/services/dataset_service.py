@@ -1,10 +1,11 @@
 """Idempotent ingestion using persistent operation journals and POSIX locks."""
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import json
 import logging
+import math
 import os
 from pathlib import Path
 import re
@@ -21,17 +22,59 @@ PUBLIC_FIELDS = ("id", "user_id", "proposed_label_id", "proposed_label_text", "f
                  "duration_ms", "width", "height", "fps", "mime_type", "container", "codec",
                  "source_sha256", "video_policy_id", "consent_version", "consented_at",
                  "created_at", "updated_at")
+PREPROCESSING_FIELDS = (
+    "status", "preprocess_version", "attempt_count", "frame_count", "target_fps",
+    "output_width", "output_height", "frame_format", "artifact_size_bytes",
+    "artifact_sha256", "frames_json_sha256", "integrity_verified_at",
+    "error_code", "error_message", "started_at", "completed_at", "last_retry_at", "updated_at",
+)
 
 
-def public_row(row):
-    return {key: row.get(key) for key in PUBLIC_FIELDS}
+def _parse_iso_datetime(value) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=timezone.utc)
+
+
+def _normalize_preprocessing(raw):
+    if isinstance(raw, list):
+        raw = raw[0] if raw else None
+    if not isinstance(raw, dict) or not raw.get("status"):
+        return None
+    return {key: raw.get(key) for key in PREPROCESSING_FIELDS}
+
+
+def public_row(row, *, review_target_days: int = 7, now: datetime | None = None):
+    result = {key: row.get(key) for key in PUBLIC_FIELDS}
+    result["raw_retention_state"] = row.get("raw_retention_state") or "RETAINED"
+    result["raw_video_purged_at"] = row.get("raw_video_purged_at")
+    result["raw_video_purged_by_export_id"] = row.get("raw_video_purged_by_export_id")
+    created = _parse_iso_datetime(row.get("created_at"))
+    current = now or datetime.now(timezone.utc)
+    if created is not None:
+        due = created + timedelta(days=review_target_days)
+        result["review_due_at"] = due.isoformat()
+        overdue_seconds = (current - due).total_seconds()
+        is_overdue = row.get("status") == "PENDING" and overdue_seconds > 0
+        result["is_review_overdue"] = is_overdue
+        result["review_overdue_days"] = max(1, math.ceil(overdue_seconds / 86400)) if is_overdue else 0
+    else:
+        result["review_due_at"] = None
+        result["is_review_overdue"] = False
+        result["review_overdue_days"] = 0
+    result["preprocessing"] = _normalize_preprocessing(row.get("preprocessing"))
+    return result
 
 
 class DatasetService:
-    def __init__(self, gateway, inspector):
+    def __init__(self, gateway, inspector, media_slot: threading.Semaphore | None = None):
         self.gateway, self.inspector = gateway, inspector
         self.settings = gateway.settings
-        self.playback_slots = threading.BoundedSemaphore(self.settings.max_parallel_uploads)
+        self.playback_slots = media_slot or threading.BoundedSemaphore(self.settings.max_parallel_uploads)
 
     def playback(self, row, token):
         if not self.playback_slots.acquire(blocking=False):

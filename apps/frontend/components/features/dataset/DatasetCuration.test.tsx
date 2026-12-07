@@ -136,4 +136,15 @@ describe("curator decisions", () => {
     render(ui()); expect(await screen.findByRole("alert")).toHaveTextContent("permission");
     expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
   });
+  it("shows a 7-day overdue indicator for pending items without blocking curator review", async () => {
+    api.reviewQueue.mockResolvedValue({
+      items: [{ ...CONTRIBUTION, status: "PENDING", is_review_overdue: true, review_overdue_days: 3 }],
+      next_offset: null,
+      total: 1,
+    });
+    render(ui());
+    expect(await screen.findByText("Overdue 7d (+3d)")).toBeInTheDocument();
+    const dialog = await inspect();
+    expect(within(dialog).getByRole("button", { name: "Approve" })).toBeInTheDocument();
+  });
 });

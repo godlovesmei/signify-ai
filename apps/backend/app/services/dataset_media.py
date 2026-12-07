@@ -14,14 +14,15 @@ class VideoInspector:
     def __init__(self, settings):
         self.settings = settings
 
-    def run_tool(self, tool, args, directory, name, file_limit=1048576):
+    def run_tool(self, tool, args, directory, name, file_limit=1048576, timeout_seconds=None):
         executable = shutil.which(tool)
         limiter = shutil.which("prlimit")
         if os.name != "posix" or not executable or not limiter:
             raise DatasetError(503, "media_tools_unavailable", "FFmpeg, FFprobe dan pembatas resource Linux diperlukan.")
+        timeout = self.settings.process_timeout_seconds if timeout_seconds is None else timeout_seconds
         stdout, stderr = directory / (name + ".out"), directory / (name + ".err")
         command = [limiter, "--as=" + str(self.settings.process_memory_mib * 1024 * 1024),
-                   "--cpu=" + str(self.settings.process_timeout_seconds + 1),
+                   "--cpu=" + str(timeout + 1),
                    "--fsize=" + str(file_limit), "--nofile=64", "--", executable, *args]
         environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C", "LC_ALL": "C",
                        "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
@@ -30,7 +31,7 @@ class VideoInspector:
                 process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                                            cwd=directory, env=environment, start_new_session=True)
                 try:
-                    result = process.wait(timeout=self.settings.process_timeout_seconds)
+                    result = process.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
                     os.killpg(process.pid, signal.SIGKILL)
                     process.wait()
@@ -40,6 +41,63 @@ class VideoInspector:
             return stdout.read_bytes()
         except OSError:
             raise DatasetError(503, "media_resource_unavailable", "Resource pemeriksaan video belum tersedia.") from None
+
+    def extract_standardized_frames(self, source: Path, frames_dir: Path):
+        """Extract standardized JPEG frames sequentially to disk inside prlimit bounds."""
+        frames_dir.mkdir(parents=True, exist_ok=True)
+        short_side = int(self.settings.preprocess_short_side_px)
+        fps = int(self.settings.preprocess_target_fps)
+        qscale = int(self.settings.preprocess_jpeg_qscale)
+        vf = (
+            f"fps={fps},"
+            f"scale='if(lt(iw,ih),min({short_side},iw),-2)':'if(lt(iw,ih),-2,min({short_side},ih))',"
+            "format=yuvj420p"
+        )
+        output_pattern = str(frames_dir / "frame_%04d.jpg")
+        self.run_tool(
+            self.settings.ffmpeg,
+            [
+                "-v", "error", "-nostdin", "-max_alloc", "67108864",
+                "-protocol_whitelist", "file,pipe", "-format_whitelist", "avi,mov,matroska,webm",
+                "-cpucount", "1", "-threads", "1", "-filter_threads", "1", "-filter_complex_threads", "1",
+                "-i", str(source),
+                "-map", "0:v:0", "-an", "-sn", "-dn",
+                "-vf", vf,
+                "-c:v", "mjpeg", "-q:v", str(qscale),
+                "-map_metadata", "-1",
+                "-f", "image2", output_pattern,
+            ],
+            source.parent,
+            "preprocess_frames",
+            file_limit=4 * 1024 * 1024,
+            timeout_seconds=self.settings.preprocess_timeout_seconds,
+        )
+
+    def inspect_frame(self, frame_path: Path):
+        """Verify an extracted JPEG frame is readable and return its dimensions and codec."""
+        output = self.run_tool(
+            self.settings.ffprobe,
+            [
+                "-v", "error", "-max_alloc", "67108864",
+                "-protocol_whitelist", "file,pipe",
+                "-show_streams", "-of", "json", str(frame_path),
+            ],
+            frame_path.parent,
+            "probe_frame",
+        )
+        try:
+            data = json.loads(output)
+            videos = [s for s in data.get("streams", []) if s.get("codec_type") == "video"]
+            if len(videos) != 1:
+                raise ValueError()
+            stream = videos[0]
+            width, height = int(stream["width"]), int(stream["height"])
+            codec = str(stream.get("codec_name") or "")
+            if width <= 0 or height <= 0 or codec != "mjpeg":
+                raise ValueError()
+            return {"width": width, "height": height, "codec": codec}
+        except (ValueError, KeyError, TypeError):
+            raise DatasetError(422, "preprocess_frame_corrupt", "Frame hasil preprocessing tidak dapat dibaca.") from None
 
     def browser_preview(self, source: Path):
         """Create a temporary playable copy; never modify the submitted source."""

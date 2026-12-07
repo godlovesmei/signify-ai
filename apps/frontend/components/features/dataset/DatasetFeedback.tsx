@@ -1,11 +1,11 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { CheckCircle2, Clock3, Loader2, XCircle } from "lucide-react";
+import { AlertTriangle, Archive, CheckCircle2, Clock3, Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { DatasetApiError, datasetErrorKey } from "@/lib/dataset/api";
 import { formatFileSize } from "@/lib/dataset/format";
-import type { Contribution } from "@/lib/dataset/types";
+import type { Contribution, PreprocessingStatusValue, RawRetentionState } from "@/lib/dataset/types";
 
 export { formatFileSize } from "@/lib/dataset/format";
 export function VideoSizeError({ empty, sizeBytes, maxSizeBytes }: { empty: boolean; sizeBytes?: number; maxSizeBytes?: number }) {
@@ -53,6 +53,42 @@ export function ContributionStatus({ status }: { status: "PENDING" | "APPROVED" 
   const Icon = status === "APPROVED" ? CheckCircle2 : status === "REJECTED" ? XCircle : Clock3;
   return <span data-dataset-tone={status} className="inline-flex max-w-full items-center gap-1.5 whitespace-normal rounded-full px-2.5 py-1 text-xs">
     <Icon aria-hidden="true" className="size-3.5 shrink-0" /><span>{t("status." + status)}</span>
+  </span>;
+}
+
+export function PreprocessingStatusBadge({ status }: { status?: PreprocessingStatusValue | null }) {
+  const t = useTranslations("workspace.contributions");
+  const key = status ?? "NOT_STARTED";
+  const Icon = key === "READY" ? CheckCircle2 : key === "FAILED" ? XCircle : key === "PROCESSING" ? Loader2 : Clock3;
+  const tone = key === "READY" ? "APPROVED" : key === "FAILED" ? "REJECTED" : "PENDING";
+  return <span data-dataset-tone={tone} className="inline-flex max-w-full items-center gap-1.5 whitespace-normal rounded-full px-2.5 py-1 text-xs">
+    <Icon aria-hidden="true" className={"size-3.5 shrink-0" + (key === "PROCESSING" ? " animate-spin" : "")} />
+    <span>{t("preprocessingStatus." + key)}</span>
+  </span>;
+}
+
+export function ReviewSlaBadge({ contribution }: { contribution: Contribution }) {
+  const t = useTranslations("workspace.contributions");
+  if (contribution.status !== "PENDING") return null;
+  if (contribution.is_review_overdue) {
+    return <span role="status" className="inline-flex items-center gap-1 rounded-full border border-amber-600/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+      <AlertTriangle aria-hidden="true" className="size-3.5 shrink-0" />
+      <span>{t("slaOverdueBadge", { days: contribution.review_overdue_days || 1 })}</span>
+    </span>;
+  }
+  if (!contribution.review_due_at) return null;
+  return <span className="inline-flex items-center gap-1 rounded-full border border-cohere-hairline bg-cohere-stone/60 px-2.5 py-0.5 text-xs text-cohere-body-muted">
+    <Clock3 aria-hidden="true" className="size-3 shrink-0" />
+    <span>{t("slaWithinTarget")}</span>
+  </span>;
+}
+
+export function RawRetentionBadge({ state }: { state?: RawRetentionState }) {
+  const t = useTranslations("workspace.contributions");
+  const key = state ?? "RETAINED";
+  return <span className="inline-flex items-center gap-1 rounded-full border border-cohere-hairline bg-cohere-stone/60 px-2.5 py-0.5 text-xs text-cohere-body-muted">
+    <Archive aria-hidden="true" className="size-3 shrink-0" />
+    <span>{t("rawRetention." + key)}</span>
   </span>;
 }
 export function BackToContributions() {

@@ -1,7 +1,12 @@
 import { createClient } from "@/utils/supabase/client";
 import { getDatasetConfig } from "./config";
 import { CONTRIBUTIONS_PAGE_SIZE } from "./types";
-import type { CollectionFilters, CuratorAccount, DatasetAccess, Contribution, ContributionCollectionPage, ContributionSummary, DatasetLabel, ReviewInfo, ReviewInput, ReviewResult, UploadMetadata, UploadResult, VideoAccess, VideoPolicy } from "./types";
+import type {
+  CollectionFilters, CuratorAccount, DatasetAccess, Contribution, ContributionCollectionPage,
+  ContributionSummary, DatasetExportCreateResult, DatasetExportPage, DatasetLabel,
+  PreprocessingRetryResult, PreprocessingStatusValue, PreprocessingSummary, RawRetentionState,
+  ReviewInfo, ReviewInput, ReviewResult, ReviewSlaSummary, UploadMetadata, UploadResult, VideoAccess, VideoPolicy,
+} from "./types";
 
 export interface DatasetErrorDetails { size_bytes?: number; max_size_bytes?: number }
 
@@ -86,6 +91,7 @@ export const datasetApi = {
   revokeCurator: (id: string, expected_granted_at: string, signal?: AbortSignal) => request<{ user_id: string; active: boolean }>(
     "/api/v1/dataset/curators/" + encodeURIComponent(id) + "/revoke", signal, "POST", { expected_granted_at }),
   reviewSummary: (signal?: AbortSignal) => request<ContributionSummary>("/api/v1/dataset/review-summary", signal),
+  reviewSlaSummary: (signal?: AbortSignal) => request<ReviewSlaSummary>("/api/v1/dataset/review-sla-summary", signal),
   reviewInfo: (signal?: AbortSignal) => request<ReviewInfo>("/api/v1/dataset/review-info", signal),
   reviewQueue: (offset = 0, signal?: AbortSignal, q = "", status: Contribution['status'] | 'ALL' = 'PENDING') => {
     const params = new URLSearchParams({ limit: String(CONTRIBUTIONS_PAGE_SIZE), offset: String(offset) });
@@ -95,6 +101,52 @@ export const datasetApi = {
   },
   review: (id: string, input: ReviewInput, signal?: AbortSignal) => request<ReviewResult>(
     "/api/v1/dataset/reviews/" + encodeURIComponent(id), signal, "POST", input),
+  preprocessingSummary: (signal?: AbortSignal) => request<PreprocessingSummary>("/api/v1/dataset/preprocessing/summary", signal),
+  preprocessingList: (
+    offset = 0,
+    signal?: AbortSignal,
+    filters: { status?: PreprocessingStatusValue; retention?: RawRetentionState; q?: string; limit?: number } = {},
+  ) => {
+    const params = new URLSearchParams({
+      limit: String(filters.limit ?? CONTRIBUTIONS_PAGE_SIZE),
+      offset: String(offset),
+    });
+    if (filters.status) params.set("status", filters.status);
+    if (filters.retention) params.set("retention", filters.retention);
+    if (filters.q?.trim()) params.set("q", filters.q.trim());
+    return request<ContributionCollectionPage>("/api/v1/dataset/preprocessing?" + params, signal);
+  },
+  retryPreprocessing: (id: string, signal?: AbortSignal) => request<PreprocessingRetryResult>(
+    "/api/v1/dataset/preprocessing/" + encodeURIComponent(id) + "/retry", signal, "POST"),
+  createExport: (contributionIds: string[], purgeRawOnVerify = true, signal?: AbortSignal) =>
+    request<DatasetExportCreateResult>("/api/v1/dataset-exports", signal, "POST", {
+      contribution_ids: contributionIds,
+      purge_raw_on_verify: purgeRawOnVerify,
+    }),
+  listExports: (offset = 0, signal?: AbortSignal) => {
+    const params = new URLSearchParams({ limit: String(CONTRIBUTIONS_PAGE_SIZE), offset: String(offset) });
+    return request<DatasetExportPage>("/api/v1/dataset-exports?" + params, signal);
+  },
+  downloadExport: async (id: string, signal?: AbortSignal): Promise<{ blob: Blob; filename: string }> => {
+    const token = await accessToken();
+    const response = await fetch(apiUrl("/api/v1/dataset-exports/" + encodeURIComponent(id) + "/download"), {
+      headers: { Authorization: "Bearer " + token }, signal, cache: "no-store",
+      redirect: "error", credentials: "omit", referrerPolicy: "no-referrer",
+    }).catch(error => {
+      if (error instanceof DOMException && error.name === "AbortError") throw error;
+      throw new DatasetApiError(0, "network_error");
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      throw new DatasetApiError(response.status, errorCode(body));
+    }
+    const blob = await response.blob();
+    if (!blob.size) throw new DatasetApiError(422, "export_archive_empty");
+    const disposition = response.headers.get("content-disposition") || "";
+    const match = disposition.match(/filename="([A-Za-z0-9._-]+)"/);
+    const filename = match ? match[1] : `signify-dataset-export-${id.slice(0, 8)}.zip`;
+    return { blob, filename };
+  },
   policy: (signal?: AbortSignal) => request<VideoPolicy>("/api/v1/dataset/video-policy", signal),
   labels: (signal?: AbortSignal) => request<{items: DatasetLabel[]}>("/api/v1/dataset/labels", signal),
   list: (offset = 0, signal?: AbortSignal, filters: CollectionFilters = {}) => {
@@ -149,6 +201,7 @@ export function datasetErrorKey(error: unknown) {
   if (error.status === 403) return "forbidden";
   if (error.status === 404) return "notFound";
   if (error.status === 409) return "conflict";
+  if (error.status === 410) return "rawPurged";
   if (error.status === 413) return "tooLarge";
   if (error.status === 422) {
     if (error.code === "empty_video") return "emptyVideo";

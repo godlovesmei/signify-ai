@@ -45,10 +45,29 @@ GET /health melaporkan proses API; tidak membuktikan kesiapan database.
 | GET /api/v1/contributions/{id} | Detail yang diizinkan RLS |
 | GET /api/v1/contributions/{id}/video | Video privat/pratinjau browser |
 | POST /api/v1/contributions/{id}/video-access | Signed URL kompatibilitas |
-| GET /api/v1/dataset/review-info | Kesiapan dan target peninjauan |
-| GET /api/v1/dataset/review-queue | Antrean kurator |
+| GET /api/v1/dataset/review-info | Kesiapan dan target peninjauan (7 hari sejak unggah) |
+| GET /api/v1/dataset/review-queue | Antrean kurator beserta penanda keterlambatan 7 hari |
 | GET /api/v1/dataset/review-summary | Ringkasan kurasi |
-| POST /api/v1/dataset/reviews/{id} | Keputusan dengan expected revision |
+| GET /api/v1/dataset/review-sla-summary | Ringkasan antrean PENDING yang melewati target 7 hari |
+| POST /api/v1/dataset/reviews/{id} | Keputusan dengan expected revision (otomatis antre preprocessing saat APPROVED) |
+| GET /api/v1/dataset/preprocessing/summary | Ringkasan status preprocessing, ukuran, dan retensi raw (Admin) |
+| GET /api/v1/dataset/preprocessing | Monitoring antrean/hasil preprocessing terpisah dari kurasi (Admin) |
+| POST /api/v1/dataset/preprocessing/{id}/retry | Retry preprocessing gagal oleh Admin |
+| POST /api/v1/dataset-exports | Buat ekspor manual kapan saja untuk item APPROVED + READY (Admin) |
+| GET /api/v1/dataset-exports | Riwayat ekspor dataset dan status verifikasi/retensi (Admin) |
+| GET /api/v1/dataset-exports/{id} | Detail ekspor dan daftar snapshot item (Admin) |
+| GET /api/v1/dataset-exports/{id}/download | Streaming unduh arsip ZIP terverifikasi (Admin) |
+
+## Preprocessing, retensi raw video, dan Docker lokal 512 MiB
+
+- Setelah kurator menetapkan `APPROVED`, preprocessing berjalan otomatis di background worker berurutan (`1` video per waktu) menggunakan `ffmpeg`/`ffprobe` dalam `prlimit` dan Python stdlib (tanpa MediaPipe/OpenCV/Torch).
+- Hasil per video dikemas sebagai `preprocessed.tar.gz` (`frames/*.jpg` 15 fps, sisi pendek maks 360 px + `frames.json`) di bucket privat `dataset-preprocessed-artifacts`.
+- Raw video tetap disimpan selama kurasi, preprocessing, dan verifikasi ekspor; raw video baru dihapus (`raw_retention_state = 'PURGED'`) setelah preprocessing `READY` dan arsip ekspor `READY` terverifikasi SHA-256.
+- Untuk pengujian & demonstrasi lokal dengan simulasi batas RAM 512 MiB Render:
+
+~~~bash
+docker compose -f docker-compose.dataset.yml up --build
+~~~
 
 Penugasan kurator memakai profiles.role = 'curator'; lihat
 [panduan kurator](../../docs/Akses_Kurator_Supabase.md).

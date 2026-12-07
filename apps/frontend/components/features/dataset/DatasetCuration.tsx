@@ -1,18 +1,21 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Search, ShieldCheck, Video, X } from "lucide-react";
+import { AlertTriangle, Check, Search, ShieldCheck, Video, X } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { ContributionStatus, DatasetErrorNotice, DatasetLoading } from "./DatasetFeedback";
+import {
+  ContributionStatus, DatasetErrorNotice, DatasetLoading,
+  PreprocessingStatusBadge, ReviewSlaBadge,
+} from "./DatasetFeedback";
 import DatasetSummary from "./DatasetSummary";
 import PrivateContributionVideo from "./PrivateContributionVideo";
 import { DatasetApiError, datasetApi } from "@/lib/dataset/api";
 import { formatDuration, formatFileSize } from "@/lib/dataset/format";
 import { CONTRIBUTIONS_PAGE_SIZE } from "@/lib/dataset/types";
 import { useDatasetLiveUpdates } from '@/hooks/useDatasetLiveUpdates';
-import type { Contribution, ContributionCollectionPage, ContributionSummary, DatasetLabel, ReviewInput } from "@/lib/dataset/types";
+import type { Contribution, ContributionCollectionPage, ContributionSummary, DatasetLabel, ReviewInput, ReviewSlaSummary } from "@/lib/dataset/types";
 
 function ReviewForm({ row, word, labels, disabled, submit }: {
   row: Contribution; word: string; labels: DatasetLabel[]; disabled: boolean; submit: (input: ReviewInput) => void;
@@ -83,6 +86,7 @@ export default function DatasetCuration() {
   const t = useTranslations("workspace.contributions");
   const [page, setPage] = useState<ContributionCollectionPage>({ items: [], next_offset: null, total: 0 });
   const [summary, setSummary] = useState<ContributionSummary | null>(null);
+  const [slaSummary, setSlaSummary] = useState<ReviewSlaSummary | null>(null);
   const [labels, setLabels] = useState<DatasetLabel[]>([]);
   const [criteria, setCriteria] = useState({ offset: 0, q: "" });
   const [status, setStatus] = useState<Contribution['status'] | 'ALL'>('PENDING');
@@ -103,11 +107,14 @@ export default function DatasetCuration() {
     const sequence = ++requestSequence.current;
     if (!background) { setLoading(true); setError(null); }
     try {
-      const [queue, catalog, counts] = await Promise.all([
-        datasetApi.reviewQueue(criteria.offset, signal, criteria.q, status), datasetApi.labels(signal), datasetApi.reviewSummary(signal),
+      const [queue, catalog, counts, sla] = await Promise.all([
+        datasetApi.reviewQueue(criteria.offset, signal, criteria.q, status),
+        datasetApi.labels(signal),
+        datasetApi.reviewSummary(signal),
+        datasetApi.reviewSlaSummary ? datasetApi.reviewSlaSummary(signal).catch(() => null) : Promise.resolve(null),
       ]);
       if (!signal?.aborted && sequence === requestSequence.current) {
-        setPage(queue); setLabels(catalog.items); setSummary(counts);
+        setPage(queue); setLabels(catalog.items); setSummary(counts); setSlaSummary(sla);
         if (!queue.items.length && criteria.offset > 0) {
           setCriteria(value => ({ ...value, offset: Math.max(0, value.offset - CONTRIBUTIONS_PAGE_SIZE) }));
         } else if (!background) {
@@ -119,7 +126,7 @@ export default function DatasetCuration() {
       if (!signal?.aborted && sequence === requestSequence.current) {
         setError(cause);
         if (!background || (cause instanceof DatasetApiError && [401, 403].includes(cause.status))) {
-          setPage({ items: [], next_offset: null, total: 0 }); setSummary(null); setSelected(null);
+          setPage({ items: [], next_offset: null, total: 0 }); setSummary(null); setSlaSummary(null); setSelected(null);
         }
       }
     }
@@ -165,6 +172,10 @@ export default function DatasetCuration() {
     <PageHeader title={t("curatorPanel")} description={t("curationDescription")}
       actions={<Button variant="outline" disabled={loading || saving} onClick={() => void load()}>{t("refreshQueue")}</Button>} />
     <DatasetSummary counts={loading ? null : summary} curator />
+    {slaSummary && slaSummary.overdue_pending > 0 && <div role="status" className="flex items-start gap-3 rounded-sm border border-amber-600/40 bg-amber-500/10 p-4 text-sm leading-6 text-amber-950 dark:text-amber-100">
+      <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <p>{t("slaOverdueNotice", { count: slaSummary.overdue_pending, days: slaSummary.target_days })}</p>
+    </div>}
     {success && <p role="status" className="rounded-sm border border-cohere-green/30 bg-cohere-green/5 p-4 text-sm">{t("reviewSaved")}</p>}
     {error != null && !row && <DatasetErrorNotice error={error} retry={() => void load()} />}
     <section ref={queueSection} className="rounded-sm border border-cohere-hairline" aria-label={t("reviewQueue")}>
@@ -196,7 +207,13 @@ export default function DatasetCuration() {
           <td data-label={t("contributor")} className="px-5 py-4 text-xs text-cohere-body-muted">{t("contributorCode", { id: item.user_id.slice(0, 8) })}</td>
           <td data-label={t("durationColumn")} className="px-5 py-4 text-xs">{formatDuration(item.duration_ms, locale)}</td>
           <td data-label={t("sizeColumn")} className="px-5 py-4 text-xs">{formatFileSize(item.size_bytes, locale)}</td>
-          <td data-wide="" data-label={t("statusColumn")} className="px-5 py-4"><ContributionStatus status={item.status} /></td>
+          <td data-wide="" data-label={t("statusColumn")} className="px-5 py-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <ContributionStatus status={item.status} />
+              {item.status === "PENDING" && <ReviewSlaBadge contribution={item} />}
+              {item.status === "APPROVED" && item.preprocessing && <PreprocessingStatusBadge status={item.preprocessing.status} />}
+            </div>
+          </td>
           <td data-actions="" data-label={t("actionsColumn")} className="px-5 py-4"><Button variant="outline" disabled={saving || uncertain}
             data-inspect-id={item.id} aria-label={t("inspectContribution", { word: name(item) })} onClick={() => {
               focusRow.current = { id: item.id, nextId: page.items[index + 1]?.id || "", index };
@@ -224,8 +241,11 @@ export default function DatasetCuration() {
         <DialogTitle>{t("reviewCandidate")} · KON-{row.id.slice(0, 8).toUpperCase()}</DialogTitle>
         <DialogDescription>{t("curationDialogHint")}</DialogDescription>
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="min-w-0"><PrivateContributionVideo key={row.id} id={row.id} autoLoad /></div>
+          <div className="min-w-0">
+            <PrivateContributionVideo key={row.id} id={row.id} autoLoad rawRetentionState={row.raw_retention_state} preprocessing={row.preprocessing} />
+          </div>
           <div className="min-w-0 space-y-5">
+            {row.status === "PENDING" && row.is_review_overdue && <div className="flex items-center gap-2"><ReviewSlaBadge contribution={row} /></div>}
             <dl className="divide-y divide-cohere-hairline text-sm">{[
               [t("proposedWord"), name(row)], [t("technicalValidation"), t("technicalPassed")],
               [t("sizeColumn"), formatFileSize(row.size_bytes, locale)],
@@ -234,7 +254,11 @@ export default function DatasetCuration() {
             {error != null && <DatasetErrorNotice error={error} />}
             {uncertain && <div role="alert" className="space-y-3 text-sm leading-6"><p>{t("reviewUncertain")}</p><Button variant="outline" disabled={loading || saving} onClick={() => void load()}>{t("refreshQueue")}</Button></div>}
             {row.status === 'PENDING' ? <ReviewForm key={row.id + ":" + row.revision} row={row} word={name(row)} labels={labels} disabled={saving || uncertain} submit={input => void submit(input)} /> :
-              <div className="space-y-3"><ContributionStatus status={row.status} />
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <ContributionStatus status={row.status} />
+                  {row.status === "APPROVED" && <PreprocessingStatusBadge status={row.preprocessing?.status} />}
+                </div>
                 {row.rejection_reason && <p className="whitespace-pre-line text-sm">{row.rejection_reason}</p>}
                 {row.final_label_id && <p className="text-sm">{t('reviewFinalLabel')}: {labels.find(label => label.id === row.final_label_id)?.display_name || row.final_label_id}</p>}
               </div>}

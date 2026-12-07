@@ -57,8 +57,24 @@ class DatasetSettings(BaseSettings):
     signed_url_seconds: int = Field(default=60, ge=1, le=300)
     playback_max_bytes: int = Field(default=52428800, ge=1048576, le=104857600)
     review_workflow_ready: bool = True
-    review_target_business_days: int = Field(default=3, ge=1, le=60)
+    review_target_business_days: int = Field(default=7, ge=1, le=60)
+    review_target_days: int = Field(default=7, ge=1, le=60)
     allow_hosted_supabase_in_local: bool = False
+    preprocess_version: str = "bisindo.frames.v1"
+    preprocess_target_fps: int = Field(default=15, ge=5, le=30)
+    preprocess_short_side_px: int = Field(default=360, ge=240, le=720)
+    preprocess_jpeg_qscale: int = Field(default=6, ge=2, le=15)
+    preprocess_min_frames: int = Field(default=15, ge=1, le=60)
+    preprocess_max_frames: int = Field(default=150, ge=30, le=300)
+    preprocess_max_artifact_bytes: int = Field(default=25 * 1024 * 1024, ge=1048576, le=104857600)
+    preprocess_timeout_seconds: int = Field(default=45, ge=5, le=300)
+    preprocess_max_attempts: int = Field(default=3, ge=1, le=10)
+    export_max_items: int = Field(default=50, ge=1, le=200)
+    export_max_archive_bytes: int = Field(default=200 * 1024 * 1024, ge=1048576, le=524288000)
+    worker_enabled: bool = True
+    worker_poll_interval_seconds: float = Field(default=5.0, gt=0.2, le=60.0)
+    worker_lease_seconds: int = Field(default=180, ge=30, le=900)
+    export_lease_seconds: int = Field(default=300, ge=60, le=1800)
 
     @classmethod
     def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings):

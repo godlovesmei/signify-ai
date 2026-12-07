@@ -25,6 +25,8 @@ export function useDatasetLiveUpdates(refresh: () => void) {
       const client = createClient();
       const channel = client.channel('dataset-curation-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'dataset_contributions' }, schedule)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'dataset_preprocessing_jobs' }, schedule)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'dataset_exports' }, schedule)
         .subscribe(status => {
           if (status === 'SUBSCRIBED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') schedule();
         });

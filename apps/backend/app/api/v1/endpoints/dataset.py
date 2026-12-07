@@ -2,12 +2,35 @@
 from typing import Annotated, Literal
 from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, Header, Query, Request, UploadFile
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.security import HTTPBearer
 from pydantic import ValidationError
-from app.schemas.dataset import ContributionInput, ContributionReviewInput, CuratorGrantInput, CuratorRevokeInput
+from app.schemas.dataset import (
+    ContributionInput, ContributionReviewInput, CuratorGrantInput, CuratorRevokeInput, DatasetExportCreateInput,
+)
 from app.services.dataset_errors import DatasetError
 from app.services.dataset_service import public_row
+
+EXPORT_PUBLIC_FIELDS = (
+    "id", "requested_by", "processing_state", "manifest_version", "item_count",
+    "total_source_bytes", "total_preprocessed_bytes", "archive_size_bytes", "archive_sha256",
+    "purge_raw_on_verify", "raw_purge_completed_count", "raw_purge_failed_count",
+    "error_message", "created_at", "verified_at", "completed_at",
+)
+
+
+def _public_export(row: dict) -> dict:
+    return {key: row.get(key) for key in EXPORT_PUBLIC_FIELDS}
+
+
+def _target_days(request: Request) -> int:
+    return int(request.app.state.dataset_gateway.settings.review_target_days)
+
+
+def _wake_worker(request: Request):
+    worker = getattr(request.app.state, "dataset_worker", None)
+    if worker is not None:
+        worker.notify()
 
 def require_verified_actor(request: Request, _credentials=Depends(HTTPBearer(auto_error=False))):
     # Documents Bearer auth and fails closed if the router is mounted without its gate.
@@ -66,20 +89,125 @@ def review_summary(request: Request):
     return request.app.state.dataset_gateway.review_summary(request.state.dataset_actor.token)
 
 
+@router.get("/api/v1/dataset/review-sla-summary", dependencies=[Depends(require_curator)])
+def review_sla_summary(request: Request):
+    return request.app.state.dataset_gateway.review_sla_summary(request.state.dataset_actor.token)
+
+
 @router.get("/api/v1/dataset/review-queue", dependencies=[Depends(require_curator)])
 def review_queue(request: Request, limit: Annotated[int, Query(ge=1, le=100)] = 10,
                  offset: Annotated[int, Query(ge=0)] = 0, q: Annotated[str, Query(max_length=160)] = "",
                  status: Literal['PENDING', 'APPROVED', 'REJECTED', 'ALL'] = 'PENDING'):
     rows, total = request.app.state.dataset_gateway.review_queue(request.state.dataset_actor.token, limit, offset, q.strip(), status)
-    return {"items": [public_row(row) for row in rows[:limit]], "total": total,
+    days = _target_days(request)
+    return {"items": [public_row(row, review_target_days=days) for row in rows[:limit]], "total": total,
             "next_offset": offset + limit if len(rows) > limit else None}
 
 
 @router.post("/api/v1/dataset/reviews/{contribution_id}", dependencies=[Depends(require_curator)])
 def review_contribution(request: Request, contribution_id: UUID, review: ContributionReviewInput):
     # The existing atomic RPC checks the actual database curator grant again,
-    # saves the mandatory reason, updates status/revision, and creates the notice.
-    return request.app.state.dataset_gateway.review(contribution_id, request.state.dataset_actor.token, review)
+    # saves the mandatory reason, updates status/revision, enqueues preprocessing on APPROVED, and creates the notice.
+    result = request.app.state.dataset_gateway.review(contribution_id, request.state.dataset_actor.token, review)
+    if review.decision == "APPROVED":
+        _wake_worker(request)
+    return result
+
+
+@router.get("/api/v1/dataset/preprocessing/summary", dependencies=[Depends(require_dataset_admin)])
+def preprocessing_summary(request: Request):
+    return request.app.state.dataset_gateway.preprocessing_summary(request.state.dataset_actor.token)
+
+
+@router.get("/api/v1/dataset/preprocessing", dependencies=[Depends(require_dataset_admin)])
+def list_preprocessing(
+    request: Request,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    q: Annotated[str, Query(max_length=160)] = "",
+    status: Literal["QUEUED", "PROCESSING", "READY", "FAILED"] | None = None,
+    retention: Literal["RETAINED", "PURGE_PENDING", "PURGED"] | None = None,
+):
+    rows, total = request.app.state.dataset_gateway.preprocessing_list(
+        request.state.dataset_actor.token, limit, offset, status=status, retention=retention, search=q.strip(),
+    )
+    days = _target_days(request)
+    return {
+        "items": [public_row(row, review_target_days=days) for row in rows[:limit]],
+        "total": total,
+        "next_offset": offset + limit if len(rows) > limit else None,
+    }
+
+
+@router.post("/api/v1/dataset/preprocessing/{contribution_id}/retry", dependencies=[Depends(require_dataset_admin)])
+def retry_preprocessing(request: Request, contribution_id: UUID):
+    result = request.app.state.dataset_gateway.retry_preprocessing(contribution_id, request.state.dataset_actor.token)
+    _wake_worker(request)
+    return result
+
+
+@router.post("/api/v1/dataset-exports", status_code=201, dependencies=[Depends(require_dataset_admin)])
+def create_dataset_export(request: Request, payload: DatasetExportCreateInput):
+    gateway = request.app.state.dataset_gateway
+    if len(payload.contribution_ids) > gateway.settings.export_max_items:
+        raise DatasetError(422, "invalid_export_request", f"Maksimal {gateway.settings.export_max_items} kontribusi per ekspor.")
+    created = gateway.create_export(
+        request.state.dataset_actor.token, payload.contribution_ids, payload.purge_raw_on_verify,
+    )
+    _wake_worker(request)
+    return created
+
+
+@router.get("/api/v1/dataset-exports", dependencies=[Depends(require_dataset_admin)])
+def list_dataset_exports(
+    request: Request,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    rows, total = request.app.state.dataset_gateway.list_exports(request.state.dataset_actor.token, limit, offset)
+    return {
+        "items": [_public_export(row) for row in rows[:limit]],
+        "total": total,
+        "next_offset": offset + limit if len(rows) > limit else None,
+    }
+
+
+@router.get("/api/v1/dataset-exports/{export_id}", dependencies=[Depends(require_dataset_admin)])
+def dataset_export_detail(request: Request, export_id: UUID):
+    token = request.state.dataset_actor.token
+    row = request.app.state.dataset_gateway.get_export(export_id, token)
+    if row is None:
+        raise DatasetError(404, "export_not_found", "Arsip ekspor tidak ditemukan.")
+    items = request.app.state.dataset_gateway.export_items(export_id, token)
+    return {**_public_export(row), "items": items}
+
+
+@router.get("/api/v1/dataset-exports/{export_id}/download", dependencies=[Depends(require_dataset_admin)])
+def download_dataset_export(request: Request, export_id: UUID):
+    token = request.state.dataset_actor.token
+    gateway = request.app.state.dataset_gateway
+    row = gateway.get_export(export_id, token)
+    if row is None:
+        raise DatasetError(404, "export_not_found", "Arsip ekspor tidak ditemukan.")
+    upstream = gateway.open_export_archive_stream(row, token)
+    filename = f"signify-dataset-export-{str(export_id)[:8]}.zip"
+
+    def stream_chunks():
+        try:
+            for chunk in upstream.iter_bytes(65536):
+                yield chunk
+        finally:
+            upstream.close()
+
+    return StreamingResponse(
+        stream_chunks(),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.get("/api/v1/dataset/labels")
@@ -111,7 +239,8 @@ def upload_contribution(request: Request, file: Annotated[UploadFile, File()],
                                details={"size_bytes": file.size, "max_size_bytes": policy.max_size_bytes})
         row, replayed = request.app.state.dataset_service.upload(
             request.state.dataset_actor, file.file, parsed, request.state.dataset_policy, idempotency_key)
-        return JSONResponse({"contribution": public_row(row), "replayed": replayed}, status_code=200 if replayed else 201)
+        return JSONResponse({"contribution": public_row(row, review_target_days=_target_days(request)), "replayed": replayed},
+                            status_code=200 if replayed else 201)
     finally:
         file.file.close()
 
@@ -124,7 +253,8 @@ def list_contributions(request: Request, limit: Annotated[int, Query(ge=1, le=10
     actor = request.state.dataset_actor
     rows, total = request.app.state.dataset_gateway.list_rows(actor.id, actor.token, limit, offset,
                                                        status=status, search=q.strip())
-    return {"items": [public_row(r) for r in rows[:limit]], "total": total,
+    days = _target_days(request)
+    return {"items": [public_row(r, review_target_days=days) for r in rows[:limit]], "total": total,
             "next_offset": offset + limit if len(rows) > limit else None}
 
 
@@ -140,7 +270,7 @@ def contribution_detail(request: Request, contribution_id: UUID):
     row = request.app.state.dataset_gateway.row(contribution_id, actor.id, actor.token)
     if row is None:
         raise DatasetError(404, "contribution_not_found", "Kontribusi tidak ditemukan.")
-    return public_row(row)
+    return public_row(row, review_target_days=_target_days(request))
 
 
 @router.post("/api/v1/contributions/{contribution_id}/video-access")

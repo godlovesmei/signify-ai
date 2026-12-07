@@ -76,3 +76,15 @@ class CuratorGrantInput(BaseModel):
 class CuratorRevokeInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     expected_granted_at: datetime
+
+
+class DatasetExportCreateInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    contribution_ids: list[UUID] = Field(min_length=1, max_length=50)
+    purge_raw_on_verify: bool = True
+
+    @model_validator(mode="after")
+    def unique_ids(self):
+        if len(set(self.contribution_ids)) != len(self.contribution_ids):
+            raise ValueError("Daftar kontribusi untuk ekspor tidak boleh mengandung duplikat.")
+        return self

@@ -59,4 +59,18 @@ describe('private video playback', () => {
     expect(container.querySelector('video')).toBeNull();
     expect(URL.createObjectURL).not.toHaveBeenCalled();
   });
+  it('shows the retention notice instead of an error when the raw video has been purged', async () => {
+    render(<NextIntlClientProvider locale="en" messages={messages}>
+      <PrivateContributionVideo id={ID} rawRetentionState="PURGED" preprocessing={{
+        status: 'READY', preprocess_version: 'bisindo.frames.v1', attempt_count: 1, frame_count: 60,
+        target_fps: 15, output_width: 640, output_height: 360, frame_format: 'jpeg',
+        artifact_size_bytes: 800000, artifact_sha256: null, frames_json_sha256: null,
+        integrity_verified_at: null, error_code: null, error_message: null,
+        started_at: null, completed_at: null, last_retry_at: null, updated_at: null,
+      }} />
+    </NextIntlClientProvider>);
+    expect(screen.getByText(/Raw video purged under retention policy/)).toBeInTheDocument();
+    expect(screen.getByText(/60 standardized frames/)).toBeInTheDocument();
+    expect(playback).not.toHaveBeenCalled();
+  });
 });

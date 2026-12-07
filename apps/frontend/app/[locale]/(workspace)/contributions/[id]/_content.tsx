@@ -4,7 +4,10 @@ import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import PageHeader from "@/components/layout/PageHeader";
 import PrivateContributionVideo from "@/components/features/dataset/PrivateContributionVideo";
-import { BackToContributions, ContributionStatus, ContributionReviewFeedback, DatasetErrorNotice, DatasetLoading } from "@/components/features/dataset/DatasetFeedback";
+import {
+  BackToContributions, ContributionStatus, ContributionReviewFeedback, DatasetErrorNotice,
+  DatasetLoading, PreprocessingStatusBadge, RawRetentionBadge, ReviewSlaBadge,
+} from "@/components/features/dataset/DatasetFeedback";
 import DatasetReviewNotice from "@/components/features/dataset/DatasetReviewNotice";
 import { datasetApi, DatasetApiError } from "@/lib/dataset/api";
 import { formatDuration, formatFileSize } from "@/lib/dataset/format";
@@ -40,9 +43,14 @@ export default function ContributionDetailContent() {
     <PageHeader title={title} description={t("detailDescription")} className="mb-6" />
     {loading ? <DatasetLoading /> : error != null ? <DatasetErrorNotice error={error} retry={() => void load()} /> :
       row && <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <PrivateContributionVideo key={row.id} id={row.id} />
+        <PrivateContributionVideo key={row.id} id={row.id} rawRetentionState={row.raw_retention_state} preprocessing={row.preprocessing} />
         <section className="min-w-0 rounded-[22px] border border-cohere-hairline p-5" aria-label={t("metadata")}>
-          <ContributionStatus status={row.status} />
+          <div className="flex flex-wrap items-center gap-2">
+            <ContributionStatus status={row.status} />
+            {row.status === "PENDING" && <ReviewSlaBadge contribution={row} />}
+            {row.status === "APPROVED" && <PreprocessingStatusBadge status={row.preprocessing?.status} />}
+            {row.raw_retention_state && row.raw_retention_state !== "RETAINED" && <RawRetentionBadge state={row.raw_retention_state} />}
+          </div>
           <ContributionReviewFeedback contribution={row} catalogWord={labels.find(label => label.id === row.proposed_label_id)?.display_name} />
           {row.status === "PENDING" && <DatasetReviewNotice />}
           <h2 className="mt-5 font-medium">{t("metadata")}</h2>
@@ -53,6 +61,10 @@ export default function ContributionDetailContent() {
               ["resolution", row.width + " x " + row.height + " px"],
               ["fps", row.fps == null ? "—" : new Intl.NumberFormat(locale).format(row.fps)],
               ["size", formatFileSize(row.size_bytes, locale, 3)],
+              ...(row.preprocessing?.frame_count != null ? [
+                ["preprocessedFrames", String(row.preprocessing.frame_count)],
+                ["preprocessedSize", row.preprocessing.artifact_size_bytes != null ? formatFileSize(row.preprocessing.artifact_size_bytes, locale, 3) : "—"],
+              ] : []),
               ["container", row.container || "-"], ["codec", row.codec || "-"],
               ["mime", row.mime_type], ["hash", row.source_sha256 || "-"],
               ["policyVersion", row.video_policy_id], ["consentVersion", row.consent_version],

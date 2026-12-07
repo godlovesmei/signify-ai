@@ -1,0 +1,144 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import messages from "@/messages/en.json";
+import { CONTRIBUTION, LABEL } from "@/tests/datasetFixtures";
+import DatasetAdminConsole from "./DatasetAdminConsole";
+
+const api = vi.hoisted(() => ({
+  preprocessingSummary: vi.fn(),
+  preprocessingList: vi.fn(),
+  retryPreprocessing: vi.fn(),
+  createExport: vi.fn(),
+  listExports: vi.fn(),
+  downloadExport: vi.fn(),
+  labels: vi.fn(),
+}));
+vi.mock("@/hooks/useDatasetLiveUpdates", () => ({ useDatasetLiveUpdates: () => {} }));
+vi.mock("@/lib/dataset/api", async original => ({ ...await original<typeof import("@/lib/dataset/api")>(), datasetApi: api }));
+
+const READY_ITEM = {
+  ...CONTRIBUTION,
+  id: "11111111-1111-4111-8111-111111111111",
+  status: "APPROVED" as const,
+  final_label_id: LABEL.id,
+  raw_retention_state: "RETAINED" as const,
+  preprocessing: {
+    status: "READY" as const,
+    preprocess_version: "bisindo.frames.v1",
+    attempt_count: 1,
+    frame_count: 60,
+    target_fps: 15,
+    output_width: 640,
+    output_height: 360,
+    frame_format: "jpeg",
+    artifact_size_bytes: 900000,
+    artifact_sha256: "b".repeat(64),
+    frames_json_sha256: "c".repeat(64),
+    integrity_verified_at: "2026-12-01T00:05:00Z",
+    error_code: null,
+    error_message: null,
+    started_at: "2026-12-01T00:04:00Z",
+    completed_at: "2026-12-01T00:05:00Z",
+    last_retry_at: null,
+    updated_at: "2026-12-01T00:05:00Z",
+  },
+};
+
+const FAILED_ITEM = {
+  ...CONTRIBUTION,
+  id: "22222222-2222-4222-8222-222222222222",
+  status: "APPROVED" as const,
+  proposed_label_id: null,
+  proposed_label_text: "Failed word",
+  final_label_id: null,
+  raw_retention_state: "RETAINED" as const,
+  preprocessing: {
+    status: "FAILED" as const,
+    preprocess_version: "bisindo.frames.v1",
+    attempt_count: 2,
+    frame_count: null,
+    target_fps: null,
+    output_width: null,
+    output_height: null,
+    frame_format: null,
+    artifact_size_bytes: null,
+    artifact_sha256: null,
+    frames_json_sha256: null,
+    integrity_verified_at: null,
+    error_code: "invalid_video",
+    error_message: "Frame extraction failed.",
+    started_at: "2026-12-01T00:04:00Z",
+    completed_at: null,
+    last_retry_at: null,
+    updated_at: "2026-12-01T00:05:00Z",
+  },
+};
+
+const READY_EXPORT = {
+  id: "33333333-3333-4333-8333-333333333333",
+  requested_by: "44444444-4444-4444-8444-444444444444",
+  processing_state: "READY" as const,
+  manifest_version: "bisindo.frames.v1",
+  item_count: 1,
+  total_source_bytes: 2000000,
+  total_preprocessed_bytes: 900000,
+  archive_size_bytes: 910000,
+  archive_sha256: "d".repeat(64),
+  purge_raw_on_verify: true,
+  raw_purge_completed_count: 1,
+  raw_purge_failed_count: 0,
+  error_message: null,
+  created_at: "2026-12-02T00:00:00Z",
+  verified_at: "2026-12-02T00:01:00Z",
+  completed_at: "2026-12-02T00:01:00Z",
+};
+
+const ui = () => (
+  <NextIntlClientProvider locale="en" messages={messages}>
+    <DatasetAdminConsole />
+  </NextIntlClientProvider>
+);
+
+beforeEach(() => {
+  api.preprocessingSummary.mockReset().mockResolvedValue({
+    approved_total: 2, QUEUED: 0, PROCESSING: 0, READY: 1, FAILED: 1, NOT_STARTED: 0,
+    ready_for_export: 1, raw_retained: 2, raw_purge_pending: 0, raw_purged: 0,
+    total_source_bytes: 4000000, ready_source_bytes: 2000000, total_preprocessed_bytes: 900000, total_frames: 60,
+  });
+  api.preprocessingList.mockReset().mockResolvedValue({ items: [READY_ITEM, FAILED_ITEM], total: 2, next_offset: null });
+  api.listExports.mockReset().mockResolvedValue({ items: [READY_EXPORT], total: 1, next_offset: null });
+  api.labels.mockReset().mockResolvedValue({ items: [LABEL] });
+  api.retryPreprocessing.mockReset().mockResolvedValue({ contribution_id: FAILED_ITEM.id, status: "QUEUED", attempt_count: 2, last_retry_at: "2026-12-02T00:00:00Z" });
+  api.createExport.mockReset().mockResolvedValue({ id: "55555555-5555-4555-8555-555555555555", processing_state: "QUEUED", item_count: 1, purge_raw_on_verify: true });
+  api.downloadExport.mockReset().mockResolvedValue({ blob: new Blob(["zip"]), filename: "export.zip" });
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:zip-download");
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+});
+
+describe("admin preprocessing and export console", () => {
+  it("separates curation and preprocessing status, retries failed jobs, and exports ready items anytime", async () => {
+    render(ui());
+    await screen.findByText("Frame extraction failed.");
+
+    const readyCheckbox = screen.getByRole("checkbox", { name: "Select contribution " + LABEL.display_name + " for export" });
+    const failedCheckbox = screen.getByRole("checkbox", { name: "Select contribution Failed word for export" });
+    expect(readyCheckbox).toBeEnabled();
+    expect(failedCheckbox).toBeDisabled();
+
+    // Retry failed preprocessing
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(api.retryPreprocessing).toHaveBeenCalledWith(FAILED_ITEM.id));
+    expect(await screen.findByText(/Preprocessing job has been re-queued/)).toBeInTheDocument();
+
+    // Select ready item and export manually anytime
+    fireEvent.click(readyCheckbox);
+    fireEvent.click(screen.getByRole("button", { name: "Export dataset now" }));
+    await waitFor(() => expect(api.createExport).toHaveBeenCalledWith([READY_ITEM.id], true));
+    expect(await screen.findByText(/Dataset export for 1 contributions is queued/)).toBeInTheDocument();
+
+    // Download verified export ZIP
+    fireEvent.click(screen.getByRole("button", { name: "Download ZIP" }));
+    await waitFor(() => expect(api.downloadExport).toHaveBeenCalledWith(READY_EXPORT.id));
+  });
+});
