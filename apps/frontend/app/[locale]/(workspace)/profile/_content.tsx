@@ -21,6 +21,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
+import BisindoModeSwitcher from "@/components/layout/BisindoModeSwitcher";
 import PageHeader from "@/components/layout/PageHeader";
 import { AutoAvatar } from "@/components/ui/AutoAvatar";
 import { Button } from "@/components/ui/Button";
@@ -32,6 +33,13 @@ import {
   type HistorySession,
   type PracticeStats,
 } from "@/lib/userData";
+import { wordApi, type WordPredictionResponse } from "@/lib/words/wordApi";
+import { BISINDO_WORD_LABELS, type BisindoMode } from "@/lib/words/wordCatalog";
+import {
+  createDefaultWordPracticeStats,
+  getWordPracticeStats,
+  type WordPracticeStats,
+} from "@/lib/words/wordPracticeData";
 import {
   TEXT_SCALE_OPTIONS,
   useAccessibilityPrefs,
@@ -245,8 +253,14 @@ function LetterFocusRow({
     <div className="border-t border-cohere-hairline py-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-sm bg-cohere-primary text-[20px] text-white">
-            {letter}
+          <div
+            className={
+              letter.length > 1
+                ? "flex h-12 max-w-[140px] shrink-0 items-center justify-center rounded-sm bg-cohere-primary px-3 text-xs font-medium text-white"
+                : "flex size-12 shrink-0 items-center justify-center rounded-sm bg-cohere-primary text-[20px] text-white"
+            }
+          >
+            <span className="truncate">{letter}</span>
           </div>
           <div className="min-w-0">
             <p className="text-[14px] text-cohere-ink">{gestureLabel}</p>
@@ -272,11 +286,16 @@ export default function ProfilePageContent() {
   const localeConfig = getLocaleConfig(locale);
   const t = useTranslations("workspace.profile");
   const commonT = useTranslations("common");
+  const [mode, setMode] = useState<BisindoMode>("alphabet");
   const [profile, setProfile] = useState<ProfileState>(FALLBACK_PROFILE);
   const [practiceStats, setPracticeStats] = useState<PracticeStats>(
     createDefaultPracticeStats
   );
+  const [wordPracticeStats, setWordPracticeStats] = useState<WordPracticeStats>(
+    () => createDefaultWordPracticeStats(BISINDO_WORD_LABELS)
+  );
   const [historySessions, setHistorySessions] = useState<HistorySession[]>([]);
+  const [wordEvents, setWordEvents] = useState<WordPredictionResponse[]>([]);
   const [historyTotals, setHistoryTotals] = useState({
     sessionCount: 0,
     entryCount: 0,
@@ -292,15 +311,22 @@ export default function ProfilePageContent() {
     setIsLoading(true);
     setLoadError(false);
     try {
-      const [account, stats, history, totals] = await Promise.all([
-        getAccountProfile(),
-        getPracticeStats(),
-        getHistorySessions({ pageSize: 3 }),
-        getTranslationHistoryTotals(),
-      ]);
+      const [account, stats, history, totals, wordStats, recentWordEvents] =
+        await Promise.all([
+          getAccountProfile(),
+          getPracticeStats(),
+          getHistorySessions({ pageSize: 3 }),
+          getTranslationHistoryTotals(),
+          getWordPracticeStats({ labels: BISINDO_WORD_LABELS }).catch(() =>
+            createDefaultWordPracticeStats(BISINDO_WORD_LABELS),
+          ),
+          wordApi.listEvents(3, 0).catch(() => ({ items: [], next_offset: null })),
+        ]);
 
       setPracticeStats(stats);
+      setWordPracticeStats(wordStats);
       setHistorySessions(history.sessions);
+      setWordEvents(recentWordEvents.items);
       setHistoryTotals(totals);
       if (account) {
         setProfile({
@@ -331,15 +357,27 @@ export default function ProfilePageContent() {
 
   const totalSessions = historyTotals.sessionCount;
   const totalEntries = historyTotals.entryCount;
+  const activeStats = mode === "words" ? wordPracticeStats : practiceStats;
   const practiceAccuracy =
-    practiceStats.totalAttempts === 0
+    activeStats.totalAttempts === 0
       ? 0
       : Math.round(
-          (practiceStats.correctAttempts / practiceStats.totalAttempts) * 100
+          (activeStats.correctAttempts / activeStats.totalAttempts) * 100
         );
   const topLetters = Object.entries(practiceStats.byLetter)
     .map(([letter, stats]) => ({
       letter,
+      attempts: stats.attempts,
+      correct: stats.correct,
+      accuracy:
+        stats.attempts === 0 ? 0 : Math.round((stats.correct / stats.attempts) * 100),
+    }))
+    .filter((item) => item.attempts > 0)
+    .sort((a, b) => b.attempts - a.attempts || b.correct - a.correct)
+    .slice(0, 4);
+  const topWords = Object.entries(wordPracticeStats.byWord)
+    .map(([word, stats]) => ({
+      word,
       attempts: stats.attempts,
       correct: stats.correct,
       accuracy:
@@ -502,41 +540,80 @@ export default function ProfilePageContent() {
           <MetricTile
             icon={<Target className="size-5" aria-hidden="true" />}
             label={t("metrics.streak")}
-            value={practiceStats.currentStreak.toString()}
+            value={activeStats.currentStreak.toString()}
             helper={t("metrics.streakHelper")}
           />
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <BisindoModeSwitcher
+          mode={mode}
+          onModeChange={setMode}
+          ariaLabel={t("switcherAria")}
+          idPrefix="profile-mode"
+          size="sm"
+        />
       </div>
 
       <section>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-mono-label text-[12px] text-cohere-slate">{t("analytics.label")}</p>
-            <h2 className="mt-2 text-[32px] leading-[1.2]">{t("analytics.title")}</h2>
+            <h2 className="mt-2 text-[32px] leading-[1.2]">
+              {mode === "words" ? t("analytics.wordTitle") : t("analytics.title")}
+            </h2>
           </div>
           <Link
-            href="/practice"
+            href={mode === "words" ? "/practice?mode=words" : "/practice"}
             className="inline-flex min-h-11 items-center rounded-sm px-1 text-[14px] text-cohere-blue underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus"
           >
             {t("analytics.openPractice")}
           </Link>
         </div>
         <div className="rounded-sm border border-cohere-hairline bg-cohere-canvas p-5">
-          {topLetters.map((item) => (
-            <LetterFocusRow
-              key={item.letter}
-              letter={item.letter}
-              attempts={item.attempts}
-              maxAttempts={Math.max(...topLetters.map((letter) => letter.attempts), 1)}
-              gestureLabel={t("gesture", { letter: item.letter })}
-              detail={t("iterationsAccuracy", {
-                attempts: item.attempts,
-                accuracy: item.accuracy,
-              })}
-            />
-          ))}
-          {topLetters.length === 0 && (
-            <p className="py-10 text-center text-[14px] text-cohere-slate">{t("analytics.empty")}</p>
+          {mode === "words" ? (
+            <>
+              {topWords.map((item) => (
+                <LetterFocusRow
+                  key={item.word}
+                  letter={item.word}
+                  attempts={item.attempts}
+                  maxAttempts={Math.max(...topWords.map((entry) => entry.attempts), 1)}
+                  gestureLabel={t("wordGesture", { word: item.word })}
+                  detail={t("iterationsAccuracy", {
+                    attempts: item.attempts,
+                    accuracy: item.accuracy,
+                  })}
+                />
+              ))}
+              {topWords.length === 0 && (
+                <p className="py-10 text-center text-[14px] text-cohere-slate">
+                  {t("analytics.wordEmpty")}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              {topLetters.map((item) => (
+                <LetterFocusRow
+                  key={item.letter}
+                  letter={item.letter}
+                  attempts={item.attempts}
+                  maxAttempts={Math.max(...topLetters.map((letter) => letter.attempts), 1)}
+                  gestureLabel={t("gesture", { letter: item.letter })}
+                  detail={t("iterationsAccuracy", {
+                    attempts: item.attempts,
+                    accuracy: item.accuracy,
+                  })}
+                />
+              ))}
+              {topLetters.length === 0 && (
+                <p className="py-10 text-center text-[14px] text-cohere-slate">
+                  {t("analytics.empty")}
+                </p>
+              )}
+            </>
           )}
         </div>
       </section>
@@ -549,30 +626,109 @@ export default function ProfilePageContent() {
               <h2 className="mt-2 text-[32px] leading-[1.2]">{t("activity.title")}</h2>
             </div>
             <div className="text-right text-[12px] tabular-nums text-cohere-slate">
-              <p>{t("activity.totalSessions", { count: totalSessions })}</p>
-              <p>{t("activity.totalFrames", { count: totalEntries })}</p>
+              {mode === "words" ? (
+                <>
+                  <p>{t("activity.wordTotalEvents", { count: wordEvents.length })}</p>
+                  <Link
+                    href="/history?mode=words"
+                    className="mt-1 inline-block text-cohere-blue underline underline-offset-4"
+                  >
+                    {t("activity.openWordHistory")}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p>{t("activity.totalSessions", { count: totalSessions })}</p>
+                  <p>{t("activity.totalFrames", { count: totalEntries })}</p>
+                </>
+              )}
             </div>
           </div>
           <div className="rounded-sm border border-cohere-hairline bg-cohere-canvas px-5">
-            {historySessions.slice(0, 3).map((session) => (
-              <ActivityCardItem
-                key={session.sessionId}
-                session={session}
-                locale={localeConfig.intlLocale}
-                emptyTranscript={t("emptyTranscript")}
-                sessionLabel={(date) => t("session", { date })}
-                framesLabel={(count) => t("frames", { count })}
-                confidenceLabel={(value) => t("confidence", { value })}
-              />
-            ))}
-            {historySessions.length === 0 && (
-              <div className="py-12 text-center">
-                <History className="mx-auto size-8 text-cohere-slate" aria-hidden="true" />
-                <p className="mt-4 text-[14px] text-cohere-slate">{t("activity.empty")}</p>
-                <Button asChild variant="secondary" className="mt-4 min-h-11">
-                  <Link href="/translate">{t("initializeTranslate")}</Link>
-                </Button>
-              </div>
+            {mode === "words" ? (
+              <>
+                {wordEvents.slice(0, 3).map((event) => {
+                  const formatted = new Date(event.created_at).toLocaleString(
+                    localeConfig.intlLocale,
+                    {
+                      day: "2-digit",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    },
+                  );
+                  const conf =
+                    typeof event.confidence === "number"
+                      ? Math.round(event.confidence * 100)
+                      : 0;
+                  const heading =
+                    event.decision === "RECOGNIZED" && event.label
+                      ? event.label
+                      : event.decision === "INVALID_INPUT"
+                        ? t("activity.wordDecisionInvalid")
+                        : t("activity.wordDecisionUnrecognized");
+
+                  return (
+                    <article
+                      key={event.event_id}
+                      className="border-t border-cohere-hairline py-4 first:border-t-0"
+                    >
+                      <div className="flex items-start gap-4">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-sm bg-cohere-stone text-cohere-ink">
+                          <History className="size-4" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-display text-[16px] text-cohere-ink">
+                            {heading}
+                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-3 text-[12px] tabular-nums text-cohere-slate">
+                            <span>{formatted}</span>
+                            {event.decision === "RECOGNIZED" && (
+                              <span>{t("confidence", { value: conf })}</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+                {wordEvents.length === 0 && (
+                  <div className="py-12 text-center">
+                    <History className="mx-auto size-8 text-cohere-slate" aria-hidden="true" />
+                    <p className="mt-4 text-[14px] text-cohere-slate">
+                      {t("activity.wordEmpty")}
+                    </p>
+                    <Button asChild variant="secondary" className="mt-4 min-h-11">
+                      <Link href="/recognize?mode=words">
+                        {t("activity.startWordRecognition")}
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {historySessions.slice(0, 3).map((session) => (
+                  <ActivityCardItem
+                    key={session.sessionId}
+                    session={session}
+                    locale={localeConfig.intlLocale}
+                    emptyTranscript={t("emptyTranscript")}
+                    sessionLabel={(date) => t("session", { date })}
+                    framesLabel={(count) => t("frames", { count })}
+                    confidenceLabel={(value) => t("confidence", { value })}
+                  />
+                ))}
+                {historySessions.length === 0 && (
+                  <div className="py-12 text-center">
+                    <History className="mx-auto size-8 text-cohere-slate" aria-hidden="true" />
+                    <p className="mt-4 text-[14px] text-cohere-slate">{t("activity.empty")}</p>
+                    <Button asChild variant="secondary" className="mt-4 min-h-11">
+                      <Link href="/recognize">{t("initializeTranslate")}</Link>
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </section>
@@ -582,7 +738,7 @@ export default function ProfilePageContent() {
             <p className="text-mono-label text-[12px] text-cohere-slate">{t("shortcuts.label")}</p>
             <div className="mt-4 space-y-3">
               <ShortcutButton
-                href="/translate"
+                href="/recognize"
                 label={t("shortcuts.translate")}
                 description={t("shortcuts.translateDescription")}
                 icon={<Languages className="size-4" aria-hidden="true" />}

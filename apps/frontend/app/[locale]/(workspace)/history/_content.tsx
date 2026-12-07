@@ -1,10 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Check, Copy, Eye, Trash2, History, Loader2, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import WordHistoryList from "@/components/features/words/WordHistoryList";
+import BisindoModeSwitcher from "@/components/layout/BisindoModeSwitcher";
 import { Button } from "@/components/ui/Button";
 import {
   Dialog,
@@ -21,6 +24,8 @@ import {
   removeHistorySession,
   type HistorySession,
 } from "@/lib/userData";
+import { wordApi, type WordPredictionResponse } from "@/lib/words/wordApi";
+import { parseBisindoMode, type BisindoMode } from "@/lib/words/wordCatalog";
 import { getLocaleConfig, type Locale } from "@/i18n/config";
 
 function formatDate(iso: string, locale: string): string {
@@ -33,11 +38,15 @@ function formatDate(iso: string, locale: string): string {
   });
 }
 
-export default function HistoryPageContent() {
+function HistoryPageInner() {
   const locale = useLocale() as Locale;
   const localeConfig = getLocaleConfig(locale);
   const t = useTranslations("workspace.history");
   const commonT = useTranslations("common");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const mode = parseBisindoMode(searchParams.get("mode"), "alphabet");
+
   const [sessions, setSessions] = useState<HistorySession[]>([]);
   const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
   const [copiedSessionId, setCopiedSessionId] = useState<string | null>(null);
@@ -46,6 +55,14 @@ export default function HistoryPageContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState(false);
+
+  // Word recognition events state
+  const [wordEvents, setWordEvents] = useState<WordPredictionResponse[]>([]);
+  const [wordLoading, setWordLoading] = useState(false);
+  const [wordLoadedOnce, setWordLoadedOnce] = useState(false);
+  const [wordError, setWordError] = useState(false);
+  const [wordNextOffset, setWordNextOffset] = useState<number | null>(null);
+
   const [confirmAction, setConfirmAction] = useState<
     | { type: "clearAll" }
     | { type: "deleteSession"; sessionId: string; dateLabel: string }
@@ -74,9 +91,65 @@ export default function HistoryPageContent() {
     }
   }, [t]);
 
+  const loadWordEvents = useCallback(
+    async (offset = 0, append = false) => {
+      setWordLoading(true);
+      setWordError(false);
+      try {
+        const result = await wordApi.listEvents(20, offset);
+        setWordEvents((prev) => {
+          if (!append) return result.items;
+          const seen = new Set(prev.map((item) => item.event_id));
+          return [
+            ...prev,
+            ...result.items.filter((item) => !seen.has(item.event_id)),
+          ];
+        });
+        setWordNextOffset(result.next_offset);
+        setWordLoadedOnce(true);
+      } catch {
+        setWordError(true);
+      } finally {
+        setWordLoading(false);
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     void refreshSessions();
   }, [refreshSessions]);
+
+  useEffect(() => {
+    if (mode === "words" && !wordLoadedOnce && !wordLoading && !wordError) {
+      void loadWordEvents(0, false);
+    }
+  }, [loadWordEvents, mode, wordError, wordLoadedOnce, wordLoading]);
+
+  const handleModeChange = useCallback(
+    (nextMode: BisindoMode) => {
+      router.replace(
+        nextMode === "words" ? "/history?mode=words" : "/history",
+        { scroll: false },
+      );
+    },
+    [router],
+  );
+
+  const handleContributeWordEvent = useCallback(
+    (event: WordPredictionResponse) => {
+      const params = new URLSearchParams({ returnTo: "/recognize?mode=words" });
+      if (event.persisted !== false) {
+        params.set("recognition_event_id", event.event_id);
+      }
+      const word = event.label ?? event.top_k[0]?.label;
+      if (word?.trim()) {
+        params.set("word", word.trim());
+      }
+      router.push(`/contributions/new?${params.toString()}`);
+    },
+    [router],
+  );
 
   async function handleDeleteSession(sessionId: string) {
     const previous = sessions;
@@ -142,9 +215,13 @@ export default function HistoryPageContent() {
     >
       <PageHeader
         title={t("title")}
-        description={t("summary", { count: sessions.length })}
+        description={
+          mode === "words"
+            ? t("wordSummary", { count: wordEvents.length })
+            : t("summary", { count: sessions.length })
+        }
         actions={
-          sessions.length > 0 && (
+          mode === "alphabet" && sessions.length > 0 ? (
             <Button
               type="button"
               onClick={() => setConfirmAction({ type: "clearAll" })}
@@ -154,12 +231,55 @@ export default function HistoryPageContent() {
             >
               {t("clearAll")}
             </Button>
-          )
+          ) : mode === "words" ? (
+            <Button asChild size="sm" variant="outline" className="min-h-11 sm:min-h-9">
+              <Link href="/recognize?mode=words">{t("startWordRecognition")}</Link>
+            </Button>
+          ) : undefined
         }
-        className="mb-8"
+        className="mb-6"
       />
 
-      {isLoading ? (
+      <div className="mb-8">
+        <BisindoModeSwitcher
+          mode={mode}
+          onModeChange={handleModeChange}
+          ariaLabel={t("switcherAria")}
+          idPrefix="history-mode"
+        />
+      </div>
+
+      {mode === "words" ? (
+        !wordLoading && !wordError && wordEvents.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-[22px] border border-cohere-hairline bg-cohere-stone p-10 text-center md:p-14">
+            <div className="mb-6 flex size-14 items-center justify-center rounded-sm bg-cohere-canvas">
+              <History className="size-6 text-cohere-slate" aria-hidden="true" />
+            </div>
+            <h2 className="text-[32px] leading-[1.2]">{t("wordEmptyTitle")}</h2>
+            <p className="mt-3 max-w-sm text-[16px] leading-[1.5] text-cohere-body-muted">
+              {t("wordEmptyBody")}
+            </p>
+            <Button asChild className="mt-8 min-h-11">
+              <Link href="/recognize?mode=words">{t("startWordRecognition")}</Link>
+            </Button>
+          </div>
+        ) : (
+          <WordHistoryList
+            events={wordEvents}
+            loading={wordLoading}
+            error={wordError}
+            hasMore={wordNextOffset !== null}
+            defaultFilter="all"
+            onRefresh={() => void loadWordEvents(0, false)}
+            onLoadMore={() => {
+              if (wordNextOffset !== null) {
+                void loadWordEvents(wordNextOffset, true);
+              }
+            }}
+            onContributeEvent={handleContributeWordEvent}
+          />
+        )
+      ) : isLoading ? (
         <div
           role="status"
           aria-live="polite"
@@ -194,7 +314,7 @@ export default function HistoryPageContent() {
             {t("emptyBody")}
           </p>
           <Button asChild className="mt-8 min-h-11">
-            <Link href="/translate">{t("startTranslation")}</Link>
+            <Link href="/recognize">{t("startTranslation")}</Link>
           </Button>
         </div>
       ) : (
@@ -358,5 +478,17 @@ export default function HistoryPageContent() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+export default function HistoryPageContent() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-full items-center justify-center bg-cohere-canvas" />
+      }
+    >
+      <HistoryPageInner />
+    </Suspense>
   );
 }
