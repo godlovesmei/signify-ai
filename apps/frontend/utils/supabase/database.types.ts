@@ -278,6 +278,102 @@ export type Database = {
         };
         Relationships: EmptyRelationships;
       };
+      word_practice_attempts: {
+        Row: {
+          attempted_at: string;
+          confidence: number | null;
+          created_at: string;
+          id: string;
+          is_correct: boolean;
+          model_version: string;
+          outcome: string;
+          predicted_label: string | null;
+          source: string;
+          user_id: string;
+          word_label: string;
+        };
+        Insert: {
+          attempted_at?: string;
+          confidence?: number | null;
+          created_at?: string;
+          id?: string;
+          is_correct: boolean;
+          model_version?: string;
+          outcome: string;
+          predicted_label?: string | null;
+          source?: string;
+          user_id: string;
+          word_label: string;
+        };
+        Update: {
+          attempted_at?: string;
+          confidence?: number | null;
+          created_at?: string;
+          id?: string;
+          is_correct?: boolean;
+          model_version?: string;
+          outcome?: string;
+          predicted_label?: string | null;
+          source?: string;
+          user_id?: string;
+          word_label?: string;
+        };
+        Relationships: EmptyRelationships;
+      };
+      word_reference_media: {
+        Row: {
+          bucket_id: string;
+          created_at: string;
+          duration_ms: number;
+          eval_confidence: number | null;
+          eval_split: string | null;
+          height: number;
+          model_version: string;
+          object_path: string;
+          sha256: string;
+          size_bytes: number;
+          slug: string;
+          source_file: string;
+          updated_at: string;
+          width: number;
+          word_label: string;
+        };
+        Insert: {
+          bucket_id?: string;
+          created_at?: string;
+          duration_ms: number;
+          eval_confidence?: number | null;
+          eval_split?: string | null;
+          height: number;
+          model_version?: string;
+          object_path: string;
+          sha256: string;
+          size_bytes: number;
+          slug: string;
+          source_file: string;
+          updated_at?: string;
+          width: number;
+          word_label: string;
+        };
+        Update: {
+          bucket_id?: string;
+          created_at?: string;
+          duration_ms?: number;
+          eval_confidence?: number | null;
+          eval_split?: string | null;
+          height?: number;
+          model_version?: string;
+          object_path?: string;
+          sha256?: string;
+          size_bytes?: number;
+          slug?: string;
+          source_file?: string;
+          updated_at?: string;
+          width?: number;
+          word_label?: string;
+        };
+        Relationships: EmptyRelationships;
+      };
       word_recognition_events: {
         Row: {
           attempt_id: string;
@@ -349,6 +445,12 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      get_word_practice_stats: {
+        Args: {
+          p_model_version?: string;
+        };
+        Returns: Json;
+      };
       record_practice_attempt: {
         Args: {
           p_attempt_id: string;
@@ -360,9 +462,31 @@ export type Database = {
         };
         Returns: Json;
       };
+      record_word_practice_attempt: {
+        Args: {
+          p_attempt_id: string;
+          p_attempted_at?: string;
+          p_confidence?: number | null;
+          p_expected_user_id: string;
+          p_is_correct: boolean;
+          p_model_version?: string;
+          p_outcome?: string | null;
+          p_predicted_label?: string | null;
+          p_source?: string;
+          p_word_label: string;
+        };
+        Returns: Json;
+      };
       reset_practice_stats: {
         Args: {
           p_expected_user_id: string;
+        };
+        Returns: Json;
+      };
+      reset_word_practice_stats: {
+        Args: {
+          p_expected_user_id: string;
+          p_model_version?: string;
         };
         Returns: Json;
       };
