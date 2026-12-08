@@ -1,11 +1,13 @@
 """Dataset API for hosted production and isolated local development."""
 import asyncio
+import hmac
+from uuid import uuid4
 from contextlib import asynccontextmanager
 import logging
 from pathlib import Path
 import sys
 import threading
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -16,6 +18,7 @@ from app.config.dataset_settings import DatasetSettings
 from app.services.dataset_auth import DatasetAuth
 from app.services.dataset_errors import DatasetError
 from app.services.dataset_exports import DatasetExporter
+from app.services.dataset_direct_upload import DatasetDirectUpload
 from app.services.dataset_gateway import DatasetGateway
 from app.services.dataset_media import VideoInspector
 from app.services.dataset_preprocessing import DatasetPreprocessor
@@ -49,7 +52,7 @@ class DatasetGate:
 
     async def __call__(self, scope, receive, send):
         protected = scope["type"] == "http" and scope["path"].startswith(
-            ("/api/v1/contributions", "/api/v1/dataset", "/api/v1/dataset-exports")
+            ("/api/v1/contributions", "/api/v1/contribution-uploads", "/api/v1/dataset", "/api/v1/dataset-exports")
         )
         if not protected or scope.get("method") == "OPTIONS":
             return await self.app(scope, receive, send)
@@ -119,6 +122,7 @@ def create_app(settings=None, transport=None, *, start_worker: bool | None = Non
     application.state.dataset_gateway = gateway
     application.state.dataset_auth = auth
     application.state.dataset_service = DatasetService(gateway, inspector, media_slot=media_slot)
+    application.state.dataset_direct_upload = DatasetDirectUpload(gateway, inspector)
     application.state.dataset_preprocessor = preprocessor
     application.state.dataset_exporter = exporter
     application.state.dataset_worker = worker
@@ -152,6 +156,23 @@ def create_app(settings=None, transport=None, *, start_worker: bool | None = Non
     @application.get("/health")
     def health():
         return {"status": "ok", "service": "dataset", "local_only": settings.environment == "local"}
+
+    @application.post("/api/internal/dataset-worker")
+    def run_serverless_worker(request: Request):
+        supplied = request.headers.get("authorization", "")
+        secret = settings.worker_secret.get_secret_value()
+        if settings.execution_mode != "serverless" or not secret or not hmac.compare_digest(supplied.encode(), ("Bearer " + secret).encode()):
+            raise DatasetError(401, "authentication_required", "Otorisasi worker diperlukan.")
+        lease_id = str(uuid4())
+        acquired = gateway.request("POST", "/rest/v1/rpc/dataset_acquire_pipeline_lease",
+                                   service=True, json={"p_lease_id": lease_id, "p_seconds": 360}).json()
+        if not acquired:
+            return {"processed": False, "busy": True}
+        try:
+            return {"processed": worker.run_once(), "busy": False}
+        finally:
+            gateway.request("POST", "/rest/v1/rpc/dataset_release_pipeline_lease",
+                            service=True, json={"p_lease_id": lease_id})
 
     application.include_router(router)
     return application

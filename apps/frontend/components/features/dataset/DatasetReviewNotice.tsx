@@ -16,9 +16,10 @@ function DatasetReviewDetails() {
       .catch(() => { if (!controller.signal.aborted) setInfo(null); });
     return () => controller.abort();
   }, []);
+  const days = info?.target_days ?? info?.target_business_days;
   return <>
     <p>{t("reviewStages")}</p>
-    <p>{info?.available && info.target_business_days ? t("reviewTarget", { days: info.target_business_days }) :
+    <p>{info?.available && days ? t("reviewTarget", { days }) :
       t(info ? "reviewNotReady" : "reviewTimingUnknown")}</p>
     <p>{t("reviewWhere")}</p>
     {info?.can_review && <Link href="/curator" className="inline-flex min-h-10 items-center underline underline-offset-4">{t("curationTitle")}</Link>}

@@ -53,6 +53,9 @@ def test_review_sla_summary_and_overdue_pending_can_still_be_approved_anytime(tm
         path = request.url.path
         if path == "/rest/v1/rpc/dataset_access_info":
             return httpx.Response(200, json={"is_admin": role_state["admin"], "is_curator": role_state["curator"], "review_available": True})
+        if path == "/rest/v1/rpc/dataset_review_sla_summary":
+            return httpx.Response(200, json={"target_days": 7, "overdue_pending": 3,
+                                          "cutoff_at": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()})
         if path == "/rest/v1/dataset_contributions":
             if request.method == "HEAD":
                 assert request.url.params["status"] == "eq.PENDING"

@@ -89,7 +89,7 @@ def test_review_info_is_authenticated_and_hides_inactive_internal_target(review)
     assert client.get("/api/v1/dataset/review-info").status_code == 401
     settings.review_workflow_ready = False
     assert client.get("/api/v1/dataset/review-info", headers=headers).json() == {
-        "available": False, "target_business_days": None, "can_review": False}
+        "available": False, "target_days": None, "target_business_days": None, "can_review": False}
     settings.review_workflow_ready = True
     state["available"] = False
     assert client.get("/api/v1/dataset/review-info", headers=headers).json()["available"] is False
@@ -99,7 +99,7 @@ def test_review_info_reports_conditional_target_and_no_curator_ids(review):
     client, settings, _, _, _, _, headers = review
     settings.review_target_business_days = 5
     assert client.get("/api/v1/dataset/review-info", headers=headers).json() == {
-        "available": True, "target_business_days": 5, "can_review": True}
+        "available": True, "target_days": 7, "target_business_days": 7, "can_review": True}
 
 
 def test_review_queue_uses_caller_jwt_pending_filter_and_stable_pagination(review):

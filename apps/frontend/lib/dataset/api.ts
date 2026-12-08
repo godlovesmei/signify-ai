@@ -1,8 +1,9 @@
 import { createClient } from "@/utils/supabase/client";
 import { getDatasetConfig } from "./config";
+import { getSupabaseConfig } from "@/utils/supabase/config";
 import { CONTRIBUTIONS_PAGE_SIZE } from "./types";
 import type {
-  CollectionFilters, CuratorAccount, DatasetAccess, Contribution, ContributionCollectionPage,
+  CollectionFilters, DatasetAccess, Contribution, ContributionCollectionPage,
   ContributionSummary, DatasetExportCreateResult, DatasetExportPage, DatasetLabel,
   PreprocessingRetryResult, PreprocessingStatusValue, PreprocessingSummary, RawRetentionState,
   ReviewInfo, ReviewInput, ReviewResult, ReviewSlaSummary, UploadMetadata, UploadResult, VideoAccess, VideoPolicy,
@@ -49,11 +50,11 @@ function errorDetails(body: unknown): DatasetErrorDetails | undefined {
   }
   return details;
 }
-async function request<T>(path: string, signal?: AbortSignal, method = "GET", payload?: unknown): Promise<T> {
+async function request<T>(path: string, signal?: AbortSignal, method = "GET", payload?: unknown, extraHeaders: Record<string, string> = {}): Promise<T> {
   const url = apiUrl(path);
   const token = await accessToken();
   const response = await fetch(url, {
-    method, headers: { Authorization: "Bearer " + token, ...(payload === undefined ? {} : { "Content-Type": "application/json" }) },
+    method, headers: { ...extraHeaders, Authorization: "Bearer " + token, ...(payload === undefined ? {} : { "Content-Type": "application/json" }) },
     body: payload === undefined ? undefined : JSON.stringify(payload),
     signal, cache: "no-store", redirect: "error", credentials: "omit", referrerPolicy: "no-referrer",
   }).catch(error => {
@@ -85,11 +86,7 @@ export const datasetApi = {
     return blob;
   },
   access: (signal?: AbortSignal) => request<DatasetAccess>("/api/v1/dataset/access", signal),
-  curators: (signal?: AbortSignal) => request<{ items: CuratorAccount[] }>("/api/v1/dataset/curators", signal),
-  grantCurator: (email: string, qualification_note: string, signal?: AbortSignal) => request<{ user_id: string; active: boolean }>(
-    "/api/v1/dataset/curators", signal, "POST", { email, qualification_note }),
-  revokeCurator: (id: string, expected_granted_at: string, signal?: AbortSignal) => request<{ user_id: string; active: boolean }>(
-    "/api/v1/dataset/curators/" + encodeURIComponent(id) + "/revoke", signal, "POST", { expected_granted_at }),
+
   reviewSummary: (signal?: AbortSignal) => request<ContributionSummary>("/api/v1/dataset/review-summary", signal),
   reviewSlaSummary: (signal?: AbortSignal) => request<ReviewSlaSummary>("/api/v1/dataset/review-sla-summary", signal),
   reviewInfo: (signal?: AbortSignal) => request<ReviewInfo>("/api/v1/dataset/review-info", signal),
@@ -159,9 +156,73 @@ export const datasetApi = {
   detail: (id: string, signal?: AbortSignal) => request<Contribution>("/api/v1/contributions/" + encodeURIComponent(id), signal),
   video: (id: string, signal?: AbortSignal) => request<VideoAccess>("/api/v1/contributions/" + encodeURIComponent(id) + "/video-access", signal, "POST"),
 };
+
+type DirectUploadTicket = { upload_url: string; receipt: string } | UploadResult;
+
+async function uploadDirect(
+  video: Blob, metadata: UploadMetadata, key: string, onProgress: (value: number) => void, signal?: AbortSignal,
+): Promise<UploadResult> {
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  if (!video.size) throw new DatasetApiError(422, "empty_video");
+  const digest = await crypto.subtle.digest("SHA-256", await video.arrayBuffer());
+  const sourceSha256 = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+  const mimeType = video.type.split(";")[0].trim();
+  const ticket = await request<DirectUploadTicket>("/api/v1/contribution-uploads", signal, "POST", {
+    metadata, source_sha256: sourceSha256, size_bytes: video.size, mime_type: mimeType,
+  }, { "Idempotency-Key": key });
+  if ("contribution" in ticket) {
+    onProgress(100);
+    return ticket;
+  }
+  const { url: supabaseUrl, publishableKey } = getSupabaseConfig();
+  const signedUrl = new URL(ticket.upload_url);
+  if (signedUrl.origin !== new URL(supabaseUrl).origin || signedUrl.username || signedUrl.password ||
+      !signedUrl.pathname.startsWith("/storage/v1/object/upload/sign/dataset-contribution-videos/") ||
+      !signedUrl.searchParams.get("token") || signedUrl.hash) {
+    throw new DatasetApiError(503, "invalid_upload_destination");
+  }
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  await new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const abort = () => xhr.abort();
+    const finish = () => signal?.removeEventListener("abort", abort);
+    xhr.open("PUT", signedUrl.toString());
+    xhr.withCredentials = false;
+    xhr.timeout = 120000;
+    xhr.setRequestHeader("apikey", publishableKey);
+    xhr.setRequestHeader("Content-Type", mimeType);
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress(Math.min(95, Math.round(event.loaded / event.total * 95)));
+    };
+    xhr.onload = () => {
+      finish();
+      let duplicate = false;
+      try {
+        const body = JSON.parse(xhr.responseText);
+        duplicate = body?.error === "Duplicate" || String(body?.statusCode) === "409";
+      } catch { /* An empty successful upload response is valid. */ }
+      if ((xhr.status >= 200 && xhr.status < 300) || xhr.status === 409 || (xhr.status === 400 && duplicate)) resolve();
+      else reject(new DatasetApiError(xhr.status, "storage_upload_failed"));
+    };
+    xhr.onerror = () => { finish(); reject(new DatasetApiError(0, "network_error")); };
+    xhr.ontimeout = () => { finish(); reject(new DatasetApiError(503, "upload_commit_unknown")); };
+    xhr.onabort = () => { finish(); reject(new DOMException("Aborted", "AbortError")); };
+    signal?.addEventListener("abort", abort, { once: true });
+    xhr.send(video);
+  });
+  const result = await request<UploadResult>("/api/v1/contribution-uploads/complete", signal, "POST", {
+    receipt: ticket.receipt,
+  });
+  onProgress(100);
+  return result;
+}
+
 export async function uploadContribution(
   video: Blob, metadata: UploadMetadata, key: string, onProgress: (value: number) => void, signal?: AbortSignal,
 ): Promise<UploadResult> {
+  if (process.env.NODE_ENV === "production" || getDatasetConfig().apiUrl === "") {
+    return uploadDirect(video, metadata, key, onProgress, signal);
+  }
   const url = apiUrl("/api/v1/contributions");
   const token = await accessToken();
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
@@ -205,6 +266,7 @@ export function datasetErrorKey(error: unknown) {
   if (error.status === 413) return "tooLarge";
   if (error.status === 422) {
     if (error.code === "empty_video") return "emptyVideo";
+    if (error.code === "video_too_small") return "tooSmall";
     if (error.code === "invalid_review") return "invalidInput";
     if (error.code === "invalid_curator_assignment") return "curatorAssignment";
     if (error.code === "duration_not_allowed") return "duration";

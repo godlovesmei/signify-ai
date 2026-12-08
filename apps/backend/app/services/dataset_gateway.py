@@ -14,7 +14,7 @@ BUCKET = "dataset-contribution-videos"
 PREPROCESSED_BUCKET = "dataset-preprocessed-artifacts"
 EXPORT_BUCKET = "dataset-export-archives"
 CONTRIBUTION_SELECT = (
-    "*,preprocessing:dataset_preprocessing_jobs("
+    "*,policy:dataset_video_policies(review_target_days),preprocessing:dataset_preprocessing_jobs("
     "status,preprocess_version,attempt_count,frame_count,target_fps,"
     "output_width,output_height,frame_format,artifact_size_bytes,"
     "artifact_sha256,frames_json_sha256,integrity_verified_at,"
@@ -147,20 +147,9 @@ class DatasetGateway:
 
     def access(self, token):
         result = self.request("POST", "/rest/v1/rpc/dataset_access_info", token=token, json={}).json()
-        if not isinstance(result, dict) or any(type(result.get(key)) is not bool for key in ("is_admin", "is_curator", "review_available")):
+        if not isinstance(result, dict) or any(type(result.get(key)) is not bool for key in ("is_curator", "review_available")):
             raise DatasetError(503, "invalid_upstream_response", "Informasi akses belum tersedia.")
         return result
-
-    def list_curators(self, token):
-        return self.request("POST", "/rest/v1/rpc/dataset_list_curators", token=token, json={}).json()
-
-    def grant_curator(self, token, data):
-        return self.request("POST", "/rest/v1/rpc/dataset_grant_curator", token=token,
-            operation="dataset_curator_access", json={"p_email": data.email, "p_qualification_note": data.qualification_note}).json()
-
-    def revoke_curator(self, token, uid, data):
-        return self.request("POST", "/rest/v1/rpc/dataset_revoke_curator", token=token,
-            operation="dataset_curator_access", json={"p_user_id": str(uid), "p_expected_granted_at": data.expected_granted_at.isoformat()}).json()
 
     def review_queue(self, token, limit, offset, search="", status="PENDING"):
         params = {"deleted_at": "is.null", "select": CONTRIBUTION_SELECT,
@@ -175,15 +164,11 @@ class DatasetGateway:
         return response.json(), int(total)
 
     def review_sla_summary(self, token):
-        days = int(self.settings.review_target_days)
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-        response = self.request("HEAD", "/rest/v1/dataset_contributions", token=token, exact_count=True,
-                                params={"deleted_at": "is.null", "status": "eq.PENDING",
-                                        "created_at": "lt." + cutoff, "select": "id", "limit": "0"})
-        total = response.headers.get("content-range", "").rsplit("/", 1)[-1]
-        if not total.isascii() or not total.isdigit():
+        result = self.request("POST", "/rest/v1/rpc/dataset_review_sla_summary", token=token, json={}).json()
+        if (not isinstance(result, dict) or type(result.get("target_days")) is not int
+                or type(result.get("overdue_pending")) is not int or not isinstance(result.get("cutoff_at"), str)):
             raise DatasetError(503, "invalid_upstream_response", "Ringkasan keterlambatan kurasi belum tersedia.")
-        return {"target_days": days, "overdue_pending": int(total), "cutoff_at": cutoff}
+        return result
 
     def review_summary(self, token):
         counts = {}
@@ -334,7 +319,7 @@ class DatasetGateway:
 
     def preprocessing_list(self, token, limit, offset, *, status=None, retention=None, search=""):
         select = (
-            "*,preprocessing:dataset_preprocessing_jobs!inner("
+            "*,policy:dataset_video_policies(review_target_days),preprocessing:dataset_preprocessing_jobs!inner("
             "status,preprocess_version,attempt_count,frame_count,target_fps,"
             "output_width,output_height,frame_format,artifact_size_bytes,"
             "artifact_sha256,frames_json_sha256,integrity_verified_at,"

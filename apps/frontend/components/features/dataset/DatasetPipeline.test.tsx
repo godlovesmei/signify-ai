@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "@/messages/en.json";
 import { CONTRIBUTION, LABEL } from "@/tests/datasetFixtures";
-import DatasetAdminConsole from "./DatasetAdminConsole";
+import DatasetPipeline from "./DatasetPipeline";
 
 const api = vi.hoisted(() => ({
   preprocessingSummary: vi.fn(),
@@ -96,7 +96,7 @@ const READY_EXPORT = {
 
 const ui = () => (
   <NextIntlClientProvider locale="en" messages={messages}>
-    <DatasetAdminConsole />
+    <DatasetPipeline />
   </NextIntlClientProvider>
 );
 
@@ -116,7 +116,7 @@ beforeEach(() => {
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 });
 
-describe("admin preprocessing and export console", () => {
+describe("curator preprocessing and export", () => {
   it("separates curation and preprocessing status, retries failed jobs, and exports ready items anytime", async () => {
     render(ui());
     await screen.findByText("Frame extraction failed.");

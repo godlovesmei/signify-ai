@@ -52,3 +52,12 @@ describe("local dataset configuration", () => {
     expect(developmentLoginEnabled()).toBe(false);
   });
 });
+
+describe("shared policy consent", () => {
+  it("uses the database policy version and text instead of stale frontend environment values", () => {
+    vi.stubEnv("NEXT_PUBLIC_DATASET_CONSENT_VERSION", "old-version");
+    vi.stubEnv("NEXT_PUBLIC_DATASET_CONSENT_TEXT", "Old wording");
+    const policy = { consent_version: "dataset-consent-v1", consent_text: "Approved policy wording" } as import("./types").VideoPolicy;
+    expect(getDatasetConsent(policy)).toEqual({ version: "dataset-consent-v1", text: "Approved policy wording" });
+  });
+});

@@ -8,7 +8,7 @@ import { datasetApi } from "@/lib/dataset/api";
 import { DatasetErrorNotice, DatasetLoading } from "./DatasetFeedback";
 import type { DatasetAccess } from "@/lib/dataset/types";
 
-export default function DatasetAccessGate({ role, children }: { role: "admin" | "curator"; children: React.ReactNode }) {
+export default function DatasetAccessGate({ children }: { role: "curator"; children: React.ReactNode }) {
   const t = useTranslations("workspace.contributions");
   const [access, setAccess] = useState<DatasetAccess | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -21,10 +21,10 @@ export default function DatasetAccessGate({ role, children }: { role: "admin" | 
   }, [attempt]);
   if (error != null) return <div className="p-6"><DatasetErrorNotice error={error} retry={() => { setError(null); setAttempt(value => value + 1); }} /></div>;
   if (!access) return <DatasetLoading />;
-  if (!(role === "admin" ? access.is_admin : access.is_curator)) return <div className="dataset-surface mx-auto max-w-xl space-y-4 p-8">
+  if (!access.is_curator) return <div className="dataset-surface mx-auto max-w-xl space-y-4 p-8">
     <ShieldAlert className="size-8 text-cohere-slate" aria-hidden="true" />
     <h1 className="text-2xl">{t("restrictedTitle")}</h1>
-    <p className="text-sm leading-6 text-cohere-body-muted">{t(role === "admin" ? "adminOnly" : "curatorOnly")}</p>
+    <p className="text-sm leading-6 text-cohere-body-muted">{t("curatorOnly")}</p>
     <Button variant="outline" asChild><Link href="/contributions">{t("back")}</Link></Button>
   </div>;
   return children;

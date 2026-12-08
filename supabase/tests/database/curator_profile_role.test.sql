@@ -21,13 +21,13 @@ insert into storage.objects(bucket_id,name) select video_bucket_id,video_object_
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"88000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 select ok(private.is_dataset_curator(),'Profile role alone authorizes reviewer');
-select ok(not private.is_dataset_admin(),'Curator does not become admin');
+select ok(not (public.dataset_access_info() ? 'is_admin'),'Only curator authority is exposed');
 select is((public.dataset_access_info()->>'review_available')::boolean,true,'Review available with profile curator');
 select is((select count(*)::int from public.dataset_contributions),1,'Curator reads another contributor video record');
 select is((select count(*)::int from storage.objects where bucket_id='dataset-contribution-videos'),1,'Curator reads registered private video');
 select throws_ok($$update public.profiles set role='admin' where user_id=auth.uid()$$,'42501',null,'Curator cannot edit own role');
-select throws_ok($$select public.dataset_grant_curator('ordinary@example.test','Attempt')$$,'42501',null,'Browser cannot assign roles');
-select throws_ok($$select private.dataset_grant_curator('ordinary@example.test','Attempt')$$,'42501',null,'Private legacy RPC is also disabled');
+select ok(to_regprocedure('public.dataset_grant_curator(text,text)') is null,'Legacy public assignment RPC is removed');
+select ok(to_regprocedure('private.dataset_grant_curator(text,text)') is null,'Legacy private assignment RPC is removed');
 select is((public.dataset_review_contribution('88000000-0000-4000-8000-000000000030',1,'APPROVED',null,null,'Approved word')->>'status'),'APPROVED','Profile curator can approve and create a label');
 reset role;
 

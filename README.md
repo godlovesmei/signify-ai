@@ -117,8 +117,8 @@ For detailed traceability, see [`docs/rencana-pengujian.md`](docs/rencana-penguj
 
 ### Backend (local/parity only)
 
-`apps/backend` is a legacy/dev-only FastAPI service. It is not a production
-dependency of `apps/frontend`, Vercel, or the browser inference path.
+The backend contains the production Dataset API and a separate legacy ML service.
+Browser inference does not require the ML service.
 
 | Library | Version | Purpose |
 |---|---|---|
@@ -373,7 +373,9 @@ docker-compose up --build
 
 ### Production
 
-Deploy the Next.js app to Vercel with Root Directory `apps/frontend`. The ONNX
+Deploy from the repository root using vercel.json (Vercel Services). Next.js runs
+in apps/frontend; the Dataset API container runs in the same project.
+Supabase provides Auth, database, and private Storage. The ONNX
 model and ONNX Runtime Web WASM assets are served as public static files from
 the same Vercel deployment. See [`docs/deployment.md`](docs/deployment.md).
 

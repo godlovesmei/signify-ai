@@ -199,7 +199,7 @@ def test_worker_processes_queued_job_end_to_end_and_preserves_raw_on_failure(tmp
         app.state.dataset_gateway.close()
 
 
-def test_admin_preprocessing_monitoring_and_retry_authorization(tmp_path):
+def test_curator_preprocessing_monitoring_and_retry_authorization(tmp_path):
     cid = str(uuid4())
     role_state = {"admin": False, "curator": False}
     retried = []
@@ -238,13 +238,13 @@ def test_admin_preprocessing_monitoring_and_retry_authorization(tmp_path):
         # Unauthenticated rejected
         assert client.get("/api/v1/dataset/preprocessing").status_code == 401
         assert client.post(f"/api/v1/dataset/preprocessing/{cid}/retry").status_code == 401
-        # Curator rejected (Admin-only)
-        role_state["curator"] = True
+        # Regular users are rejected
+        role_state["curator"] = False
         assert client.get("/api/v1/dataset/preprocessing", headers=headers).status_code == 403
         assert client.get("/api/v1/dataset/preprocessing/summary", headers=headers).status_code == 403
         assert client.post(f"/api/v1/dataset/preprocessing/{cid}/retry", headers=headers).status_code == 403
-        # Admin succeeds
-        role_state.update(admin=True, curator=False)
+        # Curator succeeds
+        role_state.update(admin=False, curator=True)
         summary = client.get("/api/v1/dataset/preprocessing/summary", headers=headers)
         assert summary.status_code == 200
         assert summary.json()["FAILED"] == 1
@@ -255,3 +255,6 @@ def test_admin_preprocessing_monitoring_and_retry_authorization(tmp_path):
         retry = client.post(f"/api/v1/dataset/preprocessing/{cid}/retry", headers=headers)
         assert retry.status_code == 200 and retry.json()["status"] == "QUEUED"
         assert retried == [{"p_contribution_id": cid}]
+        role_state["curator"] = False
+        assert client.get("/api/v1/dataset/preprocessing", headers=headers).status_code == 403
+        assert client.post(f"/api/v1/dataset/preprocessing/{cid}/retry", headers=headers).status_code == 403

@@ -199,7 +199,7 @@ select is(
 
 select throws_ok(
   $$update public.profiles
-    set role = 'admin'
+    set role = 'curator'
     where user_id = '11111111-1111-4111-8111-111111111111'$$,
   '42501',
   null,
@@ -279,7 +279,7 @@ select ok(
 reset role;
 
 update public.profiles
-set role = 'admin'
+set role = 'curator'
 where user_id = '11111111-1111-4111-8111-111111111111';
 
 set local role authenticated;
@@ -289,11 +289,12 @@ select set_config(
   true
 );
 
-select lives_ok(
+select throws_ok(
   $$insert into public.model_versions
     (model_name, model_version, artifact_path)
-    values ('admin-test', 'v1', '/tmp/admin.pt')$$,
-  'TC-020 Admins can write model registry rows'
+    values ('curator-test', 'v1', '/tmp/curator.pt')$$,
+  '42501', null,
+  'TC-020 Dataset curator cannot publish model registry rows'
 );
 
 reset role;

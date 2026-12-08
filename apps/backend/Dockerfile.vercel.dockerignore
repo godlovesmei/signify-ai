@@ -1,0 +1,7 @@
+**
+!app/
+!app/**
+!dataset_main.py
+!requirements-dataset.txt
+!scripts/
+!scripts/start_dataset.py

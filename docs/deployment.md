@@ -138,60 +138,114 @@ uvicorn apps.backend.main:app --host 0.0.0.0 --port 8000 --reload
 
 ## Dataset production
 
-Frontend recognition remains browser-based. Dataset ingestion additionally needs
-a backend with FFmpeg and persistent operation journals. It connects to the same
-hosted Supabase project as the existing production frontend.
+Signify AI runs on Vercel and the existing hosted Supabase project, without Render.
+Root vercel.json deploys Next.js (apps/frontend) and the Dataset API container
+(apps/backend/Dockerfile.vercel) in one project. Browser recognition stays on device.
+Vercel Services and Container Runtime are currently Beta.
 
-### One-time setup
+### Terminal deployment
 
-1. Apply the five dataset migrations in chronological order to the existing hosted
-   Supabase project, preserving its migration history. Check the migration diff
-   against the target before applying; do not reset the production database.
-   Start with 20261029090000_dataset_foundation.sql and finish with
-   20261112140000_dataset_contributions_realtime.sql.
-   Git push and CI database tests do not apply hosted migrations.
-2. Create the Linux backend service. The root render.yaml is an optional Render
-   Blueprint using apps/backend/Dockerfile.dataset. Render builds the image;
-   Docker Desktop and local Supabase are not needed on the developer's computer.
-   This Blueprint selects a paid service and persistent disk. Review its plan
-   in Render before creating it; committing YAML creates no account/service.
-3. Supply DATASET_SUPABASE_URL, DATASET_ANON_KEY,
-   DATASET_SERVICE_ROLE_KEY and DATASET_ALLOWED_ORIGINS in backend hosting.
-   The origin list is JSON, e.g. ["https://your-app.vercel.app"].
-   For legacy HS256 user JWTs, also add DATASET_JWT_HS256_SECRET;
-   ES256/RS256 uses the configured project's public JWKS.
-   The Blueprint generates a stable DATASET_IDEMPOTENCY_SECRET.
-4. Keep one backend instance and one worker. Mount persistent storage at
-   /var/data, writable by container user UID 10001, and use
-   DATASET_WORK_DIR=/var/data/dataset. Do not rotate the idempotency secret or
-   erase operation journals while retries are pending. Backend storage must
-   survive redeploy; an ephemeral serverless filesystem is unsuitable.
-5. Set Vercel's NEXT_PUBLIC_DATASET_API_URL to the backend HTTPS origin and
-   NEXT_PUBLIC_DATASET_LOCAL=false. Keep the current hosted Supabase URL and
-   publishable key. Supply approved NEXT_PUBLIC_DATASET_CONSENT_VERSION and
-   NEXT_PUBLIC_DATASET_CONSENT_TEXT, then rebuild.
-6. Configure an approved active video policy on hosted Supabase, with duration
-   3000-7000 ms, complete resolution/size/MIME limits and a valid creator profile.
-   The foundation migration deliberately creates no active policy. The recorder
-   stays unavailable until the policy and consent are configured. Do not use
-   the development pilot's draft consent as production consent.
-7. Assign registered reviewers through profiles.role = 'curator' as described
-   in [the curator guide](Akses_Kurator_Supabase.md), and verify Google OAuth
-   still redirects to the actual frontend domain.
+Run commands from the repository root. Vercel uses Services with no apps/frontend
+Root Directory override. Commit root vercel.json for future Git deployments.
 
-The private dataset buckets, RLS and Realtime publication are defined by migrations.
-Do not upload local pilot users/videos/credentials or use the local seed script
-against production.
+~~~bash
+npx vercel@latest link
+npx supabase@latest link --project-ref bnhgeaydieqttntxsjvs
+npx supabase@latest migration list --remote
+npx supabase@latest db push --dry-run
+npx supabase@latest db push
+~~~
 
-### Verification before promotion
+Migrations end at 20261208095000_dataset_curator_pipeline.sql. Never reset production.
+Git push does not apply hosted migrations.
 
-On a Preview pointing to an appropriate hosted test environment, verify Google
-login, contributor upload, exact-key upload retry, owner-only collection/playback,
-cross-account denial, curator review and Realtime updates. Use data authorized for
-that environment. GET /health only checks that the API process is available.
+Set these **server-only** Vercel variables for Preview and Production:
 
-No production credentials, hosted schema changes or live upload verification are
-performed by the repository preparation step.
+- DATASET_ENVIRONMENT=production
+- DATASET_EXECUTION_MODE=serverless
+- DATASET_SUPABASE_URL for the same project used by frontend Auth
+- DATASET_ANON_KEY and DATASET_SERVICE_ROLE_KEY
+- stable random DATASET_IDEMPOTENCY_SECRET and DATASET_WORKER_SECRET (at least 32 characters)
+- DATASET_WORKER_ENABLED=false
+- DATASET_WORK_DIR=/tmp/signify-dataset
+- DATASET_ALLOWED_ORIGINS=["https://signifygesture.me"]
 
-Render references: [Blueprint specification](https://render.com/docs/blueprint-spec)
-and [persistent disks](https://render.com/docs/disks).
+Keep existing NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.
+Leave NEXT_PUBLIC_DATASET_API_URL unset: routing uses the same origin.
+Set NEXT_PUBLIC_DATASET_LOCAL=false and NEXT_PUBLIC_ALLOW_LOCAL_API_IN_DEV=false.
+ES256/RS256 uses the project's JWKS; legacy HS256 needs DATASET_JWT_HS256_SECRET.
+
+Use interactive secret entry; never paste keys into source, public env, logs, or chat:
+
+~~~bash
+npx vercel@latest env add DATASET_SERVICE_ROLE_KEY production
+npx vercel@latest env add DATASET_WORKER_SECRET production
+bash scripts/deploy-vercel.sh staging
+CONFIRM_PROD_DEPLOY=1 bash scripts/deploy-vercel.sh production
+~~~
+
+The manual GitHub workflow needs VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID
+repository secrets. Existing Vercel Git integration can also deploy root config.
+
+### Shared policy and roles
+
+The dataset_video_policies table supplies frontend/backend capture targets, acceptance
+limits, consent, and the seven **calendar-day** review target. Capture targets 1280×720
+at 30 FPS; acceptance requires short side ≥360 px and long side ≤1920 px.
+Duration is 3–7 seconds (5 recommended), countdown 3 seconds, size 0.5–20 MiB,
+formats WebM/MP4. Backend validation is authoritative. Consent starts unchecked and
+records user, contribution, version, and server timestamp.
+
+Only user and curator roles exist. Curators keep ordinary user features and receive
+/curator and /curator/dataset in the same sidebar/layout. Role management happens
+through the database; see [the role guide](Akses_Kurator_Supabase.md).
+
+On a fresh database, assign a real curator then activate the approved policy as
+an operator:
+
+~~~sql
+select private.dataset_activate_approved_policy('CURATOR_USER_UUID'::uuid);
+~~~
+
+### Durable processing
+
+Video bytes upload directly to private Supabase Storage using a signed URL.
+Completion verifies checksum and actual media in temporary /tmp storage.
+Signed receipts, deterministic IDs, and database state support cold-start retries;
+production does not depend on filesystem journals.
+
+Approval atomically queues preprocessing. Supabase pg_net calls one authenticated
+Vercel worker request; pg_cron recovers queued/expired work every minute, sending
+no HTTP request for an empty queue. A database lease prevents parallel workers.
+
+After the API is healthy, call service-role-only dataset_configure_serverless_worker
+from a trusted terminal tool: p_url=https://signifygesture.me/api/internal/dataset-worker,
+p_secret equals Vercel DATASET_WORKER_SECRET, p_enabled=true.
+Never expose the secret in browser code, logs, or saved SQL files.
+The private runtime table is disabled until configured.
+
+### Verification and immediate demonstration
+
+~~~bash
+curl -fsS https://signifygesture.me/health
+# Must return 401 without authentication:
+curl -s -o /dev/null -w '%{http_code}\n' https://signifygesture.me/api/v1/dataset/labels
+~~~
+
+Upload a five-second contribution with explicit consent. As curator, open
+**Panel kurasi video**, assign the final label, and approve immediately.
+Open **Preprocessing & ekspor dataset**, wait for READY, select active APPROVED +
+READY candidates, and start manual export. A verified ZIP permits raw purge.
+Preprocessing/export failure retains raw video for retry.
+Seven days is a review target, never a waiting period or fixed review schedule.
+
+Development uses the same migrations and central policy. For a real local smoke test:
+
+~~~bash
+docker build -f apps/backend/Dockerfile.vercel -t signify-dataset-vercel:test apps/backend
+apps/backend/.venv-dataset/bin/python apps/backend/scripts/check_dataset_serverless_local.py
+~~~
+
+The script creates synthetic local accounts/video only on loopback Supabase,
+checks upload → approval → preprocessing → verified export → raw purge,
+and refuses to consume unrelated queued work.

@@ -53,6 +53,11 @@ def public_row(row, *, review_target_days: int = 7, now: datetime | None = None)
     result["raw_retention_state"] = row.get("raw_retention_state") or "RETAINED"
     result["raw_video_purged_at"] = row.get("raw_video_purged_at")
     result["raw_video_purged_by_export_id"] = row.get("raw_video_purged_by_export_id")
+    policy = row.get("policy")
+    if isinstance(policy, list):
+        policy = policy[0] if policy else None
+    if isinstance(policy, dict) and isinstance(policy.get("review_target_days"), int):
+        review_target_days = policy["review_target_days"]
     created = _parse_iso_datetime(row.get("created_at"))
     current = now or datetime.now(timezone.utc)
     if created is not None:
@@ -131,6 +136,8 @@ class DatasetService:
     def upload(self, actor, source_file, metadata, policy, key):
         if not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", key):
             raise DatasetError(422, "invalid_idempotency_key", "Gunakan Idempotency-Key sepanjang 16-128 karakter.")
+        if policy.consent_version and metadata.consent_version != policy.consent_version:
+            raise DatasetError(422, "invalid_consent", "Persetujuan versi terbaru wajib diberikan.")
         secret = self.settings.idempotency_secret.get_secret_value()
         if len(secret) < 32:
             raise DatasetError(503, "idempotency_not_configured", "Konfigurasi idempotency belum tersedia.")

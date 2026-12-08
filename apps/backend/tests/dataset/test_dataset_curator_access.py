@@ -44,41 +44,14 @@ def test_role_information_requires_authentication(access_api):
     assert not calls
 
 
-@pytest.mark.parametrize("curator",[False,True])
-def test_non_admin_cannot_manage_curator_accounts(access_api,curator):
-    client,state,calls,headers=access_api
-    state["curator"]=curator
-    assert client.get("/api/v1/dataset/curators",headers=headers).status_code==403
-    assert client.post("/api/v1/dataset/curators",headers=headers,json={"email":"reviewer@example.test","qualification_note":"Competent reviewer"}).status_code==403
-    assert client.post("/api/v1/dataset/curators/"+str(uuid4())+"/revoke",headers=headers,json={"expected_granted_at":"2026-11-11T01:00:00Z"}).status_code==403
+@pytest.mark.parametrize("curator", [False, True])
+def test_role_assignment_is_database_only(access_api, curator):
+    client, state, calls, headers = access_api
+    state["curator"] = curator
+    assert client.get("/api/v1/dataset/curators", headers=headers).status_code == 404
+    assert client.post("/api/v1/dataset/curators", headers=headers, json={"email": "reviewer@example.test"}).status_code == 404
+    assert client.post("/api/v1/dataset/curators/" + str(uuid4()) + "/revoke", headers=headers, json={}).status_code == 404
     assert not calls
-
-
-def test_admin_is_not_implicitly_a_curator(access_api):
-    client,state,calls,headers=access_api
-    state["admin"]=True
-    assert client.get("/api/v1/dataset/review-queue",headers=headers).status_code==403
-    assert client.get("/api/v1/dataset/review-summary",headers=headers).status_code==403
-    assert not calls
-
-
-def test_admin_grant_and_revoke_use_caller_jwt_and_database_rpc(access_api):
-    client,state,calls,headers=access_api
-    state["admin"]=True
-    assert client.get("/api/v1/dataset/curators",headers=headers).json()=={"items":[]}
-    response=client.post("/api/v1/dataset/curators",headers=headers,json={"email":" REVIEWER@example.test ","qualification_note":" Competent reviewer "})
-    assert response.status_code==200
-    assert json.loads(calls[-1].read())=={"p_email":"reviewer@example.test","p_qualification_note":"Competent reviewer"}
-    response=client.post("/api/v1/dataset/curators/"+UID+"/revoke",headers=headers,json={"expected_granted_at":"2026-11-11T01:00:00Z"})
-    assert response.status_code==200
-    assert json.loads(calls[-1].read())=={"p_user_id":UID,"p_expected_granted_at":"2026-11-11T01:00:00+00:00"}
-
-
-def test_database_permission_recheck_prevents_a_stale_admin_grant(access_api):
-    client,state,calls,headers=access_api
-    state.update(admin=True,forbidden=True)
-    response=client.post("/api/v1/dataset/curators",headers=headers,json={"email":"reviewer@example.test","qualification_note":"Competent reviewer"})
-    assert response.status_code==403 and len(calls)==1
 
 
 def test_access_revocation_is_seen_by_the_next_request(access_api):
@@ -98,18 +71,6 @@ def test_curator_summary_counts_all_visible_candidates_with_exact_counts(access_
     assert response.status_code==200 and response.json()=={"total":39,"PENDING":13,"APPROVED":13,"REJECTED":13}
     assert len(calls)==3
     assert all(request.method=="HEAD" and request.headers["Prefer"]=="count=exact" for request in calls)
-
-
-@pytest.mark.parametrize("payload",[
-    {"email":"reviewer@example.test","qualification_note":"   "},
-    {"email":"invalid","qualification_note":"Competent reviewer"},
-    {"email":"reviewer@example.test","qualification_note":"Competent reviewer","role":"admin"},
-])
-def test_invalid_assignments_are_rejected_before_the_write_rpc(access_api,payload):
-    client,state,calls,headers=access_api
-    state["admin"]=True
-    assert client.post("/api/v1/dataset/curators",headers=headers,json=payload).status_code==422
-    assert not calls
 
 
 @pytest.mark.parametrize('status', ['PENDING', 'APPROVED', 'REJECTED', 'ALL'])

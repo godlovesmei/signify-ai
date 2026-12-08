@@ -1,6 +1,8 @@
-import DatasetAccessGate from "@/components/features/dataset/DatasetAccessGate";
-import DatasetAdminConsole from "@/components/features/dataset/DatasetAdminConsole";
+import { redirect } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/config";
 
-export default function AdminDatasetPage() {
-  return <DatasetAccessGate role="admin"><DatasetAdminConsole /></DatasetAccessGate>;
+// Preserve old bookmarks inside the ordinary curator workspace.
+export default async function LegacyDatasetPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  redirect({ href: "/curator/dataset", locale });
 }

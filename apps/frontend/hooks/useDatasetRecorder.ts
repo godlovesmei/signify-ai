@@ -84,8 +84,11 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
         audio: false,
         video: {
           facingMode: "user",
-          width: { min: policy.min_short_side_px, max: policy.max_long_side_px },
-          height: { min: policy.min_short_side_px, max: policy.max_long_side_px },
+          width: { min: policy.min_short_side_px, max: policy.max_long_side_px,
+            ...(policy.recording_width ? { ideal: policy.recording_width } : {}) },
+          height: { min: policy.min_short_side_px, max: policy.max_long_side_px,
+            ...(policy.recording_height ? { ideal: policy.recording_height } : {}) },
+          ...(policy.recording_fps ? { frameRate: { ideal: policy.recording_fps } } : {}),
         },
       });
       if (!active.current || generation.current !== version) { stopCamera(media); return; }
@@ -109,8 +112,8 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
     if (!policy || !stream.current || phase !== "ready" || mirrorLocked.current) return;
     mirrorLocked.current = true;
     const version = generation.current;
-    setError(null); setCountdown(3); setPhase("countdown");
-    let remaining = 3;
+    let remaining = policy.countdown_seconds ?? 0;
+    setError(null); setCountdown(remaining); setPhase("countdown");
     const begin = () => {
       if (!active.current || generation.current !== version || !stream.current) return;
       const mime = chooseRecordingMime(policy, value => MediaRecorder.isTypeSupported(value));
@@ -121,10 +124,11 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
           mirroredRecording.current = createMirroredRecording(videoRef.current, stream.current, () => {
             if (!active.current || generation.current !== version) return;
             release(); setError("recording"); setPhase("idle");
-          });
+          }, policy.recording_fps ?? undefined);
         }
         const media = mirroredRecording.current?.stream ?? stream.current;
-        const instance = new MediaRecorder(media, { mimeType: mime });
+        const instance = new MediaRecorder(media, { mimeType: mime,
+          ...(policy.recording_video_bits_per_second ? { videoBitsPerSecond: policy.recording_video_bits_per_second } : {}) });
         recorder.current = instance;
         const chunks: Blob[] = [];
         let bytes = 0;
@@ -177,6 +181,7 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
         setPhase("idle");
       }
     };
+    if (remaining === 0) { begin(); return; }
     const timer = setInterval(() => {
       remaining -= 1; setCountdown(remaining);
       if (!remaining) { clearInterval(timer); begin(); }

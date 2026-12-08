@@ -115,6 +115,11 @@ class VideoInspector:
         return target.read_bytes(), "video/webm"
 
     def inspect(self, source: Path, policy):
+        if source.stat().st_size < policy.min_size_bytes:
+            raise DatasetError(422, "video_too_small", "Ukuran video di bawah batas minimum policy.",
+                               details={"size_bytes": source.stat().st_size, "min_size_bytes": policy.min_size_bytes})
+        if source.stat().st_size > policy.max_size_bytes:
+            raise DatasetError(413, "video_too_large", "Ukuran video melebihi policy aktif.")
         directory = source.parent
         common = ["-v", "error", "-max_alloc", "67108864", "-protocol_whitelist", "file,pipe",
                   "-format_whitelist", "avi,mov,matroska,webm"]

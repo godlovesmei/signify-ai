@@ -73,7 +73,7 @@ def test_verified_export_builds_valid_zip_purges_raw_after_verification_and_allo
     def handle(request: httpx.Request):
         path = request.url.path
         if path == "/rest/v1/rpc/dataset_access_info":
-            return httpx.Response(200, json={"is_admin": True, "is_curator": False, "review_available": True})
+            return httpx.Response(200, json={"is_admin": False, "is_curator": True, "review_available": True})
         if path == "/rest/v1/rpc/dataset_create_export":
             body = json.loads(request.read())
             state["export"] = {
@@ -194,12 +194,12 @@ def test_verified_export_builds_valid_zip_purges_raw_after_verification_and_allo
         assert pb.status_code == 410 and pb.json()["error"]["code"] == "raw_video_purged"
 
 
-def test_failed_export_never_deletes_raw_video_and_non_admins_cannot_export(tmp_path):
+def test_failed_export_keeps_raw_and_users_cannot_export(tmp_path):
     cid = str(uuid4())
     export_id = str(uuid4())
     raw_path = f"{UID}/{cid}/video"
     state = {
-        "admin": False, "curator": True,
+        "admin": False, "curator": False,
         "objects": {
             BUCKET + "/" + raw_path: b"precious-raw-video",
             PREPROCESSED_BUCKET + f"/{cid}/bisindo.frames.v1/preprocessed.tar.gz": b"corrupted-tar",
@@ -250,11 +250,11 @@ def test_failed_export_never_deletes_raw_video_and_non_admins_cannot_export(tmp_
     )
     headers = {"Authorization": "Bearer " + token()}
     with TestClient(create_app(settings, httpx.MockTransport(handle), start_worker=False)) as client:
-        # Curator cannot create or list exports
+        # Regular users cannot create or list exports
         assert client.post("/api/v1/dataset-exports", headers=headers, json={"contribution_ids": [cid]}).status_code == 403
         assert client.get("/api/v1/dataset-exports", headers=headers).status_code == 403
-        # Admin duplicate / empty IDs rejected
-        state.update(admin=True, curator=False)
+        # Curator duplicate / empty IDs rejected
+        state.update(admin=False, curator=True)
         assert client.post("/api/v1/dataset-exports", headers=headers, json={"contribution_ids": []}).status_code == 422
         assert client.post("/api/v1/dataset-exports", headers=headers, json={"contribution_ids": [cid, cid]}).status_code == 422
         # Worker fails export on integrity mismatch and NEVER purges raw video

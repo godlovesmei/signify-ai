@@ -16,9 +16,9 @@ describe("conditional review timing", () => {
     expect(screen.queryByRole("link", { name: "Video curation" })).not.toBeInTheDocument();
   });
   it("labels an enabled target as an estimate rather than a completion promise", async () => {
-    reviewInfo.mockResolvedValue({ available: true, target_business_days: 3, can_review: true });
+    reviewInfo.mockResolvedValue({ available: true, target_days: 7, target_business_days: 7, can_review: true });
     render(ui());
-    expect(await screen.findByText(/around 3 business days/)).toHaveTextContent("not a completion promise");
+    expect(await screen.findByText(/7 calendar days/)).toHaveTextContent("not a guaranteed completion time");
     expect(screen.getByRole("link", { name: "Video curation" })).toHaveAttribute("href", "/curator");
   });
   it("shows unavailable timing honestly when the service fails", async () => {

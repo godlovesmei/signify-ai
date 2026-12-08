@@ -1,3 +1,5 @@
+import type { VideoPolicy } from "./types";
+
 function configuredOrigin(
   value: string | undefined,
   local: boolean,
@@ -23,6 +25,7 @@ export function resolveBackendServiceOrigins(options: {
   unavailableMessage: string;
   localModeForbiddenMessage: string;
   productionOriginMessage: string;
+  sameOriginWhenMissing?: boolean;
 }) {
   const local = process.env.NEXT_PUBLIC_DATASET_LOCAL === "true";
   const allowLocalApiInDev = process.env.NEXT_PUBLIC_ALLOW_LOCAL_API_IN_DEV === "true";
@@ -31,7 +34,7 @@ export function resolveBackendServiceOrigins(options: {
   }
   const apiLocal = local || (allowLocalApiInDev && process.env.NODE_ENV === "development");
   return {
-    apiUrl: configuredOrigin(
+    apiUrl: options.sameOriginWhenMissing && !apiLocal && options.apiUrlValue === undefined ? "" : configuredOrigin(
       options.apiUrlValue,
       apiLocal,
       options.unavailableMessage,
@@ -49,6 +52,7 @@ export function resolveBackendServiceOrigins(options: {
 export function getDatasetConfig() {
   return resolveBackendServiceOrigins({
     apiUrlValue: process.env.NEXT_PUBLIC_DATASET_API_URL,
+    sameOriginWhenMissing: true,
     unavailableMessage: "Dataset configuration is unavailable.",
     localModeForbiddenMessage: "Local dataset mode cannot be used in production.",
     productionOriginMessage: "Dataset production URLs must use public HTTPS origins.",
@@ -60,7 +64,11 @@ export function developmentLoginEnabled() {
   try { getDatasetConfig(); return true; } catch { return false; }
 }
 
-export function getDatasetConsent() {
+export function getDatasetConsent(policy?: VideoPolicy | null) {
+  if (policy?.consent_version && policy.consent_text) {
+    return { version: policy.consent_version, text: policy.consent_text };
+  }
+  if (policy && process.env.NODE_ENV === "production") return null;
   const version = process.env.NEXT_PUBLIC_DATASET_CONSENT_VERSION?.trim() ?? "";
   const text = process.env.NEXT_PUBLIC_DATASET_CONSENT_TEXT?.trim() ?? "";
   return version && version.length <= 100 && text ? { version, text } : null;

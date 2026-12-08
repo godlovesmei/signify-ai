@@ -203,8 +203,7 @@ const server = http.createServer((request, response) => {
 
   if (url.pathname === "/api/v1/dataset/access" && request.method === "GET") {
     sendJson(request, response, 200, {
-      is_admin: true,
-      is_curator: true,
+            is_curator: true,
       review_available: true,
     });
     return;

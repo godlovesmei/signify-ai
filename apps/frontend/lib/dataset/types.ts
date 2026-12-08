@@ -13,6 +13,16 @@ export interface VideoPolicy {
   max_long_side_px: number;
   max_size_bytes: number;
   allowed_mime_types: string[];
+  min_size_bytes?: number;
+  recommended_duration_ms?: number | null;
+  countdown_seconds?: number | null;
+  recording_width?: number | null;
+  recording_height?: number | null;
+  recording_fps?: number | null;
+  recording_video_bits_per_second?: number | null;
+  review_target_days?: number;
+  consent_version?: string | null;
+  consent_text?: string | null;
 }
 export type PreprocessingStatusValue = "QUEUED" | "PROCESSING" | "READY" | "FAILED";
 export type RawRetentionState = "RETAINED" | "PURGE_PENDING" | "PURGED";
@@ -131,7 +141,7 @@ export type UploadMetadata = { consent: true; consent_version: string; recogniti
 );
 export interface UploadResult { contribution: Contribution; replayed: boolean }
 export interface VideoAccess { url: string; expires_in: number }
-export interface ReviewInfo { available: boolean; target_business_days: number | null; can_review: boolean }
+export interface ReviewInfo { available: boolean; target_days?: number | null; target_business_days: number | null; can_review: boolean }
 export interface ReviewInput {
   expected_revision: number; decision: "APPROVED" | "REJECTED"; final_label_id?: string; final_label_text?: string; reason?: string;
 }
@@ -140,7 +150,7 @@ export interface ReviewResult {
   preprocessing_status?: PreprocessingStatusValue | null;
 }
 
-export interface DatasetAccess { is_admin: boolean; is_curator: boolean; review_available: boolean }
+export interface DatasetAccess { is_curator: boolean; review_available: boolean }
 export interface CuratorAccount {
   user_id: string; email: string; display_name: string | null; qualification_note: string;
   granted_at: string; revoked_at: string | null;

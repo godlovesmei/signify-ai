@@ -48,7 +48,7 @@ describe("auth route integration", () => {
     accessInfo.mockResolvedValue({ data: { is_curator: false }, error: null });
   });
 
-  it.each(["/curator", "/admin/curators"])("protects role route %s behind sign in", async pathname => {
+  it.each(["/curator", "/curator/dataset", "/admin/curators"])("protects role route %s behind sign in", async pathname => {
     getUser.mockResolvedValue({ data: { user: null } });
     const { proxy } = await import("@/proxy");
     const response = await proxy(new NextRequest("https://signify.local" + pathname));

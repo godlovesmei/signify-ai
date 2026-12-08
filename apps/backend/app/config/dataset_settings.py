@@ -41,12 +41,14 @@ def validated_origin(value: str, local: bool) -> str:
 class DatasetSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="DATASET_", env_file=DEVELOPMENT_ENV, extra="ignore", hide_input_in_errors=True)
     environment: Literal["local", "production"] = "local"
+    execution_mode: Literal["server", "serverless"] = "server"
     supabase_url: str = "http://127.0.0.1:55431"
     allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     anon_key: SecretStr = SecretStr("")
     service_role_key: SecretStr = SecretStr("")
     jwt_hs256_secret: SecretStr = SecretStr("")
     idempotency_secret: SecretStr = SecretStr("")
+    worker_secret: SecretStr = SecretStr("")
     work_dir: Path = BACKEND / ".dataset-runtime"
     ffprobe: str = "ffprobe"
     ffmpeg: str = "ffmpeg"
@@ -98,6 +100,11 @@ class DatasetSettings(BaseSettings):
                 raise ValueError("A stable idempotency secret of at least 32 characters is required.")
             if not self.work_dir.is_absolute() or self.work_dir == BACKEND / ".dataset-runtime":
                 raise ValueError("Set DATASET_WORK_DIR to an absolute path on persistent storage.")
+            if self.execution_mode == "serverless":
+                if not self.work_dir.is_relative_to(Path("/tmp")):
+                    raise ValueError("Serverless work files must use /tmp; durable state stays in Supabase.")
+                if self.worker_enabled or len(self.worker_secret.get_secret_value()) < 32:
+                    raise ValueError("Serverless mode requires request-driven jobs and a worker secret.")
         else:
             if any(origin not in ("http://localhost:3000", "http://127.0.0.1:3000") for origin in self.allowed_origins):
                 raise ValueError("Local CORS origins must use localhost or loopback port 3000.")

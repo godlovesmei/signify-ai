@@ -27,7 +27,7 @@ function ExportStateBadge({ state }: { state: DatasetExportRecord["processing_st
   </span>;
 }
 
-export default function DatasetAdminConsole() {
+export default function DatasetPipeline() {
   const locale = useLocale();
   const t = useTranslations("workspace.contributions");
   const numbers = new Intl.NumberFormat(locale);
@@ -154,10 +154,10 @@ export default function DatasetAdminConsole() {
 
   return <div className="dataset-page dataset-surface dataset-workflow mx-auto max-w-7xl space-y-6 p-4 md:p-8">
     <div className="hidden items-center gap-2 text-xs text-cohere-body-muted lg:flex">
-      <Database className="size-4" aria-hidden="true" />{t("adminRole")}<span aria-hidden="true">/</span>{t("adminDatasetPanel")}
+      <Database className="size-4" aria-hidden="true" />{t("curatorRole")}<span aria-hidden="true">/</span>{t("pipelinePanel")}
     </div>
     <PageHeader
-      title={t("adminDatasetPanel")}
+      title={t("pipelinePanel")}
       description={t("adminDatasetDescription")}
       actions={<Button variant="outline" disabled={loading || Boolean(busyAction)} onClick={() => void load()}>{t("refreshQueue")}</Button>}
     />

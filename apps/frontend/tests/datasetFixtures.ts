@@ -4,7 +4,7 @@ export const LABEL: DatasetLabel = { id: "3fd9c15f-eded-4730-a1e1-5e6b4d664504",
   display_name: "Synthetic test label", description: "Test fixture only, not a BISINDO catalog entry." };
 export const POLICY: VideoPolicy = { id: "c8134698-bdf1-4b9d-8af7-6f1dc09cd53a", version: "synthetic-test",
   min_duration_ms: 100, max_duration_ms: 2000, min_short_side_px: 16, max_long_side_px: 1024,
-  max_size_bytes: 100000, allowed_mime_types: ["video/webm"] };
+  max_size_bytes: 100000, allowed_mime_types: ["video/webm"], countdown_seconds: 3 };
 export const CONTRIBUTION: Contribution = { id: ID, user_id: "a35d7fc9-c595-4d7f-b29c-60f0c25db7dd",
   proposed_label_id: LABEL.id, proposed_label_text: null, final_label_id: null, recognition_event_id: null,
   status: "PENDING", rejection_reason: null, revision: 1, size_bytes: 1200, duration_ms: 400,

@@ -9,7 +9,7 @@ import { DatasetErrorNotice, DatasetLoading, VideoSizeError } from "./DatasetFee
 import { DatasetReviewDialog } from "./DatasetReviewNotice";
 import ContributionGuide, { RecordingTips } from "./ContributionGuide";
 import { DatasetApiError, datasetApi, uploadContribution } from "@/lib/dataset/api";
-import { formatDuration } from "@/lib/dataset/format";
+import { formatDuration, formatFileSize } from "@/lib/dataset/format";
 import { getDatasetConsent } from "@/lib/dataset/config";
 import { useDatasetRecorder } from "@/hooks/useDatasetRecorder";
 import type { DatasetLabel, UploadMetadata, VideoPolicy } from "@/lib/dataset/types";
@@ -74,7 +74,8 @@ export default function ContributionRecorder() {
   const locked = useRef(false);
   const [uncertain, setUncertain] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
-  const approvedConsent = getDatasetConsent();
+  const approvedConsent = getDatasetConsent(policy);
+  useEffect(() => { setConsent(false); }, [policy?.id, policy?.consent_version]);
   const capture = useDatasetRecorder(policy);
   const cleanWord = word.trim();
   const validWord = cleanWord.length > 0 && cleanWord.length <= 160 && !/[\u0000-\u001f\u007f]/.test(cleanWord);
@@ -240,7 +241,7 @@ export default function ContributionRecorder() {
               </div>}
             </div>
             {policy && durationLabels && <div className="space-y-2 px-3 py-3 text-sm">
-              <p>{t("recordingDurationGuide", durationLabels)}</p>
+              <p>{t("recordingDurationGuide", { ...durationLabels, countdown: policy.countdown_seconds ?? 0 })}</p>
               <progress aria-label={t("recordingDurationProgress")} max={policy.max_duration_ms}
                 value={Math.min(policy.max_duration_ms, capture.recording?.durationMs ?? capture.elapsed)}
                 aria-valuetext={formatDuration(capture.recording?.durationMs ?? capture.elapsed, locale)}
@@ -251,8 +252,11 @@ export default function ContributionRecorder() {
               <p aria-live="polite">{capture.phase === "recording" && !capture.canStop
                 ? t("recordingWaitMin", durationLabels)
                 : t("recordingAutoStop", durationLabels)}</p>
-              {policy.min_duration_ms <= 5000 && policy.max_duration_ms >= 5000 &&
-                <p className="text-white/80">{t("recordingRecommended", { duration: formatDuration(5000, locale) })}</p>}
+              {policy.recommended_duration_ms != null &&
+                <p className="text-white/80">{t("recordingRecommended", { duration: formatDuration(policy.recommended_duration_ms, locale) })}</p>}
+              {!!policy.min_size_bytes && <p className="text-white/80">{t("minimumFileSize", { value: formatFileSize(policy.min_size_bytes, locale) })}</p>}
+              {policy.recording_width && policy.recording_height && policy.recording_fps &&
+                <p className="text-white/80">{t("recordingTarget", { width: policy.recording_width, height: policy.recording_height, fps: policy.recording_fps })}</p>}
             </div>}
             <fieldset disabled={frozen || !["idle", "ready"].includes(capture.phase)}
               aria-describedby="contribution-mirror-hint" className="space-y-2 px-2 py-3 text-xs disabled:opacity-60">
@@ -315,7 +319,7 @@ export default function ContributionRecorder() {
               <p>{t("resolutionRange", { min: policy.min_short_side_px, max: policy.max_long_side_px })}</p>
               <p>{t("sizeLimit", { value: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(policy.max_size_bytes / 1048576) })}</p></>}
             <p>{t("sourceNote")}</p>
-            <p>{t("noMinimumFileSize")}</p>
+            <p>{policy?.min_size_bytes ? t("minimumFileSize", { value: formatFileSize(policy.min_size_bytes, locale) }) : t("noMinimumFileSize")}</p>
           </div>
         </details>
       </div>

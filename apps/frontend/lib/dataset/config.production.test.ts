@@ -11,6 +11,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("hosted dataset configuration", () => {
+  it("uses the same Vercel origin when no separate API URL is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_DATASET_API_URL", undefined);
+    expect(getDatasetConfig()).toEqual({ apiUrl: "", authUrl: "https://project.supabase.co" });
+  });
   it("accepts HTTPS hosted services and disables development login", () => {
     expect(getDatasetConfig()).toEqual({
       apiUrl: "https://dataset.example.com",

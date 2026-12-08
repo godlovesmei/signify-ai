@@ -1,0 +1,45 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "apps/frontend",
+      "framework": "nextjs"
+    },
+    "dataset": {
+      "root": "apps/backend",
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel",
+      "functions": {
+        "**": {
+          "maxDuration": 300
+        }
+      }
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/v1/:path*",
+      "destination": {
+        "service": "dataset"
+      }
+    },
+    {
+      "source": "/api/internal/dataset-worker",
+      "destination": {
+        "service": "dataset"
+      }
+    },
+    {
+      "source": "/health",
+      "destination": {
+        "service": "dataset"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
+    }
+  ]
+}

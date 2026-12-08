@@ -61,7 +61,7 @@ def test_real_media_duration_is_strictly_3_to_7_seconds(real_media, duration, ac
     video = source.parent / 'duration-boundary.avi'
     inspector.run_tool(FFMPEG, ['-v', 'error', '-cpucount', '1', '-f', 'lavfi', '-i', 'color=s=64x48:r=10',
         '-t', str(duration), '-c:v', 'rawvideo', '-threads', '1', str(video)], source.parent, 'generate-boundary')
-    policy = policy.model_copy(update={'min_duration_ms': 3000, 'max_duration_ms': 7000})
+    policy = policy.model_copy(update={'min_duration_ms': 3000, 'max_duration_ms': 7000, 'max_size_bytes': 20 * 1024 * 1024})
     if accepted:
         assert inspector.inspect(video, policy)['duration_ms'] == int(duration * 1000)
     else:

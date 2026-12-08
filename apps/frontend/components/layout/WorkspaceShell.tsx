@@ -131,7 +131,7 @@ function WorkspaceShellInner({
           id="workspace-main"
           className="min-h-0 flex-1 min-w-0 overflow-auto bg-cohere-canvas"
         >
-          {(datasetAccess?.is_admin || datasetAccess?.is_curator) && <div className="px-4 py-3 lg:hidden"><DatasetRoleNavigation access={datasetAccess} pathname={pathname} /></div>}
+          {datasetAccess?.is_curator && <div className="px-4 py-3 lg:hidden"><DatasetRoleNavigation access={datasetAccess} pathname={pathname} /></div>}
           {children}
         </main>
       </div>

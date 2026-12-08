@@ -35,7 +35,8 @@ async function main() {
       'alter default privileges in schema public grant all on tables to anon, authenticated, service_role;',
       "create table auth.users (id uuid primary key, email text unique, raw_user_meta_data jsonb not null default '{}');",
       "create function auth.uid() returns uuid language sql stable as $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid; $$;",
-      'create table storage.buckets (id text primary key, name text not null, public boolean not null default false);',
+      "create function auth.role() returns text language sql stable as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role'; $$;",
+      'create table storage.buckets (id text primary key, name text not null, public boolean not null default false, file_size_limit bigint, allowed_mime_types text[]);',
       'create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text not null references storage.buckets(id), name text not null, unique (bucket_id, name));',
       'alter table storage.objects enable row level security;',
       'grant all on storage.objects to anon, authenticated, service_role;',
@@ -45,7 +46,15 @@ async function main() {
     const migrations = fs.readdirSync(migrationDirectory).filter(name => name.endsWith('.sql')).sort();
     for (const name of migrations) {
       currentFile = name;
-      await db.exec(fs.readFileSync(path.join(migrationDirectory, name), 'utf8'));
+      let sql = fs.readFileSync(path.join(migrationDirectory, name), 'utf8');
+      if (name === '20261208093000_dataset_serverless_dispatch.sql') {
+        // PGlite cannot run pg_net/pg_cron. Keep real queue/lease/ACL definitions;
+        // test dispatch and recovery separately against real Supabase/PostgreSQL.
+        sql = sql.replace(/^create extension if not exists pg_(?:net|cron).*;$/gm, '')
+          .replace(/^select cron.schedule\(.*;$/gm, '');
+        console.log('External network/scheduler integration excluded from this compatibility harness.');
+      }
+      await db.exec(sql);
       console.log('Applied in memory: ' + name);
     }
     let failures = 0;

@@ -32,10 +32,22 @@ class VideoPolicy(BaseModel):
     max_long_side_px: int = Field(gt=0)
     max_size_bytes: int = Field(gt=0)
     allowed_mime_types: list[str] = Field(min_length=1)
+    min_size_bytes: int = Field(default=0, ge=0)
+    recommended_duration_ms: int | None = Field(default=None, gt=0)
+    countdown_seconds: int | None = Field(default=None, ge=0, le=10)
+    recording_width: int | None = Field(default=None, gt=0)
+    recording_height: int | None = Field(default=None, gt=0)
+    recording_fps: int | None = Field(default=None, ge=1, le=60)
+    recording_video_bits_per_second: int | None = Field(default=None, gt=0)
+    review_target_days: int = Field(default=7, ge=1, le=60)
+    consent_version: str | None = None
+    consent_text: str | None = None
 
     @model_validator(mode="after")
     def ordered(self):
-        if self.min_duration_ms > self.max_duration_ms or self.min_short_side_px > self.max_long_side_px:
+        if (self.min_duration_ms > self.max_duration_ms or self.min_short_side_px > self.max_long_side_px
+                or self.min_size_bytes > self.max_size_bytes
+                or (self.recommended_duration_ms is not None and not self.min_duration_ms <= self.recommended_duration_ms <= self.max_duration_ms)):
             raise ValueError("Policy inconsistent")
         return self
 
@@ -88,3 +100,16 @@ class DatasetExportCreateInput(BaseModel):
         if len(set(self.contribution_ids)) != len(self.contribution_ids):
             raise ValueError("Daftar kontribusi untuk ekspor tidak boleh mengandung duplikat.")
         return self
+
+
+class DirectUploadInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    metadata: ContributionInput
+    source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    size_bytes: int = Field(gt=0)
+    mime_type: Literal["video/webm", "video/mp4", "video/avi", "video/x-msvideo"]
+
+
+class DirectUploadCompleteInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    receipt: str = Field(min_length=64, max_length=12000)

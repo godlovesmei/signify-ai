@@ -20,7 +20,7 @@ insert into auth.users (id,email,raw_user_meta_data) values
 ('20000000-0000-4000-8000-000000000001','curator-one@example.test','{}'), ('20000000-0000-4000-8000-000000000002','curator-two@example.test','{}'),
 ('20000000-0000-4000-8000-000000000003','technical-admin@example.test','{}'),
 ('20000000-0000-4000-8000-000000000004','technical-admin-two@example.test','{}');
-update public.profiles set role='admin' where user_id in ('20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000004');
+-- These historical operator fixtures remain ordinary users until export checks.
 update public.profiles set role='curator' where user_id in ('20000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002');
 insert into private.dataset_curator_grants (user_id,granted_by,qualification_note) values
 ('20000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003','Synthetic reviewer assignment A'),
@@ -236,10 +236,19 @@ reset role;
 
 select is((select count(*)::integer from public.dataset_notifications where user_id='10000000-0000-4000-8000-000000000002' and read_at is not null), 0, 'Another owner''s read markers remain unchanged');
 
+update public.profiles set role='curator' where user_id in ('20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000004');
+-- Verified synthetic preprocessing fixture; real FFmpeg is exercised by the local HTTP smoke test.
+update public.dataset_preprocessing_jobs set status='READY',
+artifact_object_path=contribution_id::text||'/bisindo.frames.v1/preprocessed.tar.gz',
+artifact_sha256=repeat('c',64),artifact_size_bytes=500,frame_count=60,target_fps=15,
+output_width=160,output_height=120,frame_format='jpeg',frames_json_sha256=repeat('d',64),
+integrity_verified_at=now(),completed_at=now()
+where contribution_id='50000000-0000-4000-8000-000000000001';
+
 insert into public.dataset_exports(id,requested_by,manifest_version) values
 ('60000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003','synthetic-v1'), ('60000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000004','synthetic-v1');
 
-select throws_ok($$insert into public.dataset_exports(requested_by,manifest_version) values ('20000000-0000-4000-8000-000000000001','test')$$, '42501', null, 'Curator cannot be recorded as an admin export requester');
+select throws_ok($$insert into public.dataset_exports(requested_by,manifest_version) values ('10000000-0000-4000-8000-000000000001','test')$$, '42501', null, 'Regular user cannot be recorded as an export requester');
 select throws_ok($$insert into public.dataset_exports(requested_by,manifest_version) values ('10000000-0000-4000-8000-000000000002','test')$$, '42501', null, 'Non-admin account cannot request an export');
 select throws_ok($$update public.dataset_contributions set final_label_id='30000000-0000-4000-8000-000000000001' where id='50000000-0000-4000-8000-000000000001'$$, '23503', null, 'Current final label must match the referenced approved review');
 set local role service_role;
@@ -262,16 +271,16 @@ select throws_ok($$insert into public.dataset_export_items(export_id,contributio
 select throws_ok($$update public.dataset_export_items set source_sha256=repeat('b',64)$$, '42501', null, 'Export snapshots cannot be rewritten');
 
 update public.dataset_exports set processing_state='READY',archive_object_path=requested_by::text||'/'||id::text||'/archive.zip',
-archive_sha256=repeat('b',64),item_count=1,total_source_bytes=1000,completed_at=now() where id='60000000-0000-4000-8000-000000000001';
+archive_size_bytes=1000,verified_at=now(),archive_sha256=repeat('b',64),item_count=1,total_source_bytes=1000,completed_at=now() where id='60000000-0000-4000-8000-000000000001';
 insert into storage.objects(bucket_id,name)
 select archive_bucket_id,archive_object_path from public.dataset_exports where id='60000000-0000-4000-8000-000000000001';
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"20000000-0000-4000-8000-000000000003","role":"authenticated"}', true);
 
-select is((select count(*)::integer from public.dataset_exports), 1, 'Admin sees only exports they requested');
+select is((select count(*)::integer from public.dataset_exports), 2, 'Curator sees shared export history');
 
-select is((select count(*)::integer from public.dataset_export_items), 1, 'Export item access follows its parent batch');
+select is((select count(*)::integer from public.dataset_export_items), 2, 'Export item access follows visible batches');
 
 select is((select count(*)::integer from storage.objects where bucket_id='dataset-export-archives'), 1, 'Requesting admin can read the ready archive');
 
@@ -280,7 +289,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"20000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
 
-select is((select count(*)::integer from storage.objects where bucket_id='dataset-export-archives'), 0, 'Another curator cannot read a private export they did not request');
+select is((select count(*)::integer from storage.objects where bucket_id='dataset-export-archives'), 1, 'Other authorized curators can read the verified dataset export');
 
 select lives_ok($$select public.dataset_review_contribution('50000000-0000-4000-8000-000000000001', 2, 'APPROVED', '30000000-0000-4000-8000-000000000001', null)$$, 'A second curator can re-review with the current revision');
 
@@ -362,7 +371,7 @@ select is((select count(*)::integer from storage.objects where bucket_id in ('da
 
 reset role;
 
-select is((select count(*)::integer from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'dataset_%' and p.prosecdef), 0, 'No privileged dataset function is exposed in the public API schema');
+select is((select count(*)::integer from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'dataset_%' and p.prosecdef and has_function_privilege('authenticated',p.oid,'execute')), 0, 'Privileged public worker functions are not executable by application users');
 
 select * from finish();
 rollback;
