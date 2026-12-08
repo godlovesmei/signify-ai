@@ -25,24 +25,25 @@ await writeFile(join(fixtureDir, "api.ts"), `import { CONTRIBUTION, LABEL, POLIC
 export class DatasetApiError extends Error { constructor(public status:number,public code:string){super(code);} }
 export const datasetErrorKey=()=>"network";
 let rows=["Terima Kasih","Makan","Saya"].map((word,index)=>({...CONTRIBUTION,id:"7700000"+index+"-0000-4000-8000-000000000030",proposed_label_text:new URLSearchParams(location.search).has("long")&&index===0?"KontribusiDenganNamaPanjangTanpaSpasiUntukMengujiTampilanPadaLayarKecil":word}));
-let accounts=[];let approved=2,rejected=1;
+const mockPolicy={...POLICY,consent_version:"synthetic-qa",consent_text:"Synthetic QA consent"};
+let approved=2,rejected=1;
 window.__submitContribution=()=>{rows.unshift({...CONTRIBUTION,id:'88000000-0000-4000-8000-000000000099',proposed_label_text:'Kiriman akun lain'});window.dispatchEvent(new Event('dataset-live-update'))};
 export const datasetApi={
- policy:async()=>new URLSearchParams(location.search).has("shortPolicy") ? {...POLICY,max_size_bytes:16*1048576} :
-   {...POLICY,min_duration_ms:3000,max_duration_ms:7000,max_size_bytes:16*1048576},
+ policy:async()=>new URLSearchParams(location.search).has("shortPolicy") ? {...mockPolicy,max_size_bytes:20*1048576} :
+   {...mockPolicy,min_duration_ms:3000,max_duration_ms:7000,max_size_bytes:20*1048576},
  list:async()=>({items:[{...CONTRIBUTION,proposed_label_id:null,proposed_label_text:"KontribusiDenganNamaPanjangTanpaSpasiUntukMengujiTampilanPadaLayarKecil",status:"REJECTED",rejection_reason:"Catatan pengirim sangat panjang untuk menguji pembungkusan teks di layar mobile."}],next_offset:null,total:1}),
  summary:async()=>({total:1,PENDING:0,APPROVED:0,REJECTED:1}),
  detail:async()=>({...CONTRIBUTION,id:ID,status:"REJECTED",rejection_reason:"Catatan pengirim sangat panjang untuk menguji pembungkusan teks di layar mobile."}),
  reviewInfo:async()=>({available:false,target_business_days:null,can_review:false}),
- access:async()=>({is_admin:new URLSearchParams(location.search).get("mode")==="admin",is_curator:new URLSearchParams(location.search).get("mode")!=="admin"&&new URLSearchParams(location.search).get("mode")!=="user",review_available:true}),
+ access:async()=>({is_curator:["curator","pipeline"].includes(new URLSearchParams(location.search).get("mode")||"curator"),review_available:true}),
  reviewQueue:async(offset,signal,q="")=>{const items=rows.filter(x=>!q||x.proposed_label_text.includes(q));return {items:items.slice(offset,offset+10),next_offset:null,total:items.length}},
  reviewSummary:async()=>({total:rows.length+approved+rejected,PENDING:rows.length,APPROVED:approved,REJECTED:rejected}),
  labels:async()=>({items:[LABEL]}),
  review:async(id,input)=>{rows=rows.filter(x=>x.id!==id);if(input.decision==="APPROVED")approved++;else rejected++;return {revision:2,status:input.decision}},
  playback:async()=>fetch('http://127.0.0.1:43210/storage/fixture').then(response=>response.blob()),
- curators:async()=>({items:accounts}),
- grantCurator:async(email,note)=>{accounts=[{user_id:"fixture",email,display_name:"Kurator Uji",qualification_note:note,granted_at:new Date().toISOString(),revoked_at:null}];return {active:true}},
- revokeCurator:async()=>{accounts=accounts.map(x=>({...x,revoked_at:new Date().toISOString()}));return {active:false}},
+ preprocessingSummary:async()=>({READY:0,FAILED:0,PROCESSING:0,QUEUED:0,raw_purged:0,total_preprocessed_bytes:0,ready_source_bytes:0,total_frames:0}),
+ preprocessingList:async()=>({items:[],total:0,next_offset:null}),
+ listExports:async()=>({items:[],total:0,next_offset:null}),
 };
 let attempts=0;
 export const uploadContribution=async()=>{
@@ -59,7 +60,7 @@ import ContributionsContent from "../../../app/[locale]/(workspace)/contribution
 import NewContributionContent from "../../../app/[locale]/(workspace)/contributions/new/_content";
 import ContributionDetailContent from "../../../app/[locale]/(workspace)/contributions/[id]/_content";
 import DatasetCuration from "../../../components/features/dataset/DatasetCuration";
-import DatasetCuratorAccess from "../../../components/features/dataset/DatasetCuratorAccess";
+import DatasetPipeline from "../../../components/features/dataset/DatasetPipeline";
 import DatasetAccessGate from "../../../components/features/dataset/DatasetAccessGate";
 import DatasetRoleNavigation from "../../../components/layout/DatasetRoleNavigation";
 const params=new URLSearchParams(location.search);
@@ -67,9 +68,9 @@ const mode=params.get("mode")||"curator";
 const locale=params.get("locale")==="en"?"en":"id";
 document.documentElement.lang=locale;
 document.documentElement.classList.toggle("dark",params.get("theme")==="dark");
-const content=mode==="collection"?<ContributionsContent/>:mode==="new"?<NewContributionContent/>:mode==="detail"?<ContributionDetailContent/>:<DatasetAccessGate role={mode==="admin"?"admin":"curator"}>{mode==="admin"?<DatasetCuratorAccess/>:<DatasetCuration/>}</DatasetAccessGate>;
-const access={is_admin:mode==="admin",is_curator:mode==="curator",review_available:true};
-createRoot(document.getElementById("root")).render(<NextIntlClientProvider locale={locale} messages={locale==="en"?enMessages:idMessages}><div className="flex min-h-screen bg-cohere-canvas text-cohere-ink"><aside className="hidden w-56 shrink-0 border-r border-cohere-hairline p-4 lg:block"><p className="mb-8 text-xl">SignifyAI</p><DatasetRoleNavigation access={access} pathname={mode==="admin"?"/admin/curators":"/curator"}/></aside><main className="min-w-0 flex-1">{content}</main></div></NextIntlClientProvider>);`);
+const content=mode==="collection"?<ContributionsContent/>:mode==="new"?<NewContributionContent/>:mode==="detail"?<ContributionDetailContent/>:<DatasetAccessGate role="curator">{mode==="pipeline"?<DatasetPipeline/>:<DatasetCuration/>}</DatasetAccessGate>;
+const access={is_curator:["curator","pipeline"].includes(mode),review_available:true};
+createRoot(document.getElementById("root")).render(<NextIntlClientProvider locale={locale} messages={locale==="en"?enMessages:idMessages}><div className="flex min-h-screen bg-cohere-canvas text-cohere-ink"><aside className="hidden w-56 shrink-0 border-r border-cohere-hairline p-4 lg:block"><p className="mb-8 text-xl">SignifyAI</p><DatasetRoleNavigation access={access} pathname={mode==="pipeline"?"/curator/dataset":"/curator"}/></aside><main className="min-w-0 flex-1">{content}</main></div></NextIntlClientProvider>);`);
 await build({ root, configFile:false, logLevel:"error", resolve:{alias:[
   {find:"@/lib/dataset/api",replacement:join(fixtureDir,"api.ts")},
   {find:'@/hooks/useDatasetLiveUpdates',replacement:join(fixtureDir,'live.ts')},
@@ -148,20 +149,14 @@ try {
     const en = JSON.parse(await readFile(resolve("messages/en.json"),"utf8")).workspace.contributions;
     for (const locale of ["id","en"]) for (const theme of ["light","dark"]) for (const width of [320,390,768,1500]) {
       const t=locale==="id"?id:en;
-      for (const mode of ["collection","curator","admin","new","detail"]) {
+      for (const mode of ["collection","curator","pipeline","new","detail"]) {
         await page.setViewportSize({width,height:900});
         await page.goto(`http://127.0.0.1:43210/?mode=${mode}&locale=${locale}&theme=${theme}&long=1`);
-        const title=mode==="collection"?t.title:mode==="curator"?t.curatorPanel:mode==="admin"?t.curatorAccess:mode==="new"?t.newTitle:"Synthetic test label";
+        const title=mode==="collection"?t.title:mode==="curator"?t.curatorPanel:mode==="pipeline"?t.pipelinePanel:mode==="new"?t.newTitle:"Synthetic test label";
         await page.getByRole("heading",{name:title,exact:true}).waitFor();
         if(["collection","curator"].includes(mode))await page.getByRole("table").waitFor();
         if(mode==="new")await page.getByLabel(t.wordLabel,{exact:true}).waitFor();
-        if(mode==="admin"){
-          await page.getByText(t.noCurators,{exact:true}).waitFor();
-          await page.getByLabel(t.curatorEmail,{exact:true}).fill("kurator.".repeat(12)+"uji@example.test");
-          await page.getByLabel(t.qualificationNote,{exact:true}).fill("Catatan kompetensi panjang untuk pengujian. ".repeat(10));
-          await page.getByRole("button",{name:t.grantCurator,exact:true}).click();
-          await page.getByText("Kurator Uji",{exact:true}).waitFor();
-        }
+        if(mode==="pipeline")await page.getByText(t.adminExportsEmpty,{exact:true}).waitFor();
         if(mode==="detail")await page.getByRole("button",{name:t.loadVideo,exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${mode}/${locale}/${theme}/${width} overflows`);
         if(["collection","curator"].includes(mode)&&width<=768){
@@ -265,15 +260,13 @@ try {
   await page.waitForFunction(() => document.querySelector("#collection-status")?.value === "");
   assert.equal(await page.locator("#collection-search").inputValue(), "Terima Kasih");
   checks.push("Collection filters survive reload and browser Back");
-  await page.setViewportSize({width:1500,height:950});await page.goto("http://127.0.0.1:43210/?mode=admin");
-  await page.getByText(/Belum ada akun kurator/).waitFor();
-  await page.getByLabel("Email akun kurator").fill("kurator.uji@example.test");
-  await page.getByLabel("Catatan kompetensi / dasar penugasan").fill("Fixture pengujian tampilan, bukan akun sungguhan.");
-  await page.getByRole("button",{name:"Berikan akses kurator",exact:true}).click();await page.getByText("Kurator Uji",{exact:true}).waitFor();
-  await page.screenshot({path:join(directory,"curator-access-admin.png"),fullPage:true,animations:"disabled"});
-  await page.getByRole("button",{name:"Cabut akses",exact:true}).click();
-  await page.getByRole("dialog").getByRole("button",{name:"Cabut akses",exact:true}).click();
-  await page.getByText("Dicabut",{exact:true}).waitFor();checks.push("Admin assignment and confirmed revocation UI work");
+  await page.setViewportSize({width:1500,height:950});
+  await page.goto("http://127.0.0.1:43210/?mode=pipeline");
+  await page.getByRole("heading",{name:"Preprocessing & ekspor dataset",exact:true}).waitFor();
+  assert.equal(await page.getByRole("link",{name:"Preprocessing & ekspor dataset"}).getAttribute("href"),"/curator/dataset");
+  await page.getByText("Belum ada arsip ekspor dataset yang dibuat.",{exact:true}).waitFor();
+  await page.screenshot({path:join(directory,"curator-dataset.png"),fullPage:true,animations:"disabled"});
+  checks.push("Curator opens preprocessing and export in the workspace");
   await page.goto('http://127.0.0.1:43210/?mode=new');
   await page.getByLabel('Kata yang ingin dikontribusikan', { exact: true }).fill('Pengujian durasi');
   await page.getByRole('button', { name: 'Aktifkan kamera', exact: true }).click();
