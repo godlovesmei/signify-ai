@@ -77,7 +77,9 @@ If you create a local experiment that talks to `apps/backend`, keep it outside
 the production translate/practice path and use a clearly named variable such as
 `NEXT_PUBLIC_LEGACY_API_URL`. That variable is not required for Vercel.
 
-## Vercel Deployment
+## Frontend-only Vercel deployment
+
+For the app with dataset contributions, follow the [dataset production deployment](#dataset-production). Its Next.js service also builds from `apps/frontend`.
 
 1. Import the Git repository into Vercel.
 2. Set Root Directory to `apps/frontend`.
@@ -145,8 +147,7 @@ Vercel Services and Container Runtime are currently Beta.
 
 ### Terminal deployment
 
-Run commands from the repository root. Vercel uses Services with no apps/frontend
-Root Directory override. Commit root vercel.json for future Git deployments.
+Run the multi-service deployment script from the repository root so Vercel can read both service definitions. Keep the project Root Directory at the repository level and the Next.js service root at `apps/frontend`. Run `pnpm build` in `apps/frontend` for local verification. On a Preview deployment, check the generated CSS under `/_next/static/`, the light and dark logos, and the dataset API before promoting to production.
 
 ~~~bash
 npx vercel@latest link
