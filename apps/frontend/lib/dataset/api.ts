@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/client";
+import { readSequence, type SequenceTimeline } from "./sequence";
 import { getDatasetConfig } from "./config";
 import { getSupabaseConfig } from "@/utils/supabase/config";
 import { CONTRIBUTIONS_PAGE_SIZE } from "./types";
@@ -66,6 +67,16 @@ async function request<T>(path: string, signal?: AbortSignal, method = "GET", pa
   return body as T;
 }
 export const datasetApi = {
+  sequence: async (id: string, signal: AbortSignal, onTimeline: (value: SequenceTimeline) => void, onFrame: (frame: Blob) => void) => {
+    const token = await accessToken();
+    const response = await fetch(apiUrl("/api/v1/contributions/" + encodeURIComponent(id) + "/sequence"), {
+      headers: { Authorization: "Bearer " + token }, signal, cache: "no-store",
+      redirect: "error", credentials: "omit", referrerPolicy: "no-referrer",
+    });
+    if (!response.ok) throw new DatasetApiError(response.status, errorCode(await response.json().catch(() => null)));
+    if (!response.body) throw new DatasetApiError(422, "sequence_unavailable");
+    await readSequence(response.body, onTimeline, onFrame);
+  },
   playback: async (id: string, signal?: AbortSignal): Promise<Blob> => {
     const token = await accessToken();
     const response = await fetch(apiUrl('/api/v1/contributions/' + encodeURIComponent(id) + '/video'), {

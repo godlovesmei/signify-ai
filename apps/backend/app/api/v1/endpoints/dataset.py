@@ -1,4 +1,6 @@
 """Dataset routes, independent from translation/model dependencies."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Annotated, Literal
 from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, Header, Query, Request, UploadFile
@@ -11,6 +13,7 @@ from app.schemas.dataset import (
 )
 from app.services.dataset_errors import DatasetError
 from app.services.dataset_service import public_row
+from app.services.dataset_sequence import prepare_sequence
 
 EXPORT_PUBLIC_FIELDS = (
     "id", "requested_by", "processing_state", "manifest_version", "item_count",
@@ -285,6 +288,38 @@ def video_access(request: Request, contribution_id: UUID):
     if row is None:
         raise DatasetError(404, "contribution_not_found", "Kontribusi tidak ditemukan.")
     return request.app.state.dataset_gateway.video_access(row, actor.token)
+
+
+def preview_directory(request: Request):
+    root = request.app.state.dataset_gateway.settings.work_dir
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with TemporaryDirectory(dir=root) as directory:
+        yield Path(directory)
+
+
+@router.get("/api/v1/contributions/{contribution_id}/sequence")
+def sequence_preview(request: Request, contribution_id: UUID, directory: Path = Depends(preview_directory)):
+    actor = request.state.dataset_actor
+    gateway = request.app.state.dataset_gateway
+    row = gateway.row(contribution_id, actor.id, actor.token, owner_only=False)
+    if (not row or row.get("id") != str(contribution_id)
+            or (row.get("user_id") != str(actor.id) and not gateway.access(actor.token)["is_curator"])):
+        raise DatasetError(404, "contribution_not_found", "Kontribusi tidak ditemukan.")
+    slots = request.app.state.dataset_service.playback_slots
+    if not slots.acquire(blocking=False):
+        raise DatasetError(429, "playback_capacity", "Pemutar sedang sibuk. Coba lagi.", True)
+    try:
+        sequence = prepare_sequence(gateway, row, directory)
+    finally:
+        slots.release()
+
+    def chunks():
+        with sequence.open("rb") as source:
+            while chunk := source.read(65536):
+                yield chunk
+
+    return StreamingResponse(chunks(), media_type="application/octet-stream",
+                             headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @router.get("/api/v1/contributions/{contribution_id}/video")

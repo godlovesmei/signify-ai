@@ -43,7 +43,7 @@ export default function ContributionDetailContent() {
     <PageHeader title={title} description={t("detailDescription")} className="mb-6" />
     {loading ? <DatasetLoading /> : error != null ? <DatasetErrorNotice error={error} retry={() => void load()} /> :
       row && <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <PrivateContributionVideo key={row.id} id={row.id} rawRetentionState={row.raw_retention_state} preprocessing={row.preprocessing} />
+        <PrivateContributionVideo key={row.id} id={row.id} rawRetentionState={row.raw_retention_state} />
         <section className="min-w-0 rounded-[22px] border border-cohere-hairline p-5" aria-label={t("metadata")}>
           <div className="flex flex-wrap items-center gap-2">
             <ContributionStatus status={row.status} />

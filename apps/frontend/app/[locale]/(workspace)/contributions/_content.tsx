@@ -170,7 +170,7 @@ export default function ContributionsContent() {
         <DialogTitle className="pr-6">{name(selected)}</DialogTitle>
         <DialogDescription>{t("previewDescription")}</DialogDescription>
         <div><ContributionStatus status={selected.status} /></div>
-        <PrivateContributionVideo key={selected.id} id={selected.id} autoLoad />
+        <PrivateContributionVideo key={selected.id} id={selected.id} rawRetentionState={selected.raw_retention_state} autoLoad />
         <ContributionReviewFeedback contribution={selected} catalogWord={labels.find(label => label.id === selected.proposed_label_id)?.display_name} />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cohere-hairline pt-3 text-xs text-cohere-body-muted">
           <span>{formatDuration(selected.duration_ms, locale)} · {selected.width} × {selected.height} · {formatFileSize(selected.size_bytes, locale)}</span>

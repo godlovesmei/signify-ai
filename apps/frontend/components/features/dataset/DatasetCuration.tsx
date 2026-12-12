@@ -242,7 +242,7 @@ export default function DatasetCuration() {
         <DialogDescription>{t("curationDialogHint")}</DialogDescription>
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="min-w-0">
-            <PrivateContributionVideo key={row.id} id={row.id} autoLoad rawRetentionState={row.raw_retention_state} preprocessing={row.preprocessing} />
+            <PrivateContributionVideo key={row.id} id={row.id} autoLoad rawRetentionState={row.raw_retention_state} />
           </div>
           <div className="min-w-0 space-y-5">
             {row.status === "PENDING" && row.is_review_overdue && <div className="flex items-center gap-2"><ReviewSlaBadge contribution={row} /></div>}
