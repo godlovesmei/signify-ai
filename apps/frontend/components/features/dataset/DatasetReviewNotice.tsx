@@ -41,9 +41,13 @@ export default function DatasetReviewNotice({ collapsible = false }: { collapsib
 export function DatasetReviewDialog({
   onConfirm,
   confirmLabel,
+  onSecondaryAction,
+  secondaryLabel,
 }: {
   onConfirm: () => void;
   confirmLabel?: string;
+  onSecondaryAction?: () => void;
+  secondaryLabel?: string;
 }) {
   const t = useTranslations("workspace.contributions");
   return <Dialog open>
@@ -55,7 +59,12 @@ export function DatasetReviewDialog({
       <DialogDescription asChild>
         <div className="space-y-3 text-sm leading-6 text-cohere-body-muted"><DatasetReviewDetails /></div>
       </DialogDescription>
-      <DialogFooter><Button onClick={onConfirm}>{confirmLabel ?? t("reviewConfirm")}</Button></DialogFooter>
+      <DialogFooter className="gap-2">
+        {onSecondaryAction && secondaryLabel && (
+          <Button type="button" variant="outline" onClick={onSecondaryAction}>{secondaryLabel}</Button>
+        )}
+        <Button type="button" onClick={onConfirm}>{confirmLabel ?? t("reviewConfirm")}</Button>
+      </DialogFooter>
     </DialogContent>
   </Dialog>;
 }

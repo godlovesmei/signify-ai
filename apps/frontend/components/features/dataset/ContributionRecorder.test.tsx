@@ -97,7 +97,7 @@ describe("contribution recording form", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(mocks.push).not.toHaveBeenCalled();
   });
-  it("offers both orientations and updates the live preview without flipping playback again", async () => {
+  it("offers preview-only mirror orientation on both live camera and playback preview", async () => {
     const view = render(ui());
     await screen.findByLabelText("Word to contribute");
     expect(screen.getByRole("radio", { name: "No mirror" })).toBeChecked();
@@ -106,10 +106,28 @@ describe("contribution recording form", () => {
     camera.mirrored = true; view.rerender(ui());
     expect(screen.getByRole("radio", { name: "Mirror" })).toBeChecked();
     expect(screen.getByLabelText("Camera view", { selector: "video" })).toHaveStyle({ transform: "scaleX(-1)" });
-    fireEvent.click(screen.getByRole("radio", { name: "No mirror" }));
-    expect(camera.setMirrored).toHaveBeenLastCalledWith(false);
     recorded(view);
+    expect(screen.getByLabelText("Recording preview")).toHaveStyle({ transform: "scaleX(-1)" });
+    camera.mirrored = false; view.rerender(ui());
     expect(screen.getByLabelText("Recording preview").style.transform).toBe("");
+    fireEvent.click(screen.getByRole("radio", { name: "No mirror" }));
+    expect(camera.setMirrored).toHaveBeenCalledTimes(1);
+  });
+  it("allows recording another clip right after submission without leaving the page", async () => {
+    const view = render(ui());
+    const wordInput = await screen.findByLabelText("Word to contribute");
+    fireEvent.change(wordInput, { target: { value: "Makan" } });
+    recorded(view);
+    mocks.upload.mockResolvedValue({ contribution: CONTRIBUTION, replayed: false });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Submit contribution" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Review process and waiting time" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Record another" }));
+    expect(camera.close).toHaveBeenCalled();
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Word to contribute")).toHaveValue("Makan");
   });
   it.each(["opening", "countdown", "recording", "preview"])("locks orientation during %s", async phase => {
     camera.phase = phase;

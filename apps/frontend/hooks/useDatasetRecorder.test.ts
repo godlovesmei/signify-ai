@@ -93,24 +93,9 @@ describe("dataset recorder lifecycle", () => {
   });
 });
 
-describe("mirrored video recording", () => {
-  const stopCanvasTrack = vi.fn();
-  const mirroredMedia = { getTracks: () => [{ stop: stopCanvasTrack }],
-    getVideoTracks: () => [{ getSettings: () => ({ width: 64, height: 48 }) }] } as unknown as MediaStream;
-  const captureStream = vi.fn(() => mirroredMedia);
-  const context = { setTransform: vi.fn(), drawImage: vi.fn() };
-  const originalCapture = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "captureStream");
-
+describe("preview-only mirror orientation", () => {
   beforeEach(() => {
-    stopCanvasTrack.mockReset(); captureStream.mockClear();
-    context.setTransform.mockReset(); context.drawImage.mockReset();
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
-    Object.defineProperty(HTMLCanvasElement.prototype, "captureStream", { configurable: true, value: captureStream });
-  });
-  afterEach(() => {
-    if (originalCapture) Object.defineProperty(HTMLCanvasElement.prototype, "captureStream", originalCapture);
-    else Reflect.deleteProperty(HTMLCanvasElement.prototype, "captureStream");
   });
   async function ready() {
     const hook = renderHook(() => useDatasetRecorder(POLICY));
@@ -123,23 +108,17 @@ describe("mirrored video recording", () => {
     act(() => hook.result.current.setMirrored(true));
     return { ...hook, video };
   }
-  it("records the flipped canvas stream at camera resolution and releases both streams", async () => {
-    const { result, video } = await ready();
+  it("keeps recorded bytes unmirrored even when mirror preview is enabled", async () => {
+    const { result } = await ready();
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(3000));
     expect(result.current.phase).toBe("recording");
-    expect(context.setTransform).toHaveBeenCalledWith(-1, 0, 0, 1, 64, 0);
-    expect(context.drawImage).toHaveBeenCalledWith(video, 0, 0, 64, 48);
-    expect(captureStream).toHaveBeenCalledWith(20);
-    expect(FakeRecorder.latest.stream).toBe(mirroredMedia);
+    expect(result.current.mirrored).toBe(true);
+    expect(FakeRecorder.latest.stream).toBe(media);
     act(() => vi.advanceTimersByTime(3500));
     act(() => result.current.stop());
-    expect(result.current.recording).toMatchObject({ mirrored: true, width: 64, height: 48 });
-    expect(stopCanvasTrack).toHaveBeenCalledTimes(1);
+    expect(result.current.recording).toMatchObject({ mirrored: false, width: 64, height: 48 });
     expect(stopTrack).toHaveBeenCalledTimes(1);
-    const draws = context.drawImage.mock.calls.length;
-    act(() => vi.advanceTimersByTime(1000));
-    expect(context.drawImage).toHaveBeenCalledTimes(draws);
   });
   it("locks the choice through countdown, recording, and review, and allows changing on retake", async () => {
     const { result } = await ready();
@@ -156,12 +135,13 @@ describe("mirrored video recording", () => {
     act(() => result.current.setMirrored(false));
     expect(result.current.mirrored).toBe(false);
     act(() => result.current.start());
-    act(() => vi.advanceTimersByTime(6500));
+    act(() => vi.advanceTimersByTime(3000));
+    act(() => vi.advanceTimersByTime(3500));
     expect(FakeRecorder.latest.stream).toBe(media);
     act(() => result.current.stop());
     expect(result.current.recording?.mirrored).toBe(false);
   });
-  it.each(["unmount", "pagehide", "error", "auto-stop"])("releases mirrored capture on %s", async ending => {
+  it.each(["unmount", "pagehide", "error", "auto-stop"])("releases camera stream cleanly on %s", async ending => {
     const { result, unmount } = await ready();
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(3000));
@@ -169,23 +149,9 @@ describe("mirrored video recording", () => {
     else if (ending === "pagehide") act(() => window.dispatchEvent(new Event("pagehide")));
     else if (ending === "error") act(() => FakeRecorder.latest.onerror?.());
     else act(() => vi.advanceTimersByTime(POLICY.max_duration_ms));
-    expect(stopCanvasTrack).toHaveBeenCalledTimes(1);
-    expect(stopTrack).toHaveBeenCalledTimes(1);
-    const draws = context.drawImage.mock.calls.length;
-    act(() => vi.advanceTimersByTime(1000));
-    expect(context.drawImage).toHaveBeenCalledTimes(draws);
-  });
-  it("reports unsupported mirror recording instead of silently recording an unflipped video", async () => {
-    Object.defineProperty(HTMLCanvasElement.prototype, "captureStream", { configurable: true, value: undefined });
-    const { result } = await ready();
-    act(() => result.current.start());
-    act(() => vi.advanceTimersByTime(3000));
-    expect(result.current.error).toBe("mirrorUnsupported");
-    expect(result.current.phase).toBe("idle");
-    expect(result.current.recording).toBeNull();
     expect(stopTrack).toHaveBeenCalledTimes(1);
   });
-  it("cleans up a mirrored stream when MediaRecorder cannot be created", async () => {
+  it("cleans up camera stream when MediaRecorder cannot be created", async () => {
     const { result } = await ready();
     vi.stubGlobal("MediaRecorder", class extends FakeRecorder {
       constructor(stream: MediaStream) { super(stream); throw new Error("synthetic failure"); }
@@ -193,7 +159,6 @@ describe("mirrored video recording", () => {
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(3000));
     expect(result.current.error).toBe("recording");
-    expect(stopCanvasTrack).toHaveBeenCalledTimes(1);
     expect(stopTrack).toHaveBeenCalledTimes(1);
   });
 });
