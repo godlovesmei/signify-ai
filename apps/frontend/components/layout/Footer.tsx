@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { SUPPORT_EMAIL } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowRight,
@@ -21,7 +22,7 @@ const socialLinks: Array<
   { kind: "static", label: "LinkedIn", href: "https://www.linkedin.com", icon: Linkedin },
   { kind: "localized", labelKey: "community", href: "/research", icon: MessageCircle },
   { kind: "static", label: "X", href: "https://x.com", icon: X },
-  { kind: "static", label: "Email", href: "mailto:hello@signify.ai", icon: Mail },
+  { kind: "static", label: "Email", href: `mailto:${SUPPORT_EMAIL}`, icon: Mail },
 ];
 
 export default function Footer() {
@@ -101,7 +102,7 @@ export default function Footer() {
         { label: linkT("security"), href: "/terms-condition" },
         { label: linkT("trustCenter"), href: "/terms-condition" },
         { label: linkT("legalCenter"), href: "/terms-condition" },
-        { label: linkT("contact"), href: "mailto:hello@signify.ai" },
+        { label: linkT("contact"), href: `mailto:${SUPPORT_EMAIL}` },
       ],
     },
   ];
@@ -219,7 +220,7 @@ export default function Footer() {
               <span translate="no">SignifyAI</span> © 2026
             </p>
 
-            <Link href="/terms-condition" className="inline-flex min-h-11 items-center transition-colors hover:text-white md:min-h-0">
+            <Link href="/privacy-policy" className="inline-flex min-h-11 items-center transition-colors hover:text-white md:min-h-0">
               {navT("footer.privacy")}
             </Link>
 

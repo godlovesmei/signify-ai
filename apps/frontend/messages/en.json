@@ -96,7 +96,7 @@
       "emailLabel": "Email address",
       "emailPlaceholder": "Enter your email",
       "subscribe": "Subscribe to updates",
-      "privacy": "Privacy",
+      "privacy": "Privacy Policy",
       "terms": "Terms of Use",
       "cookies": "Manage Cookies",
       "groups": {
@@ -144,13 +144,14 @@
       "openingGoogle": "Opening Google...",
       "error": "Sign-in failed. Please try again.",
       "benefits": {
-        "videoTitle": "Local-first video",
-        "videoBody": "Camera frames stay constrained to the active session.",
+        "videoTitle": "Camera for recognition",
+        "videoBody": "Your browser reads gestures while the camera is on. Dataset contributions require separate consent before you send a recording.",
         "practiceTitle": "Practice continuity",
         "practiceBody": "Keep alphabet progress and weak-letter queues.",
-        "accountTitle": "Account boundary",
-        "accountBody": "Authentication is handled through Supabase and Google."
-      }
+        "accountTitle": "Sign in with Google",
+        "accountBody": "With your permission, Supabase uses your Google identity to sign you in to SignifyAI. Your profile displays your name, email, and profile photo if available."
+      },
+      "legalLinks": "Read the SignifyAI <privacy>Privacy Policy</privacy> and <terms>Terms and Conditions</terms>."
     },
     "guard": {
       "checking": "Checking authentication..."
@@ -1914,80 +1915,91 @@
       }
     },
     "terms": {
-      "title": "Terms & Conditions",
-      "contents": "Terms contents",
-      "plainSummary": "Plain-language summary",
-      "meta": {
-        "eyebrow": "Legal",
-        "lastUpdated": "Last updated:",
-        "lastUpdatedDate": "February 18, 2026",
-        "sections": "{count} sections",
-        "readTime": "~5 min read",
-        "onThisPage": "On this page"
-      },
-      "summaryBody": "SignifyAI is an accessibility tool. We are transparent about model limits, data handling, and the fact that this product is not a certified interpreter.",
-      "sections": [
-        {
-          "id": "acceptance",
+      "title": "Terms and Conditions",
+      "summaryBody": "SignifyAI helps you recognise and practise BISINDO signs using your camera. These terms apply when you use the service at signifygesture.me.",
+      "sections": {
+        "acceptance": {
           "title": "1. Acceptance of Terms",
           "content": "By accessing or using SignifyAI, you agree to be bound by these Terms and Conditions. If you disagree with any part of these terms, you may not access the Service."
         },
-        {
-          "id": "description",
+        "description": {
           "title": "2. Description of Service",
-          "content": "SignifyAI provides an AI-powered sign language recognition platform that converts camera-captured gestures into text and synthesized speech."
+          "content": "Use your camera to recognise supported signs, build text, and listen to the result. You can also practise and review results saved to your account."
         },
-        {
-          "id": "account",
+        "account": {
           "title": "3. User Accounts",
           "content": "When you create an account, you must provide accurate and current information. You are responsible for account activity and for safeguarding access to your account."
         },
-        {
-          "id": "privacy",
+        "privacy": {
           "title": "4. Privacy & Data",
-          "content": "SignifyAI is designed around active-session video processing. Recognized text may be stored in account history when users keep session records."
+          "content": "The <privacy>SignifyAI Privacy Policy</privacy> explains how we handle Google account data, camera input, and history, and how to request deletion. Submitting recordings for the dataset is voluntary and requires your consent when you submit them."
         },
-        {
-          "id": "ip",
+        "ip": {
           "title": "5. Intellectual Property",
           "content": "The Service, including original content, features, and functionality, remains the property of SignifyAI and its licensors."
         },
-        {
-          "id": "acceptable-use",
+        "acceptable-use": {
           "title": "6. Acceptable Use",
           "content": "You agree not to use the Service for unlawful activity, unauthorized access, reverse engineering, automated abuse, or harmful content distribution."
         },
-        {
-          "id": "disclaimer",
+        "disclaimer": {
           "title": "7. Disclaimer of Warranties",
-          "content": "The Service is provided as is. Recognition accuracy may vary based on lighting, camera quality, signing speed, and model coverage."
+          "content": "The service is provided as is. Recognition accuracy depends on the lighting, camera, movement, and signs supported by the model. For medical, legal, or official communication, use a qualified human interpreter. Learn <limitations>how recognition works and where it has limits</limitations>."
         },
-        {
-          "id": "liability",
+        "liability": {
           "title": "8. Limitation of Liability",
           "content": "To the maximum extent permitted by law, SignifyAI shall not be liable for indirect, incidental, special, consequential, or punitive damages arising from use of the Service."
         },
-        {
-          "id": "changes",
+        "changes": {
           "title": "9. Changes to Terms",
           "content": "We reserve the right to modify these Terms. Continued use after changes take effect constitutes acceptance of the revised Terms."
         },
-        {
-          "id": "contact",
+        "contact": {
           "title": "10. Contact Us",
-          "content": "Questions about these Terms can be sent to legal@signify.ai. We aim to respond within 5 business days."
+          "content": "For questions about using the service or these terms, email the SignifyAI team at <email>{supportEmail}</email>."
         }
-      ],
-      "callouts": {
-        "privacy": "Video privacy is a product boundary, not just a policy.",
-        "researchLink": "Read the research notes.",
-        "disclaimer": "For legal, medical, or official contexts, use a qualified human interpreter.",
-        "limitationsLink": "See limitations."
-      },
-      "contact": {
-        "title": "Questions about these terms?",
-        "body": "We can explain any section in plain language.",
-        "button": "Contact legal"
+      }
+    },
+    "legal": {
+      "updated": "Last updated on",
+      "contents": "On this page"
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "summaryBody": "This policy explains how the SignifyAI team handles your data when you sign in with Google, practise Indonesian Sign Language (BISINDO), or contribute a recording at signifygesture.me.",
+      "sections": {
+        "google": {
+          "title": "Data we receive from Google",
+          "content": "When you choose Sign in with Google and grant permission, Google shares your account identifier, email address and verification status, name, and profile picture URL if available through Supabase Auth. This access is limited to identity and basic profile information. SignifyAI does not request access to your Gmail, Google Drive, Calendar, or Contacts."
+        },
+        "use": {
+          "title": "How we use your account data",
+          "content": "Your account identifier lets us recognise you when you return and connect you to your history, practice results, and preferences. Your SignifyAI profile shows your name, email, and picture so you can check which account you are using. We do not sell Google account data or use it for advertising or to train BISINDO models. Our use and transfer of data received from Google follows the <googlePolicy>Google API Services User Data Policy</googlePolicy>, including the Limited Use requirements."
+        },
+        "storage": {
+          "title": "Storage, access, and security",
+          "content": "Supabase Auth stores your sign-in identity. The Supabase database stores your profile and activity linked to your account. Session cookies keep you signed in. SignifyAI’s hosting provider processes site requests, and Supabase processes data to provide authentication, database, and storage services. Production connections use HTTPS. Session checks and database access rules limit access according to each user’s account and role."
+        },
+        "camera": {
+          "title": "Camera, history, and practice",
+          "content": "With your camera permission, alphabet recognition processes images in your browser. For word recognition, your browser extracts movement landmarks and may send them to the recognition server when server mode is enabled. Recognition sessions do not upload video to the dataset. Recognised text, session times, prediction results, and practice progress may be stored in your account so you can review them."
+        },
+        "contributions": {
+          "title": "Recordings you contribute",
+          "content": "If you choose Dataset Contributions, you can review your silent recording before consenting and submitting it. SignifyAI stores the video privately with the sign label, contributor account identifier, and consent version and time. Authorised curators review submissions. Approved recordings may be processed into image sequences and metadata for BISINDO model research and development under the consent you gave. After verification of the processed files and dataset export, the original video may be deleted while processed data is retained."
+        },
+        "retention": {
+          "title": "Retention and deletion requests",
+          "content": "We keep your Google identity and profile for the life of your SignifyAI account, until account deletion. You can delete alphabet recognition sessions in History and reset your progress in Practice. To request deletion of your account, stored Google data, or a specific contribution, email <email>{supportEmail}</email>. Write from your account email and identify the data you want deleted so we can verify your request."
+        },
+        "revoke": {
+          "title": "Revoking Google access",
+          "content": "To revoke permission, open <connections>third-party connections in your Google Account</connections>, select SignifyAI, and remove the connection. This stops access through that connection. To remove data already stored by SignifyAI, submit a separate deletion request."
+        },
+        "changes": {
+          "title": "Policy updates",
+          "content": "We update the date on this page when the policy changes. If we change how we use Google data, we will notify users before the new use begins and request consent when required."
+        }
       }
     }
   },
@@ -2033,6 +2045,10 @@
       "workspace": {
         "title": "{page} · SignifyAI",
         "description": "SignifyAI workspace for recognition, practice, and progress management."
+      },
+      "privacy": {
+        "title": "SignifyAI Privacy Policy",
+        "description": "Learn what data SignifyAI receives from Google, how it handles camera input and contributed recordings, and how to request deletion."
       }
     }
   },

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Lock, Shield, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { sanitizeRelativePath } from "@/lib/authRedirect";
 import { createClient } from "@/utils/supabase/client";
 import { Logo } from "@/components/ui/Logo";
@@ -177,6 +178,13 @@ export function LoginModal({ open, onClose, nextPath }: LoginModalProps) {
             )}
             {loading ? t("openingGoogle") : t("google")}
           </button>
+
+          <p className="mt-4 text-center text-sm leading-relaxed text-cohere-body-muted">
+            {t.rich("legalLinks", {
+              privacy: (text) => <Link href="/privacy-policy" onClick={onClose} className="underline underline-offset-4">{text}</Link>,
+              terms: (text) => <Link href="/terms-condition" onClick={onClose} className="underline underline-offset-4">{text}</Link>,
+            })}
+          </p>
 
           <DevelopmentLogin nextPath={nextPath} />
 

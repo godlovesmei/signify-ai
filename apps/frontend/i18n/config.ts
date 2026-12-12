@@ -36,7 +36,8 @@ export const localeConfigs: Record<
   },
 };
 
-export const SITE_URL = "https://signify.app";
+export const SITE_URL = "https://signifygesture.me";
+export const SUPPORT_EMAIL = "signifygesture@gmail.com";
 
 export function isLocale(value: string | null | undefined): value is Locale {
   return locales.includes(value as Locale);

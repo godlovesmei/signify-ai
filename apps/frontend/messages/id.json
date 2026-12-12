@@ -96,7 +96,7 @@
       "emailLabel": "Alamat email",
       "emailPlaceholder": "Masukkan email",
       "subscribe": "Berlangganan pembaruan",
-      "privacy": "Privasi",
+      "privacy": "Kebijakan Privasi",
       "terms": "Ketentuan Penggunaan",
       "cookies": "Kelola Cookie",
       "groups": {
@@ -144,13 +144,14 @@
       "openingGoogle": "Membuka Google...",
       "error": "Masuk gagal. Silakan coba lagi.",
       "benefits": {
-        "videoTitle": "Video tetap lokal",
-        "videoBody": "Frame kamera dibatasi pada sesi aktif.",
+        "videoTitle": "Kamera untuk pengenalan",
+        "videoBody": "Peramban membaca gerakan saat kamera aktif. Fitur kontribusi meminta persetujuan tersendiri sebelum Anda mengirim rekaman.",
         "practiceTitle": "Latihan berlanjut",
         "practiceBody": "Simpan progres alfabet dan antrean huruf lemah.",
-        "accountTitle": "Batas akun",
-        "accountBody": "Autentikasi dikelola melalui Supabase dan Google."
-      }
+        "accountTitle": "Masuk dengan Google",
+        "accountBody": "Dengan izin Anda, Supabase menggunakan identitas Google untuk membuka akun SignifyAI. Nama, email, dan foto profil yang tersedia ditampilkan di profil Anda."
+      },
+      "legalLinks": "Baca <privacy>Kebijakan Privasi</privacy> dan <terms>Syarat dan Ketentuan</terms> SignifyAI."
     },
     "guard": {
       "checking": "Memeriksa autentikasi..."
@@ -1914,80 +1915,91 @@
       }
     },
     "terms": {
-      "title": "Syarat & Ketentuan",
-      "contents": "Daftar isi ketentuan",
-      "plainSummary": "Ringkasan sederhana",
-      "meta": {
-        "eyebrow": "Hukum",
-        "lastUpdated": "Terakhir diperbarui:",
-        "lastUpdatedDate": "18 Februari 2026",
-        "sections": "{count} bagian",
-        "readTime": "~5 menit baca",
-        "onThisPage": "Di halaman ini"
-      },
-      "summaryBody": "SignifyAI adalah alat aksesibilitas. Kami transparan tentang batas model, penanganan data, dan fakta bahwa produk ini bukan juru bahasa tersertifikasi.",
-      "sections": [
-        {
-          "id": "acceptance",
+      "title": "Syarat dan Ketentuan",
+      "summaryBody": "SignifyAI membantu Anda mengenali dan berlatih isyarat BISINDO melalui kamera. Ketentuan ini berlaku saat Anda menggunakan layanan di signifygesture.me.",
+      "sections": {
+        "acceptance": {
           "title": "1. Penerimaan Ketentuan",
           "content": "Dengan mengakses atau menggunakan SignifyAI, Anda setuju terikat oleh Syarat dan Ketentuan ini. Jika Anda tidak setuju dengan bagian mana pun, Anda tidak boleh mengakses layanan."
         },
-        {
-          "id": "description",
+        "description": {
           "title": "2. Deskripsi Layanan",
-          "content": "SignifyAI menyediakan platform pengenalan bahasa isyarat berbasis AI yang mengubah gestur dari kamera menjadi teks dan suara sintetis."
+          "content": "Gunakan kamera untuk mengenali isyarat yang didukung, menyusun teks, dan mendengarkan hasilnya. Anda juga dapat berlatih dan meninjau hasil yang tersimpan di akun Anda."
         },
-        {
-          "id": "account",
+        "account": {
           "title": "3. Akun Pengguna",
           "content": "Saat membuat akun, Anda harus memberikan informasi yang akurat dan terkini. Anda bertanggung jawab atas aktivitas akun dan keamanan akses akun Anda."
         },
-        {
-          "id": "privacy",
+        "privacy": {
           "title": "4. Privasi & Data",
-          "content": "SignifyAI dirancang dengan pemrosesan video sesi aktif. Teks hasil pengenalan dapat disimpan di riwayat akun ketika pengguna menjalankan sesi."
+          "content": "Kami menjelaskan penggunaan data akun Google, kamera, riwayat, serta pilihan penghapusan dalam <privacy>Kebijakan Privasi SignifyAI</privacy>. Mengirim rekaman untuk dataset bersifat sukarela dan memerlukan persetujuan pada saat pengiriman."
         },
-        {
-          "id": "ip",
+        "ip": {
           "title": "5. Kekayaan Intelektual",
           "content": "Layanan, termasuk konten asli, fitur, dan fungsionalitasnya, tetap menjadi milik SignifyAI dan pemberi lisensinya."
         },
-        {
-          "id": "acceptable-use",
+        "acceptable-use": {
           "title": "6. Penggunaan yang Diperbolehkan",
           "content": "Anda setuju untuk tidak menggunakan layanan untuk aktivitas melanggar hukum, akses tidak sah, rekayasa balik, penyalahgunaan otomatis, atau penyebaran konten berbahaya."
         },
-        {
-          "id": "disclaimer",
+        "disclaimer": {
           "title": "7. Penafian Jaminan",
-          "content": "Layanan disediakan apa adanya. Akurasi pengenalan dapat berbeda tergantung pencahayaan, kualitas kamera, kecepatan berisyarat, dan cakupan model."
+          "content": "Layanan disediakan apa adanya. Akurasi pengenalan bergantung pada pencahayaan, kamera, gerakan, dan isyarat yang didukung model. Untuk komunikasi medis, hukum, atau resmi, gunakan juru bahasa yang memenuhi kualifikasi. Pelajari <limitations>cara kerja dan batas pengenalan</limitations>."
         },
-        {
-          "id": "liability",
+        "liability": {
           "title": "8. Batas Tanggung Jawab",
           "content": "Sejauh diizinkan hukum, SignifyAI tidak bertanggung jawab atas kerugian tidak langsung, insidental, khusus, konsekuensial, atau hukuman yang timbul dari penggunaan layanan."
         },
-        {
-          "id": "changes",
+        "changes": {
           "title": "9. Perubahan Ketentuan",
           "content": "Kami berhak mengubah ketentuan ini. Penggunaan berlanjut setelah perubahan berlaku dianggap sebagai penerimaan atas ketentuan yang direvisi."
         },
-        {
-          "id": "contact",
+        "contact": {
           "title": "10. Hubungi Kami",
-          "content": "Pertanyaan tentang ketentuan ini dapat dikirim ke legal@signify.ai. Kami berupaya merespons dalam 5 hari kerja."
+          "content": "Untuk pertanyaan tentang penggunaan layanan atau ketentuan ini, hubungi tim SignifyAI di <email>{supportEmail}</email>."
         }
-      ],
-      "callouts": {
-        "privacy": "Privasi video adalah batas produk, bukan sekadar kebijakan.",
-        "researchLink": "Baca catatan riset.",
-        "disclaimer": "Untuk konteks hukum, medis, atau resmi, gunakan juru bahasa manusia yang memenuhi kualifikasi.",
-        "limitationsLink": "Lihat batasan."
-      },
-      "contact": {
-        "title": "Ada pertanyaan tentang ketentuan ini?",
-        "body": "Kami dapat menjelaskan bagian mana pun dengan bahasa sederhana.",
-        "button": "Hubungi legal"
+      }
+    },
+    "legal": {
+      "updated": "Terakhir diperbarui pada",
+      "contents": "Daftar isi"
+    },
+    "privacy": {
+      "title": "Kebijakan Privasi",
+      "summaryBody": "Kebijakan ini menjelaskan bagaimana tim SignifyAI mengelola data saat Anda masuk dengan Google, berlatih Bahasa Isyarat Indonesia (BISINDO), atau menyumbangkan rekaman di signifygesture.me.",
+      "sections": {
+        "google": {
+          "title": "Data yang kami terima dari Google",
+          "content": "Saat Anda memilih Masuk dengan Google dan memberikan izin, Google mengirimkan pengenal akun, alamat email dan status verifikasinya, nama, serta alamat foto profil jika tersedia melalui Supabase Auth. Akses ini terbatas pada identitas dan profil dasar. SignifyAI tidak meminta akses ke Gmail, Google Drive, Kalender, atau Kontak Anda."
+        },
+        "use": {
+          "title": "Penggunaan data akun",
+          "content": "Pengenal akun membantu kami mengenali Anda saat masuk kembali dan menghubungkan Anda dengan riwayat, hasil latihan, serta preferensi Anda. Profil SignifyAI menampilkan nama, email, dan foto agar Anda dapat memeriksa akun yang sedang digunakan. Data akun Google tidak kami jual atau gunakan untuk iklan maupun pelatihan model BISINDO. Penggunaan dan transfer data dari Google mengikuti <googlePolicy>Kebijakan Data Pengguna Layanan Google API</googlePolicy>, termasuk ketentuan Penggunaan Terbatas (Limited Use)."
+        },
+        "storage": {
+          "title": "Penyimpanan, akses, dan keamanan",
+          "content": "Supabase Auth menyimpan identitas login. Basis data Supabase menyimpan profil dan aktivitas yang terkait dengan akun Anda. Cookie sesi membantu Anda tetap masuk. Penyedia hosting SignifyAI memproses permintaan situs dan Supabase memproses data untuk menjalankan autentikasi, basis data, dan penyimpanan. Koneksi produksi menggunakan HTTPS. Pemeriksaan sesi dan aturan akses basis data membatasi akses sesuai akun dan peran pengguna."
+        },
+        "camera": {
+          "title": "Kamera, riwayat, dan latihan",
+          "content": "Setelah Anda mengizinkan kamera, pengenalan alfabet memproses gambar di peramban. Untuk pengenalan kata, peramban mengekstrak titik gerakan dan dapat mengirimkannya ke server pengenalan jika mode server aktif. Video sesi pengenalan tidak diunggah sebagai kontribusi. Teks hasil pengenalan, waktu sesi, hasil prediksi, dan progres latihan dapat disimpan di akun agar Anda dapat meninjaunya kembali."
+        },
+        "contributions": {
+          "title": "Rekaman yang Anda kontribusikan",
+          "content": "Jika Anda memilih fitur Kontribusi Dataset, Anda dapat meninjau rekaman tanpa audio sebelum menyetujui penggunaannya dan mengirimkannya. SignifyAI menyimpan video secara privat bersama label isyarat, identitas akun kontributor, serta versi dan waktu persetujuan. Kurator yang berwenang meninjau rekaman. Rekaman yang disetujui dapat diolah menjadi rangkaian gambar dan metadata untuk riset dan pengembangan model BISINDO sesuai persetujuan Anda. Setelah hasil olahan dan ekspor diverifikasi, video asli dapat dihapus sementara hasil olahannya tetap tersimpan."
+        },
+        "retention": {
+          "title": "Masa simpan dan permintaan penghapusan",
+          "content": "Kami menyimpan identitas Google dan profil selama akun SignifyAI Anda digunakan, hingga akun dihapus. Anda dapat menghapus sesi pengenalan alfabet melalui Riwayat dan mereset progres melalui Latihan. Untuk meminta penghapusan akun, data Google yang tersimpan, atau kontribusi tertentu, kirim permintaan ke <email>{supportEmail}</email>. Kirim dari email akun Anda dan sebutkan data yang ingin dihapus agar kami dapat memverifikasi permintaan Anda."
+        },
+        "revoke": {
+          "title": "Mencabut akses Google",
+          "content": "Untuk mencabut izin, buka <connections>koneksi pihak ketiga di Akun Google</connections>, pilih SignifyAI, lalu hapus koneksi. Tindakan ini menghentikan akses melalui koneksi tersebut. Untuk menghapus data yang sudah tersimpan di SignifyAI, ajukan permintaan penghapusan secara terpisah."
+        },
+        "changes": {
+          "title": "Perubahan kebijakan",
+          "content": "Kami memperbarui tanggal di halaman ini saat kebijakan berubah. Jika cara kami menggunakan data Google berubah, kami akan memberi tahu pengguna sebelum penggunaan baru dimulai dan meminta persetujuan jika diperlukan."
+        }
       }
     }
   },
@@ -2033,6 +2045,10 @@
       "workspace": {
         "title": "{page} · SignifyAI",
         "description": "Workspace SignifyAI untuk pengenalan, latihan, dan pengelolaan progres."
+      },
+      "privacy": {
+        "title": "Kebijakan Privasi SignifyAI",
+        "description": "Pelajari data yang diterima SignifyAI dari Google, cara kamera dan rekaman kontribusi digunakan, serta cara meminta penghapusan data."
       }
     }
   },

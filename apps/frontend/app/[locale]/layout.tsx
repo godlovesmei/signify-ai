@@ -132,26 +132,26 @@ function StructuredData({
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': 'https://signify.app/#website',
-        url: 'https://signify.app',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
         name: 'SignifyAI',
         description,
-        publisher: { '@id': 'https://signify.app/#organization' },
+        publisher: { '@id': `${SITE_URL}/#organization` },
         inLanguage: locale,
       },
       {
         '@type': 'Organization',
-        '@id': 'https://signify.app/#organization',
+        '@id': `${SITE_URL}/#organization`,
         name: 'SignifyAI',
-        url: 'https://signify.app',
+        url: SITE_URL,
         logo: {
           '@type': 'ImageObject',
-          url: 'https://signify.app/signify-icon.svg',
+          url: `${SITE_URL}/signify-icon.svg`,
         },
       },
       {
         '@type': 'SoftwareApplication',
-        '@id': 'https://signify.app/#application',
+        '@id': `${SITE_URL}/#application`,
         name: 'SignifyAI',
         applicationCategory: 'AccessibilityApplication',
         operatingSystem: 'Web Browser',
