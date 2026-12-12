@@ -84,3 +84,87 @@ def test_shared_replay_fixtures_match_python_segmenter():
                     "last_point_0": np.round(out.frames[-1].xy[0], 6).tolist(),
                 })
         assert emitted == scenario["expected_segments"], scenario["name"]
+
+
+def test_single_active_hand_not_damped_by_stationary_resting_hand():
+    """Moving right hand while all 21 left-hand landmarks stay visible & still must trigger collection."""
+    segmenter = AutomaticSegmenter()
+    xy, mask, _ = raw_sequence()
+    # Both hands fully visible (left=0..20 stationary, right=21..41 moves only during active phase).
+    base_frame = xy[0].copy()
+    base_mask = mask[0].copy()
+    base_mask[:42] = 1
+    base_frame[:21] = [0.25, 0.80]
+    base_frame[21:42] = [0.65, 0.55]
+
+    emitted = []
+    # Complete initial presence-triggered segment, then rearm back to WAITING while BOTH hands stay visible.
+    t_idx = 0
+    while not emitted and t_idx < 25:
+        out = segmenter.push(t_idx * 1000 / 15, base_frame.copy(), base_mask, 640, 480)
+        t_idx += 1
+        if out:
+            emitted.append(out)
+    assert len(emitted) == 1
+    assert segmenter.state == "WAIT_REARM"
+
+    while segmenter.state != "WAITING" and t_idx < 45:
+        segmenter.push(t_idx * 1000 / 15, base_frame.copy(), base_mask, 640, 480)
+        t_idx += 1
+    assert segmenter.state == "WAITING"
+
+    # Now ONLY right hand moves cleanly across 10 frames while left hand stays completely frozen.
+    for x in np.linspace(0.65, 0.85, 10):
+        f = base_frame.copy()
+        f[21:42, 0] = x
+        segmenter.push(t_idx * 1000 / 15, f, base_mask, 640, 480)
+        t_idx += 1
+    assert segmenter.state == "COLLECTING"
+
+    # Hold still to finish segment via end_pause
+    second_out = None
+    for _ in range(15):
+        f = base_frame.copy()
+        f[21:42, 0] = 0.85
+        res = segmenter.push(t_idx * 1000 / 15, f, base_mask, 640, 480)
+        t_idx += 1
+        if res is not None:
+            second_out = res
+            break
+    assert second_out is not None and second_out.valid is True and second_out.reason == "end_pause"
+
+
+def test_hand_exit_commits_complete_natural_sign_when_enabled():
+    """Natural sign (raise -> sign -> lower out of frame while shoulders stay visible) commits cleanly."""
+    segmenter = AutomaticSegmenter({"tracking_gap_ms": 350, "hand_exit_commit_ms": 350})
+    motion = list(np.linspace(0.45, 0.72, 14))
+    results = push(segmenter, [None] * 4 + motion + [None] * 10)
+    assert len(results) == 1
+    assert results[0].valid is True
+    assert results[0].reason == "hand_exit"
+    # Trailing no-hand frames must be trimmed from the committed segment.
+    assert segmenter.observed_hand(results[0].frames[-1]) is True
+    assert results[0].motion_end_ms == results[0].frames[-1].timestamp_ms
+
+
+def test_hand_exit_still_rejects_short_flicker_and_lost_shoulders():
+    """Short flicker (< minimum_segment_ms) or missing body must still fail closed as tracking_lost."""
+    segmenter = AutomaticSegmenter({"tracking_gap_ms": 350, "hand_exit_commit_ms": 350})
+    short_motion = list(np.linspace(0.45, 0.7, 5))
+    results = push(segmenter, [None] * 3 + short_motion + [None] * 10)
+    assert len(results) == 1 and results[0].valid is False and results[0].reason == "tracking_lost"
+
+    # Full-length sign followed by body/camera occlusion (shoulders gone) must NOT commit hand_exit.
+    segmenter_occ = AutomaticSegmenter({"tracking_gap_ms": 350, "hand_exit_commit_ms": 350})
+    xy, mask, _ = raw_sequence()
+    emitted = []
+    for i in range(28):
+        frame, vis = xy[0].copy(), mask[0].copy()
+        if i < 16:
+            frame[:21, 0] = 0.45 + 0.015 * i
+        else:
+            vis[:] = 0  # both hands AND shoulders lost
+        out = segmenter_occ.push(i * 1000 / 15, frame, vis, 640, 480)
+        if out:
+            emitted.append(out)
+    assert len(emitted) == 1 and emitted[0].valid is False and emitted[0].reason == "tracking_lost"
