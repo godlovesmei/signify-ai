@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   getConfig: vi.fn(),
   listEvents: vi.fn(),
   predict: vi.fn(),
+  preloadModel: vi.fn(),
   createExtractor: vi.fn(),
   push: vi.fn(),
   stopTrack: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock("@/lib/words/wordApi", async (original) => ({
     getConfig: mocks.getConfig,
     listEvents: mocks.listEvents,
     predict: mocks.predict,
+    preloadModel: mocks.preloadModel,
   },
 }));
 
@@ -142,6 +144,7 @@ describe("WordsPageContent integration", () => {
 
     mocks.getConfig.mockReset().mockResolvedValue(READY_CONFIG);
     mocks.listEvents.mockReset().mockResolvedValue({ items: [], next_offset: null });
+    mocks.preloadModel.mockReset().mockResolvedValue({ warmupMs: 12, modelVersion: "temporal-v2" });
     mocks.createExtractor.mockReset().mockResolvedValue({
       kind: "worker",
       delegate: "CPU",
@@ -189,6 +192,8 @@ describe("WordsPageContent integration", () => {
     fireEvent.click(startButton);
 
     await screen.findByRole("button", { name: "Stop camera" });
+    expect(mocks.createExtractor).toHaveBeenCalledWith({ delegate: "auto" });
+    expect(mocks.preloadModel).toHaveBeenCalledTimes(1);
     expect(mocks.lastControllerOptions).not.toBeNull();
 
     // Emit the same word twice -> repeated word allowed in phrase bar, no duplicate history by event_id.
@@ -223,6 +228,13 @@ describe("WordsPageContent integration", () => {
       mocks.lastControllerOptions?.onPrediction?.(pred2);
     });
     await screen.findByText("Makan Makan");
+
+    // Hero recognized word stage sits above Phrase Builder so the word is immediately clear.
+    const heroStage = screen.getByRole("region", { name: "Current recognized word" });
+    const phraseSection = screen.getByRole("region", { name: "Phrase Builder" });
+    expect(
+      heroStage.compareDocumentPosition(phraseSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     // Unrecognized result triggers Bunga handoff with camera & extractor cleanup.
     const unrecognized: WordPredictionResponse = {

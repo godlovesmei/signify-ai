@@ -38,6 +38,7 @@ export interface WordLiveCaption {
   id: string;
   kind: "recognized" | "unrecognized" | "invalid";
   word?: string;
+  confidence?: number;
   matchedTarget?: boolean;
 }
 
@@ -245,7 +246,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
       <section
         ref={sectionRef}
         aria-label={t("cameraLabel")}
-        className="relative flex flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#17171c] text-white"
+        className="@container relative flex flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#17171c] text-white"
       >
         {/* Product window top bar */}
         <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
@@ -450,30 +451,36 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
               {isActive && liveCaption && (
                 <motion.div
                   key={liveCaption.id}
-                  initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={reduceMotion ? undefined : { opacity: 0, y: 6 }}
                   transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className={cn(
-                    "inline-flex max-w-[92%] items-center gap-2 rounded-full border px-4 py-2 text-xs backdrop-blur-md sm:text-sm",
+                    "inline-flex max-w-[94%] items-center gap-2 rounded-full border px-4 py-2 text-xs shadow-lg backdrop-blur-md sm:px-5 sm:py-2.5 sm:text-sm",
                     liveCaption.kind === "recognized"
-                      ? "border-emerald-300/45 bg-[#003c33]/92 text-[#edfce9]"
+                      ? "border-emerald-300/60 bg-[#003c33]/95 text-[#edfce9]"
                       : liveCaption.kind === "unrecognized"
-                        ? "border-cohere-coral/55 bg-[#17171c]/92 text-white"
-                        : "border-sky-300/40 bg-[#17171c]/92 text-sky-100",
+                        ? "border-cohere-coral/60 bg-[#17171c]/92 text-white"
+                        : "border-sky-300/45 bg-[#17171c]/92 text-sky-100",
                   )}
                 >
                   {liveCaption.kind === "recognized" && liveCaption.word ? (
                     <>
                       <span
                         aria-hidden="true"
-                        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-300/20 text-emerald-200"
+                        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-300/25 text-emerald-200 sm:size-6"
                       >
-                        <Check className="size-3" />
+                        <Check className="size-3.5" />
                       </span>
-                      <span className="truncate font-display text-base font-medium text-white sm:text-lg">
-                        &ldquo;{liveCaption.word}&rdquo;
+                      <span className="truncate font-display text-lg font-medium tracking-[-0.01em] text-white sm:text-xl">
+                        {liveCaption.word}
                       </span>
+                      {typeof liveCaption.confidence === "number" &&
+                        Number.isFinite(liveCaption.confidence) && (
+                          <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] tabular-nums text-emerald-100 sm:text-[11px]">
+                            {Math.round(liveCaption.confidence * 100)}%
+                          </span>
+                        )}
                       <span className="hidden text-xs text-emerald-100/85 sm:inline">
                         ·{" "}
                         {liveCaption.matchedTarget
@@ -516,15 +523,15 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                 animate={{ opacity: 1 }}
                 exit={reduceMotion ? undefined : { opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="absolute inset-0 z-30 flex items-center justify-center bg-[#17171c] p-5 text-center sm:p-8"
+                className="absolute inset-0 z-30 flex items-center justify-center bg-[#17171c] p-4 text-center sm:p-6"
               >
                 {phase === "idle" && (
-                  <div className="flex max-w-sm flex-col items-center gap-4">
-                    <div className="flex size-14 items-center justify-center rounded-[14px] border border-white/15 bg-white/[0.04] sm:size-16">
-                      <Camera className="size-6 text-white/75" aria-hidden="true" />
+                  <div className="flex max-w-sm flex-col items-center gap-3 sm:gap-4">
+                    <div className="flex size-12 items-center justify-center rounded-[14px] border border-white/15 bg-white/[0.04] sm:size-14">
+                      <Camera className="size-5 text-white/75 sm:size-6" aria-hidden="true" />
                     </div>
-                    <div className="space-y-1.5">
-                      <h2 className="font-display text-lg text-white sm:text-xl">
+                    <div className="space-y-1">
+                      <h2 className="font-display text-base text-white sm:text-xl">
                         {t("startCameraTitle")}
                       </h2>
                       <p className="text-xs leading-relaxed text-white/80 sm:text-sm">
@@ -555,12 +562,12 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                 )}
 
                 {isError && (
-                  <div role="alert" className="flex max-w-sm flex-col items-center gap-4">
-                    <div className="flex size-14 items-center justify-center rounded-full border border-red-400/30 bg-red-500/10">
-                      <ShieldAlert className="size-6 text-[#ff8a70]" aria-hidden="true" />
+                  <div role="alert" className="flex max-w-sm flex-col items-center gap-3 sm:gap-4">
+                    <div className="flex size-12 items-center justify-center rounded-full border border-red-400/30 bg-red-500/10 sm:size-14">
+                      <ShieldAlert className="size-5 text-[#ff8a70] sm:size-6" aria-hidden="true" />
                     </div>
-                    <div className="space-y-1.5">
-                      <h2 className="font-display text-lg text-white">
+                    <div className="space-y-1">
+                      <h2 className="font-display text-base text-white sm:text-lg">
                         {phase === "error-permission"
                           ? t("permissionDenied")
                           : t("cameraMissing")}
@@ -588,18 +595,28 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
           </AnimatePresence>
         </div>
 
-        {/* Integrated 4-Step Automatic Segmentation Strip */}
-        <div className="border-t border-white/10 bg-[#121318] px-3.5 py-3 sm:px-4">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/80">
-              {t("segmentationFlowTitle")}
+        {/* Integrated 4-Step Automatic Segmentation Rail (container-aware: compact active caption <460px, full labels >=460px) */}
+        <div className="border-t border-white/10 bg-[#121318] px-3 py-2.5 sm:px-4 sm:py-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="truncate font-mono text-[10px] uppercase tracking-[0.06em] text-white/80">
+              <span className="@[460px]:hidden">
+                {activeStep > 0
+                  ? `${steps[activeStep - 1].num} · ${steps[activeStep - 1].label}`
+                  : t("segmentationFlowTitle")}
+              </span>
+              <span className="hidden @[460px]:inline">{t("segmentationFlowTitle")}</span>
             </span>
-            <span className="text-[11px] text-white/75">
-              {t("segmentationFlowHint")}
+            <span className="shrink-0 text-[11px] text-white/75">
+              {isCollecting ? (
+                <span className="font-mono text-[10px] tabular-nums text-[#ffad9b] @[460px]:hidden">
+                  {activeSegmentFrames}f
+                </span>
+              ) : null}
+              <span className="hidden @[540px]:inline">{t("segmentationFlowHint")}</span>
             </span>
           </div>
 
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <ol className="grid grid-cols-4 gap-1.5 @[460px]:gap-2">
             {steps.map((step) => {
               const isCurrent = activeStep === step.id;
               const isCompleted = activeStep > step.id;
@@ -611,7 +628,7 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                   key={step.id}
                   aria-current={isCurrent ? "step" : undefined}
                   className={cn(
-                    "relative overflow-hidden rounded-[10px] border px-2.5 py-2 transition-colors duration-200",
+                    "relative overflow-hidden rounded-[8px] border px-2 py-1.5 transition-colors duration-200 @[460px]:rounded-[10px] @[460px]:px-2.5 @[460px]:py-2",
                     isSuccessStep
                       ? "border-emerald-400/50 bg-[#003c33]/75 text-[#edfce9]"
                       : isCaptureStep
@@ -624,9 +641,11 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="font-mono text-[10px] tabular-nums text-current">{step.num}</span>
+                    <span className="font-mono text-[10px] tabular-nums text-current">
+                      {step.num}
+                    </span>
                     {isCaptureStep && (
-                      <span className="font-mono text-[10px] tabular-nums text-[#ffad9b]">
+                      <span className="hidden font-mono text-[10px] tabular-nums text-[#ffad9b] @[460px]:inline">
                         {activeSegmentFrames}f
                       </span>
                     )}
@@ -634,10 +653,12 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                       <Check className="size-3 text-emerald-300" aria-hidden="true" />
                     )}
                   </div>
-                  <p className="mt-1 truncate text-xs font-medium">{step.label}</p>
+                  <p className="sr-only @[460px]:not-sr-only @[460px]:mt-1 @[460px]:truncate @[460px]:text-xs @[460px]:font-medium">
+                    {step.label}
+                  </p>
 
                   {isCaptureStep && (
-                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/15">
+                    <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/15 @[460px]:mt-1.5">
                       <div
                         className="h-full w-full origin-left rounded-full bg-cohere-coral transition-transform duration-150"
                         style={{ transform: `scaleX(${captureProgressPct / 100})` }}

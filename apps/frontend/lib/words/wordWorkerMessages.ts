@@ -1,13 +1,18 @@
-import type { ExtractorDelegate, buildBrowserExtractorMetadata } from './extractorConfig';
+import type {
+  ExtractorDelegate,
+  ExtractorDelegatePreference,
+  buildBrowserExtractorMetadata,
+} from './extractorConfig';
 
 export type WordExtractorWorkerRequest =
   | {
       type: 'init';
       id: number;
-      delegate: ExtractorDelegate;
+      delegate: ExtractorDelegatePreference;
       wasmPath?: string;
       assetBaseUrl?: string;
       useCacheStorage?: boolean;
+      poseStride?: number;
     }
   | {
       type: 'detect';
@@ -27,6 +32,8 @@ export type WordExtractorWorkerResponse =
   | {
       type: 'ready';
       id: number;
+      delegate: ExtractorDelegate;
+      poseStride: number;
       metadata: ReturnType<typeof buildBrowserExtractorMetadata>;
     }
   | {

@@ -29,10 +29,13 @@ self.onmessage = async (event: MessageEvent<WordExtractorWorkerRequest>) => {
         wasmPath: message.wasmPath,
         assetBaseUrl: message.assetBaseUrl,
         useCacheStorage: message.useCacheStorage,
+        poseStride: message.poseStride,
       });
       const response: WordExtractorWorkerResponse = {
         type: 'ready',
         id: message.id,
+        delegate: extractor.delegate,
+        poseStride: extractor.poseStride,
         metadata: extractor.metadata,
       };
       self.postMessage(response);

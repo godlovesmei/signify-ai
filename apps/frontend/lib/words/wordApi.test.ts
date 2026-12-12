@@ -2,14 +2,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WordApiError, wordApi, wordErrorKey } from './wordApi';
 import type { WordPredictRequest } from './wordApi';
 
-const { getSession, refreshSession } = vi.hoisted(() => ({
+const { getSession, refreshSession, runBrowserWordPrediction, recordClientWordEvent } = vi.hoisted(() => ({
   getSession: vi.fn(),
   refreshSession: vi.fn(),
+  runBrowserWordPrediction: vi.fn(),
+  recordClientWordEvent: vi.fn(),
 }));
 
 vi.mock('@/utils/supabase/client', () => ({
   createClient: () => ({ auth: { getSession, refreshSession } }),
 }));
+
+vi.mock('./wordOnnxSession', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./wordOnnxSession')>();
+  return {
+    ...actual,
+    runBrowserWordPrediction,
+  };
+});
+
+vi.mock('./wordSupabaseEvents', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./wordSupabaseEvents')>();
+  return {
+    ...actual,
+    recordClientWordEvent,
+  };
+});
 
 const session = { access_token: 'synthetic-word-token', expires_at: 9_999_999_999 };
 
@@ -130,5 +148,49 @@ describe('wordApi', () => {
     expect(wordErrorKey(new WordApiError(409, 'attempt_conflict'))).toBe('conflict');
     expect(wordErrorKey(new WordApiError(504, 'inference_timeout', true))).toBe('timeout');
     expect(wordErrorKey(new WordApiError(429, 'inference_capacity', true))).toBe('capacity');
+  });
+
+  it('returns browser-onnx predictions immediately without blocking on Supabase event persistence', async () => {
+    vi.stubEnv('NEXT_PUBLIC_WORDS_INFERENCE_MODE', 'browser-onnx');
+    const payload = samplePredictPayload();
+    runBrowserWordPrediction.mockResolvedValueOnce({
+      attempt_id: payload.attempt_id,
+      model_version: 'temporal-v2',
+      feature_version: 'bisindo.xy49.v2',
+      policy_status: 'development_only',
+      release_stage: 'experimental',
+      decision: 'RECOGNIZED',
+      label: 'Makan',
+      class_index: 18,
+      confidence: 0.97,
+      margin: 0.92,
+      energy: -6.1,
+      reason: null,
+      top_k: [{ label: 'Makan', confidence: 0.97 }],
+      quality: null,
+      inference_ms: 0.6,
+      processing_ms: 0.9,
+    });
+
+    // Simulate a slow / failing background RPC that must NEVER block or reject predict().
+    let resolveRpc!: () => void;
+    const rpcDone = new Promise<void>((resolve) => {
+      resolveRpc = resolve;
+    });
+    const onPersistError = vi.fn(() => resolveRpc());
+    recordClientWordEvent.mockImplementationOnce(
+      () => new Promise((_res, reject) => setTimeout(() => reject(new Error('network down')), 15)),
+    );
+
+    const response = await wordApi.predict(payload, { onPersistError });
+    // Returned immediately before the 15ms background RPC even finished
+    expect(response.decision).toBe('RECOGNIZED');
+    expect(response.label).toBe('Makan');
+    expect(response.event_id).toBe(payload.attempt_id);
+    expect(response.persisted).toBe(false);
+
+    await rpcDone;
+    expect(recordClientWordEvent).toHaveBeenCalledOnce();
+    expect(onPersistError).toHaveBeenCalledOnce();
   });
 });

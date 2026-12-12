@@ -25,12 +25,51 @@ export interface WordExtractorDriver {
   detectFrame(source: ImageSource, timestampMs: number): WordLandmarkFrameResult | Promise<WordLandmarkFrameResult>;
 }
 
+export interface WordAttemptTiming {
+  attemptId: string;
+  decision: WordPredictionResponse['decision'];
+  label: string | null;
+  confidence: number | null;
+  energy: number | null;
+  frameCount: number;
+  segmentDurationMs: number;
+  endpointWaitMs: number;
+  predictRoundtripMs: number;
+  inferenceMs: number;
+  processingMs: number;
+  e2eMs: number;
+  atIso: string;
+}
+
+export interface WordBenchmarkSessionExport {
+  format: 'signify-word-benchmark-v1';
+  exportedAt: string;
+  modelVersion: string | null;
+  architecture: string | null;
+  featureVersion: string | null;
+  inferenceDevice: string | null;
+  runtimeKind: 'worker' | 'main' | null;
+  segmentation: WordConfigResponse['stream']['segmentation'];
+  userAgent: string;
+  metrics: WordStreamMetrics;
+  attempts: WordAttemptTiming[];
+}
+
 export interface WordStreamMetrics {
   sampledFrames: number;
   droppedWhileExtracting: number;
   droppedQueueFull: number;
   staleExtractionsIgnored: number;
   staleResponsesIgnored: number;
+  extractFps?: number | null;
+  extractMsP50?: number | null;
+  extractMsP95?: number | null;
+  lastEndpointWaitMs?: number | null;
+  lastE2eMs?: number | null;
+  e2eMsP50?: number | null;
+  e2eMsP95?: number | null;
+  coldStartMs?: number | null;
+  completedAttempts?: number;
 }
 
 export interface WordDroppedSegmentNotice {
@@ -73,8 +112,31 @@ export interface WordStreamControllerOptions {
   extractor: WordExtractorDriver;
   predictFn?: WordPredictFn;
   onStateChange?: (snapshot: WordStreamSnapshot) => void;
-  onPrediction?: (prediction: WordPredictionResponse) => void;
+  onPrediction?: (prediction: WordPredictionResponse, timing?: WordAttemptTiming) => void;
   ringBufferCapacity?: number;
+  coldStartMs?: number | null;
+}
+
+const MAX_FRAME_TIMING_SAMPLES = 120;
+const MAX_ATTEMPT_TIMINGS = 200;
+
+function computePercentile(values: ReadonlyArray<number>, pct: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const rank = (pct / 100) * (sorted.length - 1);
+  const lower = Math.floor(rank);
+  const upper = Math.ceil(rank);
+  const value =
+    lower === upper
+      ? sorted[lower]
+      : sorted[lower] + (sorted[upper] - sorted[lower]) * (rank - lower);
+  return Math.round(value * 100) / 100;
+}
+
+function nowMonotonicMs(): number {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
 }
 
 export class WordStreamController {
@@ -82,7 +144,10 @@ export class WordStreamController {
   private readonly extractor: WordExtractorDriver;
   private readonly predictFn: WordPredictFn;
   private readonly onStateChange?: (snapshot: WordStreamSnapshot) => void;
-  private readonly onPrediction?: (prediction: WordPredictionResponse) => void;
+  private readonly onPrediction?: (
+    prediction: WordPredictionResponse,
+    timing?: WordAttemptTiming,
+  ) => void;
   private readonly segmenter: AutomaticWordSegmenter;
   private readonly ringBuffer: WordFrameRingBuffer;
 
@@ -96,17 +161,33 @@ export class WordStreamController {
     generation: number;
     payload: WordPredictRequest;
     abortController: AbortController;
+    meta: {
+      frameCount: number;
+      segmentDurationMs: number;
+      endpointWaitMs: number;
+      dispatchedAtMs: number;
+    };
   } | null = null;
 
   private pendingSegment: {
     attemptId: string;
     generation: number;
     payload: WordPredictRequest;
+    meta: {
+      frameCount: number;
+      segmentDurationMs: number;
+      endpointWaitMs: number;
+      emittedPerfMs: number;
+    };
   } | null = null;
 
   private failedAttempt: WordFailedAttempt | null = null;
   private latestPrediction: WordPredictionResponse | null = null;
   private lastDroppedSegment: WordDroppedSegmentNotice | null = null;
+
+  private readonly detectMsWindow: number[] = [];
+  private readonly frameArrivalWindow: number[] = [];
+  private readonly attemptTimings: WordAttemptTiming[] = [];
 
   private metrics: WordStreamMetrics = {
     sampledFrames: 0,
@@ -114,6 +195,15 @@ export class WordStreamController {
     droppedQueueFull: 0,
     staleExtractionsIgnored: 0,
     staleResponsesIgnored: 0,
+    extractFps: null,
+    extractMsP50: null,
+    extractMsP95: null,
+    lastEndpointWaitMs: null,
+    lastE2eMs: null,
+    e2eMsP50: null,
+    e2eMsP95: null,
+    coldStartMs: null,
+    completedAttempts: 0,
   };
 
   constructor(options: WordStreamControllerOptions) {
@@ -126,6 +216,37 @@ export class WordStreamController {
     this.ringBuffer = new WordFrameRingBuffer(
       options.ringBufferCapacity ?? options.config.max_frames ?? DEFAULT_WORD_MAX_FRAMES,
     );
+    if (typeof options.coldStartMs === 'number' && Number.isFinite(options.coldStartMs)) {
+      this.metrics.coldStartMs = Math.round(options.coldStartMs * 100) / 100;
+    }
+  }
+
+  setColdStartMs(ms: number): void {
+    if (!Number.isFinite(ms) || ms < 0) return;
+    this.metrics.coldStartMs = Math.round(ms * 100) / 100;
+    this.emit();
+  }
+
+  getAttemptTimings(): ReadonlyArray<WordAttemptTiming> {
+    return [...this.attemptTimings];
+  }
+
+  exportBenchmarkSession(
+    extra: { runtimeKind?: 'worker' | 'main' | null } = {},
+  ): WordBenchmarkSessionExport {
+    return {
+      format: 'signify-word-benchmark-v1',
+      exportedAt: new Date().toISOString(),
+      modelVersion: this.config.model_version ?? null,
+      architecture: this.config.architecture ?? null,
+      featureVersion: this.config.feature_version ?? null,
+      inferenceDevice: this.config.inference_device ?? null,
+      runtimeKind: extra.runtimeKind ?? null,
+      segmentation: this.config.stream?.segmentation,
+      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
+      metrics: { ...this.metrics },
+      attempts: [...this.attemptTimings],
+    };
   }
 
   getSnapshot(): WordStreamSnapshot {
@@ -199,6 +320,7 @@ export class WordStreamController {
       }
 
       this.metrics.sampledFrames += 1;
+      this.recordFrameTelemetry(detected.detectMs, detected.timestampMs);
       this.ringBuffer.push({
         timestampMs: detected.timestampMs,
         landmarks: detected.landmarks,
@@ -224,6 +346,73 @@ export class WordStreamController {
       this.extracting = false;
       this.emit();
     }
+  }
+
+  private recordFrameTelemetry(detectMs: number, frameTimestampMs: number): void {
+    if (Number.isFinite(detectMs) && detectMs >= 0) {
+      this.detectMsWindow.push(detectMs);
+      if (this.detectMsWindow.length > MAX_FRAME_TIMING_SAMPLES) {
+        this.detectMsWindow.shift();
+      }
+      this.metrics.extractMsP50 = computePercentile(this.detectMsWindow, 50);
+      this.metrics.extractMsP95 = computePercentile(this.detectMsWindow, 95);
+    }
+
+    if (Number.isFinite(frameTimestampMs)) {
+      this.frameArrivalWindow.push(frameTimestampMs);
+      if (this.frameArrivalWindow.length > MAX_FRAME_TIMING_SAMPLES) {
+        this.frameArrivalWindow.shift();
+      }
+      if (this.frameArrivalWindow.length >= 2) {
+        const spanMs =
+          this.frameArrivalWindow[this.frameArrivalWindow.length - 1] -
+          this.frameArrivalWindow[0];
+        if (spanMs > 0) {
+          const fps = ((this.frameArrivalWindow.length - 1) * 1000) / spanMs;
+          this.metrics.extractFps = Math.round(fps * 10) / 10;
+        }
+      }
+    }
+  }
+
+  private recordAttemptTiming(
+    attemptId: string,
+    response: WordPredictionResponse,
+    meta: {
+      frameCount: number;
+      segmentDurationMs: number;
+      endpointWaitMs: number;
+      dispatchedAtMs: number;
+    },
+  ): WordAttemptTiming {
+    const predictRoundtripMs = Math.max(0, nowMonotonicMs() - meta.dispatchedAtMs);
+    const e2eMs = meta.endpointWaitMs + predictRoundtripMs;
+    const timing: WordAttemptTiming = {
+      attemptId,
+      decision: response.decision,
+      label: response.label ?? null,
+      confidence: typeof response.confidence === 'number' ? response.confidence : null,
+      energy: typeof response.energy === 'number' ? response.energy : null,
+      frameCount: meta.frameCount,
+      segmentDurationMs: Math.round(meta.segmentDurationMs * 100) / 100,
+      endpointWaitMs: Math.round(meta.endpointWaitMs * 100) / 100,
+      predictRoundtripMs: Math.round(predictRoundtripMs * 100) / 100,
+      inferenceMs: Math.round((response.inference_ms ?? 0) * 100) / 100,
+      processingMs: Math.round((response.processing_ms ?? 0) * 100) / 100,
+      e2eMs: Math.round(e2eMs * 100) / 100,
+      atIso: new Date().toISOString(),
+    };
+    this.attemptTimings.push(timing);
+    if (this.attemptTimings.length > MAX_ATTEMPT_TIMINGS) {
+      this.attemptTimings.shift();
+    }
+    const e2eList = this.attemptTimings.map((item) => item.e2eMs);
+    this.metrics.lastEndpointWaitMs = timing.endpointWaitMs;
+    this.metrics.lastE2eMs = timing.e2eMs;
+    this.metrics.e2eMsP50 = computePercentile(e2eList, 50);
+    this.metrics.e2eMsP95 = computePercentile(e2eList, 95);
+    this.metrics.completedAttempts = this.attemptTimings.length;
+    return timing;
   }
 
   private handleCompletedSegment(
@@ -269,10 +458,18 @@ export class WordStreamController {
       featureVersion: this.config.feature_version,
       maxFrames,
     });
+    const segmentDurationMs = Math.max(0, segment.emittedAtMs - segment.startedAtMs);
+    const endpointWaitMs = Math.max(0, segment.emittedAtMs - segment.motionEndTimestampMs);
+    const emittedPerfMs = nowMonotonicMs();
 
     if (this.activeRequest === null && this.failedAttempt === null) {
       this.lastDroppedSegment = null;
-      this.dispatchPrediction(segment.attemptId, payload, captureGeneration);
+      this.dispatchPrediction(segment.attemptId, payload, captureGeneration, {
+        frameCount: segment.frames.length,
+        segmentDurationMs,
+        endpointWaitMs,
+        dispatchedAtMs: emittedPerfMs,
+      });
       return;
     }
 
@@ -282,6 +479,12 @@ export class WordStreamController {
         attemptId: segment.attemptId,
         generation: captureGeneration,
         payload,
+        meta: {
+          frameCount: segment.frames.length,
+          segmentDurationMs,
+          endpointWaitMs,
+          emittedPerfMs,
+        },
       };
       this.emit();
       return;
@@ -300,6 +503,12 @@ export class WordStreamController {
     attemptId: string,
     payload: WordPredictRequest,
     requestGeneration: number,
+    meta: {
+      frameCount: number;
+      segmentDurationMs: number;
+      endpointWaitMs: number;
+      dispatchedAtMs: number;
+    },
   ): void {
     const abortController = new AbortController();
     this.activeRequest = {
@@ -307,6 +516,7 @@ export class WordStreamController {
       generation: requestGeneration,
       payload,
       abortController,
+      meta,
     };
     this.failedAttempt = null;
     this.emit();
@@ -322,10 +532,12 @@ export class WordStreamController {
           this.emit();
           return;
         }
+        const activeMeta = this.activeRequest.meta;
         this.activeRequest = null;
         this.failedAttempt = null;
         this.latestPrediction = response;
-        this.onPrediction?.(response);
+        const timing = this.recordAttemptTiming(attemptId, response, activeMeta);
+        this.onPrediction?.(response, timing);
         this.drainPending(requestGeneration);
       })
       .catch((error: unknown) => {
@@ -361,7 +573,13 @@ export class WordStreamController {
     const next = this.pendingSegment;
     this.pendingSegment = null;
     if (next && next.generation === currentGeneration) {
-      this.dispatchPrediction(next.attemptId, next.payload, next.generation);
+      const queueWaitMs = Math.max(0, nowMonotonicMs() - next.meta.emittedPerfMs);
+      this.dispatchPrediction(next.attemptId, next.payload, next.generation, {
+        frameCount: next.meta.frameCount,
+        segmentDurationMs: next.meta.segmentDurationMs,
+        endpointWaitMs: next.meta.endpointWaitMs + queueWaitMs,
+        dispatchedAtMs: nowMonotonicMs(),
+      });
       return;
     }
     this.emit();
@@ -376,7 +594,16 @@ export class WordStreamController {
       return false;
     }
     const { attemptId, payload } = this.failedAttempt;
-    this.dispatchPrediction(attemptId, payload, this.generation);
+    const durationMs =
+      payload.timestamps_ms.length >= 2
+        ? payload.timestamps_ms[payload.timestamps_ms.length - 1] - payload.timestamps_ms[0]
+        : 0;
+    this.dispatchPrediction(attemptId, payload, this.generation, {
+      frameCount: payload.timestamps_ms.length,
+      segmentDurationMs: durationMs,
+      endpointWaitMs: 0,
+      dispatchedAtMs: nowMonotonicMs(),
+    });
     return true;
   }
 

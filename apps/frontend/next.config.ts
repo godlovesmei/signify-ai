@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // Menonaktifkan tombol 'N' dan indikator development di pojok layar
 
   images: {
+    // Vercel Services (root vercel.json) routes /(.*) directly to Next.js without the edge /_next/image optimizer.
+    unoptimized: true,
     qualities: [75, 90],
   },
 

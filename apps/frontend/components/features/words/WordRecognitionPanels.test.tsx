@@ -71,8 +71,14 @@ describe("WordDecisionPanel", () => {
       ),
     );
 
-    expect(screen.getByText("Makan")).toBeInTheDocument();
+    const heroWord = screen.getByText("Makan");
+    expect(heroWord).toBeInTheDocument();
+    expect(heroWord).toHaveAttribute("data-word-recognized-label");
     expect(screen.getByText(/High match · 94%/)).toBeInTheDocument();
+    const confidenceBar = screen.getByRole("progressbar", {
+      name: /Detection confidence 94%/i,
+    });
+    expect(confidenceBar).toHaveAttribute("aria-valuenow", "94");
 
     fireEvent.click(screen.getByRole("button", { name: /Did you mean "Minum"\?/i }));
     expect(onReplaceLastWord).toHaveBeenCalledWith("Minum");
@@ -82,6 +88,49 @@ describe("WordDecisionPanel", () => {
       eventId: "22222222-2222-4222-8222-222222222222",
       word: "Makan",
     });
+  });
+
+  it("renders calm standby stage and live collecting frame progress before a word is recognized", () => {
+    const { rerender } = render(
+      wrap(
+        <WordDecisionPanel
+          cameraActive={false}
+          segmenterState="WAITING"
+          isPredicting={false}
+          latestPrediction={null}
+          lastDroppedSegment={null}
+          failedAttempt={null}
+          onRetryFailed={vi.fn()}
+          onDismissFailed={vi.fn()}
+          onReloadConfig={vi.fn()}
+          onContribute={vi.fn()}
+        />,
+      ),
+    );
+
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+    expect(screen.getByText("Ready to detect BISINDO words")).toBeInTheDocument();
+
+    rerender(
+      wrap(
+        <WordDecisionPanel
+          cameraActive
+          segmenterState="COLLECTING"
+          isPredicting={false}
+          activeSegmentFrames={18}
+          latestPrediction={null}
+          lastDroppedSegment={null}
+          failedAttempt={null}
+          onRetryFailed={vi.fn()}
+          onDismissFailed={vi.fn()}
+          onReloadConfig={vi.fn()}
+          onContribute={vi.fn()}
+        />,
+      ),
+    );
+
+    expect(screen.getByText("18f")).toBeInTheDocument();
+    expect(screen.getByText("Motion Captured")).toBeInTheDocument();
   });
 
   it("renders collaborative UNRECOGNIZED state with 1-click confirm, dismiss, and dataset handoff", () => {

@@ -120,4 +120,45 @@ describe('mapMediaPipeResultsToXy49', () => {
       MEDIAPIPE_ASSETS['pose_landmarker_lite.task'].sha256,
     );
   });
+
+  it('re-slots handedness flicker to Right hand when hand wrist sits directly on pose right wrist', () => {
+    // Unmirrored pose: anatomical left wrist (15) on viewer right (0.72), right wrist (16) on viewer left (0.32)
+    const pose = makePose({
+      15: { x: 0.72, y: 0.78, visibility: 0.95, presence: 0.95 },
+      16: { x: 0.32, y: 0.45, visibility: 0.95, presence: 0.95 },
+    });
+    // MediaPipe mistakenly labels the right hand (at 0.33, 0.46) as "Left"
+    const flickeredHand = makeHand(0.33, 0.46);
+    const mapped = mapMediaPipeResultsToXy49(
+      {
+        landmarks: [flickeredHand],
+        handedness: [[{ categoryName: 'Left', score: 0.85 }]],
+      },
+      { landmarks: [pose] },
+    );
+    const mask = formatXy49Mask(mapped.mask);
+    const pts = formatXy49Landmarks(mapped.landmarks);
+    // Must be corrected into Right hand slot (21..41), leaving Left hand slot (0..20) empty
+    expect(mask.slice(0, 21).every((v) => v === 0)).toBe(true);
+    expect(mask.slice(21, 42).every((v) => v === 1)).toBe(true);
+    expect(pts[21][0]).toBeCloseTo(0.33, 5);
+  });
+
+  it('preserves MediaPipe handedness when pose wrists are crossed or close together', () => {
+    const pose = makePose({
+      15: { x: 0.50, y: 0.50, visibility: 0.95, presence: 0.95 },
+      16: { x: 0.52, y: 0.51, visibility: 0.95, presence: 0.95 },
+    });
+    const hand = makeHand(0.51, 0.51);
+    const mapped = mapMediaPipeResultsToXy49(
+      {
+        landmarks: [hand],
+        handedness: [[{ categoryName: 'Left', score: 0.88 }]],
+      },
+      { landmarks: [pose] },
+    );
+    const mask = formatXy49Mask(mapped.mask);
+    expect(mask.slice(0, 21).every((v) => v === 1)).toBe(true);
+    expect(mask.slice(21, 42).every((v) => v === 0)).toBe(true);
+  });
 });

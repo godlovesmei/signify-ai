@@ -25,9 +25,9 @@ interface LogoProps {
 }
 
 const sizeMap: Record<LogoSize, number> = {
-  sm: 28,
-  md: 34,
-  lg: 40,
+  sm: 32,
+  md: 48,
+  lg: 48,
 };
 
 function LogoContent({
@@ -36,7 +36,7 @@ function LogoContent({
   priority = false,
 }: Pick<LogoProps, 'size' | 'showWordmark' | 'priority'>) {
   const t = useTranslations("common");
-  const iconSize = sizeMap[size];
+  const iconWidth = sizeMap[size];
 
   return (
     <span className="flex items-center gap-2">
@@ -45,19 +45,23 @@ function LogoContent({
         <Image
           src="/nobackground-logo.png"
           alt={t("logoAlt")}
-          width={iconSize}
-          height={iconSize}
-          className="block h-auto w-auto dark:hidden object-contain"
+          width={iconWidth}
+          height={Math.round((iconWidth * 182) / 135)}
+          style={{ width: iconWidth, height: 'auto' }}
+          className="block shrink-0 dark:hidden object-contain"
           priority={priority}
+          loading="eager"
         />
         {/* Dark mode logo */}
         <Image
           src="/nobackground-logoo.png"
           alt={t("logoAlt")}
-          width={iconSize}
-          height={iconSize}
-          className="hidden h-auto w-auto dark:block object-contain"
+          width={iconWidth}
+          height={Math.round((iconWidth * 157) / 124)}
+          style={{ width: iconWidth, height: 'auto' }}
+          className="hidden shrink-0 dark:block object-contain"
           priority={priority}
+          loading="eager"
         />
       </span>
 

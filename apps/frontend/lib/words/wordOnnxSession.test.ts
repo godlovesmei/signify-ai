@@ -8,6 +8,7 @@ import {
   runWordOnnxWithSession,
   scoreWordLogits,
   validateBrowserManifest,
+  warmupWordOnnxWithSession,
   type WordBrowserManifest,
 } from './wordOnnxSession';
 
@@ -160,5 +161,14 @@ describe('wordOnnxSession', () => {
         model_version: 'stale-v0',
       }),
     ).rejects.toMatchObject({ status: 409, code: 'model_contract_mismatch' });
+
+    // Warmup runs one dummy [1, 8, input_size] inference cleanly.
+    const warmup = await warmupWordOnnxWithSession(fakeOrt, fakeSession, manifest);
+    expect(warmup.modelVersion).toBe(manifest.model_version);
+    expect(warmup.warmupMs).toBeGreaterThanOrEqual(0);
+    expect(runMock).toHaveBeenCalledTimes(2);
+    const warmupInputs = runMock.mock.calls[1][0] as { values: FakeTensor; valid_mask: FakeTensor };
+    expect(warmupInputs.values.dims).toEqual([1, 8, manifest.input_size]);
+    expect(warmupInputs.valid_mask.dims).toEqual([1, 8]);
   });
 });

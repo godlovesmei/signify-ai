@@ -379,6 +379,8 @@ export async function runWordOnnxWithSession(
 let cachedManifest: WordBrowserManifest | null = null;
 let sessionPromise: Promise<{ ort: OrtModule; session: OrtSession; manifest: WordBrowserManifest }> | null =
   null;
+let warmedSessionSha: string | null = null;
+let warmupPromise: Promise<{ warmupMs: number; modelVersion: string }> | null = null;
 
 export async function loadWordBrowserManifest(
   signal?: AbortSignal,
@@ -410,6 +412,8 @@ async function ensureWordOnnxSession(
       return existing;
     }
     sessionPromise = null;
+    warmedSessionSha = null;
+    warmupPromise = null;
   }
 
   sessionPromise = (async () => {
@@ -433,6 +437,60 @@ async function ensureWordOnnxSession(
   }
 }
 
+export async function warmupWordOnnxWithSession(
+  ort: OrtModule,
+  session: OrtSession,
+  manifest: Pick<WordBrowserManifest, 'input_size' | 'model_version'>,
+): Promise<{ warmupMs: number; modelVersion: string }> {
+  const started = performance.now();
+  const steps = 8;
+  const featureCount = Math.max(1, Math.trunc(manifest.input_size));
+  const valuesTensor = new ort.Tensor(
+    'float32',
+    new Float32Array(steps * featureCount),
+    [1, steps, featureCount],
+  );
+  const maskData = new Float32Array(steps);
+  maskData.fill(1);
+  const maskTensor = new ort.Tensor('float32', maskData, [1, steps]);
+  await session.run({
+    values: valuesTensor,
+    valid_mask: maskTensor,
+  });
+  return {
+    warmupMs: Math.round((performance.now() - started) * 1000) / 1000,
+    modelVersion: manifest.model_version,
+  };
+}
+
+/**
+ * Eagerly fetch, verify, initialize, and run a 1-shot dummy warmup on the browser ONNX session
+ * while the camera/extractor initializes so the first live sign pays zero cold-start penalty.
+ */
+export async function preloadWordOnnxSession(
+  signal?: AbortSignal,
+): Promise<{ warmupMs: number; modelVersion: string }> {
+  const manifest = cachedManifest ?? (await loadWordBrowserManifest(signal));
+  if (warmedSessionSha === manifest.onnx_sha256 && warmupPromise) {
+    return warmupPromise;
+  }
+  const activePromise = (async () => {
+    const { ort, session } = await ensureWordOnnxSession(manifest);
+    const result = await warmupWordOnnxWithSession(ort, session, manifest);
+    warmedSessionSha = manifest.onnx_sha256;
+    return result;
+  })();
+  warmupPromise = activePromise;
+  try {
+    return await activePromise;
+  } catch (error) {
+    if (warmupPromise === activePromise) {
+      warmupPromise = null;
+    }
+    throw error;
+  }
+}
+
 export async function runBrowserWordPrediction(
   payload: WordPredictRequest,
   signal?: AbortSignal,
@@ -445,4 +503,6 @@ export async function runBrowserWordPrediction(
 export function resetWordOnnxSessionCache(): void {
   cachedManifest = null;
   sessionPromise = null;
+  warmedSessionSha = null;
+  warmupPromise = null;
 }

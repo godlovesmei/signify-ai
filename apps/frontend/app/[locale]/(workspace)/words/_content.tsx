@@ -293,11 +293,15 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
         committedEventIdsRef.current.add(prediction.event_id);
         setPhraseWords((prev) => [...prev, prediction.label!]);
         flashRecognizedStep();
-        showTransientCaption({
-          id: prediction.event_id,
-          kind: "recognized",
-          word: prediction.label,
-        });
+        showTransientCaption(
+          {
+            id: prediction.event_id,
+            kind: "recognized",
+            word: prediction.label,
+            confidence: prediction.confidence ?? undefined,
+          },
+          3200,
+        );
       } else if (prediction.decision === "UNRECOGNIZED") {
         showTransientCaption({
           id: prediction.event_id,
@@ -355,8 +359,13 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
       }
 
       setCameraPhase("loading-extractor");
+      const initStartedMs = performance.now();
       try {
-        const extractor = await createWordExtractorRuntime({ delegate: "CPU" });
+        const [extractor] = await Promise.all([
+          createWordExtractorRuntime({ delegate: "auto" }),
+          wordApi.preloadModel?.().catch(() => null) ?? Promise.resolve(null),
+        ]);
+        const coldStartMs = Math.max(0, performance.now() - initStartedMs);
         if (!mountedRef.current || streamRef.current !== stream) {
           extractor.close();
           return;
@@ -367,6 +376,7 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
         const controller = new WordStreamController({
           config,
           extractor,
+          coldStartMs,
           onStateChange: (snapshot) => {
             if (mountedRef.current) {
               setStreamSnapshot(snapshot);
@@ -503,6 +513,43 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
     [events, router, stopSessionResources],
   );
 
+  const handleExportBenchmark = useCallback(() => {
+    const controller = controllerRef.current;
+    const payload = controller
+      ? controller.exportBenchmarkSession({ runtimeKind })
+      : {
+          format: "signify-word-benchmark-v1" as const,
+          exportedAt: new Date().toISOString(),
+          modelVersion: config?.model_version ?? null,
+          architecture: config?.architecture ?? null,
+          featureVersion: config?.feature_version ?? null,
+          inferenceDevice: config?.inference_device ?? null,
+          runtimeKind,
+          segmentation: config?.stream?.segmentation,
+          userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "unknown",
+          metrics: streamSnapshot.metrics,
+          attempts: [],
+        };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    link.href = url;
+    link.download = `signify-word-benchmark-${stamp}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(t("diagnosticsExportBenchmarkDone"));
+  }, [config, runtimeKind, streamSnapshot.metrics, t]);
+
+  const handleOpenEvalLab = useCallback(() => {
+    stopSessionResources();
+    setCameraPhase("idle");
+    setDiagnosticsOpen(false);
+    router.push("/words/eval");
+  }, [router, stopSessionResources]);
+
   const serviceReady = Boolean(config?.ready && config.event_store_ready);
   const activeLabels = config?.labels ?? [];
   const visibleLatestPrediction =
@@ -510,106 +557,142 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
     streamSnapshot.latestPrediction.event_id === dismissedEventId
       ? null
       : streamSnapshot.latestPrediction;
+  const recognizedHistoryCount = events.filter((item) => item.decision === "RECOGNIZED").length;
 
   const MOBILE_TABS = [
-    { key: "compose" as MobileTab, label: t("mobileTabs.compose"), icon: Layers },
-    { key: "history" as MobileTab, label: t("mobileTabs.history"), icon: Activity },
+    {
+      key: "compose" as MobileTab,
+      label: t("mobileTabs.compose"),
+      icon: Layers,
+      count: phraseWords.length,
+    },
+    {
+      key: "history" as MobileTab,
+      label: t("mobileTabs.history"),
+      icon: Activity,
+      count: recognizedHistoryCount,
+    },
   ] as const;
 
-  return (
-    <div className="flex h-full flex-col overflow-y-auto bg-cohere-canvas text-cohere-ink selection:bg-cohere-coral-soft selection:text-cohere-primary">
-      <div
-        className={cn(
-          "workspace-page-container flex flex-1 flex-col gap-5",
-          embedded && "pt-4 sm:pt-5",
-        )}
+  const renderHeaderActions = (spreadOnMobile = false) => (
+    <div
+      className={cn(
+        "flex shrink-0 flex-wrap items-center gap-2",
+        spreadOnMobile && "w-full justify-between sm:w-auto sm:justify-end",
+      )}
+    >
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => setVocabModalOpen(true)}
+        className="min-h-10 rounded-full sm:min-h-9"
       >
-        {/* Minimalist, Jargon-Free Editorial Header */}
-        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-cohere-hairline pb-4">
-          <div className="min-w-0 max-w-2xl space-y-1">
-            <h1 className="font-display text-2xl leading-tight tracking-[-0.02em] text-cohere-ink sm:text-3xl">
+        <Grid2X2 className="size-4" aria-hidden="true" />
+        {t("activeVocabButton", { count: activeLabels.length || 40 })}
+      </Button>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => setDiagnosticsOpen(true)}
+        className="min-h-10 rounded-full sm:min-h-9"
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "size-2 rounded-full",
+            configError
+              ? "bg-[var(--color-error)]"
+              : serviceReady
+                ? "bg-emerald-500"
+                : "bg-cohere-muted",
+          )}
+        />
+        <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+        {t("diagnosticsButton")}
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className="flex h-full flex-col overflow-hidden bg-cohere-canvas text-cohere-ink selection:bg-cohere-coral-soft selection:text-cohere-primary">
+      {/* Compact toolbar when embedded inside /recognize?mode=words; editorial header when standalone */}
+      {embedded ? (
+        <>
+          <h1 className="sr-only">{t("title")}</h1>
+          <div className="flex shrink-0 items-center justify-end border-b border-cohere-hairline bg-cohere-canvas px-3 py-1.5 sm:px-4 md:px-5 lg:px-6">
+            {renderHeaderActions(true)}
+          </div>
+        </>
+      ) : (
+        <header className="flex shrink-0 flex-wrap items-end justify-between gap-3 border-b border-cohere-hairline bg-cohere-canvas px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
+          <div className="min-w-0 max-w-2xl space-y-0.5">
+            <h1 className="font-display text-xl leading-tight tracking-[-0.02em] text-cohere-ink sm:text-2xl lg:text-3xl">
               {t("title")}
             </h1>
-            <p className="text-sm leading-relaxed text-cohere-body-muted">
+            <p className="text-xs leading-relaxed text-cohere-body-muted sm:text-sm">
               {t("subtitle")}
             </p>
           </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setVocabModalOpen(true)}
-              className="min-h-11 rounded-full sm:min-h-9"
-            >
-              <Grid2X2 className="size-4" aria-hidden="true" />
-              {t("activeVocabButton", { count: activeLabels.length || 40 })}
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setDiagnosticsOpen(true)}
-              className="min-h-11 rounded-full sm:min-h-9"
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "size-2 rounded-full",
-                  configError
-                    ? "bg-[var(--color-error)]"
-                    : serviceReady
-                      ? "bg-emerald-500"
-                      : "bg-cohere-muted",
-                )}
-              />
-              <SlidersHorizontal className="size-3.5" aria-hidden="true" />
-              {t("diagnosticsButton")}
-            </Button>
-          </div>
+          {renderHeaderActions(false)}
         </header>
+      )}
 
-        {/* System readiness banners (only when degraded) */}
-        {configError && (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-error)]/40 bg-cohere-canvas px-4 py-3"
-          >
-            <div className="flex items-center gap-2.5 text-sm text-cohere-ink">
-              <ShieldAlert className="size-4 shrink-0 text-[var(--color-error)]" aria-hidden="true" />
-              <span>{t("configErrorTitle")}</span>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              disabled={configLoading}
-              onClick={() => void loadConfig()}
+      {/* System readiness banners (only when degraded) */}
+      {(configError || (!configLoading && !configError && config && !serviceReady)) && (
+        <div className="shrink-0 space-y-2 border-b border-cohere-hairline bg-cohere-canvas px-3 py-2.5 sm:px-4 md:px-5 lg:px-6">
+          {configError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--color-error)]/40 bg-cohere-canvas px-4 py-2.5"
             >
-              <RefreshCw className={cn("size-3.5", configLoading && "animate-spin")} aria-hidden="true" />
-              {t("reloadConfig")}
-            </Button>
-          </div>
-        )}
+              <div className="flex items-center gap-2.5 text-sm text-cohere-ink">
+                <ShieldAlert
+                  className="size-4 shrink-0 text-[var(--color-error)]"
+                  aria-hidden="true"
+                />
+                <span>{t("configErrorTitle")}</span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={configLoading}
+                onClick={() => void loadConfig()}
+              >
+                <RefreshCw
+                  className={cn("size-3.5", configLoading && "animate-spin")}
+                  aria-hidden="true"
+                />
+                {t("reloadConfig")}
+              </Button>
+            </div>
+          )}
 
-        {!configLoading && !configError && config && !serviceReady && (
-          <div
-            role="status"
-            className="rounded-[12px] border border-cohere-hairline bg-cohere-stone/60 px-4 py-3.5"
-          >
-            <h2 className="text-sm font-medium text-cohere-ink">{t("modelNotReadyTitle")}</h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-cohere-body-muted">
-              {t("modelNotReadyBody")}
-            </p>
-          </div>
-        )}
+          {!configLoading && !configError && config && !serviceReady && (
+            <div
+              role="status"
+              className="rounded-[12px] border border-cohere-hairline bg-cohere-stone/60 px-4 py-3"
+            >
+              <h2 className="text-sm font-medium text-cohere-ink">{t("modelNotReadyTitle")}</h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-cohere-body-muted">
+                {t("modelNotReadyBody")}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
-        {/* Asymmetric 2-Column Workspace: Left 7/12 Camera Stage, Right 5/12 Communication First */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
-          {/* LEFT STAGE */}
-          <div className="space-y-3 lg:sticky lg:top-6 lg:col-span-7">
+      {/* 3-Tier Mobile-First -> iPad (md:) -> Desktop (lg:) Studio Split Workspace */}
+      <div
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:divide-x md:divide-cohere-hairline md:overflow-hidden"
+        style={{ paddingBottom: "var(--workspace-mobile-nav-offset, 0px)" }}
+      >
+        {/* LEFT PANE: Camera Console Stage */}
+        <section className="relative flex shrink-0 flex-col bg-cohere-stone p-2.5 sm:p-4 md:min-h-0 md:w-1/2 md:overflow-y-auto md:p-4 lg:w-auto lg:flex-[1.32] lg:p-6">
+          <div className="mx-auto w-full max-w-[780px] space-y-2 sm:space-y-3">
             <WordCameraConsole
               ref={cameraRef}
               phase={cameraPhase}
@@ -631,96 +714,120 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
               onFlipCamera={handleFlipCamera}
             />
 
-            <p className="px-1 text-xs text-cohere-body-muted">
+            <p className="px-1 text-[11px] leading-relaxed text-cohere-body-muted sm:text-xs">
               {t("positionGuide")}
             </p>
           </div>
+        </section>
 
-          {/* RIGHT COLUMN: Inverted Communication-First Stack */}
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            {/* Mobile 2-Tab Bar */}
-            <div
-              role="group"
-              aria-label={t("title")}
-              className="flex rounded-full border border-cohere-hairline bg-cohere-stone/70 p-1 lg:hidden"
-            >
-              {MOBILE_TABS.map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setMobileTab(tab.key)}
-                  aria-pressed={mobileTab === tab.key}
-                  className={cn(
-                    "flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cohere-focus",
-                    mobileTab === tab.key
-                      ? "bg-cohere-canvas text-cohere-ink"
-                      : "text-cohere-body-muted hover:text-cohere-ink",
-                  )}
-                >
-                  <tab.icon className="size-3.5" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Block 1 (TOP & DOMINANT): Susunan Frasa */}
-            <div className={cn(mobileTab !== "compose" && "hidden lg:block")}>
-              <WordPhraseBar
-                words={phraseWords}
-                isSpeaking={isSpeaking}
-                isTtsError={isTtsError}
-                textScale={prefs.textScale}
-                onRemoveAt={handleRemoveWordAt}
-                onDeleteLast={() => setPhraseWords((prev) => prev.slice(0, -1))}
-                onClearAll={() => setPhraseWords([])}
-                onSpeak={handleSpeak}
-                onStopSpeaking={resetTtsState}
-              />
-            </div>
-
-            {/* Block 2 (MIDDLE): Umpan Balik Deteksi Terakhir */}
-            <div className={cn(mobileTab !== "compose" && "hidden lg:block")}>
-              <WordDecisionPanel
-                cameraActive={cameraPhase === "active"}
-                segmenterState={streamSnapshot.segmenterState}
-                isPredicting={streamSnapshot.isPredicting}
-                latestPrediction={visibleLatestPrediction}
-                lastDroppedSegment={streamSnapshot.lastDroppedSegment}
-                failedAttempt={streamSnapshot.failedAttempt}
-                onRetryFailed={() => controllerRef.current?.retryLastFailed()}
-                onDismissFailed={() => controllerRef.current?.dismissFailedAttempt()}
-                onReloadConfig={() => void loadConfig()}
-                onContribute={handleContributeHandoff}
-                onReplaceLastWord={handleReplaceLastWord}
-                onAcceptCandidate={handleAcceptCandidate}
-                onDismissPrediction={handleDismissPrediction}
-              />
-            </div>
-
-            {/* Block 3 (BOTTOM): Riwayat Sesi */}
-            <div className={cn(mobileTab !== "history" && "hidden lg:block")}>
-              <WordHistoryList
-                events={events}
-                loading={eventsLoading}
-                error={eventsError}
-                hasMore={nextOffset !== null}
-                onRefresh={() => void loadEvents(0, false)}
-                onLoadMore={() => {
-                  if (nextOffset !== null) {
-                    void loadEvents(nextOffset, true);
-                  }
-                }}
-                onContributeEvent={(event) =>
-                  handleContributeHandoff({
-                    eventId: event.event_id,
-                    word: event.label ?? event.top_k[0]?.label,
-                  })
-                }
-                onAddWord={handleAddWordFromHistory}
-              />
-            </div>
+        {/* RIGHT PANE: Hero Word First (Always Visible!) -> Phrase Builder -> History */}
+        <section className="flex shrink-0 flex-col bg-cohere-canvas md:min-h-0 md:w-1/2 md:overflow-y-auto lg:w-auto lg:flex-1 lg:overflow-y-auto">
+          {/* Block 1 (TOP & ALWAYS VISIBLE across Mobile, iPad, Desktop): Hero Word Readout */}
+          <div className="shrink-0 border-b border-cohere-hairline p-3 sm:p-4 lg:p-5 xl:p-6">
+            <WordDecisionPanel
+              cameraActive={cameraPhase === "active"}
+              segmenterState={streamSnapshot.segmenterState}
+              isPredicting={streamSnapshot.isPredicting}
+              latestPrediction={visibleLatestPrediction}
+              lastDroppedSegment={streamSnapshot.lastDroppedSegment}
+              failedAttempt={streamSnapshot.failedAttempt}
+              textScale={prefs.textScale}
+              activeSegmentFrames={streamSnapshot.activeSegmentFrames}
+              onRetryFailed={() => controllerRef.current?.retryLastFailed()}
+              onDismissFailed={() => controllerRef.current?.dismissFailedAttempt()}
+              onReloadConfig={() => void loadConfig()}
+              onContribute={handleContributeHandoff}
+              onReplaceLastWord={handleReplaceLastWord}
+              onAcceptCandidate={handleAcceptCandidate}
+              onDismissPrediction={handleDismissPrediction}
+            />
           </div>
-        </div>
+
+          {/* Mobile & iPad 2-Tab Bar (Secondary panels below Hero Word; hidden on Desktop) */}
+          <div
+            role="tablist"
+            aria-label={t("title")}
+            className="sticky top-0 z-10 flex shrink-0 border-b border-cohere-hairline bg-cohere-canvas lg:hidden"
+          >
+            {MOBILE_TABS.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                id={`words-tab-${tab.key}`}
+                aria-selected={mobileTab === tab.key}
+                aria-controls={`words-panel-${tab.key}`}
+                onClick={() => setMobileTab(tab.key)}
+                className={cn(
+                  "flex min-h-11 flex-1 items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cohere-focus",
+                  mobileTab === tab.key
+                    ? "border-b-2 border-cohere-ink text-cohere-ink"
+                    : "text-cohere-slate hover:text-cohere-ink",
+                )}
+              >
+                <tab.icon className="size-3.5" aria-hidden="true" />
+                <span>{tab.label}</span>
+                {tab.count > 0 && (
+                  <span className="rounded-full bg-cohere-stone px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-cohere-ink">
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Block 2 (MIDDLE on Desktop, Tab 1 on Mobile/iPad): Phrase Builder */}
+          <div
+            id="words-panel-compose"
+            className={cn(
+              "shrink-0 p-3 sm:p-4 lg:border-b lg:border-cohere-hairline lg:bg-cohere-stone/35 lg:p-5 xl:p-6",
+              mobileTab !== "compose" && "hidden lg:block",
+            )}
+          >
+            <WordPhraseBar
+              variant="panel"
+              words={phraseWords}
+              isSpeaking={isSpeaking}
+              isTtsError={isTtsError}
+              textScale={prefs.textScale}
+              onRemoveAt={handleRemoveWordAt}
+              onDeleteLast={() => setPhraseWords((prev) => prev.slice(0, -1))}
+              onClearAll={() => setPhraseWords([])}
+              onSpeak={handleSpeak}
+              onStopSpeaking={resetTtsState}
+            />
+          </div>
+
+          {/* Block 3 (BOTTOM on Desktop, Tab 2 on Mobile/iPad): Session History */}
+          <div
+            id="words-panel-history"
+            className={cn(
+              "min-h-[240px] flex-1 flex-col lg:min-h-[220px]",
+              mobileTab === "history" ? "flex" : "hidden lg:flex",
+            )}
+          >
+            <WordHistoryList
+              variant="panel"
+              events={events}
+              loading={eventsLoading}
+              error={eventsError}
+              hasMore={nextOffset !== null}
+              onRefresh={() => void loadEvents(0, false)}
+              onLoadMore={() => {
+                if (nextOffset !== null) {
+                  void loadEvents(nextOffset, true);
+                }
+              }}
+              onContributeEvent={(event) =>
+                handleContributeHandoff({
+                  eventId: event.event_id,
+                  word: event.label ?? event.top_k[0]?.label,
+                })
+              }
+              onAddWord={handleAddWordFromHistory}
+            />
+          </div>
+        </section>
       </div>
 
       {/* Active 40-Word Vocabulary Modal (shortcut to /practice?mode=words&target=...) */}
@@ -745,6 +852,8 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
         onToggleLandmarks={setShowLandmarks}
         showScanline={showScanline}
         onToggleScanline={setShowScanline}
+        onExportBenchmark={handleExportBenchmark}
+        onOpenEvalLab={handleOpenEvalLab}
       />
     </div>
   );

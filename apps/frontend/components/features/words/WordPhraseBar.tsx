@@ -20,6 +20,7 @@ export interface WordPhraseBarProps {
   isSpeaking: boolean;
   isTtsError: boolean;
   textScale?: number;
+  variant?: "card" | "panel";
   onRemoveAt?: (index: number) => void;
   onDeleteLast: () => void;
   onClearAll: () => void;
@@ -32,6 +33,7 @@ export default function WordPhraseBar({
   isSpeaking,
   isTtsError,
   textScale = 1,
+  variant = "card",
   onRemoveAt,
   onDeleteLast,
   onClearAll,
@@ -65,13 +67,19 @@ export default function WordPhraseBar({
     onSpeak();
   };
 
+  const isPanel = variant === "panel";
+
   return (
     <section
       aria-label={t("phraseTitle")}
-      className="rounded-[16px] border border-cohere-hairline bg-cohere-stone/70 p-4 sm:p-5"
+      className={cn(
+        isPanel
+          ? "w-full"
+          : "rounded-[16px] border border-cohere-hairline bg-cohere-stone/70 p-4 sm:p-5",
+      )}
     >
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
         <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-cohere-body-muted">
           {t("phraseTitle")}
         </h2>
@@ -81,7 +89,12 @@ export default function WordPhraseBar({
       </div>
 
       {/* Main Phrase Surface */}
-      <div className="flex min-h-[118px] flex-col justify-between gap-3 rounded-[12px] border border-cohere-hairline bg-cohere-canvas p-4">
+      <div
+        className={cn(
+          "flex flex-col justify-between gap-3 rounded-[12px] border border-cohere-hairline bg-cohere-canvas p-3.5 sm:p-4",
+          isPanel ? "min-h-[88px] sm:min-h-[96px]" : "min-h-[118px]",
+        )}
+      >
         {isEmpty ? (
           <div className="my-auto space-y-1">
             <p className="font-display text-lg leading-snug text-cohere-body-muted">
@@ -196,7 +209,7 @@ export default function WordPhraseBar({
             disabled={isEmpty}
             onClick={onDeleteLast}
             aria-label={t("deleteLastWord")}
-            className="min-h-9"
+            className="min-h-11 sm:min-h-9"
           >
             <Delete className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{t("undoWordShort")}</span>
@@ -208,7 +221,7 @@ export default function WordPhraseBar({
             disabled={isEmpty}
             onClick={onClearAll}
             aria-label={t("clearPhrase")}
-            className="min-h-9"
+            className="min-h-11 sm:min-h-9"
           >
             <Trash2 className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{t("clearPhraseShort")}</span>
