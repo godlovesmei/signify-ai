@@ -23,6 +23,7 @@ dmypy.json
 # Data (mentah, olahan, augmentasi)
 data/bisindo
 data/bisindo_kata
+data/external_staging/
 
 # Model checkpoints & hasil training
 models/*

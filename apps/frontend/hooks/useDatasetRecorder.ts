@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { chooseRecordingMime, createMirroredRecording, stopCamera, validateRecording } from "@/lib/dataset/recorder";
+import { chooseRecordingMime, stopCamera, validateRecording } from "@/lib/dataset/recorder";
 import type { VideoPolicy } from "@/lib/dataset/types";
 
 export interface DatasetRecording {
@@ -17,7 +17,6 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
   const [errorSizeBytes, setErrorSizeBytes] = useState<number | null>(null);
   const [mirrored, setMirrorState] = useState(false);
   const mirrorLocked = useRef(false);
-  const mirroredRecording = useRef<ReturnType<typeof createMirroredRecording> | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -32,10 +31,6 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
     timers.current.forEach(timer => { clearTimeout(timer); clearInterval(timer); });
     timers.current = [];
   }, []);
-  const releaseMirror = useCallback(() => {
-    mirroredRecording.current?.release();
-    mirroredRecording.current = null;
-  }, []);
   const release = useCallback(() => {
     generation.current += 1;
     clearTimers();
@@ -46,7 +41,6 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
       if (recorder.current.state !== "inactive") recorder.current.stop();
       recorder.current = null;
     }
-    releaseMirror();
     mirrorLocked.current = false;
     stopCamera(stream.current);
     stream.current = null;
@@ -55,7 +49,7 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
     previewUrl.current = null;
     starting.current = false;
     startedAt.current = null;
-  }, [clearTimers, releaseMirror]);
+  }, [clearTimers]);
   useEffect(() => {
     active.current = true;
     return () => { active.current = false; release(); };
@@ -119,14 +113,9 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
       const mime = chooseRecordingMime(policy, value => MediaRecorder.isTypeSupported(value));
       if (!mime) { setError("format"); release(); setPhase("idle"); return; }
       try {
-        if (mirrored) {
-          if (!videoRef.current) throw new Error("recording");
-          mirroredRecording.current = createMirroredRecording(videoRef.current, stream.current, () => {
-            if (!active.current || generation.current !== version) return;
-            release(); setError("recording"); setPhase("idle");
-          }, policy.recording_fps ?? undefined);
-        }
-        const media = mirroredRecording.current?.stream ?? stream.current;
+        // Mirror is strictly preview-only: always record the raw unmirrored camera stream
+        // so uploaded training clips match the AI model's unmirrored landmark contract.
+        const media = stream.current;
         const instance = new MediaRecorder(media, { mimeType: mime,
           ...(policy.recording_video_bits_per_second ? { videoBitsPerSecond: policy.recording_video_bits_per_second } : {}) });
         recorder.current = instance;
@@ -148,11 +137,11 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
         instance.onstop = () => {
           clearTimers();
           const settings = media.getVideoTracks()[0]?.getSettings();
-          const width = mirroredRecording.current?.width || videoRef.current?.videoWidth || settings?.width || 0;
-          const height = mirroredRecording.current?.height || videoRef.current?.videoHeight || settings?.height || 0;
+          const width = videoRef.current?.videoWidth || settings?.width || 0;
+          const height = videoRef.current?.videoHeight || settings?.height || 0;
           const durationMs = Math.round(performance.now() - started);
           startedAt.current = null;
-          releaseMirror(); mirrorLocked.current = false;
+          mirrorLocked.current = false;
           stopCamera(stream.current); stream.current = null; recorder.current = null;
           if (videoRef.current) videoRef.current.srcObject = null;
           if (!active.current || generation.current !== version) return;
@@ -164,7 +153,7 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
           }
           const url = URL.createObjectURL(blob);
           previewUrl.current = url;
-          setRecording({ blob, durationMs, width, height, url, mirrored });
+          setRecording({ blob, durationMs, width, height, url, mirrored: false });
           setPhase("preview");
         };
         instance.start(250);
@@ -187,7 +176,7 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
       if (!remaining) { clearInterval(timer); begin(); }
     }, 1000);
     timers.current.push(timer);
-  }, [clearTimers, mirrored, phase, policy, release, releaseMirror]);
+  }, [clearTimers, phase, policy, release]);
 
   const setMirrored = useCallback((value: boolean) => {
     if (!mirrorLocked.current && (phase === "idle" || phase === "ready")) setMirrorState(value);

@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-12-08T11:26:45.707Z",
+  "environment": "chromium_headless_local",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/148.0.7778.96 Safari/537.36",
+  "crossOriginIsolated": true,
+  "hardwareConcurrency": 12,
+  "ortNumThreads": 4,
+  "requestedDelegate": "auto",
+  "resolvedDelegate": "CPU",
+  "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "poseStride": 2,
+  "effectiveInputSize": {
+    "width": 320,
+    "height": 240
+  },
+  "modelVersion": "temporal-v2",
+  "featureVersion": "bisindo.xy49.v2",
+  "onnxBytes": 687579,
+  "coldStartMs": {
+    "mediapipe": 482.44,
+    "onnxSessionCreate": 616.24,
+    "onnxWarmup": 39.79,
+    "onnx": 656.03,
+    "total": 1138.47
+  },
+  "extraction": {
+    "videos": 10,
+    "frames": 348,
+    "detectMs": {
+      "count": 348,
+      "min": 20.15,
+      "p50": 51.178,
+      "mean": 53.705,
+      "p95": 82.806,
+      "p99": 140.263,
+      "max": 165.655
+    },
+    "achievableFpsP50": 19.5,
+    "achievableFpsP95": 12.1,
+    "meets15HzBudgetP95": false,
+    "endToEndParityAccuracy": {
+      "videos": 10,
+      "top1Correct": 9,
+      "finalSuccessCorrect": 9,
+      "top1Rate": 0.9,
+      "finalSuccessRate": 0.9
+    }
+  },
+  "browserOnnxParity": {
+    "samples": 16,
+    "decisionAgreement": 1,
+    "maxAbsLogitDiff": 0.0000286102294921875
+  },
+  "warm": {
+    "runs": 100,
+    "endPauseMs": 400,
+    "preprocessMs": {
+      "count": 100,
+      "min": 0.085,
+      "p50": 0.21,
+      "mean": 0.338,
+      "p95": 0.675,
+      "p99": 1.368,
+      "max": 6.595
+    },
+    "onnxInferenceMs": {
+      "count": 100,
+      "min": 0.24,
+      "p50": 0.462,
+      "mean": 0.516,
+      "p95": 0.966,
+      "p99": 1.466,
+      "max": 1.515
+    },
+    "pipelineMs": {
+      "count": 100,
+      "min": 0.355,
+      "p50": 0.683,
+      "mean": 0.854,
+      "p95": 1.641,
+      "p99": 1.879,
+      "max": 7.26
+    },
+    "e2eIncludingEndpointMs": {
+      "count": 100,
+      "min": 400.355,
+      "p50": 400.683,
+      "mean": 400.854,
+      "p95": 401.641,
+      "p99": 401.879,
+      "max": 407.26
+    },
+    "meets1000msE2eTargetP95": true
+  },
+  "memoryBytes": {
+    "jsHeapUsedBefore": 1764688,
+    "jsHeapUsedAfter": 9972728,
+    "jsHeapTotalAfter": 32587776
+  }
+}

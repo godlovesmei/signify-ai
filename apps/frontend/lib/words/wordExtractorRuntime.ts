@@ -1,8 +1,11 @@
 import type { ImageSource } from '@mediapipe/tasks-vision';
 
 import {
+  EXTRACTOR_DEFAULTS_BY_DELEGATE,
   buildBrowserExtractorMetadata,
+  computeAspectPreservingSize,
   type ExtractorDelegate,
+  type ExtractorDelegatePreference,
 } from './extractorConfig';
 import {
   createWordLandmarkExtractor,
@@ -19,14 +22,65 @@ import type {
 export interface WordExtractorRuntime extends WordExtractorDriver {
   readonly kind: 'worker' | 'main';
   readonly delegate: ExtractorDelegate;
+  readonly poseStride: number;
   readonly metadata: ReturnType<typeof buildBrowserExtractorMetadata>;
   reset(): Promise<void>;
   close(): void;
 }
 
+function getImageSourceDimensions(source: ImageSource): { width: number; height: number } | null {
+  if (!source || typeof source !== 'object') {
+    return null;
+  }
+  const anySource = source as {
+    videoWidth?: number;
+    videoHeight?: number;
+    naturalWidth?: number;
+    naturalHeight?: number;
+    displayWidth?: number;
+    displayHeight?: number;
+    width?: number;
+    height?: number;
+  };
+  const width =
+    anySource.videoWidth ??
+    anySource.naturalWidth ??
+    anySource.displayWidth ??
+    anySource.width;
+  const height =
+    anySource.videoHeight ??
+    anySource.naturalHeight ??
+    anySource.displayHeight ??
+    anySource.height;
+  if (typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0) {
+    return { width, height };
+  }
+  return null;
+}
+
+function resolveInputBounds(
+  delegate: ExtractorDelegate,
+  options: WordLandmarkExtractorOptions,
+): { maxWidth: number; maxHeight: number } {
+  const defaults = EXTRACTOR_DEFAULTS_BY_DELEGATE[delegate];
+  return {
+    maxWidth:
+      typeof options.maxInputWidth === 'number' && Number.isFinite(options.maxInputWidth) && options.maxInputWidth >= 16
+        ? Math.trunc(options.maxInputWidth)
+        : defaults.maxInputWidth,
+    maxHeight:
+      typeof options.maxInputHeight === 'number' && Number.isFinite(options.maxInputHeight) && options.maxInputHeight >= 16
+        ? Math.trunc(options.maxInputHeight)
+        : defaults.maxInputHeight,
+  };
+}
+
 class WorkerWordExtractorRuntime implements WordExtractorRuntime {
   readonly kind = 'worker' as const;
-  readonly delegate: ExtractorDelegate;
+  private activeDelegate: ExtractorDelegate;
+  private activePoseStride: number;
+  private readonly requestedDelegate: ExtractorDelegatePreference;
+  private readonly initOptions: WordLandmarkExtractorOptions;
   private worker: Worker;
   private nextId = 1;
   private closed = false;
@@ -39,13 +93,29 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
     }
   >();
 
-  private constructor(worker: Worker, delegate: ExtractorDelegate) {
+  private constructor(
+    worker: Worker,
+    requestedDelegate: ExtractorDelegatePreference,
+    initialDelegate: ExtractorDelegate,
+    initOptions: WordLandmarkExtractorOptions,
+  ) {
     this.worker = worker;
-    this.delegate = delegate;
-    this.currentMetadata = buildBrowserExtractorMetadata(delegate);
+    this.requestedDelegate = requestedDelegate;
+    this.activeDelegate = initialDelegate;
+    this.activePoseStride = EXTRACTOR_DEFAULTS_BY_DELEGATE[initialDelegate].poseStride;
+    this.initOptions = initOptions;
+    this.currentMetadata = buildBrowserExtractorMetadata(initialDelegate);
     this.worker.addEventListener('message', this.handleMessage);
     this.worker.addEventListener('error', this.handleWorkerError);
     this.worker.addEventListener('messageerror', this.handleWorkerError);
+  }
+
+  get delegate(): ExtractorDelegate {
+    return this.activeDelegate;
+  }
+
+  get poseStride(): number {
+    return this.activePoseStride;
   }
 
   get metadata() {
@@ -53,28 +123,44 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
   }
 
   static async create(options: WordLandmarkExtractorOptions): Promise<WorkerWordExtractorRuntime> {
-    const delegate: ExtractorDelegate = options.delegate ?? 'CPU';
+    const requestedDelegate: ExtractorDelegatePreference = options.delegate ?? 'auto';
+    const initialDelegate: ExtractorDelegate = requestedDelegate === 'GPU' ? 'GPU' : 'CPU';
     // Classic worker (no type: 'module') so MediaPipe tasks-vision can call importScripts() for WASM.
     const worker = new Worker(new URL('./wordExtractor.worker.ts', import.meta.url));
-    const runtime = new WorkerWordExtractorRuntime(worker, delegate);
+    const runtime = new WorkerWordExtractorRuntime(
+      worker,
+      requestedDelegate,
+      initialDelegate,
+      options,
+    );
     try {
-      const response = await runtime.send((id) => ({
-        type: 'init',
-        id,
-        delegate,
-        wasmPath: options.wasmPath,
-        assetBaseUrl: options.assetBaseUrl,
-        useCacheStorage: options.useCacheStorage,
-      }));
-      if (response.type !== 'ready') {
-        throw new Error('Unexpected worker initialization response.');
-      }
-      runtime.currentMetadata = response.metadata;
+      await runtime.initializeWorker(requestedDelegate);
       return runtime;
     } catch (error) {
       runtime.close();
       throw error;
     }
+  }
+
+  private async initializeWorker(delegate: ExtractorDelegatePreference): Promise<void> {
+    const response = await this.send((id) => ({
+      type: 'init',
+      id,
+      delegate,
+      wasmPath: this.initOptions.wasmPath,
+      assetBaseUrl: this.initOptions.assetBaseUrl,
+      useCacheStorage: this.initOptions.useCacheStorage,
+      poseStride: this.initOptions.poseStride,
+    }));
+    if (response.type !== 'ready') {
+      throw new Error('Unexpected worker initialization response.');
+    }
+    this.currentMetadata = response.metadata;
+    this.activeDelegate =
+      response.delegate ??
+      (response.metadata?.delegate === 'GPU' ? 'GPU' : 'CPU');
+    this.activePoseStride =
+      response.poseStride ?? EXTRACTOR_DEFAULTS_BY_DELEGATE[this.activeDelegate].poseStride;
   }
 
   private send(
@@ -93,14 +179,31 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
     });
   }
 
-  async detectFrame(source: ImageSource, timestampMs: number): Promise<WordLandmarkFrameResult> {
-    if (this.closed) {
-      throw new Error('Word extractor runtime has been closed.');
+  private async createScaledBitmap(source: ImageSource): Promise<ImageBitmap> {
+    const dims = getImageSourceDimensions(source);
+    if (dims) {
+      const { maxWidth, maxHeight } = resolveInputBounds(this.activeDelegate, this.initOptions);
+      const target = computeAspectPreservingSize(dims.width, dims.height, maxWidth, maxHeight);
+      if (target) {
+        try {
+          return await createImageBitmap(source, {
+            resizeWidth: target.width,
+            resizeHeight: target.height,
+            resizeQuality: 'medium',
+          });
+        } catch {
+          // Fall back to unresized createImageBitmap if resize options are unsupported.
+        }
+      }
     }
-    if (typeof createImageBitmap !== 'function') {
-      throw new Error('createImageBitmap is required for worker extraction.');
-    }
-    const bitmap = await createImageBitmap(source);
+    return createImageBitmap(source);
+  }
+
+  private async detectBitmapOnce(
+    source: ImageSource,
+    timestampMs: number,
+  ): Promise<WordLandmarkFrameResult> {
+    const bitmap = await this.createScaledBitmap(source);
     try {
       const response = await this.send(
         (id) => ({
@@ -125,6 +228,24 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
         bitmap.close();
       } catch {
         // Ignore if ownership already transferred.
+      }
+      throw error;
+    }
+  }
+
+  async detectFrame(source: ImageSource, timestampMs: number): Promise<WordLandmarkFrameResult> {
+    if (this.closed) {
+      throw new Error('Word extractor runtime has been closed.');
+    }
+    if (typeof createImageBitmap !== 'function') {
+      throw new Error('createImageBitmap is required for worker extraction.');
+    }
+    try {
+      return await this.detectBitmapOnce(source, timestampMs);
+    } catch (error) {
+      if (this.requestedDelegate === 'auto' && this.activeDelegate === 'GPU' && !this.closed) {
+        await this.initializeWorker('CPU');
+        return this.detectBitmapOnce(source, timestampMs);
       }
       throw error;
     }
@@ -178,19 +299,85 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
 
 class MainThreadWordExtractorRuntime implements WordExtractorRuntime {
   readonly kind = 'main' as const;
+  private inner: WordLandmarkExtractor;
+  private readonly requestedDelegate: ExtractorDelegatePreference;
+  private readonly options: WordLandmarkExtractorOptions;
+  private resizeCanvas: HTMLCanvasElement | null = null;
+  private resizeCtx: CanvasRenderingContext2D | null = null;
+  private closed = false;
 
-  constructor(private readonly inner: WordLandmarkExtractor) {}
+  constructor(
+    inner: WordLandmarkExtractor,
+    options: WordLandmarkExtractorOptions = {},
+  ) {
+    this.inner = inner;
+    this.requestedDelegate = options.delegate ?? 'auto';
+    this.options = options;
+  }
 
   get delegate(): ExtractorDelegate {
     return this.inner.delegate;
+  }
+
+  get poseStride(): number {
+    return this.inner.poseStride;
   }
 
   get metadata() {
     return this.inner.metadata;
   }
 
-  detectFrame(source: ImageSource, timestampMs: number): WordLandmarkFrameResult {
-    return this.inner.detectFrame(source, timestampMs);
+  private prepareSource(source: ImageSource): ImageSource {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      return source;
+    }
+    // ImageData cannot be drawn via drawImage without an intermediate canvas; skip resize if ImageData.
+    if (typeof ImageData !== 'undefined' && source instanceof ImageData) {
+      return source;
+    }
+    const dims = getImageSourceDimensions(source);
+    if (!dims) {
+      return source;
+    }
+    const { maxWidth, maxHeight } = resolveInputBounds(this.inner.delegate, this.options);
+    const target = computeAspectPreservingSize(dims.width, dims.height, maxWidth, maxHeight);
+    if (!target) {
+      return source;
+    }
+    if (!this.resizeCanvas) {
+      this.resizeCanvas = document.createElement('canvas');
+      this.resizeCtx = this.resizeCanvas.getContext('2d', {
+        colorSpace: 'srgb',
+        willReadFrequently: false,
+      });
+    }
+    if (!this.resizeCtx) {
+      return source;
+    }
+    if (this.resizeCanvas.width !== target.width || this.resizeCanvas.height !== target.height) {
+      this.resizeCanvas.width = target.width;
+      this.resizeCanvas.height = target.height;
+    }
+    this.resizeCtx.drawImage(source as CanvasImageSource, 0, 0, target.width, target.height);
+    return this.resizeCanvas;
+  }
+
+  async detectFrame(source: ImageSource, timestampMs: number): Promise<WordLandmarkFrameResult> {
+    try {
+      const prepared = this.prepareSource(source);
+      return this.inner.detectFrame(prepared, timestampMs);
+    } catch (error) {
+      if (this.requestedDelegate === 'auto' && this.inner.delegate === 'GPU' && !this.closed) {
+        this.inner.close();
+        this.inner = await createWordLandmarkExtractor({
+          ...this.options,
+          delegate: 'CPU',
+        });
+        const prepared = this.prepareSource(source);
+        return this.inner.detectFrame(prepared, timestampMs);
+      }
+      throw error;
+    }
   }
 
   reset(): Promise<void> {
@@ -198,6 +385,9 @@ class MainThreadWordExtractorRuntime implements WordExtractorRuntime {
   }
 
   close(): void {
+    this.closed = true;
+    this.resizeCanvas = null;
+    this.resizeCtx = null;
     this.inner.close();
   }
 }
@@ -220,5 +410,5 @@ export async function createWordExtractorRuntime(
   }
 
   const extractor = await createWordLandmarkExtractor(options);
-  return new MainThreadWordExtractorRuntime(extractor);
+  return new MainThreadWordExtractorRuntime(extractor, options);
 }

@@ -18,7 +18,7 @@ export const SEGMENTATION_DEFAULTS: SegmentationConfig = {
 };
 
 export type SegmenterState = 'WAITING' | 'COLLECTING' | 'WAIT_REARM';
-export type SegmentEndReason = 'end_pause' | 'tracking_lost' | 'maximum_duration';
+export type SegmentEndReason = 'end_pause' | 'hand_exit' | 'tracking_lost' | 'maximum_duration';
 
 export interface WordFrame {
   readonly timestampMs: number;
@@ -55,7 +55,7 @@ export function mergeSegmentationConfig(
   if (!override) {
     return { ...SEGMENTATION_DEFAULTS };
   }
-  return {
+  const merged: SegmentationConfig = {
     version: typeof override.version === 'string' && override.version ? override.version : SEGMENTATION_DEFAULTS.version,
     status: typeof override.status === 'string' && override.status ? override.status : SEGMENTATION_DEFAULTS.status,
     prebuffer_ms: finitePositiveNumber(override.prebuffer_ms, SEGMENTATION_DEFAULTS.prebuffer_ms, true),
@@ -72,6 +72,14 @@ export function mergeSegmentationConfig(
         ? override.interaction
         : SEGMENTATION_DEFAULTS.interaction,
   };
+  if (
+    typeof override.hand_exit_commit_ms === 'number' &&
+    Number.isFinite(override.hand_exit_commit_ms) &&
+    override.hand_exit_commit_ms > 0
+  ) {
+    merged.hand_exit_commit_ms = override.hand_exit_commit_ms;
+  }
+  return merged;
 }
 
 function toFlatXy(input: Float32Array | Float64Array | ReadonlyArray<ReadonlyArray<number>>): Float64Array {
@@ -180,28 +188,50 @@ function computeHandVelocity(
   if (before === null) {
     return 0;
   }
-  const distances: number[] = [];
-  for (let i = 0; i < WORD_FEATURE_CONTRACT.poseOffset; i += 1) {
-    if (current.mask[i] && previous.mask[i]) {
-      const dx = currentBody[i * 2] - before[i * 2];
-      const dy = currentBody[i * 2 + 1] - before[i * 2 + 1];
-      distances.push(Math.hypot(dx, dy));
-    }
-  }
-  if (distances.length < MIN_HAND_POINTS) {
+  const dtSeconds = (current.timestampMs - previous.timestampMs) / 1000;
+  if (dtSeconds <= 0) {
     return 0;
   }
-  const dtSeconds = (current.timestampMs - previous.timestampMs) / 1000;
-  return median(distances) / dtSeconds;
+  let bestVelocity = 0;
+  for (let handSlot = 0; handSlot < 2; handSlot += 1) {
+    const start = handSlot * HAND_POINTS;
+    const end = start + HAND_POINTS;
+    const distances: number[] = [];
+    for (let i = start; i < end; i += 1) {
+      if (current.mask[i] && previous.mask[i]) {
+        const dx = currentBody[i * 2] - before[i * 2];
+        const dy = currentBody[i * 2 + 1] - before[i * 2 + 1];
+        distances.push(Math.hypot(dx, dy));
+      }
+    }
+    if (distances.length >= MIN_HAND_POINTS) {
+      const vel = median(distances) / dtSeconds;
+      if (vel > bestVelocity) {
+        bestVelocity = vel;
+      }
+    }
+  }
+  return bestVelocity;
 }
 
 export class WordSegment {
+  public readonly startedAtMs: number;
+  public readonly emittedAtMs: number;
+  public readonly motionEndTimestampMs: number;
+
   constructor(
     public readonly frames: ReadonlyArray<WordFrame>,
     public readonly reason: SegmentEndReason,
     public readonly valid: boolean,
     public readonly attemptId: string,
-  ) {}
+    motionEndTimestampMs?: number,
+  ) {
+    const firstTs = frames[0]?.timestampMs ?? 0;
+    const lastTs = frames[frames.length - 1]?.timestampMs ?? firstTs;
+    this.startedAtMs = firstTs;
+    this.emittedAtMs = lastTs;
+    this.motionEndTimestampMs = motionEndTimestampMs ?? lastTs;
+  }
 
   buildPredictRequest(contract: PredictRequestContract): WordPredictRequest {
     const maxFrames = contract.maxFrames ?? 150;
@@ -288,8 +318,48 @@ export class AutomaticWordSegmenter {
     this.dimensions = null;
   }
 
-  private finish(reason: SegmentEndReason, valid: boolean): WordSegment {
-    const result = new WordSegment([...this.activeFrames], reason, valid, crypto.randomUUID());
+  private trimForHandExit(): WordFrame[] | null {
+    let firstHand = -1;
+    let lastHand = -1;
+    for (let i = 0; i < this.activeFrames.length; i += 1) {
+      if (observedHand(this.activeFrames[i].mask)) {
+        if (firstHand === -1) firstHand = i;
+        lastHand = i;
+      }
+    }
+    if (firstHand === -1) return null;
+    const trimmed = this.activeFrames.slice(firstHand, lastHand + 1);
+    if (trimmed.length < 8) return null;
+    const spanMs = trimmed[trimmed.length - 1].timestampMs - trimmed[0].timestampMs;
+    if (spanMs < this.config.minimum_segment_ms) return null;
+    let handCount = 0;
+    let shoulderCount = 0;
+    for (const frame of trimmed) {
+      if (observedHand(frame.mask)) handCount += 1;
+      if (frame.mask[LEFT_SHOULDER_INDEX] && frame.mask[RIGHT_SHOULDER_INDEX]) shoulderCount += 1;
+    }
+    if (handCount / trimmed.length < 0.7 || shoulderCount / trimmed.length < 0.8) {
+      return null;
+    }
+    return trimmed;
+  }
+
+  private finish(
+    reason: SegmentEndReason,
+    valid: boolean,
+    frames?: WordFrame[],
+    motionEndOverride?: number,
+  ): WordSegment {
+    const chosen = frames ? [...frames] : [...this.activeFrames];
+    const lastFrameTs = chosen[chosen.length - 1]?.timestampMs;
+    const motionEndTs = motionEndOverride ?? this.quietSince ?? lastFrameTs;
+    const result = new WordSegment(
+      chosen,
+      reason,
+      valid,
+      crypto.randomUUID(),
+      motionEndTs,
+    );
     this.activeFrames = [];
     this.currentState = 'WAIT_REARM';
     this.rearmSince = null;
@@ -383,6 +453,27 @@ export class AutomaticWordSegmenter {
     const age = timestampMs - this.activeFrames[0].timestampMs;
     if (!hand || currentBody === null) {
       this.lostSince ??= timestampMs;
+      const handExitMs = this.config.hand_exit_commit_ms;
+      if (
+        typeof handExitMs === 'number' &&
+        handExitMs > 0 &&
+        !hand &&
+        currentBody !== null
+      ) {
+        if (timestampMs - this.lostSince >= handExitMs) {
+          const trimmed = this.trimForHandExit();
+          if (trimmed !== null) {
+            return this.finish(
+              'hand_exit',
+              true,
+              trimmed,
+              trimmed[trimmed.length - 1].timestampMs,
+            );
+          }
+          return this.finish('tracking_lost', false);
+        }
+        return null;
+      }
       if (timestampMs - this.lostSince > this.config.tracking_gap_ms) {
         return this.finish('tracking_lost', false);
       }

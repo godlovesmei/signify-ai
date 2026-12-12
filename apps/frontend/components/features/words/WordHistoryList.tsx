@@ -17,6 +17,7 @@ export interface WordHistoryListProps {
   error: boolean;
   hasMore: boolean;
   defaultFilter?: WordHistoryFilter;
+  variant?: "card" | "panel";
   onRefresh: () => void;
   onLoadMore: () => void;
   onContributeEvent: (event: WordPredictionResponse) => void;
@@ -29,6 +30,7 @@ export default function WordHistoryList({
   error,
   hasMore,
   defaultFilter = "recognized",
+  variant = "card",
   onRefresh,
   onLoadMore,
   onContributeEvent,
@@ -44,13 +46,25 @@ export default function WordHistoryList({
     return events.filter((event) => event.decision === "RECOGNIZED");
   }, [events, filter]);
 
+  const isPanel = variant === "panel";
+
   return (
     <section
       aria-label={t("historyTitle")}
-      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px] border border-cohere-hairline bg-cohere-canvas"
+      className={cn(
+        "flex min-h-0 flex-1 flex-col overflow-hidden",
+        isPanel
+          ? "bg-transparent"
+          : "rounded-[16px] border border-cohere-hairline bg-cohere-canvas",
+      )}
     >
       {/* Header with segmented filter pill */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cohere-hairline px-4 py-3">
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-2 border-b border-cohere-hairline py-3",
+          isPanel ? "px-3 sm:px-4 lg:px-5 xl:px-6" : "px-4",
+        )}
+      >
         <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-cohere-body-muted">
           {t("historyTitle")}
         </h2>
@@ -104,7 +118,14 @@ export default function WordHistoryList({
       </div>
 
       {/* Hairline-divided session rows */}
-      <div className="max-h-[340px] flex-1 overflow-y-auto overscroll-contain px-4 lg:max-h-[380px]">
+      <div
+        className={cn(
+          "flex-1 overflow-y-auto overscroll-contain",
+          isPanel
+            ? "min-h-0 px-3 sm:px-4 lg:px-5 xl:px-6"
+            : "max-h-[340px] px-4 lg:max-h-[380px]",
+        )}
+      >
         {error && (
           <p role="alert" className="py-4 text-xs text-[var(--color-error)]">
             {t("historyError")}

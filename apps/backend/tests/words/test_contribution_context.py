@@ -45,8 +45,10 @@ def test_invalid_source_event_is_rejected_before_copy_or_video_decode(tmp_path):
     service = DatasetService(gateway, None)
     metadata = ContributionInput(proposed_label_text="Makan", consent=True, consent_version="synthetic",
                                  recognition_event_id=uuid4())
-    with pytest.raises(DatasetError):
-        service.upload(DatasetActor(uuid4(), "synthetic-token"), source, metadata, None, "synthetic-operation-key")
+    policy = SimpleNamespace(consent_version="synthetic")
+    with pytest.raises(DatasetError) as err:
+        service.upload(DatasetActor(uuid4(), "synthetic-token"), source, metadata, policy, "synthetic-operation-key")
+    assert err.value.code == "invalid_recognition_context"
     assert source.tell() == 0
 
 

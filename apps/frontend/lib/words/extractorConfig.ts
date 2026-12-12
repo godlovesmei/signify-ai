@@ -34,6 +34,103 @@ export const WORD_FEATURE_CONTRACT = {
 } as const;
 
 export type ExtractorDelegate = 'CPU' | 'GPU';
+export type ExtractorDelegatePreference = 'auto' | ExtractorDelegate;
+
+export const EXTRACTOR_DEFAULTS_BY_DELEGATE = {
+  GPU: {
+    maxInputWidth: 400,
+    maxInputHeight: 300,
+    poseStride: 1,
+  },
+  CPU: {
+    maxInputWidth: 320,
+    maxInputHeight: 240,
+    poseStride: 2,
+  },
+} as const;
+
+export function computeAspectPreservingSize(
+  srcWidth: number,
+  srcHeight: number,
+  maxWidth: number,
+  maxHeight: number,
+): { width: number; height: number } | null {
+  if (
+    !Number.isFinite(srcWidth) ||
+    !Number.isFinite(srcHeight) ||
+    !Number.isFinite(maxWidth) ||
+    !Number.isFinite(maxHeight) ||
+    srcWidth <= 0 ||
+    srcHeight <= 0 ||
+    maxWidth < 16 ||
+    maxHeight < 16
+  ) {
+    return null;
+  }
+  if (srcWidth <= maxWidth && srcHeight <= maxHeight) {
+    return null;
+  }
+  const scale = Math.min(maxWidth / srcWidth, maxHeight / srcHeight);
+  const width = Math.max(16, Math.round((srcWidth * scale) / 2) * 2);
+  const height = Math.max(16, Math.round((srcHeight * scale) / 2) * 2);
+  return { width, height };
+}
+
+const SOFTWARE_WEBGL_RENDERER_RE =
+  /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render driver|mesa offscreen/i;
+
+function isHardwareWebGL2Context(gl: WebGL2RenderingContext | null): boolean {
+  if (!gl) return false;
+  try {
+    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(
+      (debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : null) ??
+        gl.getParameter(gl.RENDERER) ??
+        '',
+    );
+    if (renderer && SOFTWARE_WEBGL_RENDERER_RE.test(renderer)) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  } finally {
+    try {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+      // Ignore cleanup errors.
+    }
+  }
+}
+
+export function detectWebGL2Support(): boolean {
+  const attrs: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true };
+  try {
+    if (typeof OffscreenCanvas !== 'undefined') {
+      const canvas = new OffscreenCanvas(2, 2);
+      const gl = canvas.getContext('webgl2', attrs) as WebGL2RenderingContext | null;
+      if (isHardwareWebGL2Context(gl)) {
+        return true;
+      }
+    }
+  } catch {
+    // Fall through to HTMLCanvasElement probe on main thread.
+  }
+  try {
+    if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2;
+      canvas.height = 2;
+      const gl = canvas.getContext('webgl2', attrs) as WebGL2RenderingContext | null;
+      if (isHardwareWebGL2Context(gl)) {
+        return true;
+      }
+    }
+  } catch {
+    // WebGL2 unavailable.
+  }
+  return false;
+}
 
 export function buildBrowserExtractorMetadata(delegate: ExtractorDelegate) {
   return {

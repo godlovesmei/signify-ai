@@ -20,7 +20,7 @@ class WordSettings(BaseSettings):
     jwt_hs256_secret: SecretStr = SecretStr("")
     upstream_timeout_seconds: float = Field(default=10, gt=0, le=60)
     allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"])
-    artifact_dir: Path = ROOT / "models/words/baseline-v1"
+    artifact_dir: Path = ROOT / "models/words/temporal-v2"
     inference_device: str = "cpu"
     event_store: Literal["sqlite", "supabase"] = "sqlite"
     sqlite_path: Path = BACKEND / ".word-runtime/events.sqlite3"

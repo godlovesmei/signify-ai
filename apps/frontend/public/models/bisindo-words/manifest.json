@@ -86,6 +86,7 @@
     "minimum_segment_ms": 500,
     "maximum_segment_ms": 7000,
     "tracking_gap_ms": 350,
+    "hand_exit_commit_ms": 350,
     "interaction": "one word at a time with a short neutral pause; no per-word button"
   },
   "max_frames": 150,

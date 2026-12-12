@@ -151,8 +151,9 @@ def _read_browser(path):
 
 
 def _decision(runtime, metadata, landmarks, mask, times, width, height):
+    feature_version = metadata.get("feature_version", FEATURE_VERSION)
     request = SimpleNamespace(attempt_id=uuid4(), model_version=metadata["model_version"],
-                              feature_version=FEATURE_VERSION,
+                              feature_version=feature_version,
                               # Offline comparison only: both sequences are scored by the
                               # same frozen model. The API contract check is not bypassed.
                               extractor_id=canonical_hash(metadata["extractor"]),
@@ -160,15 +161,22 @@ def _decision(runtime, metadata, landmarks, mask, times, width, height):
     return runtime.predict(request)
 
 
-def _probabilities(runtime, landmarks, mask, times, width, height):
+def _probabilities(runtime, metadata, landmarks, mask, times, width, height):
     import torch
     from app.words.features import InvalidSequence, preprocess
+    feature_version = metadata.get("feature_version", FEATURE_VERSION)
+    temperature = float(metadata.get("policy", {}).get("temperature", 1.0))
+    if not np.isfinite(temperature) or temperature <= 0:
+        temperature = 1.0
     try:
-        values = preprocess(landmarks, mask, times, width, height).values
+        values = preprocess(
+            landmarks, mask, times, width, height, feature_version=feature_version
+        ).values
     except InvalidSequence:
         return None
     with torch.inference_mode():
-        scores = torch.softmax(runtime.model(torch.from_numpy(values).unsqueeze(0), torch.tensor([len(values)])), 1)
+        logits = runtime.model(torch.from_numpy(values).unsqueeze(0), torch.tensor([len(values)]))
+        scores = torch.softmax(logits / temperature, 1)
     return scores[0].numpy()
 
 
@@ -246,8 +254,8 @@ def compare(fixtures, browser_results, artifact, output):
             errors["pose"].extend(distance[:, 42:][both[:, 42:]].tolist())
         py_decision = _decision(runtime, metadata, py_xy, py_mask, times, width, height)
         br_decision = _decision(runtime, metadata, br_xy, br_mask, times, width, height)
-        py_scores = _probabilities(runtime, py_xy, py_mask, times, width, height)
-        br_scores = _probabilities(runtime, br_xy, br_mask, times, width, height)
+        py_scores = _probabilities(runtime, metadata, py_xy, py_mask, times, width, height)
+        br_scores = _probabilities(runtime, metadata, br_xy, br_mask, times, width, height)
 
         def key(decision):
             return decision["decision"], decision["label"] if decision["decision"] != "INVALID_INPUT" else decision["reason"]

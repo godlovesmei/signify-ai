@@ -1,0 +1,99 @@
+{
+  "generatedAt": "2026-12-08T11:23:06.792Z",
+  "environment": "chromium_headless_local",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/148.0.7778.96 Safari/537.36",
+  "crossOriginIsolated": true,
+  "hardwareConcurrency": 12,
+  "ortNumThreads": 4,
+  "requestedDelegate": "CPU",
+  "resolvedDelegate": "CPU",
+  "poseStride": 3,
+  "effectiveInputSize": {
+    "width": 320,
+    "height": 240
+  },
+  "modelVersion": "temporal-v2",
+  "featureVersion": "bisindo.xy49.v2",
+  "onnxBytes": 687579,
+  "coldStartMs": {
+    "mediapipe": 556.69,
+    "onnxSessionCreate": 568.72,
+    "onnxWarmup": 38.25,
+    "onnx": 606.97,
+    "total": 1163.66
+  },
+  "extraction": {
+    "videos": 10,
+    "frames": 348,
+    "detectMs": {
+      "count": 348,
+      "min": 19.795,
+      "p50": 43.43,
+      "mean": 50.44,
+      "p95": 80.723,
+      "p99": 144.771,
+      "max": 169.595
+    },
+    "achievableFpsP50": 23,
+    "achievableFpsP95": 12.4,
+    "meets15HzBudgetP95": false,
+    "endToEndParityAccuracy": {
+      "videos": 10,
+      "top1Correct": 9,
+      "finalSuccessCorrect": 9,
+      "top1Rate": 0.9,
+      "finalSuccessRate": 0.9
+    }
+  },
+  "browserOnnxParity": {
+    "samples": 16,
+    "decisionAgreement": 1,
+    "maxAbsLogitDiff": 0.0000286102294921875
+  },
+  "warm": {
+    "runs": 100,
+    "endPauseMs": 400,
+    "preprocessMs": {
+      "count": 100,
+      "min": 0.065,
+      "p50": 0.165,
+      "mean": 0.328,
+      "p95": 0.44,
+      "p99": 1.797,
+      "max": 8.965
+    },
+    "onnxInferenceMs": {
+      "count": 100,
+      "min": 0.205,
+      "p50": 0.495,
+      "mean": 0.597,
+      "p95": 1.212,
+      "p99": 1.63,
+      "max": 2.625
+    },
+    "pipelineMs": {
+      "count": 100,
+      "min": 0.27,
+      "p50": 0.665,
+      "mean": 0.925,
+      "p95": 1.948,
+      "p99": 2.844,
+      "max": 10.175
+    },
+    "e2eIncludingEndpointMs": {
+      "count": 100,
+      "min": 400.27,
+      "p50": 400.665,
+      "mean": 400.925,
+      "p95": 401.948,
+      "p99": 402.844,
+      "max": 410.175
+    },
+    "meets1000msE2eTargetP95": true
+  },
+  "memoryBytes": {
+    "jsHeapUsedBefore": 1750664,
+    "jsHeapUsedAfter": 14865952,
+    "jsHeapTotalAfter": 28655616
+  }
+}

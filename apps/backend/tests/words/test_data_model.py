@@ -7,7 +7,7 @@ from app.words.contract import FEATURE_COUNT_V2, FEATURE_VERSION_V2, LABELS
 from training.words.augment import augment_sequence, build_synthetic_negatives
 from training.words.data import prepare, grouped_split, load_manifest
 from app.words.model import MaskedOnnxWrapper, TemporalClassifier, build_word_model, require_cuda
-from training.words.training import _fit
+from training.words.training import _fit, compute_signer_balanced_weights
 
 
 def test_recording_groups_do_not_cross_split_even_across_labels():
@@ -42,7 +42,7 @@ def test_manifest_marks_unknown_parentage_and_detects_post_split_changes(tmp_pat
         load_manifest(work)
 
 
-@pytest.mark.parametrize("architecture", ["lstm", "gru", "mean", "mstcn_attn", "conformer_lite"])
+@pytest.mark.parametrize("architecture", ["lstm", "gru", "mean", "mstcn_attn", "conformer_lite", "bilstm_attn", "bigru_attn"])
 def test_padded_steps_do_not_change_model_prediction(architecture):
     # Inference-only CPU unit check, not a training run.
     torch.manual_seed(7)
@@ -83,6 +83,48 @@ def test_augment_sequence_and_synthetic_negatives_preserve_contracts():
         assert neg_label == -1
         assert neg.shape[1] == FEATURE_COUNT_V2 and neg.shape[0] >= 4
         assert np.isfinite(neg).all()
+
+
+def test_v3_augmentation_synthesizes_resting_hand_and_stays_bounded():
+    rng = np.random.default_rng(123)
+    # Single-handed right-hand sequence (left hand completely absent, mask 0)
+    seq = np.zeros((28, FEATURE_COUNT_V2), dtype=np.float32)
+    seq[:, 21 * 3 : 42 * 3 : 3] = -0.25
+    seq[:, 21 * 3 + 1 : 42 * 3 : 3] = 0.15
+    seq[:, 21 * 3 + 2 : 42 * 3 : 3] = 1.0
+    seq[:, 42 * 3 + 2 : 49 * 3 : 3] = 1.0
+
+    saw_resting_left = False
+    for _ in range(20):
+        aug = augment_sequence(seq, rng, feature_version=FEATURE_VERSION_V2, profile="v3")
+        assert aug.dtype == np.float32
+        assert aug.shape[1] == FEATURE_COUNT_V2 and aug.shape[0] >= 8
+        assert np.isfinite(aug).all()
+        assert float(np.max(np.abs(aug))) <= 5.0
+        if float(aug[:, 2 : 21 * 3 : 3].mean()) > 0.3:
+            saw_resting_left = True
+    assert saw_resting_left
+
+
+def test_signer_balanced_weights_equalize_classes_and_signers():
+    meta = (
+        [{"class_index": 0, "signer_id": "kaggle_s0"}] * 35
+        + [{"class_index": 0, "signer_id": "contrib:meiske"}] * 10
+        + [{"class_index": 0, "signer_id": "contrib:bunga"}] * 10
+        + [{"class_index": 1, "signer_id": "kaggle_s0"}] * 35
+        + [{"class_index": 1, "signer_id": "contrib:meiske"}] * 10
+        + [{"class_index": 1, "signer_id": "contrib:bunga"}] * 10
+        + [{"class_index": 1, "signer_id": "wl_signer_00"}] * 10
+    )
+    weights = compute_signer_balanced_weights(meta)
+    assert np.isclose(weights.sum(), 1.0)
+    cls0 = sum(w for w, m in zip(weights, meta) if m["class_index"] == 0)
+    cls1 = sum(w for w, m in zip(weights, meta) if m["class_index"] == 1)
+    assert np.isclose(cls0, 0.5) and np.isclose(cls1, 0.5)
+    # Within class 0 (3 signers), Kaggle (35 clips) and Meiske (10 clips) must carry identical total mass (1/6 each).
+    k0 = sum(w for w, m in zip(weights, meta) if m["class_index"] == 0 and m["signer_id"] == "kaggle_s0")
+    m0 = sum(w for w, m in zip(weights, meta) if m["class_index"] == 0 and m["signer_id"] == "contrib:meiske")
+    assert np.isclose(k0, 1.0 / 6.0) and np.isclose(m0, 1.0 / 6.0)
 
 
 def test_training_never_falls_back_to_cpu(monkeypatch):

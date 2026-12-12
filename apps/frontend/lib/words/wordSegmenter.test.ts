@@ -118,4 +118,120 @@ describe('AutomaticWordSegmenter', () => {
     expect(merged.prebuffer_ms).toBe(SEGMENTATION_DEFAULTS.prebuffer_ms);
     expect(merged.start_frames).toBe(3);
   });
+
+  it('does not damp single-hand motion velocity when the non-dominant hand rests visibly in frame', () => {
+    const segmenter = new AutomaticWordSegmenter();
+    const makeFrame = (rightX: number) => {
+      const xy = new Float32Array(49 * 2);
+      const mask = new Uint8Array(49);
+      // Shoulders (indices 43 & 44) separated by 200 px at 640x480
+      xy[43 * 2] = 0.35;
+      xy[43 * 2 + 1] = 0.5;
+      xy[44 * 2] = 0.6625;
+      xy[44 * 2 + 1] = 0.5;
+      mask[43] = 1;
+      mask[44] = 1;
+      // Left hand (0..20) completely stationary
+      for (let i = 0; i < 21; i += 1) {
+        xy[i * 2] = 0.25;
+        xy[i * 2 + 1] = 0.8;
+        mask[i] = 1;
+      }
+      // Right hand (21..41) moves along X
+      for (let i = 21; i < 42; i += 1) {
+        xy[i * 2] = rightX;
+        xy[i * 2 + 1] = 0.55;
+        mask[i] = 1;
+      }
+      return { xy, mask };
+    };
+
+    const stepMs = 1000 / 15;
+    let idx = 0;
+    // Settle initial presence segment and rearm back to WAITING while both hands remain visible
+    let firstSeg = null;
+    for (; idx < 25 && !firstSeg; idx += 1) {
+      const { xy, mask } = makeFrame(0.65);
+      firstSeg = segmenter.push(idx * stepMs, xy, mask, 640, 480);
+    }
+    expect(firstSeg?.valid).toBe(true);
+    while (segmenter.state !== 'WAITING' && idx < 45) {
+      const { xy, mask } = makeFrame(0.65);
+      segmenter.push(idx * stepMs, xy, mask, 640, 480);
+      idx += 1;
+    }
+    expect(segmenter.state).toBe('WAITING');
+
+    // Move ONLY the right hand while all 21 left-hand landmarks stay frozen
+    for (let s = 0; s < 10; s += 1) {
+      const rightX = 0.65 + (0.2 * s) / 9;
+      const { xy, mask } = makeFrame(rightX);
+      segmenter.push(idx * stepMs, xy, mask, 640, 480);
+      idx += 1;
+    }
+    expect(segmenter.state).toBe('COLLECTING');
+
+    let secondSeg = null;
+    for (let s = 0; s < 15 && !secondSeg; s += 1) {
+      const { xy, mask } = makeFrame(0.85);
+      secondSeg = segmenter.push(idx * stepMs, xy, mask, 640, 480);
+      idx += 1;
+    }
+    expect(secondSeg?.valid).toBe(true);
+    expect(secondSeg?.reason).toBe('end_pause');
+  });
+
+  it('commits natural hand_exit signs when hand_exit_commit_ms is enabled and rejects body occlusion', () => {
+    const stepMs = 1000 / 15;
+    const makeFrame = (rightX: number | null, hasShoulders = true) => {
+      const xy = new Float32Array(49 * 2);
+      const mask = new Uint8Array(49);
+      if (hasShoulders) {
+        xy[43 * 2] = 0.35;
+        xy[43 * 2 + 1] = 0.5;
+        xy[44 * 2] = 0.6625;
+        xy[44 * 2 + 1] = 0.5;
+        mask[43] = 1;
+        mask[44] = 1;
+      }
+      if (rightX !== null) {
+        for (let i = 21; i < 42; i += 1) {
+          xy[i * 2] = rightX;
+          xy[i * 2 + 1] = 0.55;
+          mask[i] = 1;
+        }
+      }
+      return { xy, mask };
+    };
+
+    const seg = new AutomaticWordSegmenter({ tracking_gap_ms: 350, hand_exit_commit_ms: 350 });
+    const emitted = [];
+    for (let i = 0; i < 28; i += 1) {
+      const rightX = i >= 3 && i < 17 ? 0.45 + 0.02 * (i - 3) : null;
+      const { xy, mask } = makeFrame(rightX, true);
+      const out = seg.push(i * stepMs, xy, mask, 640, 480);
+      if (out) emitted.push(out);
+    }
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0].valid).toBe(true);
+    expect(emitted[0].reason).toBe('hand_exit');
+    expect(emitted[0].frames.length).toBeGreaterThanOrEqual(8);
+    // Last frame in trimmed segment must have observed hand
+    const lastMask = emitted[0].frames[emitted[0].frames.length - 1].mask;
+    const rightObs = Array.from(lastMask.slice(21, 42)).reduce((a, b) => a + b, 0);
+    expect(rightObs).toBeGreaterThanOrEqual(10);
+
+    // Body/shoulder occlusion must still fail closed as tracking_lost
+    const segOcc = new AutomaticWordSegmenter({ tracking_gap_ms: 350, hand_exit_commit_ms: 350 });
+    const emittedOcc = [];
+    for (let i = 0; i < 28; i += 1) {
+      const active = i < 16;
+      const { xy, mask } = makeFrame(active ? 0.45 + 0.02 * i : null, active);
+      const out = segOcc.push(i * stepMs, xy, mask, 640, 480);
+      if (out) emittedOcc.push(out);
+    }
+    expect(emittedOcc).toHaveLength(1);
+    expect(emittedOcc[0].valid).toBe(false);
+    expect(emittedOcc[0].reason).toBe('tracking_lost');
+  });
 });

@@ -4,8 +4,8 @@ import torch
 from torch import nn
 from .contract import FEATURE_COUNT, LABELS
 
-SUPPORTED_ARCHITECTURES = ("lstm", "gru", "mean", "mstcn_attn", "conformer_lite")
-TEMPORAL_ARCHITECTURES = ("lstm", "gru", "mstcn_attn", "conformer_lite")
+SUPPORTED_ARCHITECTURES = ("lstm", "gru", "mean", "mstcn_attn", "conformer_lite", "bilstm_attn", "bigru_attn")
+TEMPORAL_ARCHITECTURES = ("lstm", "gru", "mstcn_attn", "conformer_lite", "bilstm_attn", "bigru_attn")
 
 
 def lengths_to_mask(lengths: torch.Tensor, max_len: int, device: torch.device) -> torch.Tensor:
@@ -207,6 +207,77 @@ class ConformerLiteClassifier(nn.Module):
         return self.forward_masked(values, mask)
 
 
+class BiRNNAttentionClassifier(nn.Module):
+    """Bidirectional 2-layer LSTM/GRU + MaskedAttentionPool (padding-invariant & ONNX-native)."""
+
+    def __init__(
+        self,
+        cell: str = "lstm",
+        input_size: int = FEATURE_COUNT,
+        hidden_size: int = 96,
+        dropout: float = 0.3,
+        num_classes: int = len(LABELS),
+        num_layers: int = 2,
+    ):
+        super().__init__()
+        if cell not in ("lstm", "gru"):
+            raise ValueError("BiRNNAttentionClassifier supports 'lstm' or 'gru'.")
+        self.architecture = f"bi{cell}_attn"
+        self.input_size = input_size
+        self.hidden_size = hidden_size
+        self.stem = nn.Sequential(
+            nn.Linear(input_size, hidden_size),
+            nn.LayerNorm(hidden_size),
+            nn.GELU(),
+            nn.Dropout(dropout),
+        )
+        rnn_cls = nn.LSTM if cell == "lstm" else nn.GRU
+        self.rnn = rnn_cls(
+            hidden_size,
+            hidden_size,
+            num_layers=num_layers,
+            batch_first=True,
+            bidirectional=True,
+            dropout=dropout if num_layers > 1 else 0.0,
+        )
+        out_dim = hidden_size * 2
+        self.post_norm = nn.LayerNorm(out_dim)
+        self.pool = MaskedAttentionPool(out_dim)
+        self.head = nn.Sequential(
+            nn.LayerNorm(out_dim),
+            nn.Dropout(dropout),
+            nn.Linear(out_dim, num_classes),
+        )
+
+    def forward(self, values: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
+        mask = lengths_to_mask(lengths, values.shape[1], values.device)
+        x = self.stem(values) * mask.unsqueeze(-1)
+        packed = nn.utils.rnn.pack_padded_sequence(
+            x, lengths.cpu(), batch_first=True, enforce_sorted=False
+        )
+        out_packed, _ = self.rnn(packed)
+        out, _ = nn.utils.rnn.pad_packed_sequence(
+            out_packed, batch_first=True, total_length=values.shape[1]
+        )
+        out = self.post_norm(out) * mask.unsqueeze(-1)
+        return self.head(self.pool(out, mask))
+
+    def forward_masked(self, values: torch.Tensor, valid_mask: torch.Tensor) -> torch.Tensor:
+        mask = valid_mask.to(values.dtype)
+        lengths = mask.sum(dim=1).to(torch.long).clamp(min=1)
+        if not torch.onnx.is_in_onnx_export():
+            return self.forward(values, lengths)
+        # Browser/ONNX inference runs with batch_size=1; slicing to the active valid length
+        # guarantees exact backward-pass invariance without pack_padded_sequence ops.
+        max_len = lengths.max()
+        trimmed_values = values[:, :max_len, :]
+        trimmed_mask = mask[:, :max_len]
+        x = self.stem(trimmed_values) * trimmed_mask.unsqueeze(-1)
+        out, _ = self.rnn(x)
+        out = self.post_norm(out) * trimmed_mask.unsqueeze(-1)
+        return self.head(self.pool(out, trimmed_mask))
+
+
 class TemporalClassifier(nn.Module):
     def __init__(self, architecture="lstm", hidden_size=64, dropout=0.3, input_size=FEATURE_COUNT):
         super().__init__()
@@ -268,6 +339,12 @@ def build_word_model(architecture="lstm", input_size=FEATURE_COUNT, hidden_size=
     if architecture == "conformer_lite":
         return ConformerLiteClassifier(input_size=input_size, hidden_size=hidden_size,
                                        dropout=dropout, num_classes=num_classes)
+    if architecture == "bilstm_attn":
+        return BiRNNAttentionClassifier("lstm", input_size=input_size, hidden_size=hidden_size,
+                                        dropout=dropout, num_classes=num_classes)
+    if architecture == "bigru_attn":
+        return BiRNNAttentionClassifier("gru", input_size=input_size, hidden_size=hidden_size,
+                                        dropout=dropout, num_classes=num_classes)
     raise ValueError(f"Unsupported architecture: {architecture}")
 
 

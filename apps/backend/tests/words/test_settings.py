@@ -49,3 +49,8 @@ def test_local_mode_can_opt_in_to_hosted_supabase_with_strict_guards():
     )
     assert settings.supabase_url == "https://example.supabase.co"
     assert settings.allowed_origins == ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+
+def test_default_artifact_dir_points_to_temporal_v2():
+    settings = WordSettings(_env_file=None)
+    assert settings.artifact_dir.name == "temporal-v2"

@@ -319,4 +319,50 @@ describe('WordStreamController', () => {
     controller.dismissFailedAttempt();
     expect(controller.getSnapshot().failedAttempt).toBeNull();
   });
+
+  it('tracks E2E latency including endpointing wait, rolling FPS, cold start, and exports benchmark JSON', async () => {
+    let nextFrame = makeFrameLandmarks(false, 0.45);
+    const extractor = {
+      detectFrame: vi.fn((_source: TexImageSource, timestampMs: number) => ({
+        ...nextFrame,
+        timestampMs,
+        detectMs: 8.5,
+      })),
+    };
+    const predictFn: WordPredictFn = vi.fn(async (payload) =>
+      makeResponse(payload.attempt_id, 'Terima Kasih'),
+    );
+    const onPrediction = vi.fn();
+
+    const controller = new WordStreamController({
+      config: makeConfig(),
+      extractor,
+      predictFn,
+      onPrediction,
+      coldStartMs: 412.34,
+    });
+
+    await emitValidWordAndRearm(controller, 0, (present, x) => {
+      nextFrame = makeFrameLandmarks(present, x);
+    });
+    await vi.waitFor(() => expect(onPrediction).toHaveBeenCalledTimes(1));
+
+    const snap = controller.getSnapshot();
+    expect(snap.metrics.coldStartMs).toBe(412.34);
+    expect(snap.metrics.extractFps).toBeGreaterThan(10);
+    expect(snap.metrics.extractMsP95).toBe(8.5);
+    expect(snap.metrics.lastEndpointWaitMs).toBeGreaterThanOrEqual(400);
+    expect(snap.metrics.lastE2eMs).toBeGreaterThanOrEqual(400);
+    expect(snap.metrics.e2eMsP50).toBeGreaterThanOrEqual(400);
+    expect(snap.metrics.e2eMsP95).toBeGreaterThanOrEqual(400);
+    expect(snap.metrics.completedAttempts).toBe(1);
+
+    const exported = controller.exportBenchmarkSession({ runtimeKind: 'worker' });
+    expect(exported.format).toBe('signify-word-benchmark-v1');
+    expect(exported.runtimeKind).toBe('worker');
+    expect(exported.attempts).toHaveLength(1);
+    expect(exported.attempts[0].label).toBe('Terima Kasih');
+    expect(exported.attempts[0].endpointWaitMs).toBeGreaterThanOrEqual(400);
+    expect(exported.attempts[0].e2eMs).toBeGreaterThanOrEqual(400);
+  });
 });

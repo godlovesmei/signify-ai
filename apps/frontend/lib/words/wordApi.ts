@@ -3,6 +3,7 @@ import { getWordApiConfig, getWordInferenceMode } from './wordConfig';
 import {
   loadWordBrowserManifest,
   manifestToWordConfig,
+  preloadWordOnnxSession,
   runBrowserWordPrediction,
 } from './wordOnnxSession';
 import {
@@ -27,6 +28,7 @@ export interface SegmentationConfig {
   minimum_segment_ms: number;
   maximum_segment_ms: number;
   tracking_gap_ms: number;
+  hand_exit_commit_ms?: number | null;
   interaction: string;
 }
 
@@ -244,12 +246,22 @@ export const wordApi = {
     return request<WordConfigResponse>('/api/v1/words/config', { signal });
   },
 
+  async preloadModel(signal?: AbortSignal): Promise<{ warmupMs: number; modelVersion: string } | null> {
+    if (getWordInferenceMode() !== 'browser-onnx') {
+      return null;
+    }
+    return preloadWordOnnxSession(signal);
+  },
+
   async predict(
     payload: WordPredictRequest,
     options: {
       signal?: AbortSignal;
       maxBodyBytes?: number;
       persistEvent?: boolean;
+      awaitPersist?: boolean;
+      onPersisted?: (event: WordPredictionResponse) => void;
+      onPersistError?: (error: unknown) => void;
     } = {},
   ): Promise<WordPredictionResponse> {
     if (payload.final !== true || payload.orientation !== 'unmirrored') {
@@ -259,16 +271,35 @@ export const wordApi = {
     const bodyText = serializedBody(payload, maxBodyBytes);
     if (getWordInferenceMode() === 'browser-onnx') {
       const inferred = await runBrowserWordPrediction(payload, options.signal);
+      const immediateResponse: WordPredictionResponse = {
+        ...inferred,
+        event_id: payload.attempt_id,
+        created_at: new Date().toISOString(),
+        replayed: false,
+        persisted: false,
+      };
       if (options.persistEvent === false) {
-        return {
-          ...inferred,
-          event_id: payload.attempt_id,
-          created_at: new Date().toISOString(),
-          replayed: false,
-          persisted: false,
-        };
+        return immediateResponse;
       }
-      return recordClientWordEvent(payload, inferred);
+      if (options.awaitPersist === true) {
+        return recordClientWordEvent(payload, inferred);
+      }
+      // Fire-and-forget persistence off the critical render / activeRequest path.
+      const runPersist = () => {
+        void recordClientWordEvent(payload, inferred)
+          .then((persisted) => {
+            options.onPersisted?.(persisted);
+          })
+          .catch((error: unknown) => {
+            options.onPersistError?.(error);
+          });
+      };
+      if (typeof setTimeout === 'function') {
+        setTimeout(runPersist, 0);
+      } else {
+        queueMicrotask(runPersist);
+      }
+      return immediateResponse;
     }
     return request<WordPredictionResponse>('/api/v1/words/predict', {
       method: 'POST',

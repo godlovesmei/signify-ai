@@ -143,26 +143,79 @@ def create_landmarkers(assets):
         raise
 
 
+POSE_WRIST_MIN_SEPARATION = 0.08
+POSE_WRIST_MATCH_MAX_DIST = 0.12
+POSE_WRIST_SINGLE_MATCH_DIST = 0.07
+
+
+def disambiguate_hand_slot(
+    reported_slot: int,
+    wrist_x: float,
+    wrist_y: float,
+    pose_xy: np.ndarray,
+    pose_mask: np.ndarray,
+    detected_hand_count: int,
+) -> int:
+    """Correct MediaPipe handedness flicker using anatomical pose wrists (indices 47=L, 48=R)."""
+    has_left = bool(pose_mask[47])
+    has_right = bool(pose_mask[48])
+    if has_left and has_right:
+        lx, ly = float(pose_xy[47, 0]), float(pose_xy[47, 1])
+        rx, ry = float(pose_xy[48, 0]), float(pose_xy[48, 1])
+        wrist_sep = float(np.hypot(lx - rx, ly - ry))
+        if wrist_sep < POSE_WRIST_MIN_SEPARATION:
+            return reported_slot
+        d_left = float(np.hypot(wrist_x - lx, wrist_y - ly))
+        d_right = float(np.hypot(wrist_x - rx, wrist_y - ry))
+        if reported_slot == 0 and d_right < POSE_WRIST_MATCH_MAX_DIST and d_right * 2.0 < d_left:
+            return 1
+        if reported_slot == 1 and d_left < POSE_WRIST_MATCH_MAX_DIST and d_left * 2.0 < d_right:
+            return 0
+        return reported_slot
+    if detected_hand_count == 1:
+        if reported_slot == 0 and has_right and not has_left:
+            d_right = float(np.hypot(wrist_x - float(pose_xy[48, 0]), wrist_y - float(pose_xy[48, 1])))
+            if d_right < POSE_WRIST_SINGLE_MATCH_DIST:
+                return 1
+        elif reported_slot == 1 and has_left and not has_right:
+            d_left = float(np.hypot(wrist_x - float(pose_xy[47, 0]), wrist_y - float(pose_xy[47, 1])))
+            if d_left < POSE_WRIST_SINGLE_MATCH_DIST:
+                return 0
+    return reported_slot
+
+
 def map_results(hand_result, pose_result):
     """Map MediaPipe results to the bisindo.xy49.v1 slots and observation mask."""
     xy, mask = np.zeros((49, 2), np.float32), np.zeros(49, np.uint8)
-    scores = [-1., -1.]
-    for points, categories in zip(hand_result.hand_landmarks, hand_result.handedness):
-        if not categories:
-            continue
-        category = categories[0]
-        slot = 0 if category.category_name == "Left" else 1
-        if category.score <= scores[slot]:
-            continue
-        scores[slot] = category.score
-        xy[slot * 21:(slot + 1) * 21] = [[p.x, p.y] for p in points]
-        mask[slot * 21:(slot + 1) * 21] = 1
-    if pose_result.pose_landmarks:
+    if pose_result and pose_result.pose_landmarks:
         for output, source in enumerate(POSE_INDICES, 42):
             point = pose_result.pose_landmarks[0][source]
             if point.visibility >= .5 and point.presence >= .5:
                 xy[output] = [point.x, point.y]
                 mask[output] = 1
+    hand_landmarks = hand_result.hand_landmarks if hand_result else []
+    handedness = hand_result.handedness if hand_result else []
+    valid_hands = [
+        (points, categories[0])
+        for points, categories in zip(hand_landmarks, handedness)
+        if categories and len(points) == 21
+    ]
+    scores = [-1., -1.]
+    for points, category in valid_hands:
+        reported_slot = 0 if category.category_name == "Left" else 1
+        slot = disambiguate_hand_slot(
+            reported_slot,
+            float(points[0].x),
+            float(points[0].y),
+            xy,
+            mask,
+            len(valid_hands),
+        )
+        if category.score <= scores[slot]:
+            continue
+        scores[slot] = category.score
+        xy[slot * 21:(slot + 1) * 21] = [[p.x, p.y] for p in points]
+        mask[slot * 21:(slot + 1) * 21] = 1
     return xy, mask
 
 

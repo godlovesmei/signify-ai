@@ -150,6 +150,15 @@ export default function ContributionRecorder() {
   function openCamera() {
     operation.current = null; setUploadError(null); setConsent(false); void capture.openCamera();
   }
+  function recordAnother() {
+    operation.current = null;
+    setSubmittedId(null);
+    setUploadError(null);
+    setUncertain(false);
+    setProgress(0);
+    setConsent(false);
+    capture.close();
+  }
   function replay() {
     if (preview.current) { preview.current.currentTime = 0; void preview.current.play().catch(() => undefined); }
   }
@@ -223,6 +232,7 @@ export default function ContributionRecorder() {
                 style={{ transform: capture.mirrored ? "scaleX(-1)" : "none" }}
                 className={"h-full w-full object-contain " + (capture.recording ? "hidden" : "")} />
               {capture.recording && <video ref={preview} controls playsInline preload="metadata" src={capture.recording.url}
+                style={{ transform: capture.mirrored ? "scaleX(-1)" : undefined }}
                 aria-label={t("preview")} className="absolute inset-0 h-full w-full object-contain" />}
               {!activeCamera && !capture.recording && <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
                 <p className="max-w-sm text-sm leading-6 text-white/60">{t(policy && validWord ? "cameraIdle" : "cameraBlocked")}</p>
@@ -328,6 +338,8 @@ export default function ContributionRecorder() {
     {submittedId !== null && (
       <DatasetReviewDialog
         confirmLabel={returnToWords ? t("reviewConfirmWords") : undefined}
+        secondaryLabel={returnToWords ? undefined : t("reviewRecordAnother")}
+        onSecondaryAction={returnToWords ? undefined : recordAnother}
         onConfirm={() =>
           router.push(
             returnToPath

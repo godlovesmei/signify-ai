@@ -2,8 +2,18 @@
 
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Activity, Cpu, Eye, ScanLine, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import {
+  Activity,
+  Cpu,
+  Download,
+  Eye,
+  FlaskConical,
+  ScanLine,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +38,8 @@ export interface WordDiagnosticsDrawerProps {
   onToggleLandmarks: (value: boolean) => void;
   showScanline: boolean;
   onToggleScanline: (value: boolean) => void;
+  onExportBenchmark?: () => void;
+  onOpenEvalLab?: () => void;
 }
 
 function TelemetryRow({
@@ -66,6 +78,8 @@ export default function WordDiagnosticsDrawer({
   onToggleLandmarks,
   showScanline,
   onToggleScanline,
+  onExportBenchmark,
+  onOpenEvalLab,
 }: WordDiagnosticsDrawerProps) {
   const locale = useLocale();
   const t = useTranslations("workspace.words");
@@ -288,6 +302,22 @@ export default function WordDiagnosticsDrawer({
                 value={integerFormatter.format(snapshot.metrics.droppedWhileExtracting)}
               />
               <TelemetryRow
+                label={t("diagnosticsActualFps")}
+                value={
+                  typeof snapshot.metrics.extractFps === "number"
+                    ? `${oneDecimalFormatter.format(snapshot.metrics.extractFps)} fps`
+                    : "—"
+                }
+              />
+              <TelemetryRow
+                label={t("diagnosticsExtractP95")}
+                value={
+                  typeof snapshot.metrics.extractMsP95 === "number"
+                    ? `${oneDecimalFormatter.format(snapshot.metrics.extractMsP95)} ms`
+                    : "—"
+                }
+              />
+              <TelemetryRow
                 label={t("diagnosticsLatency")}
                 value={
                   latestPrediction
@@ -295,8 +325,77 @@ export default function WordDiagnosticsDrawer({
                     : "—"
                 }
               />
+              <TelemetryRow
+                label={t("diagnosticsE2eLatency")}
+                value={
+                  typeof snapshot.metrics.lastE2eMs === "number"
+                    ? `${oneDecimalFormatter.format(snapshot.metrics.lastE2eMs)} ms`
+                    : "—"
+                }
+                highlight={
+                  typeof snapshot.metrics.lastE2eMs === "number" &&
+                  snapshot.metrics.lastE2eMs <= 1000
+                }
+              />
+              <TelemetryRow
+                label={t("diagnosticsE2eP50P95")}
+                value={
+                  typeof snapshot.metrics.e2eMsP50 === "number" &&
+                  typeof snapshot.metrics.e2eMsP95 === "number"
+                    ? `${oneDecimalFormatter.format(snapshot.metrics.e2eMsP50)} / ${oneDecimalFormatter.format(snapshot.metrics.e2eMsP95)} ms`
+                    : "—"
+                }
+              />
+              <TelemetryRow
+                label={t("diagnosticsColdStart")}
+                value={
+                  typeof snapshot.metrics.coldStartMs === "number"
+                    ? `${oneDecimalFormatter.format(snapshot.metrics.coldStartMs)} ms`
+                    : "—"
+                }
+              />
             </div>
           </section>
+
+          {/* Benchmark & AI Evaluation Lab Actions */}
+          {(onExportBenchmark || onOpenEvalLab) && (
+            <section className="space-y-2.5">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/75">
+                <FlaskConical className="size-3" aria-hidden="true" />
+                <span>{t("diagnosticsBenchmarkSection")}</span>
+              </div>
+              <div className="space-y-2.5 rounded-[12px] border border-white/10 bg-white/[0.03] p-3.5">
+                {onExportBenchmark && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={onExportBenchmark}
+                    className="w-full justify-center gap-2 border border-white/25 bg-[#24242b] text-white hover:bg-[#30303a] hover:text-white"
+                  >
+                    <Download className="size-3.5" aria-hidden="true" />
+                    <span>{t("diagnosticsExportBenchmark")}</span>
+                  </Button>
+                )}
+                {onOpenEvalLab && (
+                  <div className="space-y-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={onOpenEvalLab}
+                      className="w-full justify-center gap-2 bg-[#003c33] text-[#edfce9] hover:bg-[#005246]"
+                    >
+                      <FlaskConical className="size-3.5" aria-hidden="true" />
+                      <span>{t("diagnosticsOpenEvalLab")}</span>
+                    </Button>
+                    <p className="text-[11px] leading-relaxed text-white/70">
+                      {t("diagnosticsOpenEvalLabHelp")}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
 
           <p className="rounded-[10px] border border-white/10 bg-white/[0.02] p-3 text-[11px] leading-relaxed text-white/75">
             {t("mirrorNote")}

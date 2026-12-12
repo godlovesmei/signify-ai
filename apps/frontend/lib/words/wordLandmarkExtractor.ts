@@ -6,14 +6,21 @@ import {
 } from '@mediapipe/tasks-vision';
 
 import {
+  EXTRACTOR_DEFAULTS_BY_DELEGATE,
   MEDIAPIPE_ASSET_CACHE_NAME,
   MEDIAPIPE_ASSETS,
   MEDIAPIPE_WASM_PATH,
   WORD_FEATURE_CONTRACT,
   buildBrowserExtractorMetadata,
+  detectWebGL2Support,
   type ExtractorDelegate,
+  type ExtractorDelegatePreference,
 } from './extractorConfig';
-import { mapMediaPipeResultsToXy49, type MappedXy49Frame } from './landmarkMapping';
+import {
+  mapMediaPipeResultsToXy49,
+  type MappedXy49Frame,
+  type PoseLandmarkerResultLike,
+} from './landmarkMapping';
 
 type AssetKey = keyof typeof MEDIAPIPE_ASSETS;
 
@@ -23,14 +30,18 @@ export interface WordLandmarkFrameResult extends MappedXy49Frame {
 }
 
 export interface WordLandmarkExtractorOptions {
-  delegate?: ExtractorDelegate;
+  delegate?: ExtractorDelegatePreference;
   wasmPath?: string;
   assetBaseUrl?: string;
   useCacheStorage?: boolean;
+  poseStride?: number;
+  maxInputWidth?: number;
+  maxInputHeight?: number;
 }
 
 export interface WordLandmarkExtractor {
   readonly delegate: ExtractorDelegate;
+  readonly poseStride: number;
   readonly metadata: ReturnType<typeof buildBrowserExtractorMetadata>;
   detectFrame(source: ImageSource, timestampMs: number): WordLandmarkFrameResult;
   reset(): Promise<void>;
@@ -148,10 +159,20 @@ function createPoseOptions(
   };
 }
 
+function resolvePoseStride(
+  delegate: ExtractorDelegate,
+  requested?: number,
+): number {
+  if (typeof requested === 'number' && Number.isFinite(requested)) {
+    return Math.max(1, Math.min(6, Math.trunc(requested)));
+  }
+  return EXTRACTOR_DEFAULTS_BY_DELEGATE[delegate].poseStride;
+}
+
 export async function createWordLandmarkExtractor(
   options: WordLandmarkExtractorOptions = {},
 ): Promise<WordLandmarkExtractor> {
-  const delegate: ExtractorDelegate = options.delegate ?? 'CPU';
+  const requestedDelegate: ExtractorDelegatePreference = options.delegate ?? 'auto';
   const wasmPath = options.wasmPath ?? MEDIAPIPE_WASM_PATH;
   const useCacheStorage = options.useCacheStorage ?? true;
 
@@ -161,36 +182,57 @@ export async function createWordLandmarkExtractor(
     fetchVerifiedAsset('pose_landmarker_lite.task', options.assetBaseUrl, useCacheStorage),
   ]);
 
+  let activeDelegate: ExtractorDelegate =
+    requestedDelegate === 'auto' ? (detectWebGL2Support() ? 'GPU' : 'CPU') : requestedDelegate;
   let handLandmarker: HandLandmarker | null = null;
   let poseLandmarker: PoseLandmarker | null = null;
   let lastTimestampMs: number | null = null;
+  let frameIndex = 0;
+  let lastPoseResult: PoseLandmarkerResultLike | null = null;
   let closed = false;
 
-  const instantiateLandmarkers = async () => {
+  const instantiateLandmarkers = async (targetDelegate: ExtractorDelegate) => {
     const nextHand = await HandLandmarker.createFromOptions(
       wasmFileset,
-      createHandOptions(handBuffer, delegate),
+      createHandOptions(handBuffer, targetDelegate),
     );
     try {
       const nextPose = await PoseLandmarker.createFromOptions(
         wasmFileset,
-        createPoseOptions(poseBuffer, delegate),
+        createPoseOptions(poseBuffer, targetDelegate),
       );
       handLandmarker = nextHand;
       poseLandmarker = nextPose;
+      activeDelegate = targetDelegate;
     } catch (error) {
       nextHand.close();
       throw error;
     }
   };
 
-  await instantiateLandmarkers();
+  try {
+    await instantiateLandmarkers(activeDelegate);
+  } catch (error) {
+    if (requestedDelegate === 'auto' && activeDelegate === 'GPU') {
+      await instantiateLandmarkers('CPU');
+    } else {
+      throw error;
+    }
+  }
 
-  const metadata = buildBrowserExtractorMetadata(delegate);
+  let effectivePoseStride = resolvePoseStride(activeDelegate, options.poseStride);
+  let metadata = buildBrowserExtractorMetadata(activeDelegate);
 
   return {
-    delegate,
-    metadata,
+    get delegate() {
+      return activeDelegate;
+    },
+    get poseStride() {
+      return effectivePoseStride;
+    },
+    get metadata() {
+      return metadata;
+    },
     detectFrame(source: ImageSource, timestampMs: number): WordLandmarkFrameResult {
       if (closed || !handLandmarker || !poseLandmarker) {
         throw new Error('WordLandmarkExtractor has been closed.');
@@ -207,7 +249,14 @@ export async function createWordLandmarkExtractor(
       lastTimestampMs = timestampMs;
       const started = performance.now();
       const handResult = handLandmarker.detectForVideo(source, timestampMs);
-      const poseResult = poseLandmarker.detectForVideo(source, timestampMs);
+      let poseResult: PoseLandmarkerResultLike;
+      if (lastPoseResult === null || frameIndex % effectivePoseStride === 0) {
+        poseResult = poseLandmarker.detectForVideo(source, timestampMs);
+        lastPoseResult = poseResult;
+      } else {
+        poseResult = lastPoseResult;
+      }
+      frameIndex += 1;
       const detectMs = performance.now() - started;
 
       const mapped = mapMediaPipeResultsToXy49(handResult, poseResult);
@@ -222,17 +271,31 @@ export async function createWordLandmarkExtractor(
         throw new Error('WordLandmarkExtractor has been closed.');
       }
       lastTimestampMs = null;
+      frameIndex = 0;
+      lastPoseResult = null;
       // tasks-vision 0.10.21 keeps an internal max timestamp (this.B) on Pose/HandLandmarker
       // that setOptions() does not reset, so resetting VIDEO tracking requires recreation.
       handLandmarker.close();
       poseLandmarker.close();
       handLandmarker = null;
       poseLandmarker = null;
-      await instantiateLandmarkers();
+      try {
+        await instantiateLandmarkers(activeDelegate);
+      } catch (error) {
+        if (requestedDelegate === 'auto' && activeDelegate === 'GPU') {
+          await instantiateLandmarkers('CPU');
+          effectivePoseStride = resolvePoseStride(activeDelegate, options.poseStride);
+          metadata = buildBrowserExtractorMetadata(activeDelegate);
+        } else {
+          throw error;
+        }
+      }
     },
     close(): void {
       if (closed) return;
       closed = true;
+      lastPoseResult = null;
+      frameIndex = 0;
       handLandmarker?.close();
       poseLandmarker?.close();
       handLandmarker = null;
