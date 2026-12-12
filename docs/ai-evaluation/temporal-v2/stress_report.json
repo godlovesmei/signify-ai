@@ -1,0 +1,842 @@
+{
+  "generated_at": "2026-12-07T14:20:37.575862+00:00",
+  "evaluation_mode": "synthetic_controlled_perturbation",
+  "warning": "Synthetic landmark perturbations on held-out single-signer clips; does not replace real webcam or unseen-signer testing.",
+  "model_version": "temporal-v2",
+  "artifact_hash": "54264117d37e33b5eaa2b478e5fc278898bb8abbe5a2cdcac6eaf674bc3d07a1",
+  "split": "test",
+  "seed": 17,
+  "clip_count": 320,
+  "chart": "stress_test_chart.png",
+  "conditions": [
+    {
+      "key": "baseline_clean",
+      "name": "Baseline (tanpa perturbasi)",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "final_success": {
+        "numerator": 314,
+        "denominator": 320,
+        "rate": 0.98125,
+        "ci_low": 0.959704,
+        "ci_high": 0.991379
+      },
+      "accepted_precision": {
+        "numerator": 314,
+        "denominator": 315,
+        "rate": 0.996825,
+        "ci_low": 0.98224,
+        "ci_high": 0.999439
+      },
+      "unrecognized_usable": 4
+    },
+    {
+      "key": "speed_0.60x",
+      "name": "Tempo lambat 0.60x",
+      "total_attempts": 320,
+      "usable_attempts": 313,
+      "invalid_input": {
+        "numerator": 7,
+        "denominator": 320,
+        "rate": 0.021875,
+        "ci_low": 0.010636,
+        "ci_high": 0.044457
+      },
+      "invalid_reasons": {
+        "missing_frames": 6,
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 312,
+        "denominator": 313,
+        "rate": 0.996805,
+        "ci_low": 0.982128,
+        "ci_high": 0.999436
+      },
+      "macro_f1_usable": 0.9969,
+      "coverage_all": {
+        "numerator": 309,
+        "denominator": 320,
+        "rate": 0.965625,
+        "ci_low": 0.939504,
+        "ci_high": 0.980699
+      },
+      "final_success": {
+        "numerator": 309,
+        "denominator": 320,
+        "rate": 0.965625,
+        "ci_low": 0.939504,
+        "ci_high": 0.980699
+      },
+      "accepted_precision": {
+        "numerator": 309,
+        "denominator": 309,
+        "rate": 1.0,
+        "ci_low": 0.987721,
+        "ci_high": 1.0
+      },
+      "unrecognized_usable": 4
+    },
+    {
+      "key": "speed_0.75x",
+      "name": "Tempo lambat 0.75x",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 318,
+        "denominator": 319,
+        "rate": 0.996865,
+        "ci_low": 0.98246,
+        "ci_high": 0.999446
+      },
+      "macro_f1_usable": 0.9969,
+      "coverage_all": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "final_success": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "accepted_precision": {
+        "numerator": 315,
+        "denominator": 315,
+        "rate": 1.0,
+        "ci_low": 0.987952,
+        "ci_high": 1.0
+      },
+      "unrecognized_usable": 4
+    },
+    {
+      "key": "speed_1.25x",
+      "name": "Tempo cepat 1.25x",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 309,
+        "denominator": 320,
+        "rate": 0.965625,
+        "ci_low": 0.939504,
+        "ci_high": 0.980699
+      },
+      "final_success": {
+        "numerator": 309,
+        "denominator": 320,
+        "rate": 0.965625,
+        "ci_low": 0.939504,
+        "ci_high": 0.980699
+      },
+      "accepted_precision": {
+        "numerator": 309,
+        "denominator": 309,
+        "rate": 1.0,
+        "ci_low": 0.987721,
+        "ci_high": 1.0
+      },
+      "unrecognized_usable": 10
+    },
+    {
+      "key": "speed_1.50x",
+      "name": "Tempo cepat 1.50x",
+      "total_attempts": 320,
+      "usable_attempts": 320,
+      "invalid_input": {
+        "numerator": 0,
+        "denominator": 320,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.011862
+      },
+      "invalid_reasons": {},
+      "classifier_accuracy_usable": {
+        "numerator": 318,
+        "denominator": 320,
+        "rate": 0.99375,
+        "ci_low": 0.977502,
+        "ci_high": 0.998284
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 313,
+        "denominator": 320,
+        "rate": 0.978125,
+        "ci_low": 0.955543,
+        "ci_high": 0.989364
+      },
+      "final_success": {
+        "numerator": 313,
+        "denominator": 320,
+        "rate": 0.978125,
+        "ci_low": 0.955543,
+        "ci_high": 0.989364
+      },
+      "accepted_precision": {
+        "numerator": 313,
+        "denominator": 313,
+        "rate": 1.0,
+        "ci_low": 0.987876,
+        "ci_high": 1.0
+      },
+      "unrecognized_usable": 7
+    },
+    {
+      "key": "pad_lead_trail_4",
+      "name": "Jeda awal/akhir +4 frame (~267 ms)",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "final_success": {
+        "numerator": 314,
+        "denominator": 320,
+        "rate": 0.98125,
+        "ci_low": 0.959704,
+        "ci_high": 0.991379
+      },
+      "accepted_precision": {
+        "numerator": 314,
+        "denominator": 315,
+        "rate": 0.996825,
+        "ci_low": 0.98224,
+        "ci_high": 0.999439
+      },
+      "unrecognized_usable": 4
+    },
+    {
+      "key": "pad_lead_trail_8",
+      "name": "Jeda awal/akhir +8 frame (~533 ms)",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "final_success": {
+        "numerator": 314,
+        "denominator": 320,
+        "rate": 0.98125,
+        "ci_low": 0.959704,
+        "ci_high": 0.991379
+      },
+      "accepted_precision": {
+        "numerator": 314,
+        "denominator": 315,
+        "rate": 0.996825,
+        "ci_low": 0.98224,
+        "ci_high": 0.999439
+      },
+      "unrecognized_usable": 4
+    },
+    {
+      "key": "pad_lead_trail_12",
+      "name": "Jeda awal/akhir +12 frame (~800 ms)",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "final_success": {
+        "numerator": 314,
+        "denominator": 320,
+        "rate": 0.98125,
+        "ci_low": 0.959704,
+        "ci_high": 0.991379
+      },
+      "accepted_precision": {
+        "numerator": 314,
+        "denominator": 315,
+        "rate": 0.996825,
+        "ci_low": 0.98224,
+        "ci_high": 0.999439
+      },
+      "unrecognized_usable": 4
+    },
+    {
+      "key": "hand_drop_10pct",
+      "name": "Oklusi parsial tangan 10% tengah",
+      "total_attempts": 320,
+      "usable_attempts": 318,
+      "invalid_input": {
+        "numerator": 2,
+        "denominator": 320,
+        "rate": 0.00625,
+        "ci_low": 0.001716,
+        "ci_high": 0.022498
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 2
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 316,
+        "denominator": 318,
+        "rate": 0.993711,
+        "ci_low": 0.977362,
+        "ci_high": 0.998274
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 313,
+        "denominator": 320,
+        "rate": 0.978125,
+        "ci_low": 0.955543,
+        "ci_high": 0.989364
+      },
+      "final_success": {
+        "numerator": 313,
+        "denominator": 320,
+        "rate": 0.978125,
+        "ci_low": 0.955543,
+        "ci_high": 0.989364
+      },
+      "accepted_precision": {
+        "numerator": 313,
+        "denominator": 313,
+        "rate": 1.0,
+        "ci_low": 0.987876,
+        "ci_high": 1.0
+      },
+      "unrecognized_usable": 5
+    },
+    {
+      "key": "hand_drop_20pct",
+      "name": "Oklusi parsial tangan 20% tengah",
+      "total_attempts": 320,
+      "usable_attempts": 77,
+      "invalid_input": {
+        "numerator": 243,
+        "denominator": 320,
+        "rate": 0.759375,
+        "ci_low": 0.70964,
+        "ci_high": 0.802956
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 32,
+        "missing_frames": 211
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 77,
+        "denominator": 77,
+        "rate": 1.0,
+        "ci_low": 0.952482,
+        "ci_high": 1.0
+      },
+      "macro_f1_usable": 0.525,
+      "coverage_all": {
+        "numerator": 74,
+        "denominator": 320,
+        "rate": 0.23125,
+        "ci_low": 0.188406,
+        "ci_high": 0.28047
+      },
+      "final_success": {
+        "numerator": 74,
+        "denominator": 320,
+        "rate": 0.23125,
+        "ci_low": 0.188406,
+        "ci_high": 0.28047
+      },
+      "accepted_precision": {
+        "numerator": 74,
+        "denominator": 74,
+        "rate": 1.0,
+        "ci_low": 0.95065,
+        "ci_high": 1.0
+      },
+      "unrecognized_usable": 3
+    },
+    {
+      "key": "hand_drop_30pct",
+      "name": "Oklusi parsial tangan 30% tengah",
+      "total_attempts": 320,
+      "usable_attempts": 0,
+      "invalid_input": {
+        "numerator": 320,
+        "denominator": 320,
+        "rate": 1.0,
+        "ci_low": 0.988138,
+        "ci_high": 1.0
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 267,
+        "missing_frames": 53
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "macro_f1_usable": 0.0,
+      "coverage_all": {
+        "numerator": 0,
+        "denominator": 320,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.011862
+      },
+      "final_success": {
+        "numerator": 0,
+        "denominator": 320,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.011862
+      },
+      "accepted_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "unrecognized_usable": 0
+    },
+    {
+      "key": "hand_drop_40pct",
+      "name": "Oklusi parsial tangan 40% tengah",
+      "total_attempts": 320,
+      "usable_attempts": 0,
+      "invalid_input": {
+        "numerator": 320,
+        "denominator": 320,
+        "rate": 1.0,
+        "ci_low": 0.988138,
+        "ci_high": 1.0
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 320
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "macro_f1_usable": 0.0,
+      "coverage_all": {
+        "numerator": 0,
+        "denominator": 320,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.011862
+      },
+      "final_success": {
+        "numerator": 0,
+        "denominator": 320,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.011862
+      },
+      "accepted_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null
+      },
+      "unrecognized_usable": 0
+    },
+    {
+      "key": "jitter_sigma_0.008",
+      "name": "Noise tracking sigma=0.008",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 316,
+        "denominator": 320,
+        "rate": 0.9875,
+        "ci_low": 0.968306,
+        "ci_high": 0.995129
+      },
+      "final_success": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "accepted_precision": {
+        "numerator": 315,
+        "denominator": 316,
+        "rate": 0.996835,
+        "ci_low": 0.982295,
+        "ci_high": 0.999441
+      },
+      "unrecognized_usable": 3
+    },
+    {
+      "key": "jitter_sigma_0.015",
+      "name": "Noise tracking sigma=0.015",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 316,
+        "denominator": 320,
+        "rate": 0.9875,
+        "ci_low": 0.968306,
+        "ci_high": 0.995129
+      },
+      "final_success": {
+        "numerator": 316,
+        "denominator": 320,
+        "rate": 0.9875,
+        "ci_low": 0.968306,
+        "ci_high": 0.995129
+      },
+      "accepted_precision": {
+        "numerator": 316,
+        "denominator": 316,
+        "rate": 1.0,
+        "ci_low": 0.987989,
+        "ci_high": 1.0
+      },
+      "unrecognized_usable": 3
+    },
+    {
+      "key": "scale_0.85x",
+      "name": "Skala tubuh/jarak jauh 0.85x",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "final_success": {
+        "numerator": 314,
+        "denominator": 320,
+        "rate": 0.98125,
+        "ci_low": 0.959704,
+        "ci_high": 0.991379
+      },
+      "accepted_precision": {
+        "numerator": 314,
+        "denominator": 315,
+        "rate": 0.996825,
+        "ci_low": 0.98224,
+        "ci_high": 0.999439
+      },
+      "unrecognized_usable": 4
+    },
+    {
+      "key": "scale_1.15x",
+      "name": "Skala tubuh/jarak dekat 1.15x",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9937,
+      "coverage_all": {
+        "numerator": 315,
+        "denominator": 320,
+        "rate": 0.984375,
+        "ci_low": 0.963951,
+        "ci_high": 0.993308
+      },
+      "final_success": {
+        "numerator": 314,
+        "denominator": 320,
+        "rate": 0.98125,
+        "ci_low": 0.959704,
+        "ci_high": 0.991379
+      },
+      "accepted_precision": {
+        "numerator": 314,
+        "denominator": 315,
+        "rate": 0.996825,
+        "ci_low": 0.98224,
+        "ci_high": 0.999439
+      },
+      "unrecognized_usable": 4
+    },
+    {
+      "key": "rotate_plus12deg",
+      "name": "Kemiringan kamera +12°",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 316,
+        "denominator": 319,
+        "rate": 0.990596,
+        "ci_low": 0.97272,
+        "ci_high": 0.996797
+      },
+      "macro_f1_usable": 0.9903,
+      "coverage_all": {
+        "numerator": 309,
+        "denominator": 320,
+        "rate": 0.965625,
+        "ci_low": 0.939504,
+        "ci_high": 0.980699
+      },
+      "final_success": {
+        "numerator": 308,
+        "denominator": 320,
+        "rate": 0.9625,
+        "ci_low": 0.935607,
+        "ci_high": 0.97842
+      },
+      "accepted_precision": {
+        "numerator": 308,
+        "denominator": 309,
+        "rate": 0.996764,
+        "ci_low": 0.981899,
+        "ci_high": 0.999428
+      },
+      "unrecognized_usable": 10
+    },
+    {
+      "key": "rotate_minus12deg",
+      "name": "Kemiringan kamera -12°",
+      "total_attempts": 320,
+      "usable_attempts": 319,
+      "invalid_input": {
+        "numerator": 1,
+        "denominator": 320,
+        "rate": 0.003125,
+        "ci_low": 0.000552,
+        "ci_high": 0.017486
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 1
+      },
+      "classifier_accuracy_usable": {
+        "numerator": 317,
+        "denominator": 319,
+        "rate": 0.99373,
+        "ci_low": 0.977432,
+        "ci_high": 0.998279
+      },
+      "macro_f1_usable": 0.9935,
+      "coverage_all": {
+        "numerator": 304,
+        "denominator": 320,
+        "rate": 0.95,
+        "ci_low": 0.920332,
+        "ci_high": 0.968992
+      },
+      "final_success": {
+        "numerator": 304,
+        "denominator": 320,
+        "rate": 0.95,
+        "ci_low": 0.920332,
+        "ci_high": 0.968992
+      },
+      "accepted_precision": {
+        "numerator": 304,
+        "denominator": 304,
+        "rate": 1.0,
+        "ci_low": 0.987521,
+        "ci_high": 1.0
+      },
+      "unrecognized_usable": 15
+    }
+  ]
+}

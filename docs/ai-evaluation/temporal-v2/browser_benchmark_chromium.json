@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-07T14:28:02.324Z",
+  "environment": "chromium_headless_local",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/148.0.7778.96 Safari/537.36",
+  "crossOriginIsolated": true,
+  "hardwareConcurrency": 12,
+  "ortNumThreads": 4,
+  "modelVersion": "temporal-v2",
+  "featureVersion": "bisindo.xy49.v2",
+  "onnxBytes": 687579,
+  "coldStartMs": {
+    "mediapipe": 1157.79,
+    "onnx": 948.91,
+    "total": 2106.71
+  },
+  "extraction": {
+    "videos": 5,
+    "frames": 221,
+    "detectMs": {
+      "count": 221,
+      "min": 57.46,
+      "p50": 99.37,
+      "mean": 106.586,
+      "p95": 169.485,
+      "p99": 231.83,
+      "max": 262.795
+    },
+    "achievableFpsP50": 10.1,
+    "achievableFpsP95": 5.9,
+    "meets15HzBudgetP95": false
+  },
+  "browserOnnxParity": {
+    "samples": 16,
+    "decisionAgreement": 1,
+    "maxAbsLogitDiff": 0.0000286102294921875
+  },
+  "warm": {
+    "runs": 100,
+    "endPauseMs": 400,
+    "preprocessMs": {
+      "count": 100,
+      "min": 0.095,
+      "p50": 0.26,
+      "mean": 0.331,
+      "p95": 0.655,
+      "p99": 1.453,
+      "max": 2.74
+    },
+    "onnxInferenceMs": {
+      "count": 100,
+      "min": 0.295,
+      "p50": 0.543,
+      "mean": 0.634,
+      "p95": 1.24,
+      "p99": 1.616,
+      "max": 1.67
+    },
+    "pipelineMs": {
+      "count": 100,
+      "min": 0.405,
+      "p50": 0.825,
+      "mean": 0.965,
+      "p95": 2.033,
+      "p99": 2.565,
+      "max": 3.515
+    },
+    "e2eIncludingEndpointMs": {
+      "count": 100,
+      "min": 400.405,
+      "p50": 400.825,
+      "mean": 400.965,
+      "p95": 402.033,
+      "p99": 402.565,
+      "max": 403.515
+    },
+    "meets1000msE2eTargetP95": true
+  },
+  "memoryBytes": {
+    "jsHeapUsedBefore": 1760608,
+    "jsHeapUsedAfter": 12430008,
+    "jsHeapTotalAfter": 22888448
+  }
+}

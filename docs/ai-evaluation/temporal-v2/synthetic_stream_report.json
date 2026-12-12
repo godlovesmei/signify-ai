@@ -1,0 +1,541 @@
+{
+  "generated_at": "2026-12-07T14:21:26.553320+00:00",
+  "evaluation_mode": "synthetic_continuous_stream",
+  "warning": "Synthetic continuous streams stitched from held-out single-signer clips; validates AutomaticSegmenter + temporal-v2 integration, does not replace live camera streams.",
+  "model_version": "temporal-v2",
+  "artifact_hash": "54264117d37e33b5eaa2b478e5fc278898bb8abbe5a2cdcac6eaf674bc3d07a1",
+  "split": "test",
+  "seed": 17,
+  "segmentation_config": {
+    "version": "motion-endpoint.v1",
+    "status": "prototype_not_stream_validated",
+    "prebuffer_ms": 200,
+    "start_frames": 2,
+    "start_velocity": 0.6,
+    "stop_velocity": 0.25,
+    "end_pause_ms": 400,
+    "rearm_ms": 200,
+    "minimum_segment_ms": 500,
+    "maximum_segment_ms": 7000,
+    "tracking_gap_ms": 350,
+    "interaction": "one word at a time with a short neutral pause; no per-word button"
+  },
+  "iou_threshold": 0.5,
+  "streams_evaluated": 20,
+  "classes_covered": 40,
+  "metrics": {
+    "event_precision": {
+      "numerator": 95,
+      "denominator": 96,
+      "rate": 0.989583,
+      "ci_low": 0.943334,
+      "ci_high": 0.998159
+    },
+    "event_recall": {
+      "numerator": 95,
+      "denominator": 100,
+      "rate": 0.95,
+      "ci_low": 0.88825,
+      "ci_high": 0.978456
+    },
+    "event_f1": 0.9694,
+    "segmentation_recall_iou05": {
+      "numerator": 100,
+      "denominator": 100,
+      "rate": 1.0,
+      "ci_low": 0.963007,
+      "ci_high": 1.0
+    },
+    "missed_word_rate": {
+      "numerator": 5,
+      "denominator": 100,
+      "rate": 0.05,
+      "ci_low": 0.021544,
+      "ci_high": 0.11175
+    },
+    "duplicate_commit_rate": {
+      "numerator": 1,
+      "denominator": 100,
+      "rate": 0.01,
+      "ci_low": 0.001767,
+      "ci_high": 0.054486
+    },
+    "idle_false_commits": 0,
+    "same_word_repeat_success": {
+      "numerator": 5,
+      "denominator": 6,
+      "rate": 0.833333,
+      "ci_low": 0.436497,
+      "ci_high": 0.969947
+    },
+    "endpoint_delay_ms": {
+      "count": 100,
+      "min": 400.0,
+      "p5": 400.0,
+      "p25": 400.0,
+      "median": 466.67,
+      "mean": 438.0019,
+      "p75": 466.67,
+      "p95": 466.67,
+      "max": 466.67
+    }
+  },
+  "streams": [
+    {
+      "stream_id": "synth_stream_01",
+      "has_same_word_repeat": true,
+      "gt_labels": [
+        "Bagaimana",
+        "Bagaimana",
+        "Kemana",
+        "Kami",
+        "Tidur"
+      ],
+      "predicted_labels": [
+        "Bagaimana",
+        "Kemana",
+        "Kami",
+        "Tidur"
+      ],
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_02",
+      "has_same_word_repeat": true,
+      "gt_labels": [
+        "Ramah",
+        "Ramah",
+        "Kamu",
+        "Tinggi",
+        "Sedih"
+      ],
+      "predicted_labels": [
+        "Ramah",
+        "Ramah",
+        "Kamu",
+        "Tinggi",
+        "Sedih"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_03",
+      "has_same_word_repeat": true,
+      "gt_labels": [
+        "Berdiri",
+        "Berdiri",
+        "Mandi",
+        "Baik",
+        "Terima Kasih"
+      ],
+      "predicted_labels": [
+        "Berdiri",
+        "Berdiri",
+        "Mandi",
+        "Baik",
+        "Terima Kasih"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_04",
+      "has_same_word_repeat": true,
+      "gt_labels": [
+        "Menulis",
+        "Menulis",
+        "Sabar",
+        "Membaca",
+        "Mereka"
+      ],
+      "predicted_labels": [
+        "Menulis",
+        "Menulis",
+        "Sabar",
+        "Membaca",
+        "Mereka"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_05",
+      "has_same_word_repeat": true,
+      "gt_labels": [
+        "Senang",
+        "Senang",
+        "Minum",
+        "Berapa",
+        "Kalian"
+      ],
+      "predicted_labels": [
+        "Senang",
+        "Senang",
+        "Minum",
+        "Berapa",
+        "Kalian"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_06",
+      "has_same_word_repeat": true,
+      "gt_labels": [
+        "Marah",
+        "Marah",
+        "Pendek",
+        "Belajar",
+        "Selamat Malam"
+      ],
+      "predicted_labels": [
+        "Marah",
+        "Marah",
+        "Pendek",
+        "Belajar",
+        "Selamat Malam"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_07",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Saya",
+        "Selamat Pagi",
+        "Siapa",
+        "Bingung",
+        "Kapan"
+      ],
+      "predicted_labels": [
+        "Saya",
+        "Selamat Pagi",
+        "Siapa",
+        "Bingung",
+        "Kapan"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_08",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Kita",
+        "Selamat Siang",
+        "Dimana",
+        "Dia",
+        "Apa Kabar"
+      ],
+      "predicted_labels": [
+        "Kita",
+        "Selamat Siang",
+        "Dimana",
+        "Dia",
+        "Apa Kabar"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_09",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Apa",
+        "Selamat Sore",
+        "Duduk",
+        "Makan",
+        "Halo"
+      ],
+      "predicted_labels": [
+        "Apa",
+        "Selamat Sore",
+        "Duduk",
+        "Makan",
+        "Halo"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_10",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Melihat",
+        "Halo",
+        "Mereka",
+        "Siapa",
+        "Saya"
+      ],
+      "predicted_labels": [
+        "Melihat",
+        "Halo",
+        "Mereka",
+        "Siapa"
+      ],
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_11",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Kami",
+        "Tidur",
+        "Baik",
+        "Belajar",
+        "Makan"
+      ],
+      "predicted_labels": [
+        "Kami",
+        "Baik",
+        "Belajar",
+        "Makan"
+      ],
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_12",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Apa Kabar",
+        "Terima Kasih",
+        "Membaca",
+        "Tinggi",
+        "Kapan"
+      ],
+      "predicted_labels": [
+        "Apa Kabar",
+        "Terima Kasih",
+        "Membaca",
+        "Tinggi",
+        "Kapan"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_13",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Selamat Malam",
+        "Mandi",
+        "Melihat",
+        "Senang",
+        "Pendek"
+      ],
+      "predicted_labels": [
+        "Selamat Malam",
+        "Mandi",
+        "Melihat",
+        "Senang",
+        "Pendek"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_14",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Kamu",
+        "Marah",
+        "Sedih",
+        "Ramah",
+        "Bingung"
+      ],
+      "predicted_labels": [
+        "Kamu",
+        "Marah",
+        "Sedih",
+        "Ramah",
+        "Bingung"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_15",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Kita",
+        "Selamat Siang",
+        "Selamat Pagi",
+        "Minum",
+        "Dia"
+      ],
+      "predicted_labels": [
+        "Kita",
+        "Selamat Siang",
+        "Selamat Pagi",
+        "Minum",
+        "Dia"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_16",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Duduk",
+        "Menulis",
+        "Berapa",
+        "Dimana",
+        "Berdiri"
+      ],
+      "predicted_labels": [
+        "Duduk",
+        "Menulis",
+        "Berapa",
+        "Dimana",
+        "Berdiri"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_17",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Bagaimana",
+        "Apa",
+        "Selamat Sore",
+        "Sabar",
+        "Kemana"
+      ],
+      "predicted_labels": [
+        "Bagaimana",
+        "Selamat Sore",
+        "Sabar",
+        "Kemana"
+      ],
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_18",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Kalian",
+        "Baik",
+        "Kamu",
+        "Siapa",
+        "Dimana"
+      ],
+      "predicted_labels": [
+        "Kalian",
+        "Baik",
+        "Kamu",
+        "Siapa",
+        "Dimana"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_19",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Makan",
+        "Saya",
+        "Dia",
+        "Kalian",
+        "Berdiri"
+      ],
+      "predicted_labels": [
+        "Makan",
+        "Saya",
+        "Dimana",
+        "Kalian",
+        "Berdiri"
+      ],
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "duplicate_commits": 1,
+      "idle_false_commits": 0
+    },
+    {
+      "stream_id": "synth_stream_20",
+      "has_same_word_repeat": false,
+      "gt_labels": [
+        "Senang",
+        "Duduk",
+        "Membaca",
+        "Kemana",
+        "Bagaimana"
+      ],
+      "predicted_labels": [
+        "Senang",
+        "Duduk",
+        "Membaca",
+        "Kemana",
+        "Bagaimana"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicate_commits": 0,
+      "idle_false_commits": 0
+    }
+  ]
+}

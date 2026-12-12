@@ -1,0 +1,441 @@
+{
+  "generated_at": "2026-12-07T14:19:42.615233+00:00",
+  "model_version": "temporal-v2",
+  "architecture": "lstm",
+  "feature_version": "bisindo.xy49.v2",
+  "artifact_hash": "54264117d37e33b5eaa2b478e5fc278898bb8abbe5a2cdcac6eaf674bc3d07a1",
+  "dataset_manifest_hash": "8574e843c26981801424773e8b72eb0e75fc8dc9bebeaf53d7a2a57c0416ed43",
+  "split_status": "provisional_same_signer_file_split",
+  "signer_independent": false,
+  "policy": {
+    "threshold": 0.5,
+    "margin": 0.0,
+    "temperature": 0.4,
+    "energy_threshold": -4.7915,
+    "known_coverage": 0.9892857142857143,
+    "known_accepted_precision": 1.0,
+    "known_final_success": 0.9892857142857143,
+    "synthetic_prefix_acceptance": 0.05652759084791386,
+    "constraints_met": true,
+    "status": "development_only",
+    "ood_validated": false,
+    "validation_samples": 280,
+    "synthetic_prefix_samples": 743,
+    "origin": "validation_search",
+    "note": "Calibrated on validation + synthetic negatives; evaluate against recorded non-target webcam clips for real OOD FAR."
+  },
+  "candidates_comparison": [
+    {
+      "architecture": "lstm",
+      "parameters": 170920,
+      "best_epoch": 29,
+      "epochs_run": 47,
+      "selection_accuracy": 1.0,
+      "selection_macro_f1": 1.0,
+      "train_seconds": 263.95
+    },
+    {
+      "architecture": "gru",
+      "parameters": 129160,
+      "best_epoch": 12,
+      "epochs_run": 30,
+      "selection_accuracy": 1.0,
+      "selection_macro_f1": 1.0,
+      "train_seconds": 168.12
+    },
+    {
+      "architecture": "mstcn_attn",
+      "parameters": 71081,
+      "best_epoch": 9,
+      "epochs_run": 27,
+      "selection_accuracy": 1.0,
+      "selection_macro_f1": 1.0,
+      "train_seconds": 157.27
+    },
+    {
+      "architecture": "conformer_lite",
+      "parameters": 305609,
+      "best_epoch": 9,
+      "epochs_run": 27,
+      "selection_accuracy": 1.0,
+      "selection_macro_f1": 1.0,
+      "train_seconds": 177.4
+    }
+  ],
+  "onnx_parity": {
+    "verified_with_ort_python": true,
+    "max_abs_diff": 2.384185791015625e-06,
+    "decision_agreement": 1.0,
+    "samples": 280
+  },
+  "onnx_bytes": 687579,
+  "table_3_8_metrics": {
+    "top1_accuracy_usable": {
+      "numerator": 317,
+      "denominator": 319,
+      "rate": 0.99373,
+      "ci_low": 0.977432,
+      "ci_high": 0.998279
+    },
+    "macro_f1_usable": 0.993725,
+    "final_success_all_attempts": {
+      "numerator": 314,
+      "denominator": 320,
+      "rate": 0.98125,
+      "ci_low": 0.959704,
+      "ci_high": 0.991379
+    },
+    "coverage_all_attempts": {
+      "numerator": 315,
+      "denominator": 320,
+      "rate": 0.984375,
+      "ci_low": 0.963951,
+      "ci_high": 0.993308
+    },
+    "coverage_usable": {
+      "numerator": 315,
+      "denominator": 319,
+      "rate": 0.987461,
+      "ci_low": 0.968208,
+      "ci_high": 0.995113
+    },
+    "frr_usable": {
+      "numerator": 4,
+      "denominator": 319,
+      "rate": 0.012539,
+      "ci_low": 0.004887,
+      "ci_high": 0.031792
+    },
+    "false_invalid_input": {
+      "numerator": 1,
+      "denominator": 320,
+      "rate": 0.003125,
+      "ci_low": 0.000552,
+      "ci_high": 0.017486
+    },
+    "accepted_precision": {
+      "numerator": 314,
+      "denominator": 315,
+      "rate": 0.996825,
+      "ci_low": 0.98224,
+      "ci_high": 0.999439
+    }
+  },
+  "outcome_breakdown": {
+    "all_test_attempts": 320,
+    "usable_attempts": 319,
+    "invalid_input": 1,
+    "recognized_correct": 314,
+    "recognized_wrong": 1,
+    "unrecognized_when_top1_correct": 3,
+    "unrecognized_when_top1_wrong": 1
+  },
+  "confused_pairs": [
+    {
+      "truth": "Apa",
+      "predicted": "Baik",
+      "count": 1
+    },
+    {
+      "truth": "Dia",
+      "predicted": "Dimana",
+      "count": 1
+    }
+  ],
+  "error_and_rejected_cases": [
+    {
+      "id": "4f89c0a1356f65b7d635dde906e7d4b3649ba63a7677a6381a804b3f8ed9d9ee",
+      "truth": "Apa",
+      "prediction": "Apa",
+      "confidence": 0.8286816740758337,
+      "energy": -3.3679,
+      "accepted": false
+    },
+    {
+      "id": "0d1c943bb9522853ada16f91dce915f8c28b3e1cf6f24ff5fc7dd33ce5a06c1b",
+      "truth": "Apa",
+      "prediction": "Baik",
+      "confidence": 0.9565093118024556,
+      "energy": -3.6491,
+      "accepted": false
+    },
+    {
+      "id": "a1ed928ec2217d819decc1761f9f3d008f071ba06835b01cf0a07cd2bca4bdeb",
+      "truth": "Bagaimana",
+      "prediction": "Bagaimana",
+      "confidence": 0.999438489288495,
+      "energy": -4.6766,
+      "accepted": false
+    },
+    {
+      "id": "3e2969912ce7be4827a2907a873e2dc077bab75b76279c27aff6d27004c47bd8",
+      "truth": "Dia",
+      "prediction": "Dimana",
+      "confidence": 0.9382204989024392,
+      "energy": -4.8791,
+      "accepted": true
+    },
+    {
+      "id": "8b38dbb467d72e4a34b501398c6f8b667d5f49a51904ecec14388bf403ad5e53",
+      "truth": "Kemana",
+      "prediction": "Kemana",
+      "confidence": 0.9989655622535544,
+      "energy": -4.5879,
+      "accepted": false
+    }
+  ],
+  "excluded_cases": [
+    {
+      "id": "dde67a8bf40f5eb14e5aeccba841d0efdcf52e75e374571d79b5dca7aeee1912",
+      "label": "Mandi",
+      "reason": "insufficient_observation"
+    }
+  ],
+  "weakest_classes": [
+    {
+      "label": "Apa",
+      "support": 8,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333
+    },
+    {
+      "label": "Dia",
+      "support": 8,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333
+    },
+    {
+      "label": "Baik",
+      "support": 8,
+      "precision": 0.8889,
+      "recall": 1.0,
+      "f1": 0.9412
+    },
+    {
+      "label": "Dimana",
+      "support": 8,
+      "precision": 0.8889,
+      "recall": 1.0,
+      "f1": 0.9412
+    },
+    {
+      "label": "Apa Kabar",
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "Bagaimana",
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "Belajar",
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "Berapa",
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "Berdiri",
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "Bingung",
+      "support": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  ],
+  "score_distributions": {
+    "test_all_confidence": {
+      "count": 319,
+      "min": 0.8287,
+      "p5": 0.9999,
+      "p25": 1.0,
+      "median": 1.0,
+      "mean": 0.9991,
+      "p75": 1.0,
+      "p95": 1.0,
+      "max": 1.0
+    },
+    "test_all_energy": {
+      "count": 319,
+      "min": -6.4767,
+      "p5": -6.2988,
+      "p25": -6.1564,
+      "median": -6.0376,
+      "mean": -5.9867,
+      "p75": -5.9177,
+      "p95": -5.5785,
+      "max": -3.3679
+    },
+    "test_accepted_correct_confidence": {
+      "count": 314,
+      "min": 0.9994,
+      "p5": 0.9999,
+      "p25": 1.0,
+      "median": 1.0,
+      "mean": 1.0,
+      "p75": 1.0,
+      "p95": 1.0,
+      "max": 1.0
+    },
+    "test_accepted_correct_energy": {
+      "count": 314,
+      "min": -6.4767,
+      "p5": -6.3048,
+      "p25": -6.1594,
+      "median": -6.0386,
+      "mean": -6.0147,
+      "p75": -5.9244,
+      "p95": -5.6329,
+      "max": -4.9526
+    },
+    "test_error_or_rejected_confidence": {
+      "count": 5,
+      "min": 0.8287,
+      "p5": 0.8506,
+      "p25": 0.9382,
+      "median": 0.9565,
+      "mean": 0.9444,
+      "p75": 0.999,
+      "p95": 0.9993,
+      "max": 0.9994
+    },
+    "test_error_or_rejected_energy": {
+      "count": 5,
+      "min": -4.8791,
+      "p5": -4.8386,
+      "p25": -4.6766,
+      "median": -4.5879,
+      "mean": -4.2321,
+      "p75": -3.6491,
+      "p95": -3.4241,
+      "max": -3.3679
+    },
+    "validation_synthetic_negatives_confidence": {
+      "count": 743,
+      "min": 0.1568,
+      "p5": 0.3311,
+      "p25": 0.5489,
+      "median": 0.8639,
+      "mean": 0.764,
+      "p75": 0.9812,
+      "p95": 0.9996,
+      "max": 1.0
+    },
+    "validation_synthetic_negatives_energy": {
+      "count": 743,
+      "min": -5.8468,
+      "p5": -4.8949,
+      "p25": -3.6607,
+      "median": -2.9868,
+      "mean": -3.1715,
+      "p75": -2.53,
+      "p95": -2.1575,
+      "max": -1.6793
+    }
+  },
+  "synthetic_negative_breakdown_validation": {
+    "prefix0.25": {
+      "false_accept": {
+        "numerator": 4,
+        "denominator": 280,
+        "rate": 0.014286,
+        "ci_low": 0.005569,
+        "ci_high": 0.036149
+      },
+      "rejected": {
+        "numerator": 276,
+        "denominator": 280,
+        "rate": 0.985714,
+        "ci_low": 0.963851,
+        "ci_high": 0.994431
+      }
+    },
+    "prefix0.45": {
+      "false_accept": {
+        "numerator": 34,
+        "denominator": 280,
+        "rate": 0.121429,
+        "ci_low": 0.08821,
+        "ci_high": 0.164894
+      },
+      "rejected": {
+        "numerator": 246,
+        "denominator": 280,
+        "rate": 0.878571,
+        "ci_low": 0.835106,
+        "ci_high": 0.91179
+      }
+    },
+    "splice": {
+      "false_accept": {
+        "numerator": 2,
+        "denominator": 113,
+        "rate": 0.017699,
+        "ci_low": 0.004867,
+        "ci_high": 0.062245
+      },
+      "rejected": {
+        "numerator": 111,
+        "denominator": 113,
+        "rate": 0.982301,
+        "ci_low": 0.937755,
+        "ci_high": 0.995133
+      }
+    },
+    "static_hold": {
+      "false_accept": {
+        "numerator": 2,
+        "denominator": 70,
+        "rate": 0.028571,
+        "ci_low": 0.007871,
+        "ci_high": 0.098323
+      },
+      "rejected": {
+        "numerator": 68,
+        "denominator": 70,
+        "rate": 0.971429,
+        "ci_low": 0.901677,
+        "ci_high": 0.992129
+      }
+    }
+  },
+  "policy_search_summary": {
+    "threshold": 0.5,
+    "margin": 0.0,
+    "temperature": 0.4,
+    "energy_threshold": -4.7915,
+    "validation_known_coverage": 0.9892857142857143,
+    "validation_known_precision": 1.0,
+    "validation_synthetic_prefix_acceptance": 0.05652759084791386,
+    "ood_validated": false
+  },
+  "charts": {
+    "confusion_matrix_40x40": "confusion_matrix_40x40.png",
+    "confidence_energy_distributions": "confidence_energy_distributions.png"
+  },
+  "limitations": [
+    "Source labels are reference labels, not an independently validated BISINDO annotation.",
+    "No claim of generalization to a new signer.",
+    "Unknown recording ancestry is not evidence of independent takes."
+  ]
+}
