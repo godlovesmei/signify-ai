@@ -196,7 +196,7 @@ describe("recorder capability and policy limits", () => {
     expect(stopTrack).toHaveBeenCalled();
   });
 
-  it("swaps ideal recording dimensions for portrait mobile screens", async () => {
+  it("preserves policy ideal recording dimensions on portrait mobile screens to avoid Android double-swap crop", async () => {
     const origWidth = window.innerWidth;
     const origHeight = window.innerHeight;
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
@@ -209,8 +209,8 @@ describe("recorder capability and policy limits", () => {
         audio: false,
         video: {
           facingMode: "user",
-          width: { min: mobilePolicy.min_short_side_px, max: mobilePolicy.max_long_side_px, ideal: 720 },
-          height: { min: mobilePolicy.min_short_side_px, max: mobilePolicy.max_long_side_px, ideal: 1280 },
+          width: { min: mobilePolicy.min_short_side_px, max: mobilePolicy.max_long_side_px, ideal: 1280 },
+          height: { min: mobilePolicy.min_short_side_px, max: mobilePolicy.max_long_side_px, ideal: 720 },
           frameRate: { ideal: 30 },
         },
       });

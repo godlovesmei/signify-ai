@@ -76,12 +76,12 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
       starting.current = false; setError("format"); setPhase("idle"); return;
     }
     try {
-      const isPortrait = typeof window !== "undefined" && window.innerHeight > window.innerWidth;
-      const targetWidth = policy.recording_width;
-      const targetHeight = policy.recording_height;
-      const swapForPortrait = Boolean(isPortrait && targetWidth && targetHeight && targetWidth > targetHeight);
-      const idealWidth = swapForPortrait ? targetHeight : targetWidth;
-      const idealHeight = swapForPortrait ? targetWidth : targetHeight;
+      // Pass policy recording dimensions without swapping on portrait screens:
+      // mobile WebRTC (both Chrome Android and Safari iOS) rotates landscape sensor
+      // constraints into native portrait streams automatically; swapping in JS causes
+      // a double-swap landscape crop on Android.
+      const idealWidth = policy.recording_width;
+      const idealHeight = policy.recording_height;
       const strictVideo: MediaTrackConstraints = {
         facingMode: "user",
         width: {
