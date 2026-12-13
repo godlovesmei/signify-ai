@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 from typing import Literal
 from urllib.parse import urlsplit
-from pydantic import SecretStr, Field, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND = Path(__file__).resolve().parents[2]
@@ -77,6 +77,24 @@ class DatasetSettings(BaseSettings):
     worker_poll_interval_seconds: float = Field(default=5.0, gt=0.2, le=60.0)
     worker_lease_seconds: int = Field(default=180, ge=30, le=900)
     export_lease_seconds: int = Field(default=300, ge=60, le=1800)
+    google_client_id: str = Field(
+        default="",
+        validation_alias=AliasChoices("google_client_id", "GOOGLE_CLIENT_ID", "DATASET_GOOGLE_CLIENT_ID"),
+    )
+    google_client_secret: SecretStr = Field(
+        default=SecretStr(""),
+        validation_alias=AliasChoices("google_client_secret", "GOOGLE_CLIENT_SECRET", "DATASET_GOOGLE_CLIENT_SECRET"),
+    )
+    google_refresh_token: SecretStr = Field(
+        default=SecretStr(""),
+        validation_alias=AliasChoices("google_refresh_token", "GOOGLE_REFRESH_TOKEN", "DATASET_GOOGLE_REFRESH_TOKEN"),
+    )
+    google_drive_folder_id: str = Field(
+        default="",
+        validation_alias=AliasChoices("google_drive_folder_id", "GOOGLE_DRIVE_FOLDER_ID", "DATASET_GOOGLE_DRIVE_FOLDER_ID"),
+    )
+    google_drive_timeout_seconds: float = Field(default=60.0, gt=0, le=300.0)
+    google_drive_upload_chunk_bytes: int = Field(default=4 * 1024 * 1024, ge=256 * 1024, le=16 * 1024 * 1024)
 
     @classmethod
     def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings):
@@ -113,7 +131,34 @@ class DatasetSettings(BaseSettings):
                     raise ValueError("Hosted Supabase in local mode requires public and server keys.")
                 if len(self.idempotency_secret.get_secret_value()) < 32:
                     raise ValueError("A stable idempotency secret of at least 32 characters is required.")
+        self.google_client_id = self.google_client_id.strip()
+        self.google_drive_folder_id = self.google_drive_folder_id.strip()
+        if self.google_drive_folder_id and not re.fullmatch(r"[A-Za-z0-9_-]{10,128}", self.google_drive_folder_id):
+            raise ValueError("GOOGLE_DRIVE_FOLDER_ID must be a valid Google Drive folder identifier.")
+        if self.google_drive_upload_chunk_bytes % (256 * 1024) != 0:
+            raise ValueError("google_drive_upload_chunk_bytes must be a multiple of 262144 bytes (256 KiB).")
         return self
+
+    @property
+    def google_drive_oauth_ready(self) -> bool:
+        return bool(
+            self.google_client_id
+            and self.google_client_secret.get_secret_value().strip()
+            and self.google_refresh_token.get_secret_value().strip()
+        )
+
+    @property
+    def google_drive_any_configured(self) -> bool:
+        return bool(
+            self.google_client_id
+            or self.google_client_secret.get_secret_value().strip()
+            or self.google_refresh_token.get_secret_value().strip()
+            or self.google_drive_folder_id
+        )
+
+    @property
+    def google_drive_ready(self) -> bool:
+        return self.google_drive_oauth_ready and bool(self.google_drive_folder_id)
 
     @property
     def issuer(self) -> str:

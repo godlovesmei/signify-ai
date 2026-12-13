@@ -108,10 +108,34 @@ def verify_preprocessed_bundle(bundle_path: Path, expected_frames_json_sha256: s
 
 
 class DatasetPreprocessor:
-    def __init__(self, gateway, inspector):
+    def __init__(self, gateway, inspector, drive_archiver=None):
         self.gateway = gateway
         self.inspector = inspector
+        self.drive_archiver = drive_archiver
         self.settings = gateway.settings
+
+    def _archive_raw_if_enabled(self, source: Path, job: dict) -> None:
+        """Best-effort early backup to Google Drive while the verified raw file is already on local scratch disk."""
+        if self.drive_archiver is None or not self.drive_archiver.is_configured:
+            return
+        cid = str(job["contribution_id"])
+        if self.drive_archiver.is_partially_configured:
+            logger.warning("dataset_drive_archive_incomplete contribution_id=%s", cid)
+            return
+        try:
+            self.drive_archiver.archive_raw_video(
+                source_path=source,
+                contribution_id=cid,
+                source_sha256=str(job["source_sha256"]),
+                size_bytes=int(job["size_bytes"]),
+                mime_type=job.get("mime_type"),
+                container=job.get("container"),
+                label_code=job.get("final_label_code"),
+                signer_pseudonym=job.get("signer_pseudonym"),
+            )
+        except DatasetError as error:
+            # Preprocessing continues; retention purge enforces a strict fail-closed backup check before deletion.
+            logger.warning("dataset_drive_backup_during_preprocess_failed contribution_id=%s code=%s", cid, error.code)
 
     def preprocess_local_video(self, source: Path, job: dict, work_dir: Path) -> PreprocessResult:
         """Extract standardized JPEG frames, generate frames.json, package and verify .tar.gz."""
@@ -241,6 +265,7 @@ class DatasetPreprocessor:
                 temp_dir = Path(temp_dir_str)
                 source = temp_dir / "source.bin"
                 self.gateway.download_raw_for_service(job, source)
+                self._archive_raw_if_enabled(source, job)
                 result = self.preprocess_local_video(source, job, temp_dir)
                 source.unlink(missing_ok=True)
                 self.gateway.upload_bucket_object(

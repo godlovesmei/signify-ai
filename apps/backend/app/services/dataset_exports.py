@@ -74,9 +74,86 @@ def verify_export_archive(archive_path: Path, expected_item_count: int) -> tuple
 
 
 class DatasetExporter:
-    def __init__(self, gateway):
+    def __init__(self, gateway, drive_archiver=None):
         self.gateway = gateway
+        self.drive_archiver = drive_archiver
         self.settings = gateway.settings
+
+    def _ensure_drive_backup_before_purge(self, *, cid: str, video_object_path: str, item_hint: dict | None = None) -> None:
+        """Fail-closed Google Drive raw backup gate executed BEFORE any raw Supabase deletion."""
+        if self.drive_archiver is None or not self.drive_archiver.is_configured:
+            return
+        if self.drive_archiver.is_partially_configured:
+            raise DatasetError(
+                503,
+                "drive_archive_incomplete",
+                "Konfigurasi Google Drive belum lengkap (periksa GOOGLE_DRIVE_FOLDER_ID); video mentah ditahan.",
+            )
+
+        hint = item_hint or {}
+        meta_snapshot = hint.get("metadata_snapshot") if isinstance(hint.get("metadata_snapshot"), dict) else {}
+        source_sha256 = hint.get("source_sha256")
+        size_bytes = hint.get("size_bytes") or meta_snapshot.get("size_bytes")
+        label_code = hint.get("label_code") or meta_snapshot.get("label_code")
+        signer_pseudonym = hint.get("signer_pseudonym") or meta_snapshot.get("signer_pseudonym")
+        mime_type = hint.get("mime_type")
+        container = hint.get("container")
+        video_bucket_id = hint.get("video_bucket_id") or BUCKET
+
+        db_meta = None
+        if not source_sha256 or not size_bytes:
+            db_meta = self.gateway.raw_archive_metadata(cid)
+            if not db_meta:
+                raise DatasetError(503, "drive_archive_metadata_missing", "Metadata video mentah untuk arsip tidak ditemukan.")
+            source_sha256 = source_sha256 or db_meta.get("source_sha256")
+            size_bytes = size_bytes or db_meta.get("size_bytes")
+            mime_type = mime_type or db_meta.get("mime_type")
+            container = container or db_meta.get("container")
+            signer_pseudonym = signer_pseudonym or db_meta.get("signer_pseudonym")
+            video_bucket_id = db_meta.get("video_bucket_id") or video_bucket_id
+
+        if not source_sha256 or not size_bytes:
+            raise DatasetError(503, "drive_archive_metadata_missing", "Checksum atau ukuran video mentah tidak tersedia.")
+
+        # Fast path: already archived and SHA-256 verified during preprocessing.
+        existing = self.drive_archiver.find_archived_video(
+            cid,
+            expected_sha256=str(source_sha256),
+            expected_size=int(size_bytes),
+        )
+        if existing is not None:
+            return
+
+        # Catch-up path: download raw source from Supabase, stream-upload to Drive, verify SHA-256.
+        if not mime_type and db_meta is None:
+            db_meta = self.gateway.raw_archive_metadata(cid) or {}
+            mime_type = mime_type or db_meta.get("mime_type")
+            container = container or db_meta.get("container")
+            signer_pseudonym = signer_pseudonym or db_meta.get("signer_pseudonym")
+            video_bucket_id = db_meta.get("video_bucket_id") or video_bucket_id
+
+        self.settings.work_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with tempfile.TemporaryDirectory(dir=self.settings.work_dir, prefix="drive-archive-") as temp_dir_str:
+            source = Path(temp_dir_str) / "source.bin"
+            self.gateway.download_raw_for_service(
+                {
+                    "video_bucket_id": video_bucket_id,
+                    "video_object_path": video_object_path,
+                    "size_bytes": int(size_bytes),
+                    "source_sha256": str(source_sha256),
+                },
+                source,
+            )
+            self.drive_archiver.archive_raw_video(
+                source_path=source,
+                contribution_id=cid,
+                source_sha256=str(source_sha256),
+                size_bytes=int(size_bytes),
+                mime_type=mime_type,
+                container=container,
+                label_code=label_code,
+                signer_pseudonym=signer_pseudonym,
+            )
 
     def _pack_single_item(self, item: dict, zf: zipfile.ZipFile, temp_dir: Path) -> tuple[dict, dict, int, int, int]:
         """Download one preprocessed bundle, verify hashes, and stream into the export ZIP."""
@@ -277,7 +354,8 @@ class DatasetExporter:
                     return False
 
             if export_job.get("purge_raw_on_verify", True):
-                self.run_retention_purge_for_export(export_id)
+                items_by_cid = {str(item["contribution_id"]): item for item in items}
+                self.run_retention_purge_for_export(export_id, items_by_cid=items_by_cid)
             return True
         except DatasetError as error:
             logger.warning("dataset_export_failed export_id=%s code=%s", export_id, error.code)
@@ -294,8 +372,13 @@ class DatasetExporter:
                 logger.warning("dataset_export_fail_commit_error export_id=%s", export_id)
             return False
 
-    def run_retention_purge_for_export(self, export_id: str) -> tuple[int, int]:
-        """Delete raw videos ONLY after verified READY preprocessing and READY export."""
+    def run_retention_purge_for_export(
+        self,
+        export_id: str,
+        *,
+        items_by_cid: dict[str, dict] | None = None,
+    ) -> tuple[int, int]:
+        """Delete raw videos ONLY after verified READY preprocessing, READY export, and Drive backup (if enabled)."""
         purged = 0
         failed = 0
         try:
@@ -307,12 +390,20 @@ class DatasetExporter:
             cid = str(target["contribution_id"])
             path = str(target["video_object_path"])
             try:
+                self._ensure_drive_backup_before_purge(
+                    cid=cid,
+                    video_object_path=path,
+                    item_hint=(items_by_cid or {}).get(cid),
+                )
                 self.gateway.delete_object(path, bucket=BUCKET)
                 self.gateway.confirm_raw_purged(cid, export_id)
                 purged += 1
-            except DatasetError:
+            except DatasetError as error:
                 failed += 1
-                logger.warning("dataset_raw_purge_failed export_id=%s contribution_id=%s", export_id, cid)
+                logger.warning(
+                    "dataset_raw_purge_failed export_id=%s contribution_id=%s code=%s",
+                    export_id, cid, error.code,
+                )
                 try:
                     self.gateway.record_raw_purge_failure(export_id)
                 except DatasetError:
@@ -320,7 +411,7 @@ class DatasetExporter:
         return purged, failed
 
     def recover_pending_raw_purges(self) -> int:
-        """Resume any PURGE_PENDING raw video deletions left by a server restart."""
+        """Resume any PURGE_PENDING raw video deletions left by a server restart or transient Drive outage."""
         recovered = 0
         try:
             pending = self.gateway.list_pending_raw_purges()
@@ -331,9 +422,14 @@ class DatasetExporter:
             export_id = str(row["export_id"])
             path = str(row["video_object_path"])
             try:
+                self._ensure_drive_backup_before_purge(
+                    cid=cid,
+                    video_object_path=path,
+                    item_hint=row,
+                )
                 self.gateway.delete_object(path, bucket=BUCKET)
                 if self.gateway.confirm_raw_purged(cid, export_id):
                     recovered += 1
-            except DatasetError:
-                logger.warning("dataset_raw_purge_recovery_failed contribution_id=%s", cid)
+            except DatasetError as error:
+                logger.warning("dataset_raw_purge_recovery_failed contribution_id=%s code=%s", cid, error.code)
         return recovered

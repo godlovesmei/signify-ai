@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app.api.v1.endpoints.dataset import router
 from app.config.dataset_settings import DatasetSettings
 from app.services.dataset_auth import DatasetAuth
+from app.services.dataset_drive_archive import DatasetDriveArchiver
 from app.services.dataset_errors import DatasetError
 from app.services.dataset_exports import DatasetExporter
 from app.services.dataset_direct_upload import DatasetDirectUpload
@@ -97,14 +98,15 @@ class DatasetGate:
                 self.slots.release()
 
 
-def create_app(settings=None, transport=None, *, start_worker: bool | None = None):
+def create_app(settings=None, transport=None, *, start_worker: bool | None = None, drive_transport=None):
     settings = settings or DatasetSettings()
     gateway = DatasetGateway(settings, transport)
     auth = DatasetAuth(gateway)
     inspector = VideoInspector(settings)
+    drive_archiver = DatasetDriveArchiver(settings, transport=drive_transport)
     media_slot = threading.BoundedSemaphore(settings.max_parallel_uploads)
-    preprocessor = DatasetPreprocessor(gateway, inspector)
-    exporter = DatasetExporter(gateway)
+    preprocessor = DatasetPreprocessor(gateway, inspector, drive_archiver=drive_archiver)
+    exporter = DatasetExporter(gateway, drive_archiver=drive_archiver)
     worker = DatasetPipelineWorker(gateway, preprocessor, exporter, media_slot)
     run_worker = (transport is None and settings.worker_enabled) if start_worker is None else bool(start_worker)
 
@@ -116,11 +118,13 @@ def create_app(settings=None, transport=None, *, start_worker: bool | None = Non
             yield
         finally:
             worker.stop()
+            drive_archiver.close()
             gateway.close()
 
     application = FastAPI(title="Signify AI - Dataset API", lifespan=lifespan)
     application.state.dataset_gateway = gateway
     application.state.dataset_auth = auth
+    application.state.dataset_drive_archiver = drive_archiver
     application.state.dataset_service = DatasetService(gateway, inspector, media_slot=media_slot)
     application.state.dataset_direct_upload = DatasetDirectUpload(gateway, inspector)
     application.state.dataset_preprocessor = preprocessor
@@ -155,7 +159,12 @@ def create_app(settings=None, transport=None, *, start_worker: bool | None = Non
 
     @application.get("/health")
     def health():
-        return {"status": "ok", "service": "dataset", "local_only": settings.environment == "local"}
+        return {
+            "status": "ok",
+            "service": "dataset",
+            "local_only": settings.environment == "local",
+            "drive_archive": drive_archiver.health_status,
+        }
 
     @application.post("/api/internal/dataset-worker")
     def run_serverless_worker(request: Request):

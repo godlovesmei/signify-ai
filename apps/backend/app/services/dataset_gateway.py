@@ -539,6 +539,23 @@ class DatasetGateway:
             json={"p_export_id": export_id},
         )
 
+    def raw_archive_metadata(self, contribution_id: str | UUID) -> dict | None:
+        cid = str(UUID(str(contribution_id)))
+        rows = self.request(
+            "GET",
+            "/rest/v1/dataset_contributions",
+            service=True,
+            params={
+                "id": "eq." + cid,
+                "deleted_at": "is.null",
+                "select": "id,video_bucket_id,video_object_path,size_bytes,source_sha256,mime_type,container,signer_pseudonym,final_label_id",
+                "limit": "1",
+            },
+        ).json()
+        if not isinstance(rows, list):
+            raise DatasetError(503, "invalid_upstream_response", "Metadata video mentah tidak valid.")
+        return rows[0] if rows else None
+
     def list_pending_raw_purges(self):
         rows = self.request(
             "GET", "/rest/v1/dataset_contributions", service=True,
@@ -546,7 +563,11 @@ class DatasetGateway:
                 "raw_retention_state": "eq.PURGE_PENDING",
                 "status": "eq.APPROVED",
                 "deleted_at": "is.null",
-                "select": "id,video_object_path,items:dataset_export_items(export_id,export:dataset_exports(id,processing_state,verified_at))",
+                "select": (
+                    "id,video_bucket_id,video_object_path,size_bytes,source_sha256,mime_type,container,signer_pseudonym,"
+                    "items:dataset_export_items(export_id,source_sha256,metadata_snapshot,"
+                    "export:dataset_exports(id,processing_state,verified_at))"
+                ),
                 "limit": "50",
             },
         ).json()
@@ -555,16 +576,26 @@ class DatasetGateway:
         targets = []
         for row in rows:
             export_id = None
+            matched_item = None
             for item in row.get("items") or []:
                 exp = item.get("export")
                 if isinstance(exp, dict) and exp.get("processing_state") == "READY" and exp.get("verified_at"):
                     export_id = str(exp["id"])
+                    matched_item = item
                     break
             if export_id:
+                meta_snapshot = (matched_item or {}).get("metadata_snapshot") or {}
                 targets.append({
                     "contribution_id": str(row["id"]),
+                    "video_bucket_id": row.get("video_bucket_id") or BUCKET,
                     "video_object_path": str(row["video_object_path"]),
                     "export_id": export_id,
+                    "source_sha256": row.get("source_sha256") or (matched_item or {}).get("source_sha256"),
+                    "size_bytes": row.get("size_bytes") or meta_snapshot.get("size_bytes"),
+                    "mime_type": row.get("mime_type"),
+                    "container": row.get("container"),
+                    "signer_pseudonym": row.get("signer_pseudonym") or meta_snapshot.get("signer_pseudonym"),
+                    "label_code": meta_snapshot.get("label_code"),
                 })
         return targets
 
