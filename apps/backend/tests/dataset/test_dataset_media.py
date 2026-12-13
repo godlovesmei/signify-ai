@@ -183,3 +183,42 @@ def test_framecrc_computes_authoritative_media_metrics_and_rejects_frozen_3s_vid
         inspector.inspect(frozen, policy)
     assert exc.value.code == "frozen_video"
 
+
+def test_fragmented_mp4_moof_mdat_passes_inspection_and_rejects_frozen(real_media):
+    inspector, path, policy = real_media
+    policy.allowed_mime_types = ["video/mp4", "video/webm"]
+    policy.max_size_bytes = 5 * 1024 * 1024
+
+    # 1. Animated fragmented MP4 (moof/mdat boxes like Chrome MediaRecorder) passes full framecrc inspection
+    fmp4 = path.parent / "animated-3s-fragmented.mp4"
+    inspector.run_tool(FFMPEG, [
+        "-v", "error", "-cpucount", "2", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=15",
+        "-t", "3", "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "main", "-level", "4.0",
+        "-pix_fmt", "yuv420p", "-threads", "2",
+        "-movflags", "frag_keyframe+empty_moov+default_base_moof",
+        "-f", "mp4", str(fmp4),
+    ], path.parent, "make-animated-fmp4", file_limit=5 * 1024 * 1024, timeout_seconds=30)
+    raw = fmp4.read_bytes()
+    assert b"ftyp" in raw[:64] and b"moof" in raw and b"mdat" in raw
+
+    result = inspector.inspect(fmp4, policy)
+    assert result["mime_type"] == "video/mp4"
+    assert result["codec"] == "h264"
+    assert result["width"] == 320 and result["height"] == 180
+    assert result["frame_count"] >= 40
+    assert result["duration_ms"] == pytest.approx(3000, abs=150)
+    assert result["server_media_metrics"]["unique_crc_ratio"] > 0.5
+
+    # 2. Completely static fragmented MP4 is still caught by frozen_video validation
+    frozen_fmp4 = path.parent / "frozen-3s-fragmented.mp4"
+    inspector.run_tool(FFMPEG, [
+        "-v", "error", "-cpucount", "2", "-f", "lavfi", "-i", "color=c=black:s=64x48:r=10",
+        "-t", "3", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-threads", "2",
+        "-movflags", "frag_keyframe+empty_moov+default_base_moof",
+        "-f", "mp4", str(frozen_fmp4),
+    ], path.parent, "make-frozen-fmp4", file_limit=5 * 1024 * 1024, timeout_seconds=30)
+    assert b"moof" in frozen_fmp4.read_bytes()
+    with pytest.raises(DatasetError) as exc:
+        inspector.inspect(frozen_fmp4, policy)
+    assert exc.value.code == "frozen_video"
+

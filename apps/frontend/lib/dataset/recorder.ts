@@ -1,10 +1,15 @@
 import type { VideoPolicy } from "./types";
-const CANDIDATES = [
-  "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm",
-  "video/mp4;codecs=avc1.42E01E", "video/mp4",
-];
+export const RECORDING_MIME_CANDIDATES = [
+  "video/mp4;codecs=avc1.42E01F",
+  "video/mp4;codecs=avc1.4D401F",
+  "video/mp4;codecs=avc1",
+  "video/mp4",
+  "video/webm;codecs=vp8",
+  "video/webm;codecs=vp9",
+  "video/webm",
+] as const;
 export function chooseRecordingMime(policy: VideoPolicy, supported: (mime: string) => boolean) {
-  return CANDIDATES.find(mime => policy.allowed_mime_types.includes(mime.split(";")[0]) && supported(mime)) ?? null;
+  return RECORDING_MIME_CANDIDATES.find(mime => policy.allowed_mime_types.includes(mime.split(";")[0]) && supported(mime)) ?? null;
 }
 export function validateRecording(blob: Blob, durationMs: number, width: number, height: number, policy: VideoPolicy) {
   if (!blob.size) return "emptyVideo";

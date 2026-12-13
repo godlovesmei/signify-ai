@@ -46,14 +46,56 @@ describe('private video playback', () => {
     unmount();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local-preview');
   });
-  it('distinguishes playback errors from expired access and permits retry', async () => {
+  it('auto-retries once with compat=1 on raw video decode error and stops without infinite loops', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let index = 0;
+    vi.mocked(URL.createObjectURL).mockImplementation(() => 'blob:local-preview-' + index++);
+    playback
+      .mockResolvedValueOnce(new Blob(['raw-webm'], { type: 'video/webm' }))
+      .mockResolvedValueOnce(new Blob(['compat-mp4'], { type: 'video/mp4' }))
+      .mockResolvedValueOnce(new Blob(['compat-mp4-retry'], { type: 'video/mp4' }));
     const { container } = show();
     fireEvent.click(screen.getByRole('button', { name: 'Load private video' }));
-    await waitFor(() => expect(container.querySelector('video')).not.toBeNull());
+    await waitFor(() => expect(container.querySelector('video')).toHaveAttribute('src', 'blob:local-preview-0'));
+    const initialVideo = container.querySelector('video')!;
+    expect(initialVideo).toHaveAttribute('playsinline');
+    expect(initialVideo).toHaveAttribute('preload', 'metadata');
+
+    // First decode failure on raw stream triggers automatic single compat=1 retry and revokes old blob URL
+    fireEvent.error(initialVideo);
+    await waitFor(() => expect(playback).toHaveBeenCalledTimes(2));
+    expect(playback).toHaveBeenNthCalledWith(2, ID, expect.any(AbortSignal), { compat: true });
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local-preview-0');
+    await waitFor(() => expect(container.querySelector('video')).toHaveAttribute('src', 'blob:local-preview-1'));
+
+    // Second failure on compat=1 stream does NOT loop — renders playback error state and permits manual replay
     fireEvent.error(container.querySelector('video')!);
     expect(screen.getByText(/video could not be played/)).toBeInTheDocument();
+    expect(playback).toHaveBeenCalledTimes(2);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:local-preview-1');
+
     fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
-    await waitFor(() => expect(playback).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(playback).toHaveBeenCalledTimes(3));
+    expect(playback).toHaveBeenNthCalledWith(3, ID, expect.any(AbortSignal), { compat: true });
+    warn.mockRestore();
+  });
+
+  it('requests compat=1 upfront without failing first when browser cannot play raw mimeType', async () => {
+    const canPlay = vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockImplementation(type => {
+      if (type === 'video/mp4') return 'probably';
+      return '';
+    });
+    playback.mockResolvedValueOnce(new Blob(['compat-mp4'], { type: 'video/mp4' }));
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <PrivateContributionVideo id={ID} mimeType="video/webm" />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Load private video' }));
+    await waitFor(() => expect(container.querySelector('video')).not.toBeNull());
+    expect(playback).toHaveBeenCalledTimes(1);
+    expect(playback).toHaveBeenCalledWith(ID, expect.any(AbortSignal), { compat: true });
+    canPlay.mockRestore();
   });
   it('does not render media when the server denies current access', async () => {
     playback.mockRejectedValue(new DatasetApiError(403, 'operation_forbidden'));

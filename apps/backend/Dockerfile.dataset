@@ -2,6 +2,7 @@ FROM python:3.11-slim-trixie
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DATASET_ENVIRONMENT=production
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg util-linux \
+    && ffmpeg -hide_banner -encoders | grep -q libx264 \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 dataset \
     && mkdir -p /var/data/dataset && chown -R dataset:dataset /var/data

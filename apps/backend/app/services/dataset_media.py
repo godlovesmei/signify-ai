@@ -1,5 +1,6 @@
 """Bounded full video decoding. Only generated file paths enter argv; no shell."""
 import json
+import logging
 import math
 import os
 from pathlib import Path
@@ -9,6 +10,8 @@ import subprocess
 from fractions import Fraction
 import statistics
 from app.services.dataset_errors import DatasetError
+
+logger = logging.getLogger(__name__)
 
 
 class VideoInspector:
@@ -101,19 +104,30 @@ class VideoInspector:
             raise DatasetError(422, "preprocess_frame_corrupt", "Frame hasil preprocessing tidak dapat dibaca.") from None
 
     def browser_preview(self, source: Path):
-        """Create a temporary playable copy; never modify the submitted source."""
-        target = source.parent / "preview.webm"
-        self.run_tool(self.settings.ffmpeg, [
-            "-v", "error", "-nostdin", "-max_alloc", "67108864",
-            "-protocol_whitelist", "file,pipe", "-format_whitelist", "avi,mov,matroska,webm",
-            "-cpucount", "1", "-threads", "1", "-filter_threads", "1", "-i", str(source),
-            "-map", "0:v:0", "-an", "-sn", "-dn", "-c:v", "libvpx", "-threads", "1",
-            "-deadline", "realtime", "-cpu-used", "8", "-b:v", "1500k", "-pix_fmt", "yuv420p",
-            "-map_metadata", "-1", "-f", "webm", str(target),
-        ], source.parent, "preview", file_limit=self.settings.playback_max_bytes)
+        """Create a temporary universally playable H.264 MP4 copy; never modify the submitted source."""
+        target = source.parent / "preview.mp4"
+        try:
+            self.run_tool(self.settings.ffmpeg, [
+                "-v", "error", "-nostdin", "-y", "-max_alloc", "67108864",
+                "-protocol_whitelist", "file,pipe", "-format_whitelist", "avi,mov,matroska,webm",
+                "-cpucount", "2", "-threads", "2", "-filter_threads", "1", "-i", str(source),
+                "-map", "0:v:0", "-an", "-sn", "-dn",
+                "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_range=tv,format=yuv420p",
+                "-c:v", "libx264", "-threads", "2",
+                "-preset", "veryfast", "-profile:v", "main", "-level", "4.0",
+                "-pix_fmt", "yuv420p", "-color_range", "tv",
+                "-movflags", "+faststart",
+                "-map_metadata", "-1", "-f", "mp4", str(target),
+            ], source.parent, "preview", file_limit=self.settings.playback_max_bytes)
+        except DatasetError:
+            err_path = source.parent / "preview.err"
+            err_tail = err_path.read_text(errors="replace")[:400].strip() if err_path.is_file() else ""
+            if "libx264" in err_tail or "Unknown encoder" in err_tail:
+                logger.warning("dataset_browser_preview_libx264_unavailable detail=%s", err_tail)
+            raise
         if not target.is_file() or not 0 < target.stat().st_size <= self.settings.playback_max_bytes:
             raise DatasetError(422, "video_preview_failed", "Pratinjau video tidak dapat dibuat.")
-        return target.read_bytes(), "video/webm"
+        return target.read_bytes(), "video/mp4"
 
     def inspect(self, source: Path, policy):
         size_bytes = source.stat().st_size

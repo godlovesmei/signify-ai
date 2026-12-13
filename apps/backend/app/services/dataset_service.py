@@ -86,7 +86,7 @@ class DatasetService:
         self.settings = gateway.settings
         self.playback_slots = media_slot or threading.BoundedSemaphore(self.settings.max_parallel_uploads)
 
-    def playback(self, row, token):
+    def playback(self, row, token, *, compat: bool = False):
         if not self.playback_slots.acquire(blocking=False):
             raise DatasetError(429, "playback_capacity", "Pemutar sedang sibuk. Coba lagi.", True)
         try:
@@ -95,8 +95,10 @@ class DatasetService:
                 source = Path(directory) / "source.bin"
                 # Both row visibility and Storage RLS use the caller's JWT.
                 self.gateway.download_video(row, token, source)
-                if ((row.get("mime_type") == "video/webm" and row.get("codec") in ("vp8", "vp9", "av1"))
-                    or (row.get("mime_type") == "video/mp4" and row.get("codec") == "h264")):
+                if not compat and (
+                    (row.get("mime_type") == "video/webm" and row.get("codec") in ("vp8", "vp9", "av1"))
+                    or (row.get("mime_type") == "video/mp4" and row.get("codec") == "h264")
+                ):
                     return source.read_bytes(), row["mime_type"]
                 return self.inspector.browser_preview(source)
         finally:

@@ -77,9 +77,10 @@ export const datasetApi = {
     if (!response.body) throw new DatasetApiError(422, "sequence_unavailable");
     await readSequence(response.body, onTimeline, onFrame);
   },
-  playback: async (id: string, signal?: AbortSignal): Promise<Blob> => {
+  playback: async (id: string, signal?: AbortSignal, options?: { compat?: boolean }): Promise<Blob> => {
     const token = await accessToken();
-    const response = await fetch(apiUrl('/api/v1/contributions/' + encodeURIComponent(id) + '/video'), {
+    const query = options?.compat ? '?compat=1' : '';
+    const response = await fetch(apiUrl('/api/v1/contributions/' + encodeURIComponent(id) + '/video' + query), {
       headers: { Authorization: 'Bearer ' + token }, signal, cache: 'no-store',
       redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
     }).catch(error => {
@@ -90,11 +91,14 @@ export const datasetApi = {
       const body = await response.json().catch(() => null);
       throw new DatasetApiError(response.status, errorCode(body));
     }
-    const blob = await response.blob();
-    if (!blob.size || !['video/webm', 'video/mp4'].includes(blob.type.split(';')[0])) {
+    const rawBlob = await response.blob();
+    const headerMime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const blobMime = (rawBlob.type || '').split(';')[0].trim().toLowerCase();
+    const mime = headerMime || blobMime;
+    if (!rawBlob.size || !['video/webm', 'video/mp4'].includes(mime)) {
       throw new DatasetApiError(422, 'video_preview_failed');
     }
-    return blob;
+    return rawBlob.type === mime ? rawBlob : new Blob([rawBlob], { type: mime });
   },
   access: (signal?: AbortSignal) => request<DatasetAccess>("/api/v1/dataset/access", signal),
 

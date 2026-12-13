@@ -323,12 +323,12 @@ def sequence_preview(request: Request, contribution_id: UUID, directory: Path = 
 
 
 @router.get("/api/v1/contributions/{contribution_id}/video")
-def video_playback(request: Request, contribution_id: UUID):
+def video_playback(request: Request, contribution_id: UUID, compat: bool = Query(default=False)):
     actor = request.state.dataset_actor
     row = request.app.state.dataset_gateway.row(contribution_id, actor.id, actor.token, owner_only=False)
     if row is None:
         raise DatasetError(404, "contribution_not_found", "Kontribusi tidak ditemukan.")
-    content, mime = request.app.state.dataset_service.playback(row, actor.token)
+    content, mime = request.app.state.dataset_service.playback(row, actor.token, compat=compat)
     return StreamingResponse((content[start:start + 65536] for start in range(0, len(content), 65536)),
                              media_type=mime, headers={"Cache-Control": "private, no-store",
                                                        "X-Content-Type-Options": "nosniff"})

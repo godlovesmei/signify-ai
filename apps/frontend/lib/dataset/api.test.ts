@@ -31,8 +31,18 @@ describe("dataset transport", () => {
     vi.stubGlobal('fetch', fetcher);
     const blob = await datasetApi.playback(CONTRIBUTION.id);
     expect(blob.size).toBe(5);
+    expect(blob.type).toBe('video/webm');
     expect(fetcher).toHaveBeenCalledWith('http://127.0.0.1:8001/api/v1/contributions/' + CONTRIBUTION.id + '/video',
       expect.objectContaining({ headers: { Authorization: 'Bearer ' + session.access_token }, cache: 'no-store', credentials: 'omit', redirect: 'error' }));
+  });
+  it('requests universal MP4 playback with compat=1 and explicit header MIME type', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response('mp4bytes', { headers: { 'Content-Type': 'video/mp4; charset=binary' } }));
+    vi.stubGlobal('fetch', fetcher);
+    const blob = await datasetApi.playback(CONTRIBUTION.id, undefined, { compat: true });
+    expect(blob.size).toBe(8);
+    expect(blob.type).toBe('video/mp4');
+    expect(fetcher).toHaveBeenCalledWith('http://127.0.0.1:8001/api/v1/contributions/' + CONTRIBUTION.id + '/video?compat=1',
+      expect.objectContaining({ headers: { Authorization: 'Bearer ' + session.access_token }, cache: 'no-store' }));
   });
   it('rejects non-video playback responses and preserves authorization failures', async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(new Response('not a video', { headers: { 'Content-Type': 'text/html' } }))
