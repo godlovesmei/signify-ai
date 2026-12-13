@@ -241,9 +241,25 @@ def test_settings_reads_vercel_google_env_vars_and_redacts_secrets(tmp_path, mon
     assert partial.google_drive_oauth_ready is True
     assert partial.google_drive_ready is False
 
-    # Malformed folder ID rejected.
-    with pytest.raises(ValueError):
-        DatasetSettings(_env_file=None, work_dir=tmp_path, google_drive_folder_id="../evil' or 1=1")
+    # Malformed or untrusted folder IDs/URLs are rejected; canonical forms normalize cleanly.
+    for valid_folder in (
+        ROOT_FOLDER_ID,
+        f'"{ROOT_FOLDER_ID}"',
+        f"'{ROOT_FOLDER_ID}'",
+        f"GOOGLE_DRIVE_FOLDER_ID={ROOT_FOLDER_ID}",
+        f"https://drive.google.com/drive/folders/{ROOT_FOLDER_ID}",
+        f"https://drive.google.com/drive/u/0/folders/{ROOT_FOLDER_ID}?usp=sharing",
+    ):
+        normalized = DatasetSettings(_env_file=None, work_dir=tmp_path, google_drive_folder_id=valid_folder)
+        assert normalized.google_drive_folder_id == ROOT_FOLDER_ID
+
+    for invalid_folder in (
+        "../evil' or 1=1",
+        f"https://evil.example/drive/folders/{ROOT_FOLDER_ID}",
+        f"http://drive.google.com/drive/folders/{ROOT_FOLDER_ID}",
+    ):
+        with pytest.raises(ValueError):
+            DatasetSettings(_env_file=None, work_dir=tmp_path, google_drive_folder_id=invalid_folder)
 
 
 def test_drive_archiver_token_refresh_caching_and_401_retry(tmp_path):
@@ -283,7 +299,7 @@ def test_init_google_drive_folder_cli_creates_once_reuses_and_never_prints_secre
     assert "Created new app-owned folder" in out1.out
     assert SECRET_CLIENT_SECRET not in out1.out + out1.err
     assert SECRET_REFRESH_TOKEN not in out1.out + out1.err
-    match = re.search(r"GOOGLE_DRIVE_FOLDER_ID=([A-Za-z0-9_-]+)", out1.out)
+    match = re.search(r"Value:\s+([A-Za-z0-9_-]+)", out1.out)
     assert match is not None
     created_id = match.group(1)
 
@@ -292,7 +308,7 @@ def test_init_google_drive_folder_cli_creates_once_reuses_and_never_prints_secre
     out2 = capsys.readouterr()
     assert rc2 == 0
     assert "Reused existing app-owned folder" in out2.out
-    assert f"GOOGLE_DRIVE_FOLDER_ID={created_id}" in out2.out
+    assert f"Value: {created_id}" in out2.out
 
     # Verify-only mode succeeds when GOOGLE_DRIVE_FOLDER_ID is provided via --env-file.
     env_file = tmp_path / "drive.env"

@@ -10,6 +10,49 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND = Path(__file__).resolve().parents[2]
 DEVELOPMENT_ENV = BACKEND / ".env.dataset.local"
+GOOGLE_DRIVE_FOLDER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,128}$")
+GOOGLE_DRIVE_FOLDER_URL_PATH_RE = re.compile(r"^/drive(?:/u/\d+)?/folders/([A-Za-z0-9_-]{10,128})/?$")
+
+
+def strip_matching_quotes(value: str) -> str:
+    cleaned = str(value or "").strip()
+    if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"'):
+        return cleaned[1:-1].strip()
+    return cleaned
+
+
+def normalize_google_drive_folder_id(value: str) -> str:
+    """Normalize a raw Google Drive folder ID or canonical drive.google.com folder URL."""
+    cleaned = strip_matching_quotes(value)
+    if not cleaned:
+        return ""
+    if cleaned.startswith("GOOGLE_DRIVE_FOLDER_ID="):
+        cleaned = strip_matching_quotes(cleaned.split("=", 1)[1])
+    if not cleaned:
+        return ""
+    if "://" in cleaned:
+        parsed = urlsplit(cleaned)
+        if (
+            parsed.scheme != "https"
+            or (parsed.hostname or "").lower() != "drive.google.com"
+            or parsed.port not in (None, 443)
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
+            raise ValueError(
+                "GOOGLE_DRIVE_FOLDER_ID must be a valid Google Drive folder ID or https://drive.google.com/drive/folders/<id> URL."
+            )
+        match = GOOGLE_DRIVE_FOLDER_URL_PATH_RE.fullmatch(parsed.path)
+        if not match:
+            raise ValueError(
+                "GOOGLE_DRIVE_FOLDER_ID must be a valid Google Drive folder ID or https://drive.google.com/drive/folders/<id> URL."
+            )
+        cleaned = match.group(1)
+    if not GOOGLE_DRIVE_FOLDER_ID_RE.fullmatch(cleaned):
+        raise ValueError(
+            "GOOGLE_DRIVE_FOLDER_ID must be a valid Google Drive folder ID or https://drive.google.com/drive/folders/<id> URL."
+        )
+    return cleaned
 
 
 def validated_origin(value: str, local: bool) -> str:
@@ -131,10 +174,8 @@ class DatasetSettings(BaseSettings):
                     raise ValueError("Hosted Supabase in local mode requires public and server keys.")
                 if len(self.idempotency_secret.get_secret_value()) < 32:
                     raise ValueError("A stable idempotency secret of at least 32 characters is required.")
-        self.google_client_id = self.google_client_id.strip()
-        self.google_drive_folder_id = self.google_drive_folder_id.strip()
-        if self.google_drive_folder_id and not re.fullmatch(r"[A-Za-z0-9_-]{10,128}", self.google_drive_folder_id):
-            raise ValueError("GOOGLE_DRIVE_FOLDER_ID must be a valid Google Drive folder identifier.")
+        self.google_client_id = strip_matching_quotes(self.google_client_id)
+        self.google_drive_folder_id = normalize_google_drive_folder_id(self.google_drive_folder_id)
         if self.google_drive_upload_chunk_bytes % (256 * 1024) != 0:
             raise ValueError("google_drive_upload_chunk_bytes must be a multiple of 262144 bytes (256 KiB).")
         return self
@@ -143,16 +184,16 @@ class DatasetSettings(BaseSettings):
     def google_drive_oauth_ready(self) -> bool:
         return bool(
             self.google_client_id
-            and self.google_client_secret.get_secret_value().strip()
-            and self.google_refresh_token.get_secret_value().strip()
+            and strip_matching_quotes(self.google_client_secret.get_secret_value())
+            and strip_matching_quotes(self.google_refresh_token.get_secret_value())
         )
 
     @property
     def google_drive_any_configured(self) -> bool:
         return bool(
             self.google_client_id
-            or self.google_client_secret.get_secret_value().strip()
-            or self.google_refresh_token.get_secret_value().strip()
+            or strip_matching_quotes(self.google_client_secret.get_secret_value())
+            or strip_matching_quotes(self.google_refresh_token.get_secret_value())
             or self.google_drive_folder_id
         )
 

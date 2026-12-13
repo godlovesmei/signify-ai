@@ -145,7 +145,8 @@ def run_init(argv: list[str] | None = None, *, transport=None) -> int:
     print(f"Drive URL: {info.web_view_link}")
     print()
     print("Set this in Vercel Environment Variables (Type: Config):")
-    print(f"GOOGLE_DRIVE_FOLDER_ID={info.folder_id}")
+    print("  Key:   GOOGLE_DRIVE_FOLDER_ID")
+    print(f"  Value: {info.folder_id}")
     return 0
 
 

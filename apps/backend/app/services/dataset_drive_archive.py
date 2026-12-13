@@ -16,7 +16,7 @@ import time
 from urllib.parse import urlsplit
 from uuid import UUID
 import httpx
-from app.config.dataset_settings import DatasetSettings
+from app.config.dataset_settings import DatasetSettings, normalize_google_drive_folder_id, strip_matching_quotes
 from app.services.dataset_errors import DatasetError
 
 logger = logging.getLogger(__name__)
@@ -92,8 +92,11 @@ def _resolve_media_type(mime_type: str | None, container: str | None) -> tuple[s
 
 
 def _validated_folder_id(folder_id: str) -> str:
-    candidate = str(folder_id or "").strip()
-    if not FOLDER_ID_RE.fullmatch(candidate):
+    try:
+        candidate = normalize_google_drive_folder_id(folder_id)
+    except ValueError:
+        raise DatasetError(503, "drive_folder_invalid", "ID folder Google Drive tidak valid.") from None
+    if not candidate:
         raise DatasetError(503, "drive_folder_invalid", "ID folder Google Drive tidak valid.")
     return candidate
 
@@ -206,8 +209,8 @@ class DatasetDriveArchiver:
                     GOOGLE_TOKEN_URL,
                     data={
                         "client_id": self.settings.google_client_id,
-                        "client_secret": self.settings.google_client_secret.get_secret_value().strip(),
-                        "refresh_token": self.settings.google_refresh_token.get_secret_value().strip(),
+                        "client_secret": strip_matching_quotes(self.settings.google_client_secret.get_secret_value()),
+                        "refresh_token": strip_matching_quotes(self.settings.google_refresh_token.get_secret_value()),
                         "grant_type": "refresh_token",
                     },
                 )
