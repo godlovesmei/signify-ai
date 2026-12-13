@@ -1,4 +1,5 @@
 """Streaming verified dataset export builder and post-export raw video retention purge."""
+from collections import Counter
 import csv
 from datetime import datetime, timezone
 import hashlib
@@ -34,10 +35,10 @@ def _build_readme(export_id: str, manifest_version: str, summary: dict) -> str:
         f"- **Total raw source bytes:** {summary['total_source_bytes']}\n"
         f"- **Total preprocessed bytes:** {summary['total_preprocessed_bytes']}\n\n"
         "## Archive Layout\n\n"
-        "- `manifest.csv`: Tabular sample index with labels, SHA-256 digests, dimensions, FPS, and consent metadata.\n"
+        "- `manifest.csv`: Tabular sample index with labels, SHA-256 digests, dimensions, FPS, consent metadata, authoritative server technical metrics, and advisory recording-condition buckets.\n"
         "- `labels.json`: Canonical final labels included in this batch.\n"
-        "- `export_summary.json`: Aggregate size and integrity metadata.\n"
-        "- `samples/<label_code>/<contribution_id>/frames.json`: Per-sample frame timeline and checksums (with extensible `landmarks` field).\n"
+        "- `export_summary.json`: Aggregate size, signer/session counts, condition distributions, and integrity metadata.\n"
+        "- `samples/<label_code>/<contribution_id>/frames.json`: Per-sample frame timeline, assessment metadata, and checksums (with extensible `landmarks` field).\n"
         "- `samples/<label_code>/<contribution_id>/frames/frame_XXXX.jpg`: Standardized JPEG frames (audio/EXIF stripped, rotation applied).\n\n"
         "## Governance Notice\n\n"
         "Only curator-approved contributions with verified preprocessing artifacts are included. "
@@ -223,6 +224,9 @@ class DatasetExporter:
         source_bytes = int(meta.get("size_bytes") or 0)
         preprocessed_bytes = int(item["artifact_size_bytes"])
         frame_count = int(item["frame_count"])
+        def _csv_val(val):
+            return "" if val is None else val
+
         manifest_row = {
             "contribution_id": cid,
             "review_id": str(item["review_id"]),
@@ -232,20 +236,37 @@ class DatasetExporter:
             "sample_dir": sample_root,
             "frames_json_path": sample_root + "/frames.json",
             "frame_count": frame_count,
-            "target_fps": meta.get("target_fps", ""),
-            "output_width": meta.get("output_width", ""),
-            "output_height": meta.get("output_height", ""),
+            "target_fps": _csv_val(meta.get("target_fps")),
+            "output_width": _csv_val(meta.get("output_width")),
+            "output_height": _csv_val(meta.get("output_height")),
             "frame_format": meta.get("frame_format", "jpeg"),
             "preprocessing_version": item.get("preprocessing_version", ""),
             "artifact_sha256": item["artifact_sha256"],
-            "frames_json_sha256": meta.get("frames_json_sha256", ""),
+            "frames_json_sha256": _csv_val(meta.get("frames_json_sha256")),
             "source_sha256": item["source_sha256"],
             "source_size_bytes": source_bytes,
             "preprocessed_size_bytes": preprocessed_bytes,
-            "duration_ms": meta.get("duration_ms", ""),
-            "signer_pseudonym": meta.get("signer_pseudonym", ""),
+            "duration_ms": _csv_val(meta.get("duration_ms")),
+            "signer_pseudonym": _csv_val(meta.get("signer_pseudonym")),
             "consent_version": item["consent_version"],
-            "approved_at": meta.get("approved_at", ""),
+            "approved_at": _csv_val(meta.get("approved_at")),
+            # bisindo.frames.v2 appended columns (backwards-compatible with v1 DictReader consumers)
+            "recording_session_id": _csv_val(meta.get("recording_session_id")),
+            "assessment_schema_version": _csv_val(meta.get("assessment_schema_version")),
+            "source_frame_count": _csv_val(meta.get("source_frame_count")),
+            "frame_orientation": _csv_val(meta.get("frame_orientation")),
+            "frame_drop_ratio": _csv_val(meta.get("frame_drop_ratio")),
+            "pts_jitter_ms": _csv_val(meta.get("pts_jitter_ms")),
+            "bitrate_kbps": _csv_val(meta.get("bitrate_kbps")),
+            "client_assessment_status": _csv_val(meta.get("client_assessment_status")),
+            "distance_bucket": _csv_val(meta.get("distance_bucket")),
+            "lighting_bucket": _csv_val(meta.get("lighting_bucket")),
+            "orientation_bucket": _csv_val(meta.get("orientation_bucket")),
+            "background_bucket": _csv_val(meta.get("background_bucket")),
+            "device_category": _csv_val(meta.get("device_category")),
+            "quality_tier": _csv_val(meta.get("quality_tier")),
+            "hand_visibility_ratio": _csv_val(meta.get("hand_visibility_ratio")),
+            "shoulder_visibility_ratio": _csv_val(meta.get("shoulder_visibility_ratio")),
         }
         label_entry = {
             "id": str(item["final_label_id"]),
@@ -259,7 +280,7 @@ class DatasetExporter:
         export_id = str(export_job["id"])
         requested_by = str(export_job["requested_by"])
         lease_id = str(export_job["worker_lease_id"])
-        manifest_version = str(export_job.get("manifest_version") or self.settings.preprocess_version)
+        manifest_version = str(export_job.get("manifest_version") or self.settings.export_manifest_version)
         self.settings.work_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         try:
             items = self.gateway.export_items(export_id, service=True)
@@ -298,16 +319,34 @@ class DatasetExporter:
                     )
 
                     generated_at = datetime.now(timezone.utc).isoformat()
+                    dist_fields = (
+                        "distance_bucket",
+                        "lighting_bucket",
+                        "orientation_bucket",
+                        "background_bucket",
+                        "quality_tier",
+                        "device_category",
+                        "frame_orientation",
+                    )
+                    condition_distributions = {
+                        field: dict(Counter(str(row.get(field) or "unknown") for row in manifest_rows))
+                        for field in dist_fields
+                    }
+                    unique_signers = len({str(r["signer_pseudonym"]) for r in manifest_rows if r.get("signer_pseudonym")})
+                    unique_sessions = len({str(r["recording_session_id"]) for r in manifest_rows if r.get("recording_session_id")})
                     summary = {
                         "export_id": export_id,
                         "manifest_version": manifest_version,
                         "generated_at": generated_at,
                         "item_count": len(manifest_rows),
                         "label_count": len(labels_sorted),
+                        "unique_signers": unique_signers,
+                        "unique_sessions": unique_sessions,
                         "total_frames": total_frames,
                         "total_source_bytes": total_source_bytes,
                         "total_preprocessed_bytes": total_preprocessed_bytes,
                         "size_delta_bytes": total_preprocessed_bytes - total_source_bytes,
+                        "condition_distributions": condition_distributions,
                     }
                     zf.writestr(
                         "export_summary.json",

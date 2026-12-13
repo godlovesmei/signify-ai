@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, Circle, Square, RotateCcw, Send, ShieldCheck, Play, FileVideo } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Camera, Circle, Square, RotateCcw, Send, ShieldCheck, Play, FileVideo } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import PageHeader from "@/components/layout/PageHeader";
@@ -11,7 +11,9 @@ import ContributionGuide, { RecordingTips } from "./ContributionGuide";
 import { DatasetApiError, datasetApi, uploadContribution } from "@/lib/dataset/api";
 import { formatDuration, formatFileSize } from "@/lib/dataset/format";
 import { getDatasetConsent } from "@/lib/dataset/config";
+import { useContributionAssessment } from "@/hooks/useContributionAssessment";
 import { useDatasetRecorder } from "@/hooks/useDatasetRecorder";
+import type { ClientAssessmentPayload } from "@/lib/dataset/assessmentTypes";
 import type { DatasetLabel, UploadMetadata, VideoPolicy } from "@/lib/dataset/types";
 
 const normalizeWord = (value: string) => value.trim().replace(/\s+/g, " ").normalize("NFC").toLocaleLowerCase("id");
@@ -67,8 +69,17 @@ export default function ContributionRecorder() {
   const [consent, setConsent] = useState(false);
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [finalizingCheck, setFinalizingCheck] = useState(false);
+  const [blankDarkBlocked, setBlankDarkBlocked] = useState(false);
   const [uploadError, setUploadError] = useState<unknown>(null);
-  const operation = useRef<{ key: string; blob: Blob; proposal: string; version: string } | null>(null);
+  const operation = useRef<{
+    key: string;
+    blob: Blob;
+    proposal: string;
+    version: string;
+    sessionId: string;
+    clientAssessment: ClientAssessmentPayload | null;
+  } | null>(null);
   const preview = useRef<HTMLVideoElement>(null);
   const uploadAbort = useRef<AbortController | null>(null);
   const locked = useRef(false);
@@ -77,6 +88,17 @@ export default function ContributionRecorder() {
   const approvedConsent = getDatasetConsent(policy);
   useEffect(() => { setConsent(false); }, [policy?.id, policy?.consent_version]);
   const capture = useDatasetRecorder(policy);
+  const assessment = useContributionAssessment(
+    capture.videoRef,
+    capture.phase,
+    capture.recording?.url ?? null,
+    capture.facingMode ?? "user",
+  );
+  const isBlankDark = blankDarkBlocked || assessment.isBlankDark;
+  const showSoftWarning =
+    !isBlankDark &&
+    capture.phase === "preview" &&
+    assessment.assessment?.quality?.tier === "needs_review";
   const cleanWord = word.trim();
   const validWord = cleanWord.length > 0 && cleanWord.length <= 160 && !/[\u0000-\u001f\u007f]/.test(cleanWord);
   const catalogLabel = labels.find(item => normalizeWord(item.display_name) === normalizeWord(cleanWord));
@@ -120,21 +142,58 @@ export default function ContributionRecorder() {
 
   async function send() {
     const recording = capture.recording;
-    if (locked.current || submittedId !== null || !recording || !policy || !validWord || !consent || !approvedConsent || loadError != null) return;
+    if (locked.current || submittedId !== null || !recording || !policy || !validWord || !consent || !approvedConsent || loadError != null || isBlankDark) return;
     locked.current = true;
     setBusy(true); setUploadError(null); setProgress(0);
-    if (!operation.current || operation.current.blob !== recording.blob ||
-        operation.current.proposal !== proposalKey || operation.current.version !== approvedConsent.version) {
-      operation.current = { key: crypto.randomUUID(), blob: recording.blob, proposal: proposalKey, version: approvedConsent.version };
-    }
     const controller = new AbortController();
     uploadAbort.current = controller;
     try {
+      const sameOperation =
+        operation.current &&
+        operation.current.blob === recording.blob &&
+        operation.current.proposal === proposalKey &&
+        operation.current.version === approvedConsent.version;
+
+      let clientAssessment: ClientAssessmentPayload | null;
+      let sessionId: string;
+
+      if (sameOperation && operation.current) {
+        clientAssessment = operation.current.clientAssessment;
+        sessionId = operation.current.sessionId;
+      } else {
+        let outcome = assessment.getResolvedOutcome();
+        if (!outcome && assessment.analyzingPreview) {
+          setFinalizingCheck(true);
+          try {
+            outcome = await assessment.awaitAssessment();
+          } finally {
+            if (!controller.signal.aborted) setFinalizingCheck(false);
+          }
+          if (controller.signal.aborted) return;
+        }
+        if (outcome?.isBlankDark) {
+          setBlankDarkBlocked(true);
+          return;
+        }
+        clientAssessment = outcome?.assessment ?? assessment.assessment ?? null;
+        sessionId = assessment.recordingSessionId;
+        operation.current = {
+          key: crypto.randomUUID(),
+          blob: recording.blob,
+          proposal: proposalKey,
+          version: approvedConsent.version,
+          sessionId,
+          clientAssessment,
+        };
+      }
+
       const metadata: UploadMetadata = {
         ...proposal,
         consent: true,
         consent_version: approvedConsent.version,
         ...(recognitionEventId ? { recognition_event_id: recognitionEventId } : {}),
+        recording_session_id: sessionId,
+        ...(clientAssessment ? { client_assessment: clientAssessment } : {}),
       };
       const result = await uploadContribution(recording.blob, metadata, operation.current.key, setProgress, controller.signal);
       setUncertain(false);
@@ -145,15 +204,16 @@ export default function ContributionRecorder() {
         // An uncertain write freezes bytes, proposal, consent and key for safe reconciliation.
         setUncertain(!(error instanceof DatasetApiError) || ([0, 503].includes(error.status) || error.code === "upload_in_progress"));
       }
-    } finally { if (!controller.signal.aborted) setBusy(false); locked.current = false; }
+    } finally { if (!controller.signal.aborted) { setBusy(false); setFinalizingCheck(false); } locked.current = false; }
   }
   function openCamera() {
-    operation.current = null; setUploadError(null); setConsent(false); void capture.openCamera();
+    operation.current = null; setUploadError(null); setBlankDarkBlocked(false); setConsent(false); void capture.openCamera();
   }
   function recordAnother() {
     operation.current = null;
     setSubmittedId(null);
     setUploadError(null);
+    setBlankDarkBlocked(false);
     setUncertain(false);
     setProgress(0);
     setConsent(false);
@@ -245,6 +305,17 @@ export default function ContributionRecorder() {
                 <div className="absolute bottom-3 right-3 size-4 border-b border-r border-white/40" />
                 <div data-recording-guide className="absolute inset-x-[10%] inset-y-[12%] rounded-sm border border-[var(--cohere-pale-green)] bg-[var(--cohere-pale-green)]/10 shadow-[0_0_0_1px_rgba(255,255,255,0.25)] sm:inset-y-[8%]" />
               </div>}
+              {capture.phase === "ready" && assessment.liveCue && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="pointer-events-none absolute inset-x-4 bottom-3 flex justify-center"
+                >
+                  <span className="rounded-full bg-black/75 px-3 py-1 text-xs text-white backdrop-blur-xs">
+                    {t("assessment.liveCue." + assessment.liveCue)}
+                  </span>
+                </div>
+              )}
               {capture.phase === "countdown" && <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-black/30 font-mono text-8xl text-white">{capture.countdown}</div>}
               {capture.phase === "recording" && <div role="timer" aria-live="off" className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-black/70 px-3 py-2 font-mono text-xs text-white">
                 <span aria-hidden="true" className="size-2 rounded-full bg-cohere-coral" />{t("recording")} {formatDuration(capture.elapsed, locale)}
@@ -304,16 +375,28 @@ export default function ContributionRecorder() {
               <p className="pb-3 whitespace-pre-line leading-6 text-cohere-body-muted">{approvedConsent.text}</p>
             </details>
           </> : <p role="status" className="text-sm leading-6 text-cohere-body-muted">{t("consentUnavailable")}</p>}
+          {isBlankDark && capture.recording && (
+            <div role="alert" className="dataset-error flex items-start gap-2.5 rounded-sm border p-3 text-sm leading-5">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <p>{t("assessment.blankDarkAlert")}</p>
+            </div>
+          )}
+          {showSoftWarning && capture.recording && (
+            <div role="status" className="flex items-start gap-2.5 rounded-sm border border-amber-600/40 bg-amber-500/10 p-3 text-sm leading-5 text-amber-950 dark:text-amber-100">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <p>{t("assessment.previewSoftWarning")}</p>
+            </div>
+          )}
           {uploadError != null && <DatasetErrorNotice error={uploadError} maxSizeBytes={policy?.max_size_bytes} />}
           {uncertain && <p className="text-sm leading-6">{t("uncertain")}</p>}
           {busy && <div role="status" className="space-y-2">
-            <p className="text-sm">{t(progress < 100 ? "uploading" : "validating", { progress })}</p>
+            <p className="text-sm">{finalizingCheck ? t("assessment.finalizingCheck") : t(progress < 100 ? "uploading" : "validating", { progress })}</p>
             <progress aria-label={t("uploadProgress")} max={100} value={progress} className="h-2 w-full accent-cohere-primary" />
           </div>}
           <div className="dataset-actions grid gap-2 sm:grid-cols-3">
             <Button variant="outline" onClick={openCamera} disabled={!capture.recording || frozen || !policy || loadError != null}><RotateCcw className="size-4" />{t("retake")}</Button>
             <Button variant="outline" onClick={replay} disabled={!capture.recording || frozen}><Play className="size-4" />{t("replay")}</Button>
-            <Button onClick={() => void send()} isLoading={busy} disabled={submittedId !== null || !capture.recording || !policy || !validWord || !consent || !approvedConsent || loadError != null}>
+            <Button onClick={() => void send()} isLoading={busy} disabled={submittedId !== null || !capture.recording || !policy || !validWord || !consent || !approvedConsent || loadError != null || isBlankDark}>
               <Send className="size-4" />{t(uploadError ? "retryUpload" : "upload")}
             </Button>
           </div>

@@ -14,7 +14,7 @@ import tempfile
 import time
 from uuid import UUID
 
-from app.schemas.dataset import ContributionInput
+from app.schemas.dataset import ContributionInput, flatten_assessment_for_row
 from app.services.dataset_errors import DatasetError
 from app.services.dataset_gateway import BUCKET
 
@@ -82,7 +82,9 @@ class DatasetDirectUpload:
         self.gateway.check_label(data.metadata.proposed_label_id, actor.token)
         if data.metadata.recognition_event_id:
             self.gateway.check_recognition_event(data.metadata.recognition_event_id, actor.id, actor.token)
-        canonical = {**data.metadata.model_dump(mode="json"), "source_sha256": data.source_sha256}
+        canonical = {**data.metadata.model_dump(mode="json", exclude_none=True), "source_sha256": data.source_sha256}
+        for key_name in ("proposed_label_id", "proposed_label_text", "recognition_event_id", "recording_session_id"):
+            canonical.setdefault(key_name, None)
         previous = self._previous(actor, cid, canonical)
         if previous:
             return {"contribution": previous, "replayed": True}
@@ -121,10 +123,11 @@ class DatasetDirectUpload:
         now = datetime.now(timezone.utc).isoformat()
         secret = self.settings.idempotency_secret.get_secret_value()
         row = {"id": str(cid), "user_id": str(actor.id), "video_bucket_id": BUCKET, "video_object_path": path,
-               **{key: canonical.get(key) for key in ("proposed_label_id", "proposed_label_text", "recognition_event_id", "consent_version")},
+               **{key: canonical.get(key) for key in ("proposed_label_id", "proposed_label_text", "recognition_event_id", "recording_session_id", "consent_version")},
                "consented_at": now, "validated_at": now, "source_sha256": digest, "size_bytes": size,
                "video_policy_id": str(policy.id),
                "signer_pseudonym": hmac.new(secret.encode(), f"signer:{actor.id}".encode(), hashlib.sha256).hexdigest()[:24],
+               **flatten_assessment_for_row(metadata.client_assessment),
                **technical}
         try:
             self.gateway.insert(row)

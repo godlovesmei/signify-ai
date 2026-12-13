@@ -1,3 +1,17 @@
+import type {
+  BackgroundBucket,
+  ClientAssessmentMetrics,
+  ClientAssessmentPayload,
+  ClientAssessmentStatus,
+  DeviceCategory,
+  DistanceBucket,
+  FrameOrientation,
+  LightingBucket,
+  OrientationBucket,
+  QualityTier,
+  ServerMediaMetrics,
+} from "./assessmentTypes";
+
 export interface DatasetLabel {
   id: string;
   code: string;
@@ -55,6 +69,7 @@ export interface Contribution {
   proposed_label_text: string | null;
   final_label_id: string | null;
   recognition_event_id: string | null;
+  recording_session_id?: string | null;
   status: "PENDING" | "APPROVED" | "REJECTED";
   rejection_reason: string | null;
   revision: number;
@@ -63,6 +78,20 @@ export interface Contribution {
   width: number;
   height: number;
   fps: number | null;
+  frame_count?: number | null;
+  frame_orientation?: FrameOrientation | null;
+  server_media_metrics?: ServerMediaMetrics | null;
+  assessment_schema_version?: string | null;
+  client_assessment_status?: ClientAssessmentStatus | null;
+  distance_bucket?: DistanceBucket | null;
+  lighting_bucket?: LightingBucket | null;
+  orientation_bucket?: OrientationBucket | null;
+  background_bucket?: BackgroundBucket | null;
+  device_category?: DeviceCategory | null;
+  quality_tier?: QualityTier | null;
+  hand_visibility_ratio?: number | null;
+  shoulder_visibility_ratio?: number | null;
+  client_assessment_metrics?: ClientAssessmentMetrics | null;
   mime_type: string;
   container: string | null;
   codec: string | null;
@@ -135,7 +164,13 @@ export interface DatasetExportCreateResult {
   purge_raw_on_verify: boolean;
 }
 export interface CollectionFilters { status?: ContributionStatusValue; q?: string }
-export type UploadMetadata = { consent: true; consent_version: string; recognition_event_id?: string | null } & (
+export type UploadMetadata = {
+  consent: true;
+  consent_version: string;
+  recognition_event_id?: string | null;
+  recording_session_id?: string | null;
+  client_assessment?: ClientAssessmentPayload | null;
+} & (
   { proposed_label_id: string; proposed_label_text?: never } |
   { proposed_label_id?: never; proposed_label_text: string }
 );

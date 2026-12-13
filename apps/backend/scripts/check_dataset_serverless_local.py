@@ -127,7 +127,7 @@ uvicorn.run(app, host='0.0.0.0', port=8002, access_log=False)
             policy = checked(client.get(API + "/api/v1/dataset/video-policy", headers=headers)).json()
             assert (policy["min_duration_ms"], policy["max_duration_ms"], policy["min_size_bytes"], policy["max_size_bytes"]) == (3000, 7000, 524288, 20971520)
             assert (policy["recording_width"], policy["recording_height"], policy["recording_fps"], policy["countdown_seconds"]) == (1280, 720, 30, 3)
-            assert policy["consent_version"] == "dataset-consent-v1"
+            assert policy["consent_version"] == "dataset-consent-v2"
             with tempfile.TemporaryDirectory(prefix="signify-video-check-") as directory:
                 source = Path(directory) / "source.webm"
                 ffmpeg = shutil.which("ffmpeg")

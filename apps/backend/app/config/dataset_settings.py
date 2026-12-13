@@ -106,6 +106,7 @@ class DatasetSettings(BaseSettings):
     review_target_days: int = Field(default=7, ge=1, le=60)
     allow_hosted_supabase_in_local: bool = False
     preprocess_version: str = "bisindo.frames.v1"
+    export_manifest_version: str = "bisindo.frames.v2"
     preprocess_target_fps: int = Field(default=15, ge=5, le=30)
     preprocess_short_side_px: int = Field(default=360, ge=240, le=720)
     preprocess_jpeg_qscale: int = Field(default=6, ge=2, le=15)

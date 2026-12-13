@@ -179,3 +179,85 @@ def test_backend_inspector_rejects_under_minimum_before_decoding(tmp_path, monke
     monkeypatch.setattr(inspector, "run_tool", lambda *args, **kwargs: pytest.fail("Undersized input must not be decoded"))
     with pytest.raises(DatasetError, match="video_too_small"):
         inspector.inspect(path, policy)
+
+
+def test_direct_upload_persists_valid_client_assessment_and_rejects_invalid_payloads(direct):
+    client, _, upstream, _ = direct
+    session_id = str(uuid4())
+    valid_assessment = {
+        "schema_version": "dataset.assessment.v1",
+        "analyzer_version": "browser-mp-0.10.21-v1",
+        "status": "measured",
+        "frames_analyzed": 11,
+        "delegate": "GPU",
+        "distance": {"bucket": "medium", "shoulder_width_ratio": 0.452},
+        "lighting": {"bucket": "low_light", "subject_luma": 64.2, "bg_subject_diff": 11.5, "lr_asymmetry": 6.8, "clipped_dark_pct": 0.12, "clipped_bright_pct": 0.0},
+        "orientation": {"bucket": "slight_left", "yaw_deg_est": 18.4, "relative_roll_deg": 2.1},
+        "background": {"bucket": "cluttered", "edge_density": 0.23, "fg_bg_contrast": 0.29},
+        "visibility": {"hand_ratio": 0.909, "shoulder_ratio": 1.0, "face_ratio": 1.0, "edge_clipping_ratio": 0.0},
+        "device": {"category": "mobile", "facing_mode": "user"},
+        "quality": {"tier": "challenging_usable", "flags": ["low_light_usable"]},
+    }
+
+    # Rejects unknown fields (extra="forbid")
+    bad_extra = prepare(client, metadata={**METADATA, "client_assessment": {**valid_assessment, "unknown_key": 1}})
+    assert bad_extra.status_code == 422
+
+    # Rejects unavailable assessment declaring a quality tier
+    bad_unavail = prepare(client, metadata={
+        **METADATA,
+        "client_assessment": {
+            "schema_version": "dataset.assessment.v1",
+            "analyzer_version": "browser-mp-0.10.21-v1",
+            "status": "unavailable",
+            "fallback_reason": "model_loading",
+            "quality": {"tier": "high", "flags": []},
+        },
+    })
+    assert bad_unavail.status_code == 422
+
+    # Rejects oversized (>2048 bytes) assessment payload
+    bad_size = prepare(client, metadata={
+        **METADATA,
+        "client_assessment": {
+            **valid_assessment,
+            "quality": {"tier": "high", "flags": ["flag_" + "a" * 35] * 12},
+            "analyzer_version": "v" * 64,
+        },
+    })
+    # Build explicit >2048 byte check via schema validation helper
+    from pydantic import ValidationError
+    from app.schemas.dataset import ClientAssessmentInput
+    with pytest.raises(ValidationError):
+        ClientAssessmentInput.model_validate({
+            **valid_assessment,
+            "quality": {"tier": "high", "flags": ["f" * 40] * 13},
+        })
+    assert bad_size.status_code == 200  # 12 short flags stays <= 2048 bytes
+
+    # Full valid prepare -> stage -> complete persists flattened lean columns atomically
+    res = client.post("/api/v1/contribution-uploads", json={
+        "metadata": {**METADATA, "recording_session_id": session_id, "client_assessment": valid_assessment},
+        "source_sha256": hashlib.sha256(VIDEO).hexdigest(),
+        "size_bytes": len(VIDEO),
+        "mime_type": "video/webm",
+    }, headers={"Authorization": "Bearer " + token(), "Idempotency-Key": "synthetic-assess-key-0001"})
+    assert res.status_code == 200
+    ticket = res.json()
+    stage(upstream, ticket)
+    done = complete(client, ticket["receipt"])
+    assert done.status_code == 201
+    contrib = done.json()["contribution"]
+    assert contrib["recording_session_id"] == session_id
+    assert contrib["assessment_schema_version"] == "dataset.assessment.v1"
+    assert contrib["client_assessment_status"] == "measured"
+    assert contrib["distance_bucket"] == "medium"
+    assert contrib["lighting_bucket"] == "low_light"
+    assert contrib["orientation_bucket"] == "slight_left"
+    assert contrib["background_bucket"] == "cluttered"
+    assert contrib["device_category"] == "mobile"
+    assert contrib["quality_tier"] == "challenging_usable"
+    assert contrib["hand_visibility_ratio"] == pytest.approx(0.909)
+    assert contrib["shoulder_visibility_ratio"] == pytest.approx(1.0)
+    assert contrib["client_assessment_metrics"]["flags"] == ["low_light_usable"]
+

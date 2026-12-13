@@ -1,7 +1,158 @@
 from datetime import datetime
+import json
+from typing import Annotated, Literal
 from uuid import UUID
-from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+ASSESSMENT_SCHEMA_VERSION = "dataset.assessment.v1"
+MAX_CLIENT_ASSESSMENT_BYTES = 2048
+AssessmentFlag = Annotated[str, Field(pattern=r"^[a-z0-9_]{1,40}$")]
+
+
+class DistanceAssessment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    bucket: Literal["close", "medium", "far"] | None = None
+    shoulder_width_ratio: float | None = Field(default=None, ge=0.0, le=5.0, allow_inf_nan=False)
+
+
+class LightingAssessment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    bucket: Literal["normal", "low_light", "bright_overexposed", "backlit", "uneven_side_lit"] | None = None
+    subject_luma: float | None = Field(default=None, ge=0.0, le=255.0, allow_inf_nan=False)
+    bg_subject_diff: float | None = Field(default=None, ge=-255.0, le=255.0, allow_inf_nan=False)
+    lr_asymmetry: float | None = Field(default=None, ge=0.0, le=255.0, allow_inf_nan=False)
+    clipped_dark_pct: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+    clipped_bright_pct: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+
+
+class OrientationAssessment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    bucket: Literal["front", "slight_left", "slight_right", "turned_left", "turned_right"] | None = None
+    yaw_deg_est: float | None = Field(default=None, ge=-180.0, le=180.0, allow_inf_nan=False)
+    relative_roll_deg: float | None = Field(default=None, ge=-180.0, le=180.0, allow_inf_nan=False)
+
+
+class BackgroundAssessment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    bucket: Literal["plain", "moderate", "cluttered"] | None = None
+    edge_density: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+    fg_bg_contrast: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+
+
+class VisibilityAssessment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    hand_ratio: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+    shoulder_ratio: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+    face_ratio: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+    edge_clipping_ratio: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+
+
+class DeviceAssessment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    category: Literal["mobile", "tablet", "desktop"] | None = None
+    facing_mode: Literal["user", "environment", "unknown"] | None = None
+
+
+class QualityAssessment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tier: Literal["high", "acceptable", "challenging_usable", "needs_review"] | None = None
+    flags: list[AssessmentFlag] = Field(default_factory=list, max_length=12)
+
+
+class ClientAssessmentInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal["dataset.assessment.v1"] = ASSESSMENT_SCHEMA_VERSION
+    analyzer_version: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._-]+$")
+    status: Literal["measured", "partial", "unavailable"]
+    fallback_reason: Literal[
+        "model_loading",
+        "low_end_device",
+        "worker_error",
+        "unsupported",
+        "no_pose_detected",
+        "preview_timeout",
+    ] | None = None
+    frames_analyzed: int = Field(default=0, ge=0, le=60)
+    delegate: Literal["GPU", "CPU", "none"] | None = None
+    distance: DistanceAssessment | None = None
+    lighting: LightingAssessment | None = None
+    orientation: OrientationAssessment | None = None
+    background: BackgroundAssessment | None = None
+    visibility: VisibilityAssessment | None = None
+    device: DeviceAssessment | None = None
+    quality: QualityAssessment | None = None
+
+    @model_validator(mode="after")
+    def validate_consistency_and_size(self):
+        # Single source of truth: client computes advisory quality_tier; server validates enum
+        # and enforces that unavailable assessments never claim a quality_tier.
+        if self.status == "unavailable" and self.quality is not None and self.quality.tier is not None:
+            raise ValueError("Unavailable client assessment cannot declare a quality tier.")
+        encoded = json.dumps(
+            self.model_dump(mode="json", exclude_none=True),
+            separators=(",", ":"),
+        ).encode("utf-8")
+        if len(encoded) > MAX_CLIENT_ASSESSMENT_BYTES:
+            raise ValueError("Client assessment exceeds 2048 bytes.")
+        return self
+
+
+def flatten_assessment_for_row(assessment: ClientAssessmentInput | None) -> dict:
+    """Map validated advisory client assessment onto lean DB columns (always bounded)."""
+    if assessment is None:
+        return {"assessment_schema_version": ASSESSMENT_SCHEMA_VERSION}
+
+    def _round3(val: float | None) -> float | None:
+        return None if val is None else round(val, 3)
+
+    quality_tier = None if assessment.status == "unavailable" else (
+        assessment.quality.tier if assessment.quality else None
+    )
+    metrics: dict = {
+        "analyzer_version": assessment.analyzer_version,
+        "frames_analyzed": assessment.frames_analyzed,
+    }
+    if assessment.fallback_reason is not None:
+        metrics["fallback_reason"] = assessment.fallback_reason
+    if assessment.delegate is not None:
+        metrics["delegate"] = assessment.delegate
+    if assessment.distance and assessment.distance.shoulder_width_ratio is not None:
+        metrics["shoulder_width_ratio"] = round(assessment.distance.shoulder_width_ratio, 4)
+    if assessment.lighting:
+        light_raw = assessment.lighting.model_dump(mode="json", exclude={"bucket"}, exclude_none=True)
+        if light_raw:
+            metrics["lighting"] = light_raw
+    if assessment.orientation:
+        orient_raw = assessment.orientation.model_dump(mode="json", exclude={"bucket"}, exclude_none=True)
+        if orient_raw:
+            metrics["orientation"] = orient_raw
+    if assessment.background:
+        bg_raw = assessment.background.model_dump(mode="json", exclude={"bucket"}, exclude_none=True)
+        if bg_raw:
+            metrics["background"] = bg_raw
+    if assessment.visibility:
+        if assessment.visibility.face_ratio is not None:
+            metrics["face_visibility_ratio"] = _round3(assessment.visibility.face_ratio)
+        if assessment.visibility.edge_clipping_ratio is not None:
+            metrics["edge_clipping_ratio"] = _round3(assessment.visibility.edge_clipping_ratio)
+    if assessment.device and assessment.device.facing_mode is not None:
+        metrics["facing_mode"] = assessment.device.facing_mode
+    if assessment.quality and assessment.quality.flags:
+        metrics["flags"] = list(assessment.quality.flags)
+
+    return {
+        "assessment_schema_version": assessment.schema_version,
+        "client_assessment_status": assessment.status,
+        "distance_bucket": assessment.distance.bucket if assessment.distance else None,
+        "lighting_bucket": assessment.lighting.bucket if assessment.lighting else None,
+        "orientation_bucket": assessment.orientation.bucket if assessment.orientation else None,
+        "background_bucket": assessment.background.bucket if assessment.background else None,
+        "device_category": assessment.device.category if assessment.device else None,
+        "quality_tier": quality_tier,
+        "hand_visibility_ratio": _round3(assessment.visibility.hand_ratio) if assessment.visibility else None,
+        "shoulder_visibility_ratio": _round3(assessment.visibility.shoulder_ratio) if assessment.visibility else None,
+        "client_assessment_metrics": metrics,
+    }
 
 
 class ContributionInput(BaseModel):
@@ -11,6 +162,8 @@ class ContributionInput(BaseModel):
     consent: bool
     consent_version: str = Field(min_length=1, max_length=100)
     recognition_event_id: UUID | None = None
+    recording_session_id: UUID | None = None
+    client_assessment: ClientAssessmentInput | None = None
 
     @model_validator(mode="after")
     def complete(self):

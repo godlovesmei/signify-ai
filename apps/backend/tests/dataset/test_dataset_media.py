@@ -147,3 +147,39 @@ def test_media_tool_output_file_limit_is_enforced(real_media):
         inspector.run_tool("/usr/bin/head", ["-c", "1048577", "/dev/zero"], path.parent, "oversized")
     assert exc.value.code == "invalid_video"
     assert (path.parent / "oversized.out").stat().st_size <= 1048576
+
+
+def test_framecrc_computes_authoritative_media_metrics_and_rejects_frozen_3s_video(real_media):
+    inspector, path, policy = real_media
+    policy.allowed_mime_types = ["video/webm"]
+    policy.max_size_bytes = 5 * 1024 * 1024
+
+    # 1. Animated 3s video passes and reports authoritative server_media_metrics
+    animated = path.parent / "animated-3s.webm"
+    inspector.run_tool(FFMPEG, [
+        "-v", "error", "-cpucount", "1", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=15",
+        "-t", "3", "-c:v", "libvpx", "-deadline", "realtime", "-cpu-used", "8",
+        "-threads", "1", "-f", "webm", str(animated),
+    ], path.parent, "make-animated-3s", file_limit=5 * 1024 * 1024, timeout_seconds=30)
+    result = inspector.inspect(animated, policy)
+    assert result["frame_count"] >= 40
+    assert result["frame_orientation"] == "landscape"
+    metrics = result["server_media_metrics"]
+    assert metrics["analyzer_version"] == "ffmpeg-framecrc-v1"
+    assert metrics["bitrate_kbps"] > 0
+    assert metrics["aspect_ratio"] == pytest.approx(320 / 180, rel=1e-3)
+    assert 0.0 <= metrics["frame_drop_ratio"] <= 1.0
+    assert metrics["pts_jitter_ms"] >= 0.0
+    assert metrics["unique_crc_ratio"] > 0.5
+
+    # 2. Completely static/frozen 3s video (all identical CRCs) is rejected as frozen_video
+    frozen = path.parent / "frozen-3s.webm"
+    inspector.run_tool(FFMPEG, [
+        "-v", "error", "-cpucount", "1", "-f", "lavfi", "-i", "color=c=black:s=64x48:r=10",
+        "-t", "3", "-c:v", "libvpx", "-deadline", "realtime", "-cpu-used", "8",
+        "-threads", "1", "-f", "webm", str(frozen),
+    ], path.parent, "make-frozen-3s", file_limit=5 * 1024 * 1024, timeout_seconds=30)
+    with pytest.raises(DatasetError) as exc:
+        inspector.inspect(frozen, policy)
+    assert exc.value.code == "frozen_video"
+

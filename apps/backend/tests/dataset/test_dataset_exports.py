@@ -184,6 +184,11 @@ def test_verified_export_builds_valid_zip_purges_raw_after_verification_and_allo
             assert {"manifest.csv", "labels.json", "export_summary.json", "README.md"}.issubset(names)
             rows = list(csv.DictReader(io.StringIO(zf.read("manifest.csv").decode("utf-8"))))
             assert len(rows) == 1 and rows[0]["contribution_id"] == cid and rows[0]["label_code"] == "makan"
+            assert "distance_bucket" in rows[0] and "frame_orientation" in rows[0] and "recording_session_id" in rows[0]
+            summary_doc = json.loads(zf.read("export_summary.json").decode("utf-8"))
+            assert summary_doc["manifest_version"] == "bisindo.frames.v2"
+            assert summary_doc["unique_signers"] == 1
+            assert "condition_distributions" in summary_doc
             frames_doc = json.loads(zf.read(rows[0]["frames_json_path"]).decode("utf-8"))
             assert len(frames_doc["frames"]) == prep_result.frame_count
             assert frames_doc["landmarks"] is None

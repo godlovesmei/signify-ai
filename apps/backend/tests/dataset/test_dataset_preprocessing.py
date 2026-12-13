@@ -258,3 +258,53 @@ def test_curator_preprocessing_monitoring_and_retry_authorization(tmp_path):
         role_state["curator"] = False
         assert client.get("/api/v1/dataset/preprocessing", headers=headers).status_code == 403
         assert client.post(f"/api/v1/dataset/preprocessing/{cid}/retry", headers=headers).status_code == 403
+
+
+def test_preprocessing_embeds_assessment_metadata_in_frames_json(tmp_path):
+    settings = DatasetSettings(
+        _env_file=None, work_dir=tmp_path, ffmpeg=FFMPEG, ffprobe=FFPROBE,
+        preprocess_short_side_px=360, preprocess_target_fps=15, preprocess_min_frames=10,
+    )
+    inspector = VideoInspector(settings)
+
+    class _DummyGateway:
+        pass
+
+    gw = _DummyGateway()
+    gw.settings = settings
+    preprocessor = DatasetPreprocessor(gw, inspector)
+    src = _make_synthetic_video(inspector, tmp_path / "assessed.webm", size="640x360", fps="15", duration="2")
+    raw = src.read_bytes()
+    session_id = str(uuid4())
+    job = {
+        "contribution_id": str(uuid4()), "review_id": str(uuid4()),
+        "preprocess_version": "bisindo.frames.v1", "source_sha256": hashlib.sha256(raw).hexdigest(),
+        "size_bytes": len(raw), "duration_ms": 2000, "width": 640, "height": 360, "fps": 15.0,
+        "mime_type": "video/webm", "container": "webm", "codec": "vp8",
+        "signer_pseudonym": "pseudo-assess", "final_label_id": LABEL,
+        "final_label_code": "halo", "final_label_display_name": "Halo",
+        "recording_session_id": session_id,
+        "assessment_schema_version": "dataset.assessment.v1",
+        "frame_count": 30, "frame_orientation": "landscape",
+        "server_media_metrics": {
+            "analyzer_version": "ffmpeg-framecrc-v1", "frame_drop_ratio": 0.0,
+            "pts_jitter_ms": 0.8, "bitrate_kbps": 1200.0, "aspect_ratio": 1.7778, "unique_crc_ratio": 1.0,
+        },
+        "client_assessment_status": "measured", "distance_bucket": "medium",
+        "lighting_bucket": "backlit", "orientation_bucket": "front",
+        "background_bucket": "plain", "device_category": "desktop",
+        "quality_tier": "challenging_usable", "hand_visibility_ratio": 0.85,
+        "shoulder_visibility_ratio": 1.0,
+        "client_assessment_metrics": {"analyzer_version": "browser-mp-0.10.21-v1", "flags": ["backlit_usable"]},
+    }
+    work = tmp_path / "work-assessed"
+    work.mkdir()
+    res = preprocessor.preprocess_local_video(src, job, work)
+    doc = verify_preprocessed_bundle(res.bundle_path, expected_frames_json_sha256=res.frames_json_sha256)
+    assert doc["assessment"]["schema_version"] == "dataset.assessment.v1"
+    assert doc["assessment"]["recording_session_id"] == session_id
+    assert doc["assessment"]["server_media"]["frame_orientation"] == "landscape"
+    assert doc["assessment"]["server_media"]["bitrate_kbps"] == 1200.0
+    assert doc["assessment"]["client_advisory"]["lighting_bucket"] == "backlit"
+    assert doc["assessment"]["client_advisory"]["quality_tier"] == "challenging_usable"
+

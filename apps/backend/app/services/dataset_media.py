@@ -7,6 +7,7 @@ import shutil
 import signal
 import subprocess
 from fractions import Fraction
+import statistics
 from app.services.dataset_errors import DatasetError
 
 
@@ -115,10 +116,11 @@ class VideoInspector:
         return target.read_bytes(), "video/webm"
 
     def inspect(self, source: Path, policy):
-        if source.stat().st_size < policy.min_size_bytes:
+        size_bytes = source.stat().st_size
+        if size_bytes < policy.min_size_bytes:
             raise DatasetError(422, "video_too_small", "Ukuran video di bawah batas minimum policy.",
-                               details={"size_bytes": source.stat().st_size, "min_size_bytes": policy.min_size_bytes})
-        if source.stat().st_size > policy.max_size_bytes:
+                               details={"size_bytes": size_bytes, "min_size_bytes": policy.min_size_bytes})
+        if size_bytes > policy.max_size_bytes:
             raise DatasetError(413, "video_too_large", "Ukuran video melebihi policy aktif.")
         directory = source.parent
         common = ["-v", "error", "-max_alloc", "67108864", "-protocol_whitelist", "file,pipe",
@@ -166,7 +168,7 @@ class VideoInspector:
                       [*common, "-cpucount", "1", "-nostdin", "-xerror", "-err_detect", "explode", "-threads", "1",
                        "-filter_threads", "1", "-filter_complex_threads", "1", "-i", str(source),
                        "-map", "0:v:0", "-an", "-sn", "-dn", "-fps_mode", "passthrough",
-                       "-enc_time_base", "demux", "-c:v", "wrapped_avframe", "-threads", "1",
+                       "-enc_time_base", "demux", "-threads", "1",
                        "-progress", str(progress), "-f", "framecrc", "-"], directory, "decode")
         try:
             if progress.stat().st_size > 1048576:
@@ -180,22 +182,27 @@ class VideoInspector:
             time_base = None
             first_pts = last_pts = end_pts = None
             decoded_frames = 0
+            unique_crcs: set[str] = set()
+            pts_intervals_ms: list[float] = []
             for line in decoded.decode("ascii").splitlines():
                 if line.startswith("#tb 0: "):
                     if time_base is not None:
                         raise ValueError()
                     time_base = Fraction(line.split(":", 1)[1].strip())
                 elif line and not line.startswith("#"):
-                    stream_index, _dts, pts, frame_duration, _size, _crc = line.split(",", 5)
+                    stream_index, _dts, pts, frame_duration, _size, crc = line.split(",", 5)
                     pts, frame_duration = int(pts), int(frame_duration)
                     if (int(stream_index) != 0 or frame_duration <= 0
                             or (last_pts is not None and pts <= last_pts)):
                         raise ValueError()
                     if first_pts is None:
                         first_pts = pts
+                    elif time_base is not None and last_pts is not None:
+                        pts_intervals_ms.append(float((pts - last_pts) * time_base * 1000))
                     last_pts = pts
                     frame_end = pts + frame_duration
                     end_pts = frame_end if end_pts is None else max(end_pts, frame_end)
+                    unique_crcs.add(crc.strip())
                     decoded_frames += 1
             if time_base is None or time_base <= 0 or decoded_frames != frames:
                 raise ValueError()
@@ -206,5 +213,31 @@ class VideoInspector:
             raise DatasetError(422, "video_metadata_incomplete", "Durasi hasil dekode tidak tersedia.") from None
         if not policy.min_duration_ms <= duration <= policy.max_duration_ms:
             raise DatasetError(422, "duration_not_allowed", "Durasi aktual video tidak sesuai policy aktif.")
-        return {"duration_ms": duration, "width": width, "height": height,
-                "fps": fps, "mime_type": mime, "container": fmt, "codec": codec}
+        if duration >= 3000 and frames >= 15 and len(unique_crcs) <= 1:
+            raise DatasetError(422, "frozen_video", "Video terlihat statis tanpa perubahan frame; silakan rekam ulang.")
+        if len(pts_intervals_ms) >= 2:
+            median_dt = statistics.median(pts_intervals_ms)
+            drop_threshold = max(1.8 * median_dt, 80.0)
+            frame_drop_ratio = round(sum(1 for dt in pts_intervals_ms if dt > drop_threshold) / len(pts_intervals_ms), 4)
+            mad = statistics.median(abs(dt - median_dt) for dt in pts_intervals_ms)
+            pts_jitter_ms = round(1.4826 * mad, 2)
+        else:
+            frame_drop_ratio = 0.0
+            pts_jitter_ms = 0.0
+        frame_orientation = "landscape" if width > height else ("portrait" if height > width else "square")
+        bitrate_kbps = round((size_bytes * 8.0) / float(elapsed) / 1000.0, 1)
+        aspect_ratio = round(width / height, 4)
+        unique_crc_ratio = round(len(unique_crcs) / frames, 4)
+        return {
+            "duration_ms": duration, "width": width, "height": height,
+            "fps": fps, "mime_type": mime, "container": fmt, "codec": codec,
+            "frame_count": frames, "frame_orientation": frame_orientation,
+            "server_media_metrics": {
+                "analyzer_version": "ffmpeg-framecrc-v1",
+                "frame_drop_ratio": frame_drop_ratio,
+                "pts_jitter_ms": pts_jitter_ms,
+                "bitrate_kbps": bitrate_kbps,
+                "aspect_ratio": aspect_ratio,
+                "unique_crc_ratio": unique_crc_ratio,
+            },
+        }

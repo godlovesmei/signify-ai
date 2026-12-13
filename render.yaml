@@ -30,7 +30,7 @@ services:
       - key: DATASET_WORK_DIR
         value: /var/data/dataset
       - key: DATASET_PROCESS_MEMORY_MIB
-        value: "512"
+        value: "1024"
       - key: DATASET_MAX_PARALLEL_UPLOADS
         value: "1"
       - key: DATASET_REVIEW_TARGET_DAYS

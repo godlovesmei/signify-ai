@@ -147,4 +147,62 @@ describe("curator decisions", () => {
     const dialog = await inspect();
     expect(within(dialog).getByRole("button", { name: "Approve" })).toBeInTheDocument();
   });
+
+  it("renders authoritative server media metrics and advisory client badges on PENDING clips", async () => {
+    api.reviewQueue.mockResolvedValue({
+      items: [{
+        ...CONTRIBUTION,
+        frame_count: 148,
+        frame_orientation: "portrait",
+        server_media_metrics: {
+          analyzer_version: "ffmpeg-framecrc-v1",
+          frame_drop_ratio: 0.02,
+          pts_jitter_ms: 1.4,
+          bitrate_kbps: 2150,
+          aspect_ratio: 0.5625,
+          unique_crc_ratio: 1,
+        },
+        client_assessment_status: "measured",
+        distance_bucket: "medium",
+        lighting_bucket: "low_light",
+        orientation_bucket: "slight_left",
+        background_bucket: "cluttered",
+        device_category: "mobile",
+        quality_tier: "challenging_usable",
+        hand_visibility_ratio: 0.91,
+        shoulder_visibility_ratio: 1,
+      }],
+      next_offset: null,
+      total: 1,
+    });
+    render(ui());
+    expect(await screen.findByText("Challenging — usable")).toBeInTheDocument();
+    const dialog = await inspect();
+    expect(within(dialog).getByText("Server media check (authoritative)")).toBeInTheDocument();
+    expect(within(dialog).getByText("Portrait")).toBeInTheDocument();
+    expect(within(dialog).getByText("2,150 kbps")).toBeInTheDocument();
+    expect(within(dialog).getByText("Recording conditions (advisory · browser)")).toBeInTheDocument();
+    expect(within(dialog).getByText("Low light")).toBeInTheDocument();
+    expect(within(dialog).getByText("Slightly left")).toBeInTheDocument();
+    expect(within(dialog).getByText("Cluttered")).toBeInTheDocument();
+    expect(within(dialog).getByText("91%")).toBeInTheDocument();
+  });
+
+  it("shows a clean unavailable note when client analysis fell back", async () => {
+    api.reviewQueue.mockResolvedValue({
+      items: [{
+        ...CONTRIBUTION,
+        frame_count: 90,
+        frame_orientation: "landscape",
+        client_assessment_status: "unavailable",
+        quality_tier: null,
+      }],
+      next_offset: null,
+      total: 1,
+    });
+    render(ui());
+    const dialog = await inspect();
+    expect(within(dialog).getByText("Landscape")).toBeInTheDocument();
+    expect(within(dialog).getByText("Auto-analysis unavailable for this recording.")).toBeInTheDocument();
+  });
 });

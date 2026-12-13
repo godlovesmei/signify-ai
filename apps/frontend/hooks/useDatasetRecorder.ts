@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chooseRecordingMime, stopCamera, validateRecording } from "@/lib/dataset/recorder";
+import type { FacingMode } from "@/lib/dataset/assessmentTypes";
 import type { VideoPolicy } from "@/lib/dataset/types";
 
 export interface DatasetRecording {
@@ -16,6 +17,7 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
   const [error, setError] = useState<string | null>(null);
   const [errorSizeBytes, setErrorSizeBytes] = useState<number | null>(null);
   const [mirrored, setMirrorState] = useState(false);
+  const [facingMode, setFacingMode] = useState<FacingMode>("user");
   const mirrorLocked = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -87,6 +89,8 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
       });
       if (!active.current || generation.current !== version) { stopCamera(media); return; }
       stream.current = media;
+      const trackFacing = media.getVideoTracks()[0]?.getSettings?.().facingMode;
+      setFacingMode(trackFacing === "environment" ? "environment" : trackFacing === "user" ? "user" : "user");
       if (videoRef.current) {
         videoRef.current.srcObject = media;
         await videoRef.current.play().catch(() => undefined);
@@ -190,5 +194,5 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
     release(); setRecording(null); setPhase("idle"); setElapsed(0);
   }, [release]);
   const canStop = phase === "recording" && policy !== null && elapsed >= policy.min_duration_ms;
-  return { videoRef, phase, countdown, elapsed, canStop, recording, error, errorSizeBytes, mirrored, setMirrored, openCamera, start, stop, close };
+  return { videoRef, phase, countdown, elapsed, canStop, recording, error, errorSizeBytes, mirrored, setMirrored, facingMode, openCamera, start, stop, close };
 }

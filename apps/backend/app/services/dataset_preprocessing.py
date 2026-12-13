@@ -179,6 +179,44 @@ class DatasetPreprocessor:
                 "sha256": frame_hash,
             })
 
+        server_metrics = job.get("server_media_metrics") if isinstance(job.get("server_media_metrics"), dict) else {}
+        client_metrics = job.get("client_assessment_metrics") if isinstance(job.get("client_assessment_metrics"), dict) else None
+        has_assessment = any(
+            job.get(key) is not None
+            for key in (
+                "assessment_schema_version", "frame_count", "frame_orientation",
+                "server_media_metrics", "client_assessment_status", "recording_session_id",
+            )
+        )
+        assessment_block = None
+        if has_assessment:
+            assessment_block = {
+                "schema_version": job.get("assessment_schema_version") or "dataset.assessment.v1",
+                "recording_session_id": job.get("recording_session_id"),
+                "server_media": {
+                    "frame_count": job.get("frame_count"),
+                    "frame_orientation": job.get("frame_orientation"),
+                    "frame_drop_ratio": server_metrics.get("frame_drop_ratio"),
+                    "pts_jitter_ms": server_metrics.get("pts_jitter_ms"),
+                    "bitrate_kbps": server_metrics.get("bitrate_kbps"),
+                    "aspect_ratio": server_metrics.get("aspect_ratio"),
+                    "unique_crc_ratio": server_metrics.get("unique_crc_ratio"),
+                    "analyzer_version": server_metrics.get("analyzer_version"),
+                },
+                "client_advisory": {
+                    "status": job.get("client_assessment_status"),
+                    "distance_bucket": job.get("distance_bucket"),
+                    "lighting_bucket": job.get("lighting_bucket"),
+                    "orientation_bucket": job.get("orientation_bucket"),
+                    "background_bucket": job.get("background_bucket"),
+                    "device_category": job.get("device_category"),
+                    "quality_tier": job.get("quality_tier"),
+                    "hand_visibility_ratio": job.get("hand_visibility_ratio"),
+                    "shoulder_visibility_ratio": job.get("shoulder_visibility_ratio"),
+                    "metrics": client_metrics,
+                },
+            }
+
         frames_document = {
             "schema_version": version,
             "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -201,6 +239,7 @@ class DatasetPreprocessor:
                 "container": job.get("container"),
                 "codec": job.get("codec"),
             },
+            "assessment": assessment_block,
             "preprocessing": {
                 "version": version,
                 "sampling_hz": self.settings.preprocess_target_fps,

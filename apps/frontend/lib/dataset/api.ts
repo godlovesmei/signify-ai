@@ -283,6 +283,7 @@ export function datasetErrorKey(error: unknown) {
     if (error.code === "duration_not_allowed") return "duration";
     if (error.code === "resolution_not_allowed") return "resolution";
     if (error.code === "container_not_allowed") return "format";
+    if (error.code === "frozen_video") return "frozenVideo";
     if (["invalid_video", "video_metadata_incomplete"].includes(error.code)) return "invalidVideo";
     return "invalid";
   }

@@ -9,6 +9,7 @@ import {
   ContributionStatus, DatasetErrorNotice, DatasetLoading,
   PreprocessingStatusBadge, ReviewSlaBadge,
 } from "./DatasetFeedback";
+import ContributionAssessmentBadges, { QualityTierBadge } from "./ContributionAssessmentBadges";
 import DatasetSummary from "./DatasetSummary";
 import PrivateContributionVideo from "./PrivateContributionVideo";
 import { DatasetApiError, datasetApi } from "@/lib/dataset/api";
@@ -211,6 +212,7 @@ export default function DatasetCuration() {
             <div className="flex flex-wrap items-center gap-1.5">
               <ContributionStatus status={item.status} />
               {item.status === "PENDING" && <ReviewSlaBadge contribution={item} />}
+              <QualityTierBadge tier={item.quality_tier} />
               {item.status === "APPROVED" && item.preprocessing && <PreprocessingStatusBadge status={item.preprocessing.status} />}
             </div>
           </td>
@@ -251,6 +253,7 @@ export default function DatasetCuration() {
               [t("sizeColumn"), formatFileSize(row.size_bytes, locale)],
               [t("resolutionColumn"), row.width + " × " + row.height], [t("durationColumn"), formatDuration(row.duration_ms, locale)],
             ].map(([term, value]) => <div key={term} className="flex justify-between gap-4 py-2.5"><dt className="text-cohere-body-muted">{term}</dt><dd className="break-words text-right font-medium">{value}</dd></div>)}</dl>
+            <ContributionAssessmentBadges contribution={row} />
             {error != null && <DatasetErrorNotice error={error} />}
             {uncertain && <div role="alert" className="space-y-3 text-sm leading-6"><p>{t("reviewUncertain")}</p><Button variant="outline" disabled={loading || saving} onClick={() => void load()}>{t("refreshQueue")}</Button></div>}
             {row.status === 'PENDING' ? <ReviewForm key={row.id + ":" + row.revision} row={row} word={name(row)} labels={labels} disabled={saving || uncertain} submit={input => void submit(input)} /> :

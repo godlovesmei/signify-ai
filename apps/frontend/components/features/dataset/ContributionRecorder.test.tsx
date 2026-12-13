@@ -188,7 +188,16 @@ describe("contribution recording form", () => {
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledTimes(2));
     const [first, second] = mocks.upload.mock.calls;
     expect(first.slice(0, 3)).toEqual(second.slice(0, 3));
-    expect(first[1]).toEqual({ proposed_label_text: "Synthetic proposal", consent: true, consent_version: "synthetic-consent" });
+    expect(first[1]).toEqual(expect.objectContaining({
+      proposed_label_text: "Synthetic proposal",
+      consent: true,
+      consent_version: "synthetic-consent",
+      recording_session_id: expect.any(String),
+      client_assessment: expect.objectContaining({
+        schema_version: "dataset.assessment.v1",
+        status: "unavailable",
+      }),
+    }));
     expect(first[1]).not.toHaveProperty("user_id");
   });
   it("uses the catalog ID for an existing word and requires consent before sending", async () => {
@@ -200,7 +209,12 @@ describe("contribution recording form", () => {
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: "Submit contribution" }));
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledTimes(1));
-    expect(mocks.upload.mock.calls[0][1]).toEqual({ proposed_label_id: LABEL.id, consent: true, consent_version: "synthetic-consent" });
+    expect(mocks.upload.mock.calls[0][1]).toEqual(expect.objectContaining({
+      proposed_label_id: LABEL.id,
+      consent: true,
+      consent_version: "synthetic-consent",
+      recording_session_id: expect.any(String),
+    }));
   });
   it("keeps named alphabet references separate from the proposed word", async () => {
     render(ui());
@@ -230,12 +244,13 @@ describe("contribution recording form", () => {
     fireEvent.click(screen.getByRole("button", { name: "Submit contribution" }));
 
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledTimes(1));
-    expect(mocks.upload.mock.calls[0][1]).toEqual({
+    expect(mocks.upload.mock.calls[0][1]).toEqual(expect.objectContaining({
       proposed_label_text: "Makan",
       consent: true,
       consent_version: "synthetic-consent",
       recognition_event_id: eventId,
-    });
+      recording_session_id: expect.any(String),
+    }));
 
     const dialog = await screen.findByRole("dialog", { name: "Review process and waiting time" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Return to Word Sign" }));

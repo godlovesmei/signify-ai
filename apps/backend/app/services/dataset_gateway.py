@@ -406,7 +406,7 @@ class DatasetGateway:
             json={
                 "p_contribution_ids": [str(cid) for cid in contribution_ids],
                 "p_purge_raw_on_verify": bool(purge_raw_on_verify),
-                "p_manifest_version": self.settings.preprocess_version,
+                "p_manifest_version": self.settings.export_manifest_version,
             },
         ).json()
 

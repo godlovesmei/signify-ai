@@ -17,16 +17,51 @@ select is((select recording_height from public.dataset_video_policies where is_a
 select is((select recording_fps from public.dataset_video_policies where is_active),30,'Capture target FPS');
 select is((select min_short_side_px from public.dataset_video_policies where is_active),360,'Acceptance differs from capture target');
 select is((select review_target_days from public.dataset_video_policies where is_active),7,'Calendar review target');
-select is((select consent_version from public.dataset_video_policies where is_active),'dataset-consent-v1','Approved consent version');
+select is((select consent_version from public.dataset_video_policies where is_active),'dataset-consent-v2','Approved consent version');
 
-create function pg_temp.seed_video(p_id uuid,p_size bigint default 524288,p_consent text default 'dataset-consent-v1')
+create function pg_temp.seed_video(p_id uuid,p_size bigint default 524288,p_consent text default 'dataset-consent-v2')
 returns void language sql as $$
-insert into public.dataset_contributions(id,user_id,proposed_label_text,video_object_path,size_bytes,duration_ms,width,height,mime_type,source_sha256,video_policy_id,validated_at,consent_version,consented_at,signer_pseudonym)
-select p_id,'77000000-0000-4000-8000-000000000002','Word','77000000-0000-4000-8000-000000000002/'||p_id||'/video',p_size,5000,1280,720,'video/webm',repeat('a',64),id,now(),p_consent,now(),'synthetic'
+insert into public.dataset_contributions(
+  id,user_id,proposed_label_text,video_object_path,size_bytes,duration_ms,width,height,mime_type,
+  source_sha256,video_policy_id,validated_at,consent_version,consented_at,signer_pseudonym,
+  recording_session_id,assessment_schema_version,frame_count,frame_orientation,server_media_metrics,
+  client_assessment_status,distance_bucket,lighting_bucket,orientation_bucket,background_bucket,
+  device_category,quality_tier,hand_visibility_ratio,shoulder_visibility_ratio,client_assessment_metrics
+)
+select p_id,'77000000-0000-4000-8000-000000000002','Word','77000000-0000-4000-8000-000000000002/'||p_id||'/video',p_size,5000,1280,720,'video/webm',
+  repeat('a',64),id,now(),p_consent,now(),'synthetic',
+  '77000000-0000-4000-8000-000000000099'::uuid,'dataset.assessment.v1',150,'landscape',
+  '{"analyzer_version":"ffmpeg-framecrc-v1","frame_drop_ratio":0.0,"pts_jitter_ms":1.2,"bitrate_kbps":2400.0,"aspect_ratio":1.7778,"unique_crc_ratio":1.0}'::jsonb,
+  'measured','medium','low_light','slight_left','cluttered','mobile','challenging_usable',0.909,1.000,
+  '{"analyzer_version":"browser-mp-0.10.21-v1","frames_analyzed":11,"flags":["low_light_usable"]}'::jsonb
 from public.dataset_video_policies where is_active;
 $$;
 select throws_ok($$select pg_temp.seed_video(gen_random_uuid(),524287)$$,'23514',null,'Backend-independent database rejects undersized contribution');
 select throws_ok($$select pg_temp.seed_video(gen_random_uuid(),524288,'stale-version')$$,'23514',null,'Database rejects stale consent');
+select throws_ok($$
+  insert into public.dataset_contributions(
+    id,user_id,proposed_label_text,video_object_path,size_bytes,duration_ms,width,height,mime_type,
+    source_sha256,video_policy_id,validated_at,consent_version,consented_at,signer_pseudonym,
+    client_assessment_status,quality_tier
+  )
+  select '77000000-0000-4000-8000-000000000031','77000000-0000-4000-8000-000000000002','Word',
+    '77000000-0000-4000-8000-000000000002/77000000-0000-4000-8000-000000000031/video',
+    524288,5000,1280,720,'video/webm',repeat('a',64),id,now(),'dataset-consent-v2',now(),'synthetic',
+    'unavailable','high'
+  from public.dataset_video_policies where is_active
+$$,'23514',null,'Unavailable client assessment cannot declare a quality_tier');
+select throws_ok($$
+  insert into public.dataset_contributions(
+    id,user_id,proposed_label_text,video_object_path,size_bytes,duration_ms,width,height,mime_type,
+    source_sha256,video_policy_id,validated_at,consent_version,consented_at,signer_pseudonym,
+    client_assessment_metrics
+  )
+  select '77000000-0000-4000-8000-000000000032','77000000-0000-4000-8000-000000000002','Word',
+    '77000000-0000-4000-8000-000000000002/77000000-0000-4000-8000-000000000032/video',
+    524288,5000,1280,720,'video/webm',repeat('a',64),id,now(),'dataset-consent-v2',now(),'synthetic',
+    jsonb_build_object('pad', repeat('x', 4100))
+  from public.dataset_video_policies where is_active
+$$,'23514',null,'Database rejects oversized client_assessment_metrics JSONB');
 select pg_temp.seed_video('77000000-0000-4000-8000-000000000030');
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"77000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
@@ -54,6 +89,9 @@ artifact_sha256=repeat('b',64),artifact_size_bytes=1000,frame_count=75,target_fp
 where contribution_id='77000000-0000-4000-8000-000000000030';
 set local role authenticated;
 select lives_ok($$select public.dataset_create_export(array['77000000-0000-4000-8000-000000000030'::uuid])$$,'Curator exports active APPROVED and READY candidate');
+select is((select manifest_version from public.dataset_exports limit 1),'bisindo.frames.v2','Default export manifest version is bisindo.frames.v2');
+select is((select metadata_snapshot->>'lighting_bucket' from public.dataset_export_items limit 1),'low_light','Export item snapshot captures assessment metadata');
+select is((select metadata_snapshot->>'frame_orientation' from public.dataset_export_items limit 1),'landscape','Export item snapshot captures authoritative frame orientation');
 select is((select count(*)::int from public.dataset_exports),1,'Curator sees export history');
 select is((select raw_retention_state from public.dataset_contributions where id='77000000-0000-4000-8000-000000000030'),'RETAINED','Queued export does not purge raw video');
 select throws_ok($$update public.profiles set role='curator' where user_id='77000000-0000-4000-8000-000000000002'$$,'42501',null,'Curator cannot promote other accounts');

@@ -987,7 +987,74 @@
         "capacity": "The service is busy. Wait a moment, then retry.",
         "unavailable": "The contribution service or recording configuration is unavailable. Try again when it is ready.",
         "network": "The contribution service could not be reached. Check your connection and retry.",
-        "tooSmall": "The video is below the policy's minimum file size. Record again following the guidance."
+        "tooSmall": "The video is below the policy's minimum file size. Record again following the guidance.",
+        "frozenVideo": "The video appears static with no changing frames. Please check your camera and record again."
+      },
+      "assessment": {
+        "sectionTitle": "Recording conditions and technical signals",
+        "serverHeading": "Server media check (authoritative)",
+        "clientHeading": "Recording conditions (advisory · browser)",
+        "unavailableNote": "Auto-analysis unavailable for this recording.",
+        "frameOrientationLabel": "Orientation",
+        "fpsLabel": "Actual FPS",
+        "framesLabel": "Frames",
+        "frameDropLabel": "Drops",
+        "bitrateLabel": "Bitrate",
+        "distanceLabel": "Distance",
+        "lightingLabel": "Lighting",
+        "orientationLabel": "Body angle",
+        "backgroundLabel": "Background",
+        "deviceLabel": "Device",
+        "handVisibilityLabel": "Hands visible",
+        "shoulderVisibilityLabel": "Shoulders visible",
+        "finalizingCheck": "Finalizing recording check…",
+        "blankDarkAlert": "The recorded video appears completely dark. Please uncover your camera and record again before submitting.",
+        "previewSoftWarning": "Your hands or shoulders were hard to see in part of this clip. You can record again for clearer visibility, or submit anyway for curator review.",
+        "liveCue": {
+          "centerFrame": "Center your shoulders and face in the frame",
+          "tooDark": "Camera view appears very dark",
+          "ready": "Ready to record"
+        },
+        "qualityTier": {
+          "high": "High quality",
+          "acceptable": "Acceptable",
+          "challenging_usable": "Challenging — usable",
+          "needs_review": "Needs attention"
+        },
+        "frameOrientation": {
+          "landscape": "Landscape",
+          "portrait": "Portrait",
+          "square": "Square"
+        },
+        "distance": {
+          "close": "Close",
+          "medium": "Medium",
+          "far": "Far"
+        },
+        "lighting": {
+          "normal": "Normal",
+          "low_light": "Low light",
+          "bright_overexposed": "Bright",
+          "backlit": "Backlit",
+          "uneven_side_lit": "Uneven / side-lit"
+        },
+        "orientation": {
+          "front": "Front-facing",
+          "slight_left": "Slightly left",
+          "slight_right": "Slightly right",
+          "turned_left": "Turned left",
+          "turned_right": "Turned right"
+        },
+        "background": {
+          "plain": "Plain",
+          "moderate": "Moderate",
+          "cluttered": "Cluttered"
+        },
+        "device": {
+          "mobile": "Mobile",
+          "tablet": "Tablet",
+          "desktop": "Desktop"
+        }
       },
       "captureErrors": {
         "mirrorUnsupported": "This browser does not support mirrored recording. Choose No mirror or use another browser.",

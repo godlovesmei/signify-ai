@@ -13,15 +13,20 @@ import tempfile
 import threading
 import time
 from uuid import UUID
+from app.schemas.dataset import flatten_assessment_for_row
 from app.services.dataset_errors import DatasetError
 from app.services.dataset_gateway import BUCKET
 
 logger = logging.getLogger(__name__)
 PUBLIC_FIELDS = ("id", "user_id", "proposed_label_id", "proposed_label_text", "final_label_id",
-                 "recognition_event_id", "status", "rejection_reason", "revision", "size_bytes",
-                 "duration_ms", "width", "height", "fps", "mime_type", "container", "codec",
-                 "source_sha256", "video_policy_id", "consent_version", "consented_at",
-                 "created_at", "updated_at")
+                 "recognition_event_id", "recording_session_id", "status", "rejection_reason",
+                 "revision", "size_bytes", "duration_ms", "width", "height", "fps", "frame_count",
+                 "frame_orientation", "server_media_metrics", "assessment_schema_version",
+                 "client_assessment_status", "distance_bucket", "lighting_bucket",
+                 "orientation_bucket", "background_bucket", "device_category", "quality_tier",
+                 "hand_visibility_ratio", "shoulder_visibility_ratio", "client_assessment_metrics",
+                 "mime_type", "container", "codec", "source_sha256", "video_policy_id",
+                 "consent_version", "consented_at", "created_at", "updated_at")
 PREPROCESSING_FIELDS = (
     "status", "preprocess_version", "attempt_count", "frame_count", "target_fps",
     "output_width", "output_height", "frame_format", "artifact_size_bytes",
@@ -185,11 +190,12 @@ class DatasetService:
                    "video_bucket_id": BUCKET, "proposed_label_id": canonical["proposed_label_id"],
                    "proposed_label_text": canonical["proposed_label_text"],
                    "recognition_event_id": canonical["recognition_event_id"],
+                   "recording_session_id": canonical.get("recording_session_id"),
                    "consent_version": canonical["consent_version"], "consented_at": now,
                    "signer_pseudonym": hmac.new(secret.encode(), ("signer:" + str(actor.id)).encode(),
                                                hashlib.sha256).hexdigest()[:24],
                    "source_sha256": sha.hexdigest(), "size_bytes": size, "video_policy_id": str(policy.id),
-                   "validated_at": now, **technical}
+                   "validated_at": now, **flatten_assessment_for_row(metadata.client_assessment), **technical}
             existing_digest = self.gateway.object_digest(path, policy.max_size_bytes)
             if existing_digest is not None and existing_digest != sha.hexdigest():
                 raise DatasetError(409, "idempotency_conflict", "Objek operasi berbeda dari video yang dikirim.")

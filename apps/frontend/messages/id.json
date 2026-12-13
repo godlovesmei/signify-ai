@@ -987,7 +987,74 @@
         "capacity": "Layanan sedang sibuk. Tunggu sebentar, lalu coba lagi.",
         "unavailable": "Layanan kontribusi atau konfigurasi perekaman belum tersedia. Coba lagi setelah siap.",
         "network": "Layanan kontribusi tidak dapat dihubungi. Periksa koneksi lalu coba lagi.",
-        "tooSmall": "Ukuran video di bawah batas minimum policy. Rekam ulang sesuai panduan."
+        "tooSmall": "Ukuran video di bawah batas minimum policy. Rekam ulang sesuai panduan.",
+        "frozenVideo": "Video terlihat statis tanpa perubahan frame. Periksa kamera Anda lalu rekam ulang."
+      },
+      "assessment": {
+        "sectionTitle": "Kondisi perekaman dan sinyal teknis",
+        "serverHeading": "Pemeriksaan media server (otoritatif)",
+        "clientHeading": "Kondisi perekaman (advisori · browser)",
+        "unavailableNote": "Analisis otomatis tidak tersedia untuk rekaman ini.",
+        "frameOrientationLabel": "Orientasi",
+        "fpsLabel": "FPS aktual",
+        "framesLabel": "Frame",
+        "frameDropLabel": "Drop",
+        "bitrateLabel": "Bitrate",
+        "distanceLabel": "Jarak",
+        "lightingLabel": "Pencahayaan",
+        "orientationLabel": "Sudut tubuh",
+        "backgroundLabel": "Latar belakang",
+        "deviceLabel": "Perangkat",
+        "handVisibilityLabel": "Visibilitas tangan",
+        "shoulderVisibilityLabel": "Visibilitas bahu",
+        "finalizingCheck": "Menyelesaikan pemeriksaan rekaman…",
+        "blankDarkAlert": "Rekaman tampak gelap sepenuhnya. Pastikan kamera tidak tertutup lalu rekam ulang sebelum mengirim.",
+        "previewSoftWarning": "Tangan atau bahu kurang terlihat di sebagian klip ini. Anda dapat merekam ulang agar lebih jelas, atau tetap mengirim untuk ditinjau kurator.",
+        "liveCue": {
+          "centerFrame": "Posisikan bahu dan wajah di tengah bingkai",
+          "tooDark": "Tampilan kamera tampak sangat gelap",
+          "ready": "Siap merekam"
+        },
+        "qualityTier": {
+          "high": "Kualitas tinggi",
+          "acceptable": "Layak",
+          "challenging_usable": "Menantang — layak",
+          "needs_review": "Perlu perhatian"
+        },
+        "frameOrientation": {
+          "landscape": "Lanskap",
+          "portrait": "Potret",
+          "square": "Persegi"
+        },
+        "distance": {
+          "close": "Dekat",
+          "medium": "Sedang",
+          "far": "Jauh"
+        },
+        "lighting": {
+          "normal": "Normal",
+          "low_light": "Redup",
+          "bright_overexposed": "Sangat terang",
+          "backlit": "Backlight",
+          "uneven_side_lit": "Tidak merata / samping"
+        },
+        "orientation": {
+          "front": "Menghadap depan",
+          "slight_left": "Sedikit kiri",
+          "slight_right": "Sedikit kanan",
+          "turned_left": "Menoleh kiri",
+          "turned_right": "Menoleh kanan"
+        },
+        "background": {
+          "plain": "Polos",
+          "moderate": "Cukup ramai",
+          "cluttered": "Kompleks"
+        },
+        "device": {
+          "mobile": "Ponsel",
+          "tablet": "Tablet",
+          "desktop": "Desktop"
+        }
       },
       "captureErrors": {
         "mirrorUnsupported": "Browser ini belum mendukung rekaman mirror. Pilih Tanpa mirror atau gunakan browser lain.",
