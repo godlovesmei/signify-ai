@@ -195,4 +195,68 @@ describe("recorder capability and policy limits", () => {
     expect(result.current.recording!.durationMs).toBeLessThanOrEqual(POLICY.max_duration_ms);
     expect(stopTrack).toHaveBeenCalled();
   });
+
+  it("swaps ideal recording dimensions for portrait mobile screens", async () => {
+    const origWidth = window.innerWidth;
+    const origHeight = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
+    try {
+      const mobilePolicy = { ...POLICY, recording_width: 1280, recording_height: 720, recording_fps: 30 };
+      const { result } = renderHook(() => useDatasetRecorder(mobilePolicy));
+      await act(async () => result.current.openCamera());
+      expect(getUserMedia).toHaveBeenCalledWith({
+        audio: false,
+        video: {
+          facingMode: "user",
+          width: { min: mobilePolicy.min_short_side_px, max: mobilePolicy.max_long_side_px, ideal: 720 },
+          height: { min: mobilePolicy.min_short_side_px, max: mobilePolicy.max_long_side_px, ideal: 1280 },
+          frameRate: { ideal: 30 },
+        },
+      });
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: origWidth });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: origHeight });
+    }
+  });
+
+  it("retries once with relaxed constraints when Android camera throws OverconstrainedError", async () => {
+    const mobilePolicy = { ...POLICY, recording_width: 1280, recording_height: 720, recording_fps: 30 };
+    getUserMedia
+      .mockRejectedValueOnce(new DOMException("overconstrained", "OverconstrainedError"))
+      .mockResolvedValueOnce(media);
+    const { result } = renderHook(() => useDatasetRecorder(mobilePolicy));
+    await act(async () => result.current.openCamera());
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getUserMedia).toHaveBeenNthCalledWith(2, {
+      audio: false,
+      video: expect.objectContaining({ facingMode: "user", frameRate: { ideal: 30 } }),
+    });
+    const secondVideo = getUserMedia.mock.calls[1][0].video;
+    expect(secondVideo.width).not.toHaveProperty("min");
+    expect(secondVideo.width).not.toHaveProperty("max");
+    expect(result.current.phase).toBe("ready");
+    expect(result.current.error).toBeNull();
+  });
+
+  it("reports constraints error when both strict and relaxed getUserMedia fail with OverconstrainedError", async () => {
+    getUserMedia.mockRejectedValue(new DOMException("overconstrained", "OverconstrainedError"));
+    const { result } = renderHook(() => useDatasetRecorder(POLICY));
+    await act(async () => result.current.openCamera());
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(result.current.phase).toBe("idle");
+    expect(result.current.error).toBe("constraints");
+  });
+
+  it("records actual errorSizeBytes when a clip falls below policy min_size_bytes", async () => {
+    const minPolicy = { ...POLICY, min_size_bytes: 65536 };
+    const { result } = renderHook(() => useDatasetRecorder(minPolicy));
+    await act(async () => result.current.openCamera());
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(3000 + 3500));
+    act(() => result.current.stop());
+    expect(result.current.phase).toBe("idle");
+    expect(result.current.error).toBe("tooSmall");
+    expect(result.current.errorSizeBytes).toBe("test-video".length);
+  });
 });

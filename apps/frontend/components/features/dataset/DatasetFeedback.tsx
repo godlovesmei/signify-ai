@@ -37,14 +37,19 @@ export function DatasetLoading() {
     <Loader2 className="size-5 animate-spin" aria-hidden="true" />{t("loading")}
   </div>;
 }
-export function DatasetErrorNotice({ error, retry, maxSizeBytes }: { error: unknown; retry?: () => void; maxSizeBytes?: number }) {
+export function DatasetErrorNotice({ error, retry, maxSizeBytes, minSizeBytes }: { error: unknown; retry?: () => void; maxSizeBytes?: number; minSizeBytes?: number }) {
   const t = useTranslations("workspace.contributions");
+  const locale = useLocale();
   const key = datasetErrorKey(error);
   if (key === "tooLarge" || key === "emptyVideo") return <VideoSizeError empty={key === "emptyVideo"}
     sizeBytes={error instanceof DatasetApiError ? error.details?.size_bytes : undefined}
     maxSizeBytes={(error instanceof DatasetApiError ? error.details?.max_size_bytes : undefined) ?? maxSizeBytes} />;
+  const actualSize = error instanceof DatasetApiError ? error.details?.size_bytes : undefined;
+  const requiredMinSize = (error instanceof DatasetApiError ? error.details?.min_size_bytes : undefined) ?? minSizeBytes;
   return <div role="alert" className="rounded-xl border border-cohere-hairline bg-cohere-stone p-5">
-    <p className="text-sm leading-6">{t("errors." + datasetErrorKey(error))}</p>
+    <p className="text-sm leading-6">{t("errors." + key)}</p>
+    {key === "tooSmall" && actualSize !== undefined && <p className="mt-1 text-sm leading-6">{t("fileSizeActual", { size: formatFileSize(actualSize, locale) })}</p>}
+    {key === "tooSmall" && requiredMinSize !== undefined && requiredMinSize > 0 && <p className="text-sm leading-6">{t("minimumFileSize", { value: formatFileSize(requiredMinSize, locale) })}</p>}
     {retry && <Button variant="outline" className="mt-3" onClick={retry}>{t("retry")}</Button>}
   </div>;
 }

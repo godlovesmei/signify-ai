@@ -125,7 +125,7 @@ uvicorn.run(app, host='0.0.0.0', port=8002, access_log=False)
             print("Synthetic local roles ready.", flush=True)
             headers = {"Authorization": "Bearer " + users["user"]["token"]}
             policy = checked(client.get(API + "/api/v1/dataset/video-policy", headers=headers)).json()
-            assert (policy["min_duration_ms"], policy["max_duration_ms"], policy["min_size_bytes"], policy["max_size_bytes"]) == (3000, 7000, 524288, 20971520)
+            assert (policy["min_duration_ms"], policy["max_duration_ms"], policy["min_size_bytes"], policy["max_size_bytes"]) == (3000, 7000, 65536, 20971520)
             assert (policy["recording_width"], policy["recording_height"], policy["recording_fps"], policy["countdown_seconds"]) == (1280, 720, 30, 3)
             assert policy["consent_version"] == "dataset-consent-v2"
             with tempfile.TemporaryDirectory(prefix="signify-video-check-") as directory:
@@ -137,7 +137,7 @@ uvicorn.run(app, host='0.0.0.0', port=8002, access_log=False)
                          "-t", "5", "-c:v", "libvpx-vp9", "-b:v", "2500k", "-threads", "1",
                          "-deadline", "realtime", str(source)])
                 content = source.read_bytes()
-            assert 524288 <= len(content) <= 20971520
+            assert 65536 <= len(content) <= 20971520
             print("Synthetic 720p/30 FPS clip generated.", flush=True)
             label = "Synthetic serverless verification " + uuid4().hex[:8]
             metadata = {"proposed_label_text": label, "consent": True, "consent_version": policy["consent_version"]}

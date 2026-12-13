@@ -25,6 +25,12 @@ describe("video size and review explanations", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Maximum file size: 16 MiB");
     expect(screen.getByRole("alert")).not.toHaveTextContent("File size:");
   });
+  it("shows actual and minimum file sizes on backend video_too_small rejections", () => {
+    render(ui(<DatasetErrorNotice error={new DatasetApiError(422, "video_too_small", { size_bytes: 32768, min_size_bytes: 65536 })} />));
+    expect(screen.getByRole("alert")).toHaveTextContent(/below the policy's minimum file size/i);
+    expect(screen.getByRole("alert")).toHaveTextContent("File size: 32 KiB");
+    expect(screen.getByRole("alert")).toHaveTextContent("Minimum file size: 64 KiB.");
+  });
   it("does not invent an explanation when an older rejected row lacks one", () => {
     render(ui(<ContributionReviewFeedback contribution={{ ...CONTRIBUTION, status: "REJECTED", rejection_reason: "  " }} />));
     expect(screen.getByText(/Contact the operator/)).toBeInTheDocument();

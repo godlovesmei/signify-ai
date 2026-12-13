@@ -8,7 +8,8 @@ select is((select role from public.profiles where user_id='77000000-0000-4000-80
 select throws_ok($$update public.profiles set role='admin' where user_id='77000000-0000-4000-8000-000000000001'$$,'23514',null,'Only user and curator roles exist');
 update public.profiles set role='curator' where user_id='77000000-0000-4000-8000-000000000001';
 select lives_ok($$select private.dataset_activate_approved_policy('77000000-0000-4000-8000-000000000001')$$,'Real curator can be attributed to the approved policy');
-select is((select min_size_bytes from public.dataset_video_policies where is_active),524288::bigint,'Minimum size is half MiB');
+select is((select version from public.dataset_video_policies where is_active),'dataset-video-v3','Active policy version is v3');
+select is((select min_size_bytes from public.dataset_video_policies where is_active),65536::bigint,'Minimum size is 64 KiB for mobile compatibility');
 select is((select max_size_bytes from public.dataset_video_policies where is_active),20971520::bigint,'Maximum size is twenty MiB');
 select is((select recommended_duration_ms from public.dataset_video_policies where is_active),5000,'Five seconds recommended');
 select is((select countdown_seconds from public.dataset_video_policies where is_active),3,'Countdown configured separately');
@@ -19,7 +20,7 @@ select is((select min_short_side_px from public.dataset_video_policies where is_
 select is((select review_target_days from public.dataset_video_policies where is_active),7,'Calendar review target');
 select is((select consent_version from public.dataset_video_policies where is_active),'dataset-consent-v2','Approved consent version');
 
-create function pg_temp.seed_video(p_id uuid,p_size bigint default 524288,p_consent text default 'dataset-consent-v2')
+create function pg_temp.seed_video(p_id uuid,p_size bigint default 65536,p_consent text default 'dataset-consent-v2')
 returns void language sql as $$
 insert into public.dataset_contributions(
   id,user_id,proposed_label_text,video_object_path,size_bytes,duration_ms,width,height,mime_type,
@@ -36,8 +37,8 @@ select p_id,'77000000-0000-4000-8000-000000000002','Word','77000000-0000-4000-80
   '{"analyzer_version":"browser-mp-0.10.21-v1","frames_analyzed":11,"flags":["low_light_usable"]}'::jsonb
 from public.dataset_video_policies where is_active;
 $$;
-select throws_ok($$select pg_temp.seed_video(gen_random_uuid(),524287)$$,'23514',null,'Backend-independent database rejects undersized contribution');
-select throws_ok($$select pg_temp.seed_video(gen_random_uuid(),524288,'stale-version')$$,'23514',null,'Database rejects stale consent');
+select throws_ok($$select pg_temp.seed_video(gen_random_uuid(),65535)$$,'23514',null,'Backend-independent database rejects undersized contribution');
+select throws_ok($$select pg_temp.seed_video(gen_random_uuid(),65536,'stale-version')$$,'23514',null,'Database rejects stale consent');
 select throws_ok($$
   insert into public.dataset_contributions(
     id,user_id,proposed_label_text,video_object_path,size_bytes,duration_ms,width,height,mime_type,

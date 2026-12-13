@@ -10,7 +10,7 @@ import type {
   ReviewInfo, ReviewInput, ReviewResult, ReviewSlaSummary, UploadMetadata, UploadResult, VideoAccess, VideoPolicy,
 } from "./types";
 
-export interface DatasetErrorDetails { size_bytes?: number; max_size_bytes?: number }
+export interface DatasetErrorDetails { size_bytes?: number; max_size_bytes?: number; min_size_bytes?: number }
 
 export class DatasetApiError extends Error {
   constructor(public status: number, public code: string, public details?: DatasetErrorDetails) { super(code); this.name = "DatasetApiError"; }
@@ -45,9 +45,9 @@ function errorDetails(body: unknown): DatasetErrorDetails | undefined {
   if (!body || typeof body !== "object" || !("error" in body) || !body.error || typeof body.error !== "object" ||
       !("details" in body.error) || !body.error.details || typeof body.error.details !== "object") return undefined;
   const details: DatasetErrorDetails = {};
-  for (const key of ["size_bytes", "max_size_bytes"] as const) {
+  for (const key of ["size_bytes", "max_size_bytes", "min_size_bytes"] as const) {
     const value = key in body.error.details ? (body.error.details as Record<string, unknown>)[key] : undefined;
-    if (typeof value === "number" && Number.isSafeInteger(value) && value >= (key === "size_bytes" ? 0 : 1)) details[key] = value;
+    if (typeof value === "number" && Number.isSafeInteger(value) && value >= (key === "max_size_bytes" ? 1 : 0)) details[key] = value;
   }
   return details;
 }

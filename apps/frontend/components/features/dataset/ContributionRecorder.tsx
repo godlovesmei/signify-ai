@@ -362,7 +362,11 @@ export default function ContributionRecorder() {
           </div>
           {capture.error && <div className="mt-3">{capture.error === "tooLarge" || capture.error === "emptyVideo" ?
             <VideoSizeError empty={capture.error === "emptyVideo"} sizeBytes={capture.errorSizeBytes ?? undefined} maxSizeBytes={policy?.max_size_bytes} /> :
-            <p role="alert" className="dataset-error p-3 text-sm">{t("captureErrors." + capture.error)}</p>}</div>}
+            <div role="alert" className="dataset-error space-y-1 p-3 text-sm">
+              <p>{t("captureErrors." + capture.error)}</p>
+              {capture.error === "tooSmall" && capture.errorSizeBytes != null && <p>{t("fileSizeActual", { size: formatFileSize(capture.errorSizeBytes, locale) })}</p>}
+              {capture.error === "tooSmall" && !!policy?.min_size_bytes && <p>{t("minimumFileSize", { value: formatFileSize(policy.min_size_bytes, locale) })}</p>}
+            </div>}</div>}
         </section>
         <section aria-label={t("consentTitle")} className="space-y-3">
           {approvedConsent ? <>
@@ -387,7 +391,7 @@ export default function ContributionRecorder() {
               <p>{t("assessment.previewSoftWarning")}</p>
             </div>
           )}
-          {uploadError != null && <DatasetErrorNotice error={uploadError} maxSizeBytes={policy?.max_size_bytes} />}
+          {uploadError != null && <DatasetErrorNotice error={uploadError} maxSizeBytes={policy?.max_size_bytes} minSizeBytes={policy?.min_size_bytes} />}
           {uncertain && <p className="text-sm leading-6">{t("uncertain")}</p>}
           {busy && <div role="status" className="space-y-2">
             <p className="text-sm">{finalizingCheck ? t("assessment.finalizingCheck") : t(progress < 100 ? "uploading" : "validating", { progress })}</p>

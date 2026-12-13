@@ -76,17 +76,44 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
       starting.current = false; setError("format"); setPhase("idle"); return;
     }
     try {
-      const media = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: "user",
-          width: { min: policy.min_short_side_px, max: policy.max_long_side_px,
-            ...(policy.recording_width ? { ideal: policy.recording_width } : {}) },
-          height: { min: policy.min_short_side_px, max: policy.max_long_side_px,
-            ...(policy.recording_height ? { ideal: policy.recording_height } : {}) },
-          ...(policy.recording_fps ? { frameRate: { ideal: policy.recording_fps } } : {}),
+      const isPortrait = typeof window !== "undefined" && window.innerHeight > window.innerWidth;
+      const targetWidth = policy.recording_width;
+      const targetHeight = policy.recording_height;
+      const swapForPortrait = Boolean(isPortrait && targetWidth && targetHeight && targetWidth > targetHeight);
+      const idealWidth = swapForPortrait ? targetHeight : targetWidth;
+      const idealHeight = swapForPortrait ? targetWidth : targetHeight;
+      const strictVideo: MediaTrackConstraints = {
+        facingMode: "user",
+        width: {
+          min: policy.min_short_side_px,
+          max: policy.max_long_side_px,
+          ...(idealWidth ? { ideal: idealWidth } : {}),
         },
-      });
+        height: {
+          min: policy.min_short_side_px,
+          max: policy.max_long_side_px,
+          ...(idealHeight ? { ideal: idealHeight } : {}),
+        },
+        ...(policy.recording_fps ? { frameRate: { ideal: policy.recording_fps } } : {}),
+      };
+      let media: MediaStream;
+      try {
+        media = await navigator.mediaDevices.getUserMedia({ audio: false, video: strictVideo });
+      } catch (primaryCause) {
+        const primaryName = primaryCause instanceof DOMException ? primaryCause.name : "";
+        if (primaryName !== "OverconstrainedError" || !active.current || generation.current !== version) {
+          throw primaryCause;
+        }
+        media = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: "user",
+            ...(idealWidth ? { width: { ideal: idealWidth } } : {}),
+            ...(idealHeight ? { height: { ideal: idealHeight } } : {}),
+            ...(policy.recording_fps ? { frameRate: { ideal: policy.recording_fps } } : {}),
+          },
+        });
+      }
       if (!active.current || generation.current !== version) { stopCamera(media); return; }
       stream.current = media;
       const trackFacing = media.getVideoTracks()[0]?.getSettings?.().facingMode;
@@ -152,7 +179,10 @@ export function useDatasetRecorder(policy: VideoPolicy | null) {
           const blob = new Blob(chunks, { type: instance.mimeType || mime });
           const invalid = oversized ? "tooLarge" : validateRecording(blob, durationMs, width, height, policy);
           if (invalid) {
-            setError(invalid); setErrorSizeBytes(invalid === "tooLarge" || invalid === "emptyVideo" ? blob.size : null);
+            setError(invalid);
+            setErrorSizeBytes(
+              invalid === "tooLarge" || invalid === "tooSmall" || invalid === "emptyVideo" ? blob.size : null,
+            );
             setPhase("idle"); return;
           }
           const url = URL.createObjectURL(blob);
