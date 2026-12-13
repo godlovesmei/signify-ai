@@ -204,8 +204,8 @@ export function classifyLighting(
 
 export function classifyBackground(edgeDensity: number | null): BackgroundBucket | null {
   if (edgeDensity === null || !Number.isFinite(edgeDensity)) return null;
-  if (edgeDensity < 0.08) return "plain";
-  if (edgeDensity >= 0.18) return "cluttered";
+  if (edgeDensity < 0.15) return "plain";
+  if (edgeDensity >= 0.35) return "cluttered";
   return "moderate";
 }
 

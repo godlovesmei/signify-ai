@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Hand, Lightbulb, Scan, Move, BookOpen } from "lucide-react";
+import { Hand, Lightbulb, Scan, Move, BookOpen, Timer } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { ALPHABET_LETTERS } from "@/lib/userData";
 
@@ -12,6 +12,7 @@ export function RecordingTips() {
     {[
       { Icon: Hand, title: "guideHandsTitle", body: "guideFrame" },
       { Icon: Move, title: "guideMotionTitle", body: "guideMovement" },
+      { Icon: Timer, title: "guideDurationTitle", body: "guideDuration" },
       { Icon: Scan, title: "guideLightTitle", body: "guideLight" },
     ].map(({ Icon, title, body }) => <li key={title} className="flex items-start gap-3">
       <span className="rounded-sm border border-cohere-hairline bg-cohere-canvas p-2"><Icon className="size-4" aria-hidden="true" /></span>

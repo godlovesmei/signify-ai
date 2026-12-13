@@ -35,6 +35,10 @@ MAX_MANIFEST_BYTES = 10 * 1024 * 1024
 MAX_FRAMES_JSON_BYTES = 2 * 1024 * 1024
 MAX_JPEG_BYTES = 5 * 1024 * 1024
 MAX_FRAMES_PER_SAMPLE = 150
+BOUNDARY_TRIM_VERSION = "boundary-trim-v1"
+BOUNDARY_LEADING_WINDOW_MS = 1200.0
+BOUNDARY_TRAILING_WINDOW_MS = 1500.0
+BOUNDARY_MAX_BURST_RATIO = 0.65
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 SAFE_PSEUDONYM_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
@@ -105,6 +109,156 @@ def check_unmirrored_orientation(landmarks: np.ndarray, mask: np.ndarray) -> dic
         "likely_mirrored": median_dx < -0.02,
         "median_shoulder_dx": round(median_dx, 4),
     }
+
+
+def trim_boundary_hand_bursts(
+    landmarks: np.ndarray,
+    mask: np.ndarray,
+    timestamps_ms: np.ndarray,
+    *,
+    max_gap_ms: float = 350.0,
+    minimum_hand_points: int = 10,
+    leading_window_ms: float = BOUNDARY_LEADING_WINDOW_MS,
+    trailing_window_ms: float = BOUNDARY_TRAILING_WINDOW_MS,
+    max_burst_ratio: float = BOUNDARY_MAX_BURST_RATIO,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+    """Conservatively trim stray start/stop button-tap hand bursts at clip boundaries.
+
+    Only strips a leading hand segment (starting within ``leading_window_ms`` of clip start)
+    or trailing hand segment (ending within ``trailing_window_ms`` of clip end) when it is:
+      1. Separated by an empty gap ``> max_gap_ms`` from a longer interior hand segment, AND
+      2. Strictly shorter than and at most ``max_burst_ratio`` of the longest remaining segment.
+
+    Never splits a clip into multiple training samples. When multiple substantial segments still
+    remain (for example 2x repetitions or fragmented hands), returns ``multi_segment_detected=True``
+    so callers and extraction reports can flag the clip transparently.
+    """
+    xy = np.asarray(landmarks)
+    mk = np.asarray(mask)
+    times = np.asarray(timestamps_ms, dtype=np.float64)
+    n_frames = int(len(times))
+    if (
+        xy.ndim != 3
+        or mk.ndim != 2
+        or times.ndim != 1
+        or n_frames < 2
+        or len(xy) != n_frames
+        or len(mk) != n_frames
+    ):
+        return xy, mk, np.asarray(timestamps_ms), {
+            "version": BOUNDARY_TRIM_VERSION,
+            "applied": False,
+            "segments_before": 0,
+            "segments_after": 0,
+            "trimmed_leading_bursts": 0,
+            "trimmed_trailing_bursts": 0,
+            "multi_segment_detected": False,
+            "original_frames": n_frames,
+            "kept_frames": n_frames,
+        }
+
+    observed = mk.astype(bool)
+    hand = np.maximum(observed[:, :21].sum(1), observed[:, 21:42].sum(1)) >= int(minimum_hand_points)
+    hand_idx = np.flatnonzero(hand)
+    if len(hand_idx) == 0:
+        return xy, mk, np.asarray(timestamps_ms), {
+            "version": BOUNDARY_TRIM_VERSION,
+            "applied": False,
+            "segments_before": 0,
+            "segments_after": 0,
+            "trimmed_leading_bursts": 0,
+            "trimmed_trailing_bursts": 0,
+            "multi_segment_detected": False,
+            "original_frames": n_frames,
+            "kept_frames": n_frames,
+        }
+
+    segments: list[dict] = []
+    seg_start = int(hand_idx[0])
+    seg_prev = int(hand_idx[0])
+    seg_count = 1
+    for raw_i in hand_idx[1:]:
+        idx = int(raw_i)
+        if float(times[idx] - times[seg_prev]) > float(max_gap_ms):
+            segments.append({
+                "start_index": seg_start,
+                "end_index": seg_prev,
+                "hand_frames": seg_count,
+                "start_ms": float(times[seg_start]),
+                "end_ms": float(times[seg_prev]),
+            })
+            seg_start = idx
+            seg_count = 1
+        else:
+            seg_count += 1
+        seg_prev = idx
+    segments.append({
+        "start_index": seg_start,
+        "end_index": seg_prev,
+        "hand_frames": seg_count,
+        "start_ms": float(times[seg_start]),
+        "end_ms": float(times[seg_prev]),
+    })
+
+    clip_start_ms = float(times[0])
+    clip_end_ms = float(times[-1])
+    remaining = list(segments)
+    trimmed_leading = 0
+    trimmed_trailing = 0
+
+    while len(remaining) >= 2:
+        first = remaining[0]
+        rest_max = max(seg["hand_frames"] for seg in remaining[1:])
+        if (
+            (first["start_ms"] - clip_start_ms) <= float(leading_window_ms)
+            and first["hand_frames"] < rest_max
+            and first["hand_frames"] <= float(max_burst_ratio) * rest_max
+        ):
+            remaining.pop(0)
+            trimmed_leading += 1
+        else:
+            break
+
+    while len(remaining) >= 2:
+        last = remaining[-1]
+        rest_max = max(seg["hand_frames"] for seg in remaining[:-1])
+        if (
+            (clip_end_ms - last["end_ms"]) <= float(trailing_window_ms)
+            and last["hand_frames"] < rest_max
+            and last["hand_frames"] <= float(max_burst_ratio) * rest_max
+        ):
+            remaining.pop()
+            trimmed_trailing += 1
+        else:
+            break
+
+    applied = False
+    out_xy = xy
+    out_mk = mk
+    out_times = np.asarray(timestamps_ms)
+    if trimmed_leading > 0 or trimmed_trailing > 0:
+        kept_start = remaining[0]["start_index"]
+        kept_end = remaining[-1]["end_index"] + 1
+        if kept_end - kept_start >= 2:
+            out_xy = xy[kept_start:kept_end]
+            out_mk = mk[kept_start:kept_end]
+            out_times = out_times[kept_start:kept_end]
+            applied = True
+
+    report = {
+        "version": BOUNDARY_TRIM_VERSION,
+        "applied": applied,
+        "segments_before": len(segments),
+        "segments_after": len(remaining),
+        "trimmed_leading_bursts": trimmed_leading,
+        "trimmed_trailing_bursts": trimmed_trailing,
+        "multi_segment_detected": len(remaining) > 1,
+        "original_frames": n_frames,
+        "kept_frames": int(len(out_times)),
+        "kept_start_ms": round(float(out_times[0]), 2),
+        "kept_end_ms": round(float(out_times[-1]), 2),
+    }
+    return out_xy, out_mk, out_times, report
 
 
 def _decode_jpeg_rgb(raw_bytes: bytes) -> np.ndarray:
@@ -269,6 +423,7 @@ def import_export_zips(
                         and existing.get("extractor") == identity
                         and existing.get("cache_sha256") == file_hash(cache_path)
                         and existing.get("label") == canonical_label
+                        and (existing.get("boundary_trim") or {}).get("version") == BOUNDARY_TRIM_VERSION
                     ):
                         rows_out.append(existing)
                         continue
@@ -290,8 +445,17 @@ def import_export_zips(
 
                 try:
                     extracted = extract_sample_from_export_zip(zf, row, assets_dir)
-                    orientation = check_unmirrored_orientation(extracted["landmarks"], extracted["mask"])
+                    trimmed_lm, trimmed_mk, trimmed_times, trim_info = trim_boundary_hand_bursts(
+                        extracted["landmarks"],
+                        extracted["mask"],
+                        extracted["timestamps_ms"],
+                        max_gap_ms=float(spec["preprocess"]["max_gap_ms"]),
+                        minimum_hand_points=int(spec["preprocess"]["minimum_hand_points"]),
+                    )
+                    orientation = check_unmirrored_orientation(trimmed_lm, trimmed_mk)
                     info["orientation_check"] = orientation
+                    info["boundary_trim"] = trim_info
+                    info["multi_segment_detected"] = bool(trim_info["multi_segment_detected"])
                     info["decoded_frames"] = extracted["decoded_frames"]
                     info["timestamp_source"] = extracted["timestamp_source"]
                     if reject_mirrored and orientation["likely_mirrored"]:
@@ -299,9 +463,9 @@ def import_export_zips(
                         features = np.empty((0, spec["feature_count"]), dtype=np.float32)
                     else:
                         transformed = preprocess(
-                            extracted["landmarks"],
-                            extracted["mask"],
-                            extracted["timestamps_ms"],
+                            trimmed_lm,
+                            trimmed_mk,
+                            trimmed_times,
                             extracted["width"],
                             extracted["height"],
                             feature_version=spec["feature_version"],
@@ -314,9 +478,9 @@ def import_export_zips(
                         np.savez_compressed(
                             handle,
                             features=features,
-                            landmarks=extracted["landmarks"],
-                            mask=extracted["mask"],
-                            timestamps_ms=extracted["timestamps_ms"],
+                            landmarks=trimmed_lm,
+                            mask=trimmed_mk,
+                            timestamps_ms=trimmed_times,
                             width=extracted["width"],
                             height=extracted["height"],
                         )
@@ -333,6 +497,8 @@ def import_export_zips(
 
     usable_rows = [r for r in rows_out if r.get("usable")]
     mirrored_count = sum(1 for r in rows_out if (r.get("orientation_check") or {}).get("likely_mirrored"))
+    multi_segment_count = sum(1 for r in rows_out if r.get("multi_segment_detected"))
+    boundary_trimmed_count = sum(1 for r in rows_out if (r.get("boundary_trim") or {}).get("applied"))
     summary = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "feature_version": spec["feature_version"],
@@ -343,6 +509,8 @@ def import_export_zips(
         "usable": len(usable_rows),
         "unusable": len(rows_out) - len(usable_rows),
         "likely_mirrored_flagged": mirrored_count,
+        "boundary_trimmed_count": boundary_trimmed_count,
+        "multi_segment_flagged": multi_segment_count,
         "skipped_non_canonical_count": len(skipped_non_canonical),
         "skipped_duplicates_count": len(skipped_duplicates),
         "usable_by_signer": dict(Counter(r["signer_id"] for r in usable_rows)),

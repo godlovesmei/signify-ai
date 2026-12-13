@@ -212,7 +212,7 @@ describe("assessmentHeuristics", () => {
     const challengingObs = idleMarginObs.map((obs) => ({
       ...obs,
       hasHand: true,
-      pixels: { ...obs.pixels, subjectLuma: 52, edgeDensity: 0.25 },
+      pixels: { ...obs.pixels, subjectLuma: 52, edgeDensity: 0.40 },
     }));
     const challengingResult = aggregateClipAssessment(challengingObs, device, "GPU");
     expect(challengingResult.assessment.lighting?.bucket).toBe("low_light");
@@ -236,5 +236,16 @@ describe("assessmentHeuristics", () => {
     expect(new TextEncoder().encode(JSON.stringify(fallback)).byteLength).toBeLessThanOrEqual(
       MAX_ASSESSMENT_BYTES,
     );
+  });
+
+  it("classifies background edge density using pilot-calibrated thresholds", () => {
+    expect(classifyBackground(null)).toBeNull();
+    expect(classifyBackground(0.05)).toBe("plain");
+    expect(classifyBackground(0.14)).toBe("plain");
+    expect(classifyBackground(0.15)).toBe("moderate");
+    expect(classifyBackground(0.25)).toBe("moderate");
+    expect(classifyBackground(0.34)).toBe("moderate");
+    expect(classifyBackground(0.35)).toBe("cluttered");
+    expect(classifyBackground(0.55)).toBe("cluttered");
   });
 });

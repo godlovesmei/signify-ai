@@ -316,7 +316,10 @@ export default function ContributionRecorder() {
                   </span>
                 </div>
               )}
-              {capture.phase === "countdown" && <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-black/30 font-mono text-8xl text-white">{capture.countdown}</div>}
+              {capture.phase === "countdown" && <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/30 px-4 text-center text-white">
+                <span className="font-mono text-8xl leading-none">{capture.countdown}</span>
+                <span className="rounded-full bg-black/70 px-3 py-1 text-xs font-medium text-white/95">{t("countdownReadyHint")}</span>
+              </div>}
               {capture.phase === "recording" && <div role="timer" aria-live="off" className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-black/70 px-3 py-2 font-mono text-xs text-white">
                 <span aria-hidden="true" className="size-2 rounded-full bg-cohere-coral" />{t("recording")} {formatDuration(capture.elapsed, locale)}
               </div>}

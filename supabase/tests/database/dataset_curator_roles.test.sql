@@ -11,7 +11,7 @@ select lives_ok($$select private.dataset_activate_approved_policy('77000000-0000
 select is((select version from public.dataset_video_policies where is_active),'dataset-video-v3','Active policy version is v3');
 select is((select min_size_bytes from public.dataset_video_policies where is_active),65536::bigint,'Minimum size is 64 KiB for mobile compatibility');
 select is((select max_size_bytes from public.dataset_video_policies where is_active),20971520::bigint,'Maximum size is twenty MiB');
-select is((select recommended_duration_ms from public.dataset_video_policies where is_active),5000,'Five seconds recommended');
+select is((select recommended_duration_ms from public.dataset_video_policies where is_active),4000,'Four seconds recommended');
 select is((select countdown_seconds from public.dataset_video_policies where is_active),3,'Countdown configured separately');
 select is((select recording_width from public.dataset_video_policies where is_active),1280,'Capture target width');
 select is((select recording_height from public.dataset_video_policies where is_active),720,'Capture target height');
@@ -19,6 +19,21 @@ select is((select recording_fps from public.dataset_video_policies where is_acti
 select is((select min_short_side_px from public.dataset_video_policies where is_active),360,'Acceptance differs from capture target');
 select is((select review_target_days from public.dataset_video_policies where is_active),7,'Calendar review target');
 select is((select consent_version from public.dataset_video_policies where is_active),'dataset-consent-v2','Approved consent version');
+
+select is((select count(*)::int from public.dataset_labels where is_active),40,'All 40 canonical BISINDO labels are pre-seeded and active');
+select is((select count(distinct lower(btrim(display_name)))::int from public.dataset_labels where is_active),40,'Pre-seeded canonical labels have zero case-insensitive duplicates');
+select ok(exists (select 1 from public.dataset_labels where display_name='Apa Kabar' and is_active),'Canonical multi-word label Apa Kabar exists');
+select ok(exists (select 1 from public.dataset_labels where display_name='Terima Kasih' and is_active),'Canonical multi-word label Terima Kasih exists');
+select is(private.dataset_seed_canonical_labels(),40,'Canonical label seeding helper processes all 40 words idempotently');
+select is((select count(*)::int from public.dataset_labels where is_active),40,'Re-running canonical label seed creates zero duplicates');
+
+-- Verify legacy dev-style label (random word_* code + lowercase display_name) is normalized in place without duplicates
+delete from public.dataset_labels where code = 'belajar';
+insert into public.dataset_labels (code, display_name, is_active) values ('word_legacy_dev_belajar', 'belajar', false);
+select is(private.dataset_seed_canonical_labels(),40,'Re-seeding with legacy lowercase word_* label succeeds');
+select is((select count(*)::int from public.dataset_labels where lower(btrim(display_name))='belajar'),1,'Legacy lowercase label is reused without creating a duplicate');
+select is((select display_name from public.dataset_labels where code='word_legacy_dev_belajar'),'Belajar','Legacy lowercase label display_name is normalized to canonical casing');
+select ok((select is_active from public.dataset_labels where code='word_legacy_dev_belajar'),'Legacy inactive label is reactivated');
 
 create function pg_temp.seed_video(p_id uuid,p_size bigint default 65536,p_consent text default 'dataset-consent-v2')
 returns void language sql as $$

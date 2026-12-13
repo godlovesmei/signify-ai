@@ -210,4 +210,46 @@ describe("useContributionAssessment", () => {
       expect(bm.close).toHaveBeenCalledTimes(1);
     }
   });
+
+  it("defaults to a 5000 ms preview analysis timeout to accommodate slower mobile devices", async () => {
+    const runtime: ContributionAssessmentRuntime = {
+      status: "ready",
+      fallbackReason: null,
+      delegate: "CPU",
+      ensureReady: vi.fn().mockResolvedValue(true),
+      analyzeLive: vi.fn(),
+      analyzeClip: vi.fn(() => new Promise<ClipAnalysisOutcome>(() => {})),
+      close: vi.fn(),
+    };
+    const videoRef = { current: makeFakeVideo() };
+    const { result, rerender } = renderHook(
+      ({ phase, key }: { phase: RecorderPhase; key: string | null }) =>
+        useContributionAssessment(videoRef, phase, key, "user", {
+          runtimeFactory: () => runtime,
+          recordIntervalMs: 400,
+        }),
+      { initialProps: { phase: "recording" as RecorderPhase, key: null as string | null } },
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    rerender({ phase: "preview", key: "blob:clip-mobile-cpu" });
+
+    // At 3500 ms (beyond old 3000 ms cutoff), preview analysis must still be pending
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3500);
+    });
+    expect(result.current.analyzingPreview).toBe(true);
+    expect(result.current.getResolvedOutcome()).toBeNull();
+
+    // Past 5000 ms total, it falls back cleanly with preview_timeout
+    const pending = result.current.awaitAssessment();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1600);
+    });
+    const outcome = await pending;
+    expect(outcome.assessment.status).toBe("unavailable");
+    expect(outcome.assessment.fallback_reason).toBe("preview_timeout");
+  });
 });
