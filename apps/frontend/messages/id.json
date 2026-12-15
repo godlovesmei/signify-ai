@@ -786,6 +786,8 @@
       "adminSelectReady": "Pilih semua siap ekspor",
       "adminDeselectReady": "Batalkan pilihan halaman ini",
       "adminSelectedCount": "{count} kontribusi dipilih untuk ekspor",
+      "adminClearSelection": "Kosongkan pilihan",
+      "adminExportBatchHint": "Otomatis dibagi menjadi {batches} paket ZIP (maks. {maxItems} klip & ~38 MiB per paket).",
       "adminPurgeToggleLabel": "Hapus raw video otomatis setelah preprocessing dan arsip ekspor diverifikasi",
       "adminExportNow": "Ekspor dataset sekarang",
       "adminSelectColumn": "Pilih",
@@ -798,6 +800,7 @@
       "adminRetryAction": "Coba ulang",
       "adminRetryQueued": "Pekerjaan preprocessing dimasukkan kembali ke antrean.",
       "adminExportQueued": "Ekspor dataset untuk {count} kontribusi telah masuk antrean dan sedang diproses.",
+      "adminExportBatchesQueued": "{batches} paket ekspor untuk total {count} kontribusi telah masuk antrean dan sedang diproses secara berurutan.",
       "adminPreprocessingEmpty": "Belum ada kontribusi disetujui pada filter ini.",
       "adminExportsSection": "Riwayat & unduhan ekspor dataset",
       "adminExportsHint": "Arsip ZIP memuat frames/*.jpg terstandardisasi, frames.json, manifest.csv, labels.json, dan README.",
@@ -990,7 +993,10 @@
         "unavailable": "Layanan kontribusi atau konfigurasi perekaman belum tersedia. Coba lagi setelah siap.",
         "network": "Layanan kontribusi tidak dapat dihubungi. Periksa koneksi lalu coba lagi.",
         "tooSmall": "Ukuran video di bawah batas minimum policy. Rekam ulang sesuai panduan.",
-        "frozenVideo": "Video terlihat statis tanpa perubahan frame. Periksa kamera Anda lalu rekam ulang."
+        "frozenVideo": "Video terlihat statis tanpa perubahan frame. Periksa kamera Anda lalu rekam ulang.",
+        "invalidExport": "Permintaan ekspor tidak valid. Setiap paket ekspor maksimal berisi {max} kontribusi unik berstatus Disetujui dan Siap ekspor.",
+        "exportNotReady": "Arsip ekspor belum siap atau belum selesai diverifikasi. Tunggu hingga status menjadi Siap diunduh.",
+        "exportArchiveInvalid": "Arsip ekspor tidak dapat dibuat atau melebihi batas ukuran penyimpanan. Coba ekspor dalam paket yang lebih kecil."
       },
       "assessment": {
         "sectionTitle": "Kondisi perekaman dan sinyal teknis",

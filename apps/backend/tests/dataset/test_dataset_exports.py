@@ -258,10 +258,20 @@ def test_failed_export_keeps_raw_and_users_cannot_export(tmp_path):
         # Regular users cannot create or list exports
         assert client.post("/api/v1/dataset-exports", headers=headers, json={"contribution_ids": [cid]}).status_code == 403
         assert client.get("/api/v1/dataset-exports", headers=headers).status_code == 403
-        # Curator duplicate / empty IDs rejected
+        # Curator duplicate / empty / oversized batch IDs rejected with specific invalid_export_request code
         state.update(admin=False, curator=True)
-        assert client.post("/api/v1/dataset-exports", headers=headers, json={"contribution_ids": []}).status_code == 422
-        assert client.post("/api/v1/dataset-exports", headers=headers, json={"contribution_ids": [cid, cid]}).status_code == 422
+        empty_resp = client.post("/api/v1/dataset-exports", headers=headers, json={"contribution_ids": []})
+        assert empty_resp.status_code == 422 and empty_resp.json()["error"]["code"] == "invalid_export_request"
+        dup_resp = client.post("/api/v1/dataset-exports", headers=headers, json={"contribution_ids": [cid, cid]})
+        assert dup_resp.status_code == 422 and dup_resp.json()["error"]["code"] == "invalid_export_request"
+        over_resp = client.post(
+            "/api/v1/dataset-exports",
+            headers=headers,
+            json={"contribution_ids": [str(uuid4()) for _ in range(51)]},
+        )
+        assert over_resp.status_code == 422
+        assert over_resp.json()["error"]["code"] == "invalid_export_request"
+        assert over_resp.json()["error"]["details"] == {"max_items": 50}
         # Worker fails export on integrity mismatch and NEVER purges raw video
         assert client.app.state.dataset_worker.run_once() is True
         assert state["failed_msg"] is not None

@@ -5,10 +5,13 @@ from urllib.parse import urljoin, urlsplit
 from uuid import UUID
 import hashlib
 import json
+import logging
 import re
 import httpx
 from app.config.dataset_settings import DatasetSettings
 from app.services.dataset_errors import DatasetError, upstream_error
+
+logger = logging.getLogger(__name__)
 
 BUCKET = "dataset-contribution-videos"
 PREPROCESSED_BUCKET = "dataset-preprocessed-artifacts"
@@ -30,6 +33,11 @@ class DatasetGateway:
 
     def close(self):
         self.client.close()
+
+    def _storage_timeout(self) -> httpx.Timeout:
+        base = float(self.settings.upstream_timeout_seconds)
+        transfer = max(120.0, base)
+        return httpx.Timeout(connect=max(10.0, base), read=transfer, write=transfer, pool=max(10.0, base))
 
     def headers(self, token: str | None = None, service: bool = False):
         key = (self.settings.service_role_key if service else self.settings.anon_key).get_secret_value()
@@ -217,10 +225,18 @@ class DatasetGateway:
                     headers={**self.headers(service=True), "Content-Type": mime,
                              "x-upsert": "true" if upsert else "false"},
                     content=data,
+                    timeout=self._storage_timeout(),
                 )
         except httpx.HTTPError:
             raise DatasetError(503, "storage_write_uncertain", "Hasil penyimpanan belum dapat dipastikan.", True) from None
         if response.status_code >= 300:
+            logger.warning("storage_upload_failed bucket=%s status=%s", bucket, response.status_code)
+            if bucket == EXPORT_BUCKET and response.status_code == 413:
+                raise DatasetError(
+                    422,
+                    "export_archive_too_large",
+                    "Ukuran arsip ekspor melebihi batas penyimpanan. Bagi menjadi paket dengan lebih sedikit klip.",
+                )
             raise DatasetError(503, "storage_write_uncertain", "Hasil penyimpanan belum dapat dipastikan.", True)
 
     def upload(self, path, source: Path, mime):
@@ -230,7 +246,8 @@ class DatasetGateway:
     def object_digest(self, path, maximum, *, bucket: str = BUCKET):
         try:
             with self.client.stream("GET", self.url("/storage/v1/object/" + bucket + "/" + path),
-                                    headers=self.headers(service=True)) as response:
+                                    headers=self.headers(service=True),
+                                    timeout=self._storage_timeout()) as response:
                 if response.status_code in (400, 404):
                     try:
                         code = response.json().get("error")
@@ -447,6 +464,7 @@ class DatasetGateway:
         request = self.client.build_request(
             "GET", self.url("/storage/v1/object/" + EXPORT_BUCKET + "/" + expected),
             headers=self.headers(token),
+            timeout=self._storage_timeout(),
         )
         try:
             response = self.client.send(request, stream=True)

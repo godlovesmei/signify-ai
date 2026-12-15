@@ -124,10 +124,16 @@ describe("upload validation feedback", () => {
     ["video_metadata_incomplete", "invalidVideo"],
     ["empty_video", "emptyVideo"],
     ["invalid_review", "invalidInput"],
+    ["invalid_export_request", "invalidExport"],
+    ["export_archive_too_large", "exportArchiveInvalid"],
     ["invalid_metadata", "invalid"],
     ["unrecognized_upstream_code", "invalid"],
   ])("explains %s without exposing upstream text", (code, expected) => {
     expect(datasetErrorKey(new DatasetApiError(422, code))).toBe(expected);
+  });
+
+  it("maps 409 export_not_ready to exportNotReady", () => {
+    expect(datasetErrorKey(new DatasetApiError(409, "export_not_ready"))).toBe("exportNotReady");
   });
 });
 

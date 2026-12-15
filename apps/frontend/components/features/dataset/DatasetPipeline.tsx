@@ -9,6 +9,7 @@ import {
   PreprocessingStatusBadge, RawRetentionBadge,
 } from "./DatasetFeedback";
 import { datasetApi } from "@/lib/dataset/api";
+import { buildExportBatches, EXPORT_BATCH_MAX_ITEMS } from "@/lib/dataset/exportBatches";
 import { formatFileSize } from "@/lib/dataset/format";
 import { CONTRIBUTIONS_PAGE_SIZE } from "@/lib/dataset/types";
 import { useDatasetLiveUpdates } from "@/hooks/useDatasetLiveUpdates";
@@ -39,7 +40,7 @@ export default function DatasetPipeline() {
     offset: number; q: string; status: PreprocessingStatusValue | "ALL"; retention: RawRetentionState | "ALL";
   }>({ offset: 0, q: "", status: "ALL", retention: "ALL" });
   const [query, setQuery] = useState("");
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedItems, setSelectedItems] = useState<Record<string, number | null>>({});
   const [purgeRawOnVerify, setPurgeRawOnVerify] = useState(true);
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -89,20 +90,43 @@ export default function DatasetPipeline() {
     labels.find(label => label.id === (item.final_label_id || item.proposed_label_id))?.display_name
     || item.proposed_label_text || t("candidate", { id: item.id.slice(0, 8) });
 
-  const readyOnPage = page.items.filter(item => item.status === "APPROVED" && item.preprocessing?.status === "READY");
-  const allReadySelected = readyOnPage.length > 0 && readyOnPage.every(item => selectedIds.includes(item.id));
+  const selectedIds = Object.keys(selectedItems);
+  const exportBatches = buildExportBatches(
+    selectedIds.map(id => ({ id, artifactSizeBytes: selectedItems[id] })),
+  );
 
-  function toggleSelection(id: string) {
-    setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+  const readyOnPage = page.items.filter(item => item.status === "APPROVED" && item.preprocessing?.status === "READY");
+  const allReadySelected = readyOnPage.length > 0 && readyOnPage.every(item => Object.prototype.hasOwnProperty.call(selectedItems, item.id));
+
+  function toggleSelection(item: Contribution) {
+    setSelectedItems(current => {
+      if (Object.prototype.hasOwnProperty.call(current, item.id)) {
+        const next = { ...current };
+        delete next[item.id];
+        return next;
+      }
+      return { ...current, [item.id]: item.preprocessing?.artifact_size_bytes ?? null };
+    });
   }
 
   function toggleSelectAllReady() {
     if (allReadySelected) {
-      const readySet = new Set(readyOnPage.map(item => item.id));
-      setSelectedIds(current => current.filter(id => !readySet.has(id)));
+      setSelectedItems(current => {
+        const next = { ...current };
+        for (const item of readyOnPage) delete next[item.id];
+        return next;
+      });
     } else {
-      setSelectedIds(current => Array.from(new Set([...current, ...readyOnPage.map(item => item.id)])));
+      setSelectedItems(current => {
+        const next = { ...current };
+        for (const item of readyOnPage) next[item.id] = item.preprocessing?.artifact_size_bytes ?? null;
+        return next;
+      });
     }
+  }
+
+  function clearSelection() {
+    setSelectedItems({});
   }
 
   async function handleRetry(id: string) {
@@ -119,14 +143,36 @@ export default function DatasetPipeline() {
   }
 
   async function handleCreateExport() {
-    if (!selectedIds.length) return;
+    if (!exportBatches.length) return;
     setBusyAction("export"); setError(null); setNotice(null);
+    let queuedBatches = 0;
+    let queuedItems = 0;
     try {
-      const created = await datasetApi.createExport(selectedIds, purgeRawOnVerify);
-      setSelectedIds([]);
-      setNotice(t("adminExportQueued", { count: created.item_count }));
+      for (const batch of exportBatches) {
+        const created = await datasetApi.createExport(batch.ids, purgeRawOnVerify);
+        queuedBatches += 1;
+        queuedItems += created.item_count;
+        setSelectedItems(current => {
+          const next = { ...current };
+          for (const id of batch.ids) delete next[id];
+          return next;
+        });
+      }
+      setNotice(
+        queuedBatches === 1
+          ? t("adminExportQueued", { count: queuedItems })
+          : t("adminExportBatchesQueued", { batches: queuedBatches, count: queuedItems }),
+      );
       await load();
     } catch (cause) {
+      if (queuedBatches > 0) {
+        setNotice(
+          queuedBatches === 1
+            ? t("adminExportQueued", { count: queuedItems })
+            : t("adminExportBatchesQueued", { batches: queuedBatches, count: queuedItems }),
+        );
+        await load(undefined, true);
+      }
       setError(cause);
     } finally {
       setBusyAction(null);
@@ -249,8 +295,18 @@ export default function DatasetPipeline() {
               <Button type="button" variant="outline" size="sm" disabled={!readyOnPage.length || Boolean(busyAction)} onClick={toggleSelectAllReady}>
                 {allReadySelected ? t("adminDeselectReady") : t("adminSelectReady")}
               </Button>
+              {selectedIds.length > 0 && (
+                <Button type="button" variant="outline" size="sm" disabled={Boolean(busyAction)} onClick={clearSelection}>
+                  {t("adminClearSelection")}
+                </Button>
+              )}
               <span className="text-sm text-cohere-body-muted">{t("adminSelectedCount", { count: selectedIds.length })}</span>
             </div>
+            {exportBatches.length > 1 && (
+              <p className="text-xs text-cohere-body-muted">
+                {t("adminExportBatchHint", { batches: exportBatches.length, maxItems: EXPORT_BATCH_MAX_ITEMS })}
+              </p>
+            )}
             <label className="flex items-center gap-2 text-xs text-cohere-body-muted">
               <input
                 type="checkbox"
@@ -291,7 +347,7 @@ export default function DatasetPipeline() {
                 const prep = item.preprocessing;
                 const canExport = item.status === "APPROVED" && prep?.status === "READY";
                 const canRetry = prep?.status === "FAILED" && (item.raw_retention_state ?? "RETAINED") === "RETAINED";
-                const checked = selectedIds.includes(item.id);
+                const checked = Object.prototype.hasOwnProperty.call(selectedItems, item.id);
                 return (
                   <tr key={item.id} className="border-b border-cohere-hairline last:border-0 hover:bg-cohere-stone/30">
                     <td className="px-4 py-4">
@@ -300,7 +356,7 @@ export default function DatasetPipeline() {
                         aria-label={t("adminSelectContribution", { word: labelName(item) })}
                         disabled={!canExport || Boolean(busyAction)}
                         checked={checked}
-                        onChange={() => toggleSelection(item.id)}
+                        onChange={() => toggleSelection(item)}
                       />
                     </td>
                     <td className="px-4 py-4 font-mono text-xs" title={item.id}>KON-{item.id.slice(0, 8).toUpperCase()}</td>

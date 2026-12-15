@@ -10,7 +10,7 @@ import type {
   ReviewInfo, ReviewInput, ReviewResult, ReviewSlaSummary, UploadMetadata, UploadResult, VideoAccess, VideoPolicy,
 } from "./types";
 
-export interface DatasetErrorDetails { size_bytes?: number; max_size_bytes?: number; min_size_bytes?: number }
+export interface DatasetErrorDetails { size_bytes?: number; max_size_bytes?: number; min_size_bytes?: number; max_items?: number }
 
 export class DatasetApiError extends Error {
   constructor(public status: number, public code: string, public details?: DatasetErrorDetails) { super(code); this.name = "DatasetApiError"; }
@@ -45,9 +45,10 @@ function errorDetails(body: unknown): DatasetErrorDetails | undefined {
   if (!body || typeof body !== "object" || !("error" in body) || !body.error || typeof body.error !== "object" ||
       !("details" in body.error) || !body.error.details || typeof body.error.details !== "object") return undefined;
   const details: DatasetErrorDetails = {};
-  for (const key of ["size_bytes", "max_size_bytes", "min_size_bytes"] as const) {
+  for (const key of ["size_bytes", "max_size_bytes", "min_size_bytes", "max_items"] as const) {
     const value = key in body.error.details ? (body.error.details as Record<string, unknown>)[key] : undefined;
-    if (typeof value === "number" && Number.isSafeInteger(value) && value >= (key === "max_size_bytes" ? 1 : 0)) details[key] = value;
+    const min = key === "max_size_bytes" || key === "max_items" ? 1 : 0;
+    if (typeof value === "number" && Number.isSafeInteger(value) && value >= min) details[key] = value;
   }
   return details;
 }
@@ -276,13 +277,20 @@ export function datasetErrorKey(error: unknown) {
   if (error.status === 401) return "unauthorized";
   if (error.status === 403) return "forbidden";
   if (error.status === 404) return "notFound";
-  if (error.status === 409) return "conflict";
+  if (error.status === 409) {
+    if (error.code === "export_not_ready") return "exportNotReady";
+    return "conflict";
+  }
   if (error.status === 410) return "rawPurged";
   if (error.status === 413) return "tooLarge";
   if (error.status === 422) {
     if (error.code === "empty_video") return "emptyVideo";
     if (error.code === "video_too_small") return "tooSmall";
     if (error.code === "invalid_review") return "invalidInput";
+    if (error.code === "invalid_export_request") return "invalidExport";
+    if (["export_archive_empty", "export_archive_too_large", "export_archive_corrupt", "export_archive_invalid", "export_items_invalid"].includes(error.code)) {
+      return "exportArchiveInvalid";
+    }
     if (error.code === "invalid_curator_assignment") return "curatorAssignment";
     if (error.code === "duration_not_allowed") return "duration";
     if (error.code === "resolution_not_allowed") return "resolution";

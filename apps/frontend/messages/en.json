@@ -786,6 +786,8 @@
       "adminSelectReady": "Select all ready items",
       "adminDeselectReady": "Clear page selection",
       "adminSelectedCount": "{count} contributions selected for export",
+      "adminClearSelection": "Clear selection",
+      "adminExportBatchHint": "Will split automatically into {batches} ZIP packages (max {maxItems} clips & ~38 MiB each).",
       "adminPurgeToggleLabel": "Purge raw videos automatically after preprocessing and export archive verification",
       "adminExportNow": "Export dataset now",
       "adminSelectColumn": "Select",
@@ -798,6 +800,7 @@
       "adminRetryAction": "Retry",
       "adminRetryQueued": "Preprocessing job has been re-queued.",
       "adminExportQueued": "Dataset export for {count} contributions is queued and processing.",
+      "adminExportBatchesQueued": "{batches} export packages for {count} contributions are queued and processing sequentially.",
       "adminPreprocessingEmpty": "No approved contributions match this filter.",
       "adminExportsSection": "Dataset export history & downloads",
       "adminExportsHint": "ZIP archives contain standardized frames/*.jpg, frames.json, manifest.csv, labels.json, and README.",
@@ -990,7 +993,10 @@
         "unavailable": "The contribution service or recording configuration is unavailable. Try again when it is ready.",
         "network": "The contribution service could not be reached. Check your connection and retry.",
         "tooSmall": "The video is below the policy's minimum file size. Record again following the guidance.",
-        "frozenVideo": "The video appears static with no changing frames. Please check your camera and record again."
+        "frozenVideo": "The video appears static with no changing frames. Please check your camera and record again.",
+        "invalidExport": "Invalid export request. Each export package can contain at most {max} unique Approved contributions with Ready preprocessing.",
+        "exportNotReady": "This export archive is not ready or verified yet. Wait until its status is Ready.",
+        "exportArchiveInvalid": "The export archive could not be created or exceeds the storage size limit. Try exporting in smaller packages."
       },
       "assessment": {
         "sectionTitle": "Recording conditions and technical signals",

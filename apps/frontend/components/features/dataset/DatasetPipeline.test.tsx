@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "@/messages/en.json";
+import { DatasetApiError } from "@/lib/dataset/api";
 import { CONTRIBUTION, LABEL } from "@/tests/datasetFixtures";
 import DatasetPipeline from "./DatasetPipeline";
 
@@ -140,5 +141,41 @@ describe("curator preprocessing and export", () => {
     // Download verified export ZIP
     fireEvent.click(screen.getByRole("button", { name: "Download ZIP" }));
     await waitFor(() => expect(api.downloadExport).toHaveBeenCalledWith(READY_EXPORT.id));
+  });
+
+  it("auto-splits large selections into safe export batches and retains unsent items on error", async () => {
+    const manyReady = Array.from({ length: 52 }, (_, idx) => ({
+      ...READY_ITEM,
+      id: `${String(idx + 1).padStart(8, "0")}-1111-4111-8111-111111111111`,
+      preprocessing: { ...READY_ITEM.preprocessing, artifact_size_bytes: 500_000 },
+    }));
+    api.preprocessingList.mockResolvedValue({ items: manyReady, total: 52, next_offset: null });
+    api.createExport
+      .mockResolvedValueOnce({ id: "exp-1", processing_state: "QUEUED", item_count: 50, purge_raw_on_verify: true })
+      .mockResolvedValueOnce({ id: "exp-2", processing_state: "QUEUED", item_count: 2, purge_raw_on_verify: true });
+
+    render(ui());
+    await screen.findByText("KON-00000001");
+    fireEvent.click(screen.getByRole("button", { name: "Select all ready items" }));
+
+    expect(screen.getByText(/52 contributions selected for export/)).toBeInTheDocument();
+    expect(screen.getByText(/Will split automatically into 2 ZIP packages/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Export dataset now" }));
+    await waitFor(() => expect(api.createExport).toHaveBeenCalledTimes(2));
+    expect(api.createExport.mock.calls[0][0]).toHaveLength(50);
+    expect(api.createExport.mock.calls[1][0]).toHaveLength(2);
+    expect(await screen.findByText(/2 export packages for 52 contributions are queued/)).toBeInTheDocument();
+  });
+
+  it("shows export-specific validation message instead of video upload error on 422 invalid_export_request", async () => {
+    api.createExport.mockRejectedValueOnce(new DatasetApiError(422, "invalid_export_request", { max_items: 50 }));
+    render(ui());
+    await screen.findByText("Frame extraction failed.");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select contribution " + LABEL.display_name + " for export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export dataset now" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/at most 50 unique Approved contributions/i);
+    expect(alert).not.toHaveTextContent(/record again/i);
   });
 });

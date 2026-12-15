@@ -152,9 +152,23 @@ def create_app(settings=None, transport=None, *, start_worker: bool | None = Non
 
     @application.exception_handler(RequestValidationError)
     async def invalid_request(request, error):
-        review = request.url.path.startswith("/api/v1/dataset/reviews/")
-        return JSONResponse({"error": {"code": "invalid_review" if review else "invalid_request",
-                             "message": "Keputusan, label final, atau alasan penolakan tidak valid." if review else "Request tidak lengkap.", "retryable": False},
+        path = request.url.path
+        if path.startswith("/api/v1/dataset/reviews/"):
+            code = "invalid_review"
+            message = "Keputusan, label final, atau alasan penolakan tidak valid."
+            details = None
+        elif path.rstrip("/") == "/api/v1/dataset-exports":
+            code = "invalid_export_request"
+            message = f"Pilih 1 sampai {settings.export_max_items} kontribusi unik untuk setiap paket ekspor."
+            details = {"max_items": settings.export_max_items}
+        else:
+            code = "invalid_request"
+            message = "Request tidak lengkap."
+            details = None
+        body = {"code": code, "message": message, "retryable": False}
+        if details is not None:
+            body["details"] = details
+        return JSONResponse({"error": body,
                              "fields": [{"loc": list(e["loc"]), "type": e["type"]} for e in error.errors()]}, status_code=422)
 
     @application.get("/health")

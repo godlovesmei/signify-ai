@@ -135,7 +135,12 @@ def retry_preprocessing(request: Request, contribution_id: UUID):
 def create_dataset_export(request: Request, payload: DatasetExportCreateInput):
     gateway = request.app.state.dataset_gateway
     if len(payload.contribution_ids) > gateway.settings.export_max_items:
-        raise DatasetError(422, "invalid_export_request", f"Maksimal {gateway.settings.export_max_items} kontribusi per ekspor.")
+        raise DatasetError(
+            422,
+            "invalid_export_request",
+            f"Maksimal {gateway.settings.export_max_items} kontribusi per ekspor.",
+            details={"max_items": gateway.settings.export_max_items},
+        )
     created = gateway.create_export(
         request.state.dataset_actor.token, payload.contribution_ids, payload.purge_raw_on_verify,
     )
