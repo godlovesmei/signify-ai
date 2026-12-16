@@ -13,7 +13,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import WordCameraConsole, {
-  type LiveLandmarksOverlay,
   type WordCameraConsoleHandle,
   type WordCameraPhase,
   type WordLiveCaption,
@@ -34,6 +33,10 @@ import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { getLocaleConfig, type Locale } from "@/i18n/config";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import {
+  parseDelegatePreference,
+  type ExtractorDelegatePreference,
+} from "@/lib/words/extractorConfig";
 import {
   wordApi,
   type WordConfigResponse,
@@ -113,9 +116,10 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
 
   const [cameraPhase, setCameraPhase] = useState<WordCameraPhase>("idle");
   const [runtimeKind, setRuntimeKind] = useState<"worker" | "main" | null>(null);
+  const [delegatePreference, setDelegatePreference] =
+    useState<ExtractorDelegatePreference>("auto");
 
   const [streamSnapshot, setStreamSnapshot] = useState<WordStreamSnapshot>(INITIAL_SNAPSHOT);
-  const [liveLandmarks, setLiveLandmarks] = useState<LiveLandmarksOverlay | null>(null);
   const [phraseWords, setPhraseWords] = useState<string[]>([]);
   const [mobileTab, setMobileTab] = useState<MobileTab>("compose");
 
@@ -136,6 +140,7 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
   const prevDeviceIdRef = useRef(selectedDeviceId);
   const captionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recognizedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const delegatePreferenceRef = useRef<ExtractorDelegatePreference>("auto");
 
   const showTransientCaption = useCallback((caption: WordLiveCaption, durationMs = 2600) => {
     if (captionTimerRef.current) clearTimeout(captionTimerRef.current);
@@ -209,6 +214,9 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
       if (params.get("contributed")) {
         toast.success(contribT("reviewStages"), { id: "word-contributed-notice" });
       }
+      const parsedDelegate = parseDelegatePreference(params.get("delegate"));
+      delegatePreferenceRef.current = parsedDelegate;
+      setDelegatePreference(parsedDelegate);
     }
 
     return () => {
@@ -232,7 +240,7 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
     extractorRef.current?.close();
     extractorRef.current = null;
     setRuntimeKind(null);
-    setLiveLandmarks(null);
+    cameraRef.current?.drawLandmarks(null);
     setLiveCaption(null);
     setJustRecognized(false);
   }, [stopStream]);
@@ -266,9 +274,12 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
           .processFrame(video, performance.now(), video.videoWidth, video.videoHeight)
           .then((processed) => {
             if (!processed || !mountedRef.current || controllerRef.current !== controller) return;
-            const latest = controller.getRingBufferFrames().at(-1);
+            const latest =
+              typeof controller.getLatestRingBufferFrame === "function"
+                ? controller.getLatestRingBufferFrame()
+                : controller.getRingBufferFrames().at(-1);
             if (latest) {
-              setLiveLandmarks({ landmarks: latest.landmarks, mask: latest.mask });
+              cameraRef.current?.drawLandmarks({ landmarks: latest.landmarks, mask: latest.mask });
             }
           })
           .catch(() => undefined);
@@ -328,7 +339,13 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
   );
 
   const startCameraSession = useCallback(
-    async (options: { facingMode?: CameraFacing; deviceId?: string } = {}) => {
+    async (
+      options: {
+        facingMode?: CameraFacing;
+        deviceId?: string;
+        delegate?: ExtractorDelegatePreference;
+      } = {},
+    ) => {
       if (!config?.ready) return;
       stopSessionResources();
       setCameraPhase("requesting");
@@ -360,9 +377,10 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
 
       setCameraPhase("loading-extractor");
       const initStartedMs = performance.now();
+      const targetDelegate = options.delegate ?? delegatePreferenceRef.current;
       try {
         const [extractor] = await Promise.all([
-          createWordExtractorRuntime({ delegate: "auto" }),
+          createWordExtractorRuntime({ delegate: targetDelegate }),
           wordApi.preloadModel?.().catch(() => null) ?? Promise.resolve(null),
         ]);
         const coldStartMs = Math.max(0, performance.now() - initStartedMs);
@@ -378,9 +396,15 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
           extractor,
           coldStartMs,
           onStateChange: (snapshot) => {
-            if (mountedRef.current) {
-              setStreamSnapshot(snapshot);
+            if (!mountedRef.current) return;
+            if (snapshot.segmenterState === "COLLECTING" || snapshot.isPredicting) {
+              if (recognizedTimerRef.current) {
+                clearTimeout(recognizedTimerRef.current);
+                recognizedTimerRef.current = null;
+              }
+              setJustRecognized(false);
             }
+            setStreamSnapshot(snapshot);
           },
           onPrediction: handlePrediction,
         });
@@ -418,11 +442,22 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
     }
   }, [cameraPhase, nextFacingMode, startCameraSession]);
 
+  const handleChangeDelegatePreference = useCallback(
+    (next: ExtractorDelegatePreference) => {
+      delegatePreferenceRef.current = next;
+      setDelegatePreference(next);
+      if (cameraPhase === "active") {
+        void startCameraSession({ facingMode, delegate: next });
+      }
+    },
+    [cameraPhase, facingMode, startCameraSession],
+  );
+
   useEffect(() => {
     const onVisibilityChange = () => {
       if (document.hidden && controllerRef.current) {
         controllerRef.current.resetSession();
-        setLiveLandmarks(null);
+        cameraRef.current?.drawLandmarks(null);
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -515,8 +550,16 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
 
   const handleExportBenchmark = useCallback(() => {
     const controller = controllerRef.current;
+    const extractor = extractorRef.current;
     const payload = controller
-      ? controller.exportBenchmarkSession({ runtimeKind })
+      ? controller.exportBenchmarkSession({
+          runtimeKind,
+          extractorDelegate: extractor?.delegate ?? null,
+          extractorPoseStride: extractor?.poseStride ?? null,
+          extractorInputResolution: extractor?.inputResolution ?? null,
+          webglRenderer: extractor?.webglRenderer ?? null,
+          delegateFallbackReason: extractor?.fallbackReason ?? null,
+        })
       : {
           format: "signify-word-benchmark-v1" as const,
           exportedAt: new Date().toISOString(),
@@ -525,6 +568,11 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
           featureVersion: config?.feature_version ?? null,
           inferenceDevice: config?.inference_device ?? null,
           runtimeKind,
+          extractorDelegate: extractor?.delegate ?? null,
+          extractorPoseStride: extractor?.poseStride ?? null,
+          extractorInputResolution: extractor?.inputResolution ?? null,
+          webglRenderer: extractor?.webglRenderer ?? null,
+          delegateFallbackReason: extractor?.fallbackReason ?? null,
           segmentation: config?.stream?.segmentation,
           userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "unknown",
           metrics: streamSnapshot.metrics,
@@ -703,11 +751,12 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
               isMirrored={isMirrored}
               hasMultipleCameras={hasMultipleCameras}
               serviceReady={serviceReady}
-              liveLandmarks={liveLandmarks}
               showLandmarks={showLandmarks}
               showScanline={showScanline}
               liveCaption={liveCaption}
               justRecognized={justRecognized}
+              quietProgress={streamSnapshot.quietProgress}
+              isHoldingQuiet={streamSnapshot.isHoldingQuiet}
               onStartCamera={() => void startCameraSession({ facingMode })}
               onStopCamera={stopCameraSession}
               onToggleMirror={toggleMirrored}
@@ -733,6 +782,8 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
               failedAttempt={streamSnapshot.failedAttempt}
               textScale={prefs.textScale}
               activeSegmentFrames={streamSnapshot.activeSegmentFrames}
+              quietProgress={streamSnapshot.quietProgress}
+              isHoldingQuiet={streamSnapshot.isHoldingQuiet}
               onRetryFailed={() => controllerRef.current?.retryLastFailed()}
               onDismissFailed={() => controllerRef.current?.dismissFailedAttempt()}
               onReloadConfig={() => void loadConfig()}
@@ -848,6 +899,8 @@ export default function WordsPageContent({ embedded = false }: WordsPageContentP
         cameraActive={cameraPhase === "active"}
         snapshot={streamSnapshot}
         latestPrediction={streamSnapshot.latestPrediction}
+        delegatePreference={delegatePreference}
+        onChangeDelegatePreference={handleChangeDelegatePreference}
         showLandmarks={showLandmarks}
         onToggleLandmarks={setShowLandmarks}
         showScanline={showScanline}

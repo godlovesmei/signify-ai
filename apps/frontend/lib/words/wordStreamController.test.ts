@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { WordApiError, type WordConfigResponse, type WordPredictionResponse } from './wordApi';
 import { WordFrameRingBuffer } from './wordRingBuffer';
 import { WordStreamController, type WordPredictFn } from './wordStreamController';
-import { SEGMENTATION_DEFAULTS } from './wordSegmenter';
+import { SEGMENTATION_DEFAULTS, SEGMENTATION_V2_DEFAULTS } from './wordSegmenter';
 
 function makeConfig(): WordConfigResponse {
   return {
@@ -364,5 +364,143 @@ describe('WordStreamController', () => {
     expect(exported.attempts[0].label).toBe('Terima Kasih');
     expect(exported.attempts[0].endpointWaitMs).toBeGreaterThanOrEqual(400);
     expect(exported.attempts[0].e2eMs).toBeGreaterThanOrEqual(400);
+  });
+
+  it('does not trigger UI emits on droppedWhileExtracting and reports accurate hand_exit endpointWaitMs and telemetry breakdown', async () => {
+    let nextFrame = makeFrameLandmarks(false, 0.45);
+    const gate = deferred<ReturnType<typeof makeFrameLandmarks>>();
+    let blockOnce = true;
+
+    const extractor = {
+      delegate: 'CPU' as const,
+      poseStride: 2,
+      inputResolution: '320×240',
+      webglRenderer: 'ANGLE (NVIDIA GeForce RTX 4050)',
+      fallbackReason: 'gpu_init_failed',
+      detectFrame: vi.fn((_source: TexImageSource, timestampMs: number) => {
+        if (blockOnce) {
+          blockOnce = false;
+          return gate.promise.then((data) => ({
+            ...data,
+            timestampMs,
+            detectMs: 52,
+            bitmapIpcMs: 4.5,
+            poseStride: 2,
+            inputResolution: '320×240',
+          }));
+        }
+        return {
+          ...nextFrame,
+          timestampMs,
+          detectMs: 14,
+          bitmapIpcMs: 3.2,
+          poseStride: 2,
+          inputResolution: '320×240',
+        };
+      }),
+    };
+
+    const predictFn: WordPredictFn = vi.fn(async (payload) => ({
+      ...makeResponse(payload.attempt_id, 'Kemana'),
+      preprocess_ms: 0.35,
+      inference_ms: 1.4,
+      processing_ms: 1.75,
+    }));
+    const onStateChange = vi.fn();
+    const onPrediction = vi.fn();
+    const config = makeConfig();
+    config.stream.segmentation = SEGMENTATION_V2_DEFAULTS;
+
+    const controller = new WordStreamController({
+      config,
+      extractor,
+      predictFn,
+      onStateChange,
+      onPrediction,
+    });
+
+    // 1) Busy extraction drops incoming frames WITHOUT emitting UI re-renders
+    const inFlight = controller.processFrame({} as TexImageSource, 0, 640, 480);
+    const callsBeforeDrop = onStateChange.mock.calls.length;
+    expect(await controller.processFrame({} as TexImageSource, 70, 640, 480)).toBe(false);
+    expect(await controller.processFrame({} as TexImageSource, 140, 640, 480)).toBe(false);
+    expect(onStateChange.mock.calls.length).toBe(callsBeforeDrop);
+    expect(controller.getSnapshot().metrics.droppedWhileExtracting).toBe(2);
+
+    gate.resolve(makeFrameLandmarks(false, 0.45));
+    await inFlight;
+    expect(controller.getLatestRingBufferFrame()?.timestampMs).toBe(0);
+
+    // 2) Perform a natural sign and lower hand out of frame -> hand_exit commit
+    const dt = 1000 / 15;
+    let t = 200;
+    for (let i = 0; i < 14; i += 1) {
+      nextFrame = makeFrameLandmarks(true, 0.42 + i * 0.02);
+      await controller.processFrame({} as TexImageSource, t, 640, 480);
+      t += dt;
+    }
+    for (let i = 0; i < 6; i += 1) {
+      nextFrame = makeFrameLandmarks(false, 0.7);
+      await controller.processFrame({} as TexImageSource, t, 640, 480);
+      t += dt;
+    }
+
+    await vi.waitFor(() => expect(onPrediction).toHaveBeenCalledTimes(1));
+    const snap = controller.getSnapshot();
+    expect(snap.segmenterState).toBe('WAITING');
+    expect(snap.metrics.lastCommitReason).toBe('hand_exit');
+    expect(snap.metrics.lastEndpointWaitMs).toBeGreaterThanOrEqual(300);
+    expect(snap.metrics.lastPreprocessMs).toBe(0.35);
+    expect(snap.metrics.lastOnnxMs).toBe(1.4);
+    expect(snap.metrics.bitmapIpcMsP50).toBeGreaterThan(0);
+    expect(snap.metrics.bitmapIpcMsP95).toBeGreaterThan(0);
+    expect(snap.metrics.extractorDelegate).toBe('CPU');
+    expect(snap.metrics.extractorInputResolution).toBe('320×240');
+    expect(snap.metrics.webglRenderer).toBe('ANGLE (NVIDIA GeForce RTX 4050)');
+    expect(snap.metrics.delegateFallbackReason).toBe('gpu_init_failed');
+
+    const exported = controller.exportBenchmarkSession({ runtimeKind: 'worker' });
+    expect(exported.extractorDelegate).toBe('CPU');
+    expect(exported.extractorInputResolution).toBe('320×240');
+    expect(exported.webglRenderer).toBe('ANGLE (NVIDIA GeForce RTX 4050)');
+    expect(exported.delegateFallbackReason).toBe('gpu_init_failed');
+    expect(exported.attempts).toHaveLength(1);
+    expect(exported.attempts[0].commitReason).toBe('hand_exit');
+    expect(exported.attempts[0].endpointWaitMs).toBeGreaterThanOrEqual(300);
+    expect(exported.attempts[0].preprocessMs).toBe(0.35);
+    expect(exported.attempts[0].inferenceMs).toBe(1.4);
+  });
+
+  it('clears frameArrivalWindow on resetSession and ignores multi-second tab-hidden gaps in extractFps', async () => {
+    const extractor = {
+      detectFrame: vi.fn((_source: TexImageSource, timestampMs: number) => ({
+        ...makeFrameLandmarks(false, 0.45),
+        timestampMs,
+        detectMs: 12,
+      })),
+    };
+    const controller = new WordStreamController({
+      config: makeConfig(),
+      extractor,
+      predictFn: vi.fn(),
+    });
+
+    const dt = 1000 / 15;
+    for (let i = 0; i < 10; i += 1) {
+      await controller.processFrame({} as TexImageSource, i * dt, 640, 480);
+    }
+    expect(controller.getSnapshot().metrics.extractFps).toBeGreaterThanOrEqual(14.5);
+
+    // Simulate switching tabs for 15 seconds (document.hidden -> resetSession())
+    controller.resetSession();
+    // Preserves last valid extractFps snapshot when session resets
+    expect(controller.getSnapshot().metrics.extractFps).toBeGreaterThanOrEqual(14.5);
+
+    // Resume at +15,000 ms with steady 15 Hz frames -> extractFps must NOT collapse to ~5 fps
+    const resumeAt = 15_000;
+    for (let i = 0; i < 10; i += 1) {
+      await controller.processFrame({} as TexImageSource, resumeAt + i * dt, 640, 480);
+    }
+    expect(controller.getSnapshot().metrics.extractFps).toBeGreaterThanOrEqual(14.5);
   });
 });

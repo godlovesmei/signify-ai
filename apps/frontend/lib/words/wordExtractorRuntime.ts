@@ -2,6 +2,7 @@ import type { ImageSource } from '@mediapipe/tasks-vision';
 
 import {
   EXTRACTOR_DEFAULTS_BY_DELEGATE,
+  EXTRACTOR_RESOLUTION_LADDER,
   buildBrowserExtractorMetadata,
   computeAspectPreservingSize,
   type ExtractorDelegate,
@@ -23,6 +24,9 @@ export interface WordExtractorRuntime extends WordExtractorDriver {
   readonly kind: 'worker' | 'main';
   readonly delegate: ExtractorDelegate;
   readonly poseStride: number;
+  readonly inputResolution: string;
+  readonly webglRenderer: string | null;
+  readonly fallbackReason: string | null;
   readonly metadata: ReturnType<typeof buildBrowserExtractorMetadata>;
   reset(): Promise<void>;
   close(): void;
@@ -58,11 +62,43 @@ function getImageSourceDimensions(source: ImageSource): { width: number; height:
   return null;
 }
 
+const ADAPTIVE_RES_WINDOW = 12;
+const ADAPTIVE_RES_0_TO_1_MS = 42;
+const ADAPTIVE_RES_RECOVER_MS = 24;
+
+function medianOf(values: ReadonlyArray<number>): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function defaultTierForDelegate(delegate: ExtractorDelegate): number {
+  return delegate === 'GPU' ? 0 : 1;
+}
+
+function hasPinnedInputBounds(options: WordLandmarkExtractorOptions): boolean {
+  return (
+    (typeof options.maxInputWidth === 'number' &&
+      Number.isFinite(options.maxInputWidth) &&
+      options.maxInputWidth >= 16) ||
+    (typeof options.maxInputHeight === 'number' &&
+      Number.isFinite(options.maxInputHeight) &&
+      options.maxInputHeight >= 16)
+  );
+}
+
 function resolveInputBounds(
   delegate: ExtractorDelegate,
   options: WordLandmarkExtractorOptions,
+  tier: number,
 ): { maxWidth: number; maxHeight: number } {
-  const defaults = EXTRACTOR_DEFAULTS_BY_DELEGATE[delegate];
+  const clampedTier = Math.max(0, Math.min(EXTRACTOR_RESOLUTION_LADDER.length - 1, tier));
+  const defaults = hasPinnedInputBounds(options)
+    ? EXTRACTOR_DEFAULTS_BY_DELEGATE[delegate]
+    : {
+        maxInputWidth: EXTRACTOR_RESOLUTION_LADDER[clampedTier].maxWidth,
+        maxInputHeight: EXTRACTOR_RESOLUTION_LADDER[clampedTier].maxHeight,
+      };
   return {
     maxWidth:
       typeof options.maxInputWidth === 'number' && Number.isFinite(options.maxInputWidth) && options.maxInputWidth >= 16
@@ -75,12 +111,70 @@ function resolveInputBounds(
   };
 }
 
+function formatResolutionLabel(bounds: { maxWidth: number; maxHeight: number }): string {
+  return `${bounds.maxWidth}×${bounds.maxHeight}`;
+}
+
+class AdaptiveResolutionTracker {
+  private tier: number;
+  private minTier: number;
+  private readonly pinned: boolean;
+  private window: number[] = [];
+  private fastWindows = 0;
+
+  constructor(delegate: ExtractorDelegate, options: WordLandmarkExtractorOptions) {
+    this.pinned = hasPinnedInputBounds(options);
+    this.minTier = defaultTierForDelegate(delegate);
+    this.tier = this.minTier;
+  }
+
+  get currentTier(): number {
+    return this.tier;
+  }
+
+  setDelegate(delegate: ExtractorDelegate): void {
+    this.minTier = defaultTierForDelegate(delegate);
+    this.tier = this.minTier;
+    this.window = [];
+    this.fastWindows = 0;
+  }
+
+  reset(): void {
+    this.window = [];
+    this.fastWindows = 0;
+  }
+
+  observe(detectMs: number): void {
+    if (this.pinned || !Number.isFinite(detectMs) || detectMs < 0) return;
+    this.window.push(detectMs);
+    if (this.window.length < ADAPTIVE_RES_WINDOW) return;
+    const med = medianOf(this.window);
+    this.window = [];
+
+    if (this.tier === 0 && med > ADAPTIVE_RES_0_TO_1_MS) {
+      this.tier = 1;
+      this.fastWindows = 0;
+    } else if (this.tier > this.minTier && med < ADAPTIVE_RES_RECOVER_MS) {
+      this.fastWindows += 1;
+      if (this.fastWindows >= 2) {
+        this.tier -= 1;
+        this.fastWindows = 0;
+      }
+    } else {
+      this.fastWindows = 0;
+    }
+  }
+}
+
 class WorkerWordExtractorRuntime implements WordExtractorRuntime {
   readonly kind = 'worker' as const;
   private activeDelegate: ExtractorDelegate;
   private activePoseStride: number;
+  private activeWebglRenderer: string | null = null;
+  private activeFallbackReason: string | null = null;
   private readonly requestedDelegate: ExtractorDelegatePreference;
   private readonly initOptions: WordLandmarkExtractorOptions;
+  private readonly resolutionTracker: AdaptiveResolutionTracker;
   private worker: Worker;
   private nextId = 1;
   private closed = false;
@@ -104,6 +198,7 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
     this.activeDelegate = initialDelegate;
     this.activePoseStride = EXTRACTOR_DEFAULTS_BY_DELEGATE[initialDelegate].poseStride;
     this.initOptions = initOptions;
+    this.resolutionTracker = new AdaptiveResolutionTracker(initialDelegate, initOptions);
     this.currentMetadata = buildBrowserExtractorMetadata(initialDelegate);
     this.worker.addEventListener('message', this.handleMessage);
     this.worker.addEventListener('error', this.handleWorkerError);
@@ -116,6 +211,20 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
 
   get poseStride(): number {
     return this.activePoseStride;
+  }
+
+  get inputResolution(): string {
+    return formatResolutionLabel(
+      resolveInputBounds(this.activeDelegate, this.initOptions, this.resolutionTracker.currentTier),
+    );
+  }
+
+  get webglRenderer(): string | null {
+    return this.activeWebglRenderer;
+  }
+
+  get fallbackReason(): string | null {
+    return this.activeFallbackReason;
   }
 
   get metadata() {
@@ -161,6 +270,13 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
       (response.metadata?.delegate === 'GPU' ? 'GPU' : 'CPU');
     this.activePoseStride =
       response.poseStride ?? EXTRACTOR_DEFAULTS_BY_DELEGATE[this.activeDelegate].poseStride;
+    this.resolutionTracker.setDelegate(this.activeDelegate);
+    if (response.webglRenderer !== undefined) {
+      this.activeWebglRenderer = response.webglRenderer;
+    }
+    if (response.fallbackReason !== undefined) {
+      this.activeFallbackReason = response.fallbackReason;
+    }
   }
 
   private send(
@@ -182,7 +298,11 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
   private async createScaledBitmap(source: ImageSource): Promise<ImageBitmap> {
     const dims = getImageSourceDimensions(source);
     if (dims) {
-      const { maxWidth, maxHeight } = resolveInputBounds(this.activeDelegate, this.initOptions);
+      const { maxWidth, maxHeight } = resolveInputBounds(
+        this.activeDelegate,
+        this.initOptions,
+        this.resolutionTracker.currentTier,
+      );
       const target = computeAspectPreservingSize(dims.width, dims.height, maxWidth, maxHeight);
       if (target) {
         try {
@@ -203,6 +323,7 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
     source: ImageSource,
     timestampMs: number,
   ): Promise<WordLandmarkFrameResult> {
+    const roundtripStart = performance.now();
     const bitmap = await this.createScaledBitmap(source);
     try {
       const response = await this.send(
@@ -217,11 +338,20 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
       if (response.type !== 'result') {
         throw new Error('Unexpected worker detection response.');
       }
+      if (typeof response.poseStride === 'number' && Number.isFinite(response.poseStride)) {
+        this.activePoseStride = response.poseStride;
+      }
+      this.resolutionTracker.observe(response.detectMs);
+      const totalMs = Math.max(0, performance.now() - roundtripStart);
+      const bitmapIpcMs = Math.max(0, totalMs - response.detectMs);
       return {
         landmarks: new Float32Array(response.landmarksBuffer),
         mask: new Uint8Array(response.maskBuffer),
         timestampMs: response.timestampMs,
         detectMs: response.detectMs,
+        bitmapIpcMs,
+        poseStride: this.activePoseStride,
+        inputResolution: this.inputResolution,
       };
     } catch (error) {
       try {
@@ -244,7 +374,10 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
       return await this.detectBitmapOnce(source, timestampMs);
     } catch (error) {
       if (this.requestedDelegate === 'auto' && this.activeDelegate === 'GPU' && !this.closed) {
+        const priorRenderer = this.activeWebglRenderer;
         await this.initializeWorker('CPU');
+        this.activeWebglRenderer = priorRenderer;
+        this.activeFallbackReason = 'gpu_runtime_failed';
         return this.detectBitmapOnce(source, timestampMs);
       }
       throw error;
@@ -252,6 +385,7 @@ class WorkerWordExtractorRuntime implements WordExtractorRuntime {
   }
 
   async reset(): Promise<void> {
+    this.resolutionTracker.reset();
     const response = await this.send((id) => ({ type: 'reset', id }));
     if (response.type !== 'reset-ok') {
       throw new Error('Unexpected worker reset response.');
@@ -302,8 +436,10 @@ class MainThreadWordExtractorRuntime implements WordExtractorRuntime {
   private inner: WordLandmarkExtractor;
   private readonly requestedDelegate: ExtractorDelegatePreference;
   private readonly options: WordLandmarkExtractorOptions;
+  private readonly resolutionTracker: AdaptiveResolutionTracker;
   private resizeCanvas: HTMLCanvasElement | null = null;
   private resizeCtx: CanvasRenderingContext2D | null = null;
+  private runtimeFallbackReason: string | null = null;
   private closed = false;
 
   constructor(
@@ -313,6 +449,7 @@ class MainThreadWordExtractorRuntime implements WordExtractorRuntime {
     this.inner = inner;
     this.requestedDelegate = options.delegate ?? 'auto';
     this.options = options;
+    this.resolutionTracker = new AdaptiveResolutionTracker(inner.delegate, options);
   }
 
   get delegate(): ExtractorDelegate {
@@ -321,6 +458,20 @@ class MainThreadWordExtractorRuntime implements WordExtractorRuntime {
 
   get poseStride(): number {
     return this.inner.poseStride;
+  }
+
+  get inputResolution(): string {
+    return formatResolutionLabel(
+      resolveInputBounds(this.inner.delegate, this.options, this.resolutionTracker.currentTier),
+    );
+  }
+
+  get webglRenderer(): string | null {
+    return this.inner.webglRenderer ?? null;
+  }
+
+  get fallbackReason(): string | null {
+    return this.runtimeFallbackReason ?? this.inner.fallbackReason ?? null;
   }
 
   get metadata() {
@@ -339,7 +490,11 @@ class MainThreadWordExtractorRuntime implements WordExtractorRuntime {
     if (!dims) {
       return source;
     }
-    const { maxWidth, maxHeight } = resolveInputBounds(this.inner.delegate, this.options);
+    const { maxWidth, maxHeight } = resolveInputBounds(
+      this.inner.delegate,
+      this.options,
+      this.resolutionTracker.currentTier,
+    );
     const target = computeAspectPreservingSize(dims.width, dims.height, maxWidth, maxHeight);
     if (!target) {
       return source;
@@ -364,8 +519,17 @@ class MainThreadWordExtractorRuntime implements WordExtractorRuntime {
 
   async detectFrame(source: ImageSource, timestampMs: number): Promise<WordLandmarkFrameResult> {
     try {
+      const prepStart = performance.now();
       const prepared = this.prepareSource(source);
-      return this.inner.detectFrame(prepared, timestampMs);
+      const bitmapIpcMs = Math.max(0, performance.now() - prepStart);
+      const detected = this.inner.detectFrame(prepared, timestampMs);
+      this.resolutionTracker.observe(detected.detectMs);
+      return {
+        ...detected,
+        bitmapIpcMs,
+        poseStride: detected.poseStride ?? this.inner.poseStride,
+        inputResolution: this.inputResolution,
+      };
     } catch (error) {
       if (this.requestedDelegate === 'auto' && this.inner.delegate === 'GPU' && !this.closed) {
         this.inner.close();
@@ -373,14 +537,26 @@ class MainThreadWordExtractorRuntime implements WordExtractorRuntime {
           ...this.options,
           delegate: 'CPU',
         });
+        this.resolutionTracker.setDelegate('CPU');
+        this.runtimeFallbackReason = 'gpu_runtime_failed';
+        const prepStart = performance.now();
         const prepared = this.prepareSource(source);
-        return this.inner.detectFrame(prepared, timestampMs);
+        const bitmapIpcMs = Math.max(0, performance.now() - prepStart);
+        const detected = this.inner.detectFrame(prepared, timestampMs);
+        this.resolutionTracker.observe(detected.detectMs);
+        return {
+          ...detected,
+          bitmapIpcMs,
+          poseStride: detected.poseStride ?? this.inner.poseStride,
+          inputResolution: this.inputResolution,
+        };
       }
       throw error;
     }
   }
 
   reset(): Promise<void> {
+    this.resolutionTracker.reset();
     return this.inner.reset();
   }
 

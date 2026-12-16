@@ -133,7 +133,54 @@ describe("WordDecisionPanel", () => {
     expect(screen.getByText("Motion Captured")).toBeInTheDocument();
   });
 
-  it("renders collaborative UNRECOGNIZED state with 1-click confirm, dismiss, and dataset handoff", () => {
+  it("immediately switches to active capture and closing-pause countdown even after a prior recognized word", () => {
+    const { rerender } = render(
+      wrap(
+        <WordDecisionPanel
+          cameraActive
+          segmenterState="COLLECTING"
+          isPredicting={false}
+          activeSegmentFrames={14}
+          quietProgress={0.65}
+          isHoldingQuiet
+          latestPrediction={makePrediction({ label: "Makan" })}
+          lastDroppedSegment={null}
+          failedAttempt={null}
+          onRetryFailed={vi.fn()}
+          onDismissFailed={vi.fn()}
+          onReloadConfig={vi.fn()}
+          onContribute={vi.fn()}
+        />,
+      ),
+    );
+
+    expect(screen.getAllByText("Closing pause...").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("65%")).toBeInTheDocument();
+    expect(screen.getByText("Last: Makan")).toBeInTheDocument();
+    expect(screen.queryByText("Word detected")).not.toBeInTheDocument();
+
+    rerender(
+      wrap(
+        <WordDecisionPanel
+          cameraActive
+          segmenterState="WAITING"
+          isPredicting
+          latestPrediction={makePrediction({ label: "Makan" })}
+          lastDroppedSegment={null}
+          failedAttempt={null}
+          onRetryFailed={vi.fn()}
+          onDismissFailed={vi.fn()}
+          onReloadConfig={vi.fn()}
+          onContribute={vi.fn()}
+        />,
+      ),
+    );
+
+    expect(screen.getAllByText("Matching sign...").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Last: Makan")).toBeInTheDocument();
+  });
+
+  it("renders calm UNRECOGNIZED state for vague low-confidence signs without raw percentage or 1-click confirm", () => {
     const onContribute = vi.fn();
     const onAcceptCandidate = vi.fn();
     const onDismissPrediction = vi.fn();
@@ -165,9 +212,9 @@ describe("WordDecisionPanel", () => {
     );
 
     expect(screen.getByText(/Sign was slightly unclear/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /Add "Ramah"/i }));
-    expect(onAcceptCandidate).toHaveBeenCalledWith("Ramah");
+    expect(screen.queryByText(/55%/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add "Ramah"/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Repeat sign/i }));
     expect(onDismissPrediction).toHaveBeenCalledOnce();
@@ -177,6 +224,43 @@ describe("WordDecisionPanel", () => {
       eventId: "22222222-2222-4222-8222-222222222222",
       word: "Ramah",
     });
+  });
+
+  it("renders plausible OOD near-misses calmly without raw percentage and allows 1-click confirmation", () => {
+    const onAcceptCandidate = vi.fn();
+    render(
+      wrap(
+        <WordDecisionPanel
+          cameraActive
+          segmenterState="WAITING"
+          isPredicting={false}
+          latestPrediction={makePrediction({
+            decision: "UNRECOGNIZED",
+            label: null,
+            class_index: null,
+            confidence: 0.9946,
+            margin: 0.98,
+            energy: -5.7754,
+            reason: "high_ood_energy",
+            top_k: [{ label: "Selamat Pagi", confidence: 0.9946 }],
+          })}
+          lastDroppedSegment={null}
+          failedAttempt={null}
+          onRetryFailed={vi.fn()}
+          onDismissFailed={vi.fn()}
+          onReloadConfig={vi.fn()}
+          onContribute={vi.fn()}
+          onAcceptCandidate={onAcceptCandidate}
+        />,
+      ),
+    );
+
+    expect(screen.getByText("Closest candidate")).toBeInTheDocument();
+    expect(screen.getByText("Closest candidate: Selamat Pagi")).toBeInTheDocument();
+    expect(screen.queryByText(/99%/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Add "Selamat Pagi"/i }));
+    expect(onAcceptCandidate).toHaveBeenCalledWith("Selamat Pagi");
   });
 
   it("separates INVALID_INPUT / tracking_lost from UNRECOGNIZED without offering contribution", () => {
@@ -396,9 +480,10 @@ describe("WordVocabularyModal & WordDiagnosticsDrawer", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("renders model/policy telemetry and visual overlay switches in WordDiagnosticsDrawer", () => {
+  it("renders model/policy telemetry, delegate switcher, raw score, and visual overlay switches in WordDiagnosticsDrawer", () => {
     const onToggleLandmarks = vi.fn();
     const onToggleScanline = vi.fn();
+    const onChangeDelegatePreference = vi.fn();
     const config: WordConfigResponse = {
       ready: true,
       task: "isolated_words_automatic_segments",
@@ -457,9 +542,29 @@ describe("WordVocabularyModal & WordDiagnosticsDrawer", () => {
               droppedQueueFull: 0,
               staleExtractionsIgnored: 0,
               staleResponsesIgnored: 0,
+              extractFps: 14.8,
+              extractMsP50: 18.4,
+              extractMsP95: 27.1,
+              bitmapIpcMsP50: 2.3,
+              bitmapIpcMsP95: 4.1,
+              lastCommitReason: "hand_exit",
+              lastEndpointWaitMs: 267.5,
+              lastPreprocessMs: 0.34,
+              lastOnnxMs: 1.25,
+              extractorDelegate: "CPU",
+              extractorPoseStride: 2,
+              extractorInputResolution: "320×240",
+              webglRenderer: "ANGLE (NVIDIA GeForce RTX 4050)",
+              delegateFallbackReason: "gpu_init_failed",
+              lastVelocity: 0.21,
+              quietProgress: 0.5,
+              isHoldingQuiet: true,
             },
+            isHoldingQuiet: true,
           }}
-          latestPrediction={makePrediction()}
+          latestPrediction={makePrediction({ energy: -5.92 })}
+          delegatePreference="auto"
+          onChangeDelegatePreference={onChangeDelegatePreference}
           showLandmarks
           onToggleLandmarks={onToggleLandmarks}
           showScanline
@@ -471,6 +576,17 @@ describe("WordVocabularyModal & WordDiagnosticsDrawer", () => {
     expect(screen.getByText("temporal-v2")).toBeInTheDocument();
     expect(screen.getByText("Browser ONNX")).toBeInTheDocument();
     expect(screen.getByText("Experimental · OOD unvalidated")).toBeInTheDocument();
+    expect(screen.getByText("CPU · stride 2 · 320×240 (gpu_init_failed)")).toBeInTheDocument();
+    expect(screen.getByText("ANGLE (NVIDIA GeForce RTX 4050)")).toBeInTheDocument();
+    expect(screen.getByText("94.0% · E -5.92")).toBeInTheDocument();
+    expect(screen.getByText("2.3 / 4.1 ms")).toBeInTheDocument();
+    expect(screen.getByText("18.4 / 27.1 ms")).toBeInTheDocument();
+    expect(screen.getByText("267.5 ms (hand_exit)")).toBeInTheDocument();
+    expect(screen.getByText("0.34 / 1.25 ms")).toBeInTheDocument();
+    expect(screen.getByText("0.21 /s · 50%")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "CPU" }));
+    expect(onChangeDelegatePreference).toHaveBeenCalledWith("CPU");
 
     fireEvent.click(screen.getByRole("switch", { name: "Show landmark overlay" }));
     expect(onToggleLandmarks).toHaveBeenCalledWith(false);

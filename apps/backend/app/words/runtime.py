@@ -3,9 +3,9 @@ import threading
 import time
 import numpy as np
 from app.services.dataset_errors import DatasetError
-from .contract import FEATURE_VERSION, LABELS, canonical_hash, get_feature_spec
+from .contract import FEATURE_VERSION, FEATURE_VERSION_V2, LABELS, canonical_hash, get_feature_spec
 from .features import InvalidSequence, preprocess
-from .segmentation import SEGMENTATION
+from .segmentation import SEGMENTATION, SEGMENTATION_V2
 
 
 def score_logits(logits: np.ndarray, policy: dict) -> dict:
@@ -72,6 +72,7 @@ class WordRuntime:
         metadata = self.metadata
         feature_version = metadata.get("feature_version", FEATURE_VERSION) if metadata else FEATURE_VERSION
         spec = get_feature_spec(feature_version)
+        segmentation_cfg = SEGMENTATION_V2 if feature_version == FEATURE_VERSION_V2 else SEGMENTATION
         return {"ready": metadata is not None, "task": "isolated_words_automatic_segments",
                 "model_version": metadata["model_version"] if metadata else None,
                 "architecture": metadata["architecture"] if metadata else None,
@@ -82,7 +83,7 @@ class WordRuntime:
                 "policy": metadata["policy"] if metadata else None,
                 "release_stage": metadata["release_stage"] if metadata else "not_ready",
                 "stream": {"segmentation_location": "browser", "unit": "one final segment per attempt_id",
-                           "per_word_buttons": False, "single_hand_is_valid": True, "segmentation": SEGMENTATION},
+                           "per_word_buttons": False, "single_hand_is_valid": True, "segmentation": segmentation_cfg},
                 "inference_device": self.settings.inference_device,
                 "max_frames": 150, "max_body_bytes": self.settings.max_body_bytes}
 

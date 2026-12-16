@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import type { ExtractorDelegatePreference } from "@/lib/words/extractorConfig";
 import type { WordConfigResponse, WordPredictionResponse } from "@/lib/words/wordApi";
 import type { WordStreamSnapshot } from "@/lib/words/wordStreamController";
 
@@ -34,6 +35,8 @@ export interface WordDiagnosticsDrawerProps {
   cameraActive: boolean;
   snapshot: WordStreamSnapshot;
   latestPrediction: WordPredictionResponse | null;
+  delegatePreference?: ExtractorDelegatePreference;
+  onChangeDelegatePreference?: (value: ExtractorDelegatePreference) => void;
   showLandmarks: boolean;
   onToggleLandmarks: (value: boolean) => void;
   showScanline: boolean;
@@ -74,6 +77,8 @@ export default function WordDiagnosticsDrawer({
   cameraActive,
   snapshot,
   latestPrediction,
+  delegatePreference = "auto",
+  onChangeDelegatePreference,
   showLandmarks,
   onToggleLandmarks,
   showScanline,
@@ -126,7 +131,70 @@ export default function WordDiagnosticsDrawer({
         ? t("mainThreadBadge")
         : t("diagnosticsIdle");
 
+  const delegateValue = snapshot.metrics.extractorDelegate;
+  const poseStrideValue = snapshot.metrics.extractorPoseStride;
+  const resolutionValue = snapshot.metrics.extractorInputResolution;
+  const fallbackReason = snapshot.metrics.delegateFallbackReason;
+  const delegateStrideLabel = delegateValue
+    ? `${delegateValue}${typeof poseStrideValue === "number" ? ` · stride ${poseStrideValue}` : ""}${resolutionValue ? ` · ${resolutionValue}` : ""}${fallbackReason ? ` (${fallbackReason})` : ""}`
+    : "—";
+
+  const webglRendererRaw = snapshot.metrics.webglRenderer;
+  const webglRendererLabel = webglRendererRaw
+    ? webglRendererRaw.length > 34
+      ? `${webglRendererRaw.slice(0, 34)}…`
+      : webglRendererRaw
+    : "—";
+
+  const velocityLabel =
+    cameraActive && typeof snapshot.metrics.lastVelocity === "number"
+      ? `${twoDecimalFormatter.format(snapshot.metrics.lastVelocity)} /s · ${Math.round((snapshot.metrics.quietProgress ?? 0) * 100)}%`
+      : "—";
+
+  const endpointWaitLabel =
+    typeof snapshot.metrics.lastEndpointWaitMs === "number"
+      ? `${oneDecimalFormatter.format(snapshot.metrics.lastEndpointWaitMs)} ms${snapshot.metrics.lastCommitReason ? ` (${snapshot.metrics.lastCommitReason})` : ""}`
+      : "—";
+
+  const preprocessMsDisplay =
+    typeof snapshot.metrics.lastPreprocessMs === "number"
+      ? snapshot.metrics.lastPreprocessMs
+      : latestPrediction && typeof latestPrediction.preprocess_ms === "number"
+        ? latestPrediction.preprocess_ms
+        : null;
+  const onnxMsDisplay =
+    typeof snapshot.metrics.lastOnnxMs === "number"
+      ? snapshot.metrics.lastOnnxMs
+      : latestPrediction
+        ? latestPrediction.inference_ms
+        : null;
+  const preprocessOnnxLabel =
+    preprocessMsDisplay !== null && onnxMsDisplay !== null
+      ? `${twoDecimalFormatter.format(preprocessMsDisplay)} / ${twoDecimalFormatter.format(onnxMsDisplay)} ms`
+      : onnxMsDisplay !== null
+        ? `— / ${twoDecimalFormatter.format(onnxMsDisplay)} ms`
+        : "—";
+
   const isValidated = config?.release_stage === "validated";
+
+  const lastRawScoreLabel = (() => {
+    if (!latestPrediction) return "—";
+    const confStr =
+      typeof latestPrediction.confidence === "number" && Number.isFinite(latestPrediction.confidence)
+        ? `${oneDecimalFormatter.format(latestPrediction.confidence * 100)}%`
+        : "—";
+    const energyStr =
+      typeof latestPrediction.energy === "number" && Number.isFinite(latestPrediction.energy)
+        ? twoDecimalFormatter.format(latestPrediction.energy)
+        : "—";
+    return `${confStr} · E ${energyStr}`;
+  })();
+
+  const delegateOptions: ReadonlyArray<{ value: ExtractorDelegatePreference; label: string }> = [
+    { value: "auto", label: t("diagnosticsDelegateAuto") },
+    { value: "CPU", label: t("diagnosticsDelegateCpu") },
+    { value: "GPU", label: t("diagnosticsDelegateGpu") },
+  ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -221,6 +289,47 @@ export default function WordDiagnosticsDrawer({
                 value={extractorLabel}
               />
               <TelemetryRow
+                label={t("diagnosticsDelegateStride")}
+                value={delegateStrideLabel}
+                highlight={delegateValue === "GPU"}
+              />
+              {onChangeDelegatePreference && (
+                <div className="flex items-center justify-between gap-3 py-2 text-xs">
+                  <span className="text-white/75">{t("diagnosticsDelegateOverride")}</span>
+                  <div
+                    role="group"
+                    aria-label={t("diagnosticsDelegateOverride")}
+                    className="inline-flex rounded-full border border-white/15 bg-black/30 p-0.5"
+                  >
+                    {delegateOptions.map((opt) => {
+                      const active = delegatePreference === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => onChangeDelegatePreference(opt.value)}
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.04em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+                            active
+                              ? "bg-[#003c33] text-[#edfce9]"
+                              : "text-white/70 hover:text-white",
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              {webglRendererRaw && (
+                <TelemetryRow
+                  label={t("diagnosticsWebglRenderer")}
+                  value={webglRendererLabel}
+                />
+              )}
+              <TelemetryRow
                 label={t("diagnosticsSampling")}
                 value={t("diagnosticsSamplingValue", { samplingHz })}
               />
@@ -272,6 +381,11 @@ export default function WordDiagnosticsDrawer({
                     : "—"
                 }
               />
+              <TelemetryRow
+                label={t("diagnosticsLastScore")}
+                value={lastRawScoreLabel}
+                highlight={latestPrediction?.decision === "RECOGNIZED"}
+              />
             </div>
           </section>
 
@@ -294,6 +408,11 @@ export default function WordDiagnosticsDrawer({
                 highlight={cameraActive}
               />
               <TelemetryRow
+                label={t("diagnosticsVelocityQuiet")}
+                value={velocityLabel}
+                highlight={Boolean(snapshot.isHoldingQuiet)}
+              />
+              <TelemetryRow
                 label={t("diagnosticsSampledFrames")}
                 value={integerFormatter.format(snapshot.metrics.sampledFrames)}
               />
@@ -310,20 +429,32 @@ export default function WordDiagnosticsDrawer({
                 }
               />
               <TelemetryRow
-                label={t("diagnosticsExtractP95")}
+                label={t("diagnosticsBitmapIpcP50P95")}
                 value={
-                  typeof snapshot.metrics.extractMsP95 === "number"
-                    ? `${oneDecimalFormatter.format(snapshot.metrics.extractMsP95)} ms`
+                  typeof snapshot.metrics.bitmapIpcMsP50 === "number" &&
+                  typeof snapshot.metrics.bitmapIpcMsP95 === "number"
+                    ? `${oneDecimalFormatter.format(snapshot.metrics.bitmapIpcMsP50)} / ${oneDecimalFormatter.format(snapshot.metrics.bitmapIpcMsP95)} ms`
                     : "—"
                 }
               />
               <TelemetryRow
-                label={t("diagnosticsLatency")}
+                label={t("diagnosticsExtractP50P95")}
                 value={
-                  latestPrediction
-                    ? `${oneDecimalFormatter.format(latestPrediction.inference_ms)} ms`
-                    : "—"
+                  typeof snapshot.metrics.extractMsP50 === "number" &&
+                  typeof snapshot.metrics.extractMsP95 === "number"
+                    ? `${oneDecimalFormatter.format(snapshot.metrics.extractMsP50)} / ${oneDecimalFormatter.format(snapshot.metrics.extractMsP95)} ms`
+                    : typeof snapshot.metrics.extractMsP95 === "number"
+                      ? `— / ${oneDecimalFormatter.format(snapshot.metrics.extractMsP95)} ms`
+                      : "—"
                 }
+              />
+              <TelemetryRow
+                label={t("diagnosticsEndpointWait")}
+                value={endpointWaitLabel}
+              />
+              <TelemetryRow
+                label={t("diagnosticsPreprocessOnnx")}
+                value={preprocessOnnxLabel}
               />
               <TelemetryRow
                 label={t("diagnosticsE2eLatency")}

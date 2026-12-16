@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Camera,
@@ -51,11 +51,13 @@ export interface WordCameraConsoleProps {
   isMirrored: boolean;
   hasMultipleCameras: boolean;
   serviceReady: boolean;
-  liveLandmarks: LiveLandmarksOverlay | null;
+  liveLandmarks?: LiveLandmarksOverlay | null;
   showLandmarks?: boolean;
   showScanline?: boolean;
   liveCaption?: WordLiveCaption | null;
   justRecognized?: boolean;
+  quietProgress?: number;
+  isHoldingQuiet?: boolean;
   practiceTargetWord?: string | null;
   onClearPracticeTarget?: () => void;
   onStartCamera: () => void;
@@ -66,6 +68,7 @@ export interface WordCameraConsoleProps {
 
 export interface WordCameraConsoleHandle {
   videoElement: HTMLVideoElement | null;
+  drawLandmarks: (overlay: LiveLandmarksOverlay | null) => void;
 }
 
 const HAND_CONNECTIONS: ReadonlyArray<readonly [number, number]> = [
@@ -85,87 +88,81 @@ const POSE_CONNECTIONS: ReadonlyArray<readonly [number, number]> = [
   [46, 48],
 ];
 
-function LandmarkSkeletonOverlay({
-  overlay,
-  isMirrored,
-}: {
-  overlay: LiveLandmarksOverlay;
-  isMirrored: boolean;
-}) {
+const CANVAS_W = 400;
+const CANVAS_H = 300;
+const POSE_POINT_INDICES = [42, 43, 44, 45, 46, 47, 48] as const;
+
+function paintLandmarkCanvas(
+  canvas: HTMLCanvasElement | null,
+  overlay: LiveLandmarksOverlay | null,
+  isMirrored: boolean,
+  visible: boolean,
+): void {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!visible || !overlay) return;
+
   const { landmarks, mask } = overlay;
+  const w = canvas.width;
+  const h = canvas.height;
   const xAt = (idx: number) => {
     const raw = landmarks[idx * 2];
-    return (isMirrored ? 1 - raw : raw) * 100;
+    return (isMirrored ? 1 - raw : raw) * w;
   };
-  const yAt = (idx: number) => landmarks[idx * 2 + 1] * 100;
+  const yAt = (idx: number) => landmarks[idx * 2 + 1] * h;
 
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-    >
-      {POSE_CONNECTIONS.map(([a, b]) =>
-        mask[a] && mask[b] ? (
-          <line
-            key={`pose-${a}-${b}`}
-            x1={xAt(a)}
-            y1={yAt(a)}
-            x2={xAt(b)}
-            y2={yAt(b)}
-            stroke="rgba(255,255,255,0.42)"
-            strokeWidth={0.42}
-            strokeLinecap="round"
-          />
-        ) : null,
-      )}
-      {[42, 43, 44, 45, 46, 47, 48].map((idx) =>
-        mask[idx] ? (
-          <circle
-            key={`pose-pt-${idx}`}
-            cx={xAt(idx)}
-            cy={yAt(idx)}
-            r={0.8}
-            fill="rgba(255,255,255,0.82)"
-          />
-        ) : null,
-      )}
+  ctx.lineCap = "round";
 
-      {[
-        { offset: 0, stroke: "rgba(110, 231, 183, 0.85)", fill: "#6ee7b7" },
-        { offset: 21, stroke: "rgba(147, 197, 253, 0.85)", fill: "#93c5fd" },
-      ].map(({ offset, stroke, fill }) => (
-        <g key={`hand-${offset}`}>
-          {HAND_CONNECTIONS.map(([a, b]) =>
-            mask[offset + a] && mask[offset + b] ? (
-              <line
-                key={`edge-${offset}-${a}-${b}`}
-                x1={xAt(offset + a)}
-                y1={yAt(offset + a)}
-                x2={xAt(offset + b)}
-                y2={yAt(offset + b)}
-                stroke={stroke}
-                strokeWidth={0.4}
-                strokeLinecap="round"
-              />
-            ) : null,
-          )}
-          {Array.from({ length: 21 }, (_, idx) =>
-            mask[offset + idx] ? (
-              <circle
-                key={`pt-${offset}-${idx}`}
-                cx={xAt(offset + idx)}
-                cy={yAt(offset + idx)}
-                r={idx === 0 ? 0.88 : 0.58}
-                fill={fill}
-              />
-            ) : null,
-          )}
-        </g>
-      ))}
-    </svg>
-  );
+  // Pose bones
+  ctx.strokeStyle = "rgba(255,255,255,0.42)";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (const [a, b] of POSE_CONNECTIONS) {
+    if (mask[a] && mask[b]) {
+      ctx.moveTo(xAt(a), yAt(a));
+      ctx.lineTo(xAt(b), yAt(b));
+    }
+  }
+  ctx.stroke();
+
+  // Pose joints
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  for (const idx of POSE_POINT_INDICES) {
+    if (mask[idx]) {
+      ctx.beginPath();
+      ctx.arc(xAt(idx), yAt(idx), 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Hands (left emerald, right sky)
+  const hands = [
+    { offset: 0, stroke: "rgba(110, 231, 183, 0.85)", fill: "#6ee7b7" },
+    { offset: 21, stroke: "rgba(147, 197, 253, 0.85)", fill: "#93c5fd" },
+  ] as const;
+  for (const { offset, stroke, fill } of hands) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (const [a, b] of HAND_CONNECTIONS) {
+      if (mask[offset + a] && mask[offset + b]) {
+        ctx.moveTo(xAt(offset + a), yAt(offset + a));
+        ctx.lineTo(xAt(offset + b), yAt(offset + b));
+      }
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = fill;
+    for (let idx = 0; idx < 21; idx += 1) {
+      if (mask[offset + idx]) {
+        ctx.beginPath();
+        ctx.arc(xAt(offset + idx), yAt(offset + idx), idx === 0 ? 3.2 : 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
 }
 
 const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleProps>(
@@ -179,11 +176,13 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
       isMirrored,
       hasMultipleCameras,
       serviceReady,
-      liveLandmarks,
+      liveLandmarks = null,
       showLandmarks = true,
       showScanline = true,
       liveCaption = null,
       justRecognized = false,
+      quietProgress = 0,
+      isHoldingQuiet = false,
       practiceTargetWord = null,
       onClearPracticeTarget,
       onStartCamera,
@@ -196,27 +195,70 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
     const t = useTranslations("workspace.words");
     const reduceMotion = useReducedMotion();
     const videoRef = useRef<HTMLVideoElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
     const sectionRef = useRef<HTMLElement>(null);
+    const lastOverlayRef = useRef<LiveLandmarksOverlay | null>(liveLandmarks);
+    const isActiveRef = useRef(phase === "active");
+    const showLandmarksRef = useRef(showLandmarks);
+    const isMirroredRef = useRef(isMirrored);
+    const [imperativeObs, setImperativeObs] = useState<{
+      hasHands: boolean;
+      hasShoulders: boolean;
+    }>({ hasHands: false, hasShoulders: false });
     const { isFullscreen, toggleFullscreen } = useFullscreen(sectionRef);
-
-    useImperativeHandle(ref, () => ({
-      get videoElement() {
-        return videoRef.current;
-      },
-    }));
 
     const isActive = phase === "active";
     const isLoading = phase === "requesting" || phase === "loading-extractor";
     const isError = phase === "error-permission" || phase === "error-device";
     const isCollecting = isActive && segmenterState === "COLLECTING";
+    const showJustRecognized = justRecognized && !isCollecting && !isPredicting;
+
+    useEffect(() => {
+      isActiveRef.current = isActive;
+      showLandmarksRef.current = showLandmarks;
+      isMirroredRef.current = isMirrored;
+      paintLandmarkCanvas(
+        canvasRef.current,
+        liveLandmarks ?? lastOverlayRef.current,
+        isMirrored,
+        isActive && showLandmarks,
+      );
+    }, [isActive, isMirrored, liveLandmarks, showLandmarks]);
+
+    const drawLandmarks = useCallback((overlay: LiveLandmarksOverlay | null) => {
+      lastOverlayRef.current = overlay;
+      paintLandmarkCanvas(
+        canvasRef.current,
+        overlay,
+        isMirroredRef.current,
+        isActiveRef.current && showLandmarksRef.current,
+      );
+      const next = overlay
+        ? observeHandAndShoulders(overlay.mask)
+        : { hasHands: false, hasShoulders: false };
+      setImperativeObs((prev) =>
+        prev.hasHands === next.hasHands && prev.hasShoulders === next.hasShoulders ? prev : next,
+      );
+    }, []);
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        get videoElement() {
+          return videoRef.current;
+        },
+        drawLandmarks,
+      }),
+      [drawLandmarks],
+    );
 
     const observation = liveLandmarks
       ? observeHandAndShoulders(liveLandmarks.mask)
-      : { hasHands: false, hasShoulders: false };
+      : imperativeObs;
 
     const activeStep = !isActive
       ? 0
-      : justRecognized
+      : showJustRecognized
         ? 4
         : isPredicting
           ? 3
@@ -224,16 +266,19 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
             ? 2
             : 1;
 
-    const captureProgressPct = Math.min(
-      100,
-      Math.max(12, Math.round((activeSegmentFrames / 30) * 100)),
-    );
+    const clampedQuietPct = Math.round(Math.max(0, Math.min(1, quietProgress)) * 100);
+    const isClosingPause = isCollecting && isHoldingQuiet && clampedQuietPct > 0;
+    const captureProgressPct = isClosingPause
+      ? Math.max(8, clampedQuietPct)
+      : Math.min(100, Math.max(15, Math.round((activeSegmentFrames / 12) * 100)));
 
-    const streamPhaseLabel = justRecognized
+    const streamPhaseLabel = showJustRecognized
       ? t("phaseAdded")
       : isPredicting
         ? t("streamStates.PREDICTING")
-        : t(`streamStates.${segmenterState}`);
+        : isClosingPause
+          ? t("phaseClosingPause")
+          : t(`streamStates.${segmenterState}`);
 
     const steps = [
       { id: 1, num: "01", label: t("steps.ready") },
@@ -321,14 +366,16 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
         {/* Camera viewport */}
         <div
           className={cn(
-            "relative m-2 aspect-[4/3] overflow-hidden rounded-[14px] border bg-black/50 transition-colors duration-300 sm:m-2.5",
-            justRecognized
+            "relative m-2 aspect-[4/3] overflow-hidden rounded-[14px] border bg-black/50 transition-colors duration-150 sm:m-2.5",
+            showJustRecognized
               ? "border-emerald-400/60"
-              : isCollecting
-                ? "border-cohere-coral/70"
-                : isActive
-                  ? "border-white/15"
-                  : "border-white/10",
+              : isClosingPause
+                ? "border-emerald-300/70"
+                : isCollecting
+                  ? "border-cohere-coral/70"
+                  : isActive
+                    ? "border-white/15"
+                    : "border-white/10",
           )}
         >
           <video
@@ -369,10 +416,17 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
             </div>
           )}
 
-          {/* Optional MediaPipe landmark skeleton */}
-          {isActive && showLandmarks && liveLandmarks && (
-            <LandmarkSkeletonOverlay overlay={liveLandmarks} isMirrored={isMirrored} />
-          )}
+          {/* MediaPipe 2D Canvas landmark skeleton (zero React DOM reconciliation per frame) */}
+          <canvas
+            ref={canvasRef}
+            width={CANVAS_W}
+            height={CANVAS_H}
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-0 h-full w-full",
+              (!isActive || !showLandmarks) && "hidden",
+            )}
+          />
 
           {/* Top HUD: compact phase pill + optional practice target */}
           {isActive && (
@@ -383,32 +437,39 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                   aria-live="polite"
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.04em] backdrop-blur-md sm:text-[11px]",
-                    justRecognized
+                    showJustRecognized
                       ? "border-emerald-400/50 bg-[#003c33]/90 text-[#edfce9]"
-                      : isCollecting
-                        ? "border-cohere-coral/60 bg-[#17171c]/85 text-[#ffad9b]"
-                        : isPredicting
-                          ? "border-sky-300/45 bg-[#17171c]/85 text-sky-200"
-                          : "border-white/15 bg-[#17171c]/75 text-white/90",
+                      : isClosingPause
+                        ? "border-emerald-300/60 bg-[#003c33]/85 text-[#d5fbe3]"
+                        : isCollecting
+                          ? "border-cohere-coral/60 bg-[#17171c]/85 text-[#ffad9b]"
+                          : isPredicting
+                            ? "border-sky-300/45 bg-[#17171c]/85 text-sky-200"
+                            : "border-white/15 bg-[#17171c]/75 text-white/90",
                   )}
                 >
                   {isPredicting ? (
                     <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-                  ) : justRecognized ? (
+                  ) : showJustRecognized ? (
                     <Check className="size-3 text-emerald-300" aria-hidden="true" />
                   ) : (
                     <span
                       aria-hidden="true"
                       className={cn(
                         "size-1.5 rounded-full",
-                        isCollecting
-                          ? "bg-cohere-coral"
-                          : "bg-emerald-400",
-                        isCollecting && !reduceMotion && "animate-pulse",
+                        isClosingPause
+                          ? "bg-emerald-300"
+                          : isCollecting
+                            ? "bg-cohere-coral"
+                            : "bg-emerald-400",
+                        isCollecting && !isClosingPause && !reduceMotion && "animate-pulse",
                       )}
                     />
                   )}
                   {streamPhaseLabel}
+                  {isClosingPause && (
+                    <span className="tabular-nums opacity-90">{clampedQuietPct}%</span>
+                  )}
                 </span>
 
                 {hasPendingSegment && (
@@ -442,76 +503,73 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
             </div>
           )}
 
-          {/* Bottom-center Live Caption Overlay Pill */}
+          {/* Bottom-center Live Caption Overlay Pill (instant swap, no blocking exit wait) */}
           <div
             aria-live="polite"
             className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center"
           >
-            <AnimatePresence mode="wait">
-              {isActive && liveCaption && (
-                <motion.div
-                  key={liveCaption.id}
-                  initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: 6 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  className={cn(
-                    "inline-flex max-w-[94%] items-center gap-2 rounded-full border px-4 py-2 text-xs shadow-lg backdrop-blur-md sm:px-5 sm:py-2.5 sm:text-sm",
-                    liveCaption.kind === "recognized"
-                      ? "border-emerald-300/60 bg-[#003c33]/95 text-[#edfce9]"
-                      : liveCaption.kind === "unrecognized"
-                        ? "border-cohere-coral/60 bg-[#17171c]/92 text-white"
-                        : "border-sky-300/45 bg-[#17171c]/92 text-sky-100",
-                  )}
-                >
-                  {liveCaption.kind === "recognized" && liveCaption.word ? (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-300/25 text-emerald-200 sm:size-6"
-                      >
-                        <Check className="size-3.5" />
-                      </span>
-                      <span className="truncate font-display text-lg font-medium tracking-[-0.01em] text-white sm:text-xl">
-                        {liveCaption.word}
-                      </span>
-                      {typeof liveCaption.confidence === "number" &&
-                        Number.isFinite(liveCaption.confidence) && (
-                          <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] tabular-nums text-emerald-100 sm:text-[11px]">
-                            {Math.round(liveCaption.confidence * 100)}%
-                          </span>
-                        )}
-                      <span className="hidden text-xs text-emerald-100/85 sm:inline">
-                        ·{" "}
-                        {liveCaption.matchedTarget
-                          ? t("liveCaptionMatched")
-                          : t("liveCaptionAdded")}
-                      </span>
-                    </>
-                  ) : liveCaption.kind === "unrecognized" ? (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="size-2 shrink-0 rounded-full bg-cohere-coral"
-                      />
-                      <span className="truncate text-white/90">
-                        {t("liveCaptionUncertain")}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="size-2 shrink-0 rounded-full bg-sky-300"
-                      />
-                      <span className="truncate text-sky-100/90">
-                        {t("liveCaptionInvalid")}
-                      </span>
-                    </>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {isActive && liveCaption && (
+              <motion.div
+                key={liveCaption.id}
+                initial={reduceMotion ? false : { opacity: 0, y: 6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.09, ease: [0.22, 1, 0.36, 1] }}
+                className={cn(
+                  "inline-flex max-w-[94%] items-center gap-2 rounded-full border px-4 py-2 text-xs shadow-lg backdrop-blur-md sm:px-5 sm:py-2.5 sm:text-sm",
+                  liveCaption.kind === "recognized"
+                    ? "border-emerald-300/60 bg-[#003c33]/95 text-[#edfce9]"
+                    : liveCaption.kind === "unrecognized"
+                      ? "border-cohere-coral/60 bg-[#17171c]/92 text-white"
+                      : "border-sky-300/45 bg-[#17171c]/92 text-sky-100",
+                )}
+              >
+                {liveCaption.kind === "recognized" && liveCaption.word ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-300/25 text-emerald-200 sm:size-6"
+                    >
+                      <Check className="size-3.5" />
+                    </span>
+                    <span className="truncate font-display text-lg font-medium tracking-[-0.01em] text-white sm:text-xl">
+                      {liveCaption.word}
+                    </span>
+                    {typeof liveCaption.confidence === "number" &&
+                      Number.isFinite(liveCaption.confidence) && (
+                        <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] tabular-nums text-emerald-100 sm:text-[11px]">
+                          {Math.round(liveCaption.confidence * 100)}%
+                        </span>
+                      )}
+                    <span className="hidden text-xs text-emerald-100/85 sm:inline">
+                      ·{" "}
+                      {liveCaption.matchedTarget
+                        ? t("liveCaptionMatched")
+                        : t("liveCaptionAdded")}
+                    </span>
+                  </>
+                ) : liveCaption.kind === "unrecognized" ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="size-2 shrink-0 rounded-full bg-cohere-coral"
+                    />
+                    <span className="truncate text-white/90">
+                      {t("liveCaptionUncertain")}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="size-2 shrink-0 rounded-full bg-sky-300"
+                    />
+                    <span className="truncate text-sky-100/90">
+                      {t("liveCaptionInvalid")}
+                    </span>
+                  </>
+                )}
+              </motion.div>
+            )}
           </div>
 
           {/* Idle / Loading / Error overlays */}
@@ -660,7 +718,10 @@ const WordCameraConsole = forwardRef<WordCameraConsoleHandle, WordCameraConsoleP
                   {isCaptureStep && (
                     <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/15 @[460px]:mt-1.5">
                       <div
-                        className="h-full w-full origin-left rounded-full bg-cohere-coral transition-transform duration-150"
+                        className={cn(
+                          "h-full w-full origin-left rounded-full transition-transform duration-100",
+                          isClosingPause ? "bg-emerald-300" : "bg-cohere-coral",
+                        )}
                         style={{ transform: `scaleX(${captureProgressPct / 100})` }}
                       />
                     </div>

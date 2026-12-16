@@ -281,6 +281,29 @@ describe("WordsPageContent integration", () => {
     );
   });
 
+  it("honors ?delegate=cpu query override and restarts with GPU when switched in Diagnostics", async () => {
+    window.history.replaceState({}, "", "/id/recognize?mode=words&delegate=cpu");
+    try {
+      renderPage();
+      const startButton = await screen.findByRole("button", { name: "Enable automatic camera" });
+      await waitFor(() => expect(startButton).toBeEnabled());
+      fireEvent.click(startButton);
+
+      await screen.findByRole("button", { name: "Stop camera" });
+      expect(mocks.createExtractor).toHaveBeenCalledWith({ delegate: "CPU" });
+
+      fireEvent.click(screen.getByRole("button", { name: "Diagnostics" }));
+      const gpuButton = await screen.findByRole("button", { name: "GPU" });
+      fireEvent.click(gpuButton);
+
+      await waitFor(() =>
+        expect(mocks.createExtractor).toHaveBeenLastCalledWith({ delegate: "GPU" }),
+      );
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
   it("keeps camera disabled when backend readiness is false", async () => {
     mocks.getConfig.mockResolvedValue({ ...READY_CONFIG, ready: false, event_store_ready: false });
     renderPage();

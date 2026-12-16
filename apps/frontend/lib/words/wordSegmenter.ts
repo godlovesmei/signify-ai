@@ -17,6 +17,29 @@ export const SEGMENTATION_DEFAULTS: SegmentationConfig = {
   interaction: 'one word at a time with a short neutral pause; no per-word button',
 };
 
+export const SEGMENTATION_V2_DEFAULTS: SegmentationConfig = {
+  version: 'motion-endpoint.v2',
+  status: 'webcam_replay_calibrated',
+  prebuffer_ms: 200,
+  start_frames: 2,
+  start_velocity: 0.6,
+  stop_velocity: 0.28,
+  resume_velocity: 0.4,
+  velocity_ema_alpha: 0.6,
+  quiet_spike_grace: 1,
+  end_pause_ms: 320,
+  rearm_ms: 150,
+  minimum_segment_ms: 600,
+  maximum_segment_ms: 7000,
+  tracking_gap_ms: 350,
+  hand_exit_commit_ms: 300,
+  hand_exit_anchor_last_hand: true,
+  bypass_rearm_on_hand_exit: true,
+  min_peak_velocity: 0.45,
+  min_active_frames: 2,
+  interaction: 'one word at a time with a short neutral pause; no per-word button',
+};
+
 export type SegmenterState = 'WAITING' | 'COLLECTING' | 'WAIT_REARM';
 export type SegmentEndReason = 'end_pause' | 'hand_exit' | 'tracking_lost' | 'maximum_duration';
 
@@ -78,6 +101,48 @@ export function mergeSegmentationConfig(
     override.hand_exit_commit_ms > 0
   ) {
     merged.hand_exit_commit_ms = override.hand_exit_commit_ms;
+  }
+  if (
+    typeof override.resume_velocity === 'number' &&
+    Number.isFinite(override.resume_velocity) &&
+    override.resume_velocity >= merged.stop_velocity
+  ) {
+    merged.resume_velocity = override.resume_velocity;
+  }
+  if (
+    typeof override.velocity_ema_alpha === 'number' &&
+    Number.isFinite(override.velocity_ema_alpha) &&
+    override.velocity_ema_alpha > 0 &&
+    override.velocity_ema_alpha <= 1
+  ) {
+    merged.velocity_ema_alpha = override.velocity_ema_alpha;
+  }
+  if (
+    typeof override.quiet_spike_grace === 'number' &&
+    Number.isFinite(override.quiet_spike_grace) &&
+    override.quiet_spike_grace >= 0
+  ) {
+    merged.quiet_spike_grace = Math.trunc(override.quiet_spike_grace);
+  }
+  if (typeof override.hand_exit_anchor_last_hand === 'boolean') {
+    merged.hand_exit_anchor_last_hand = override.hand_exit_anchor_last_hand;
+  }
+  if (typeof override.bypass_rearm_on_hand_exit === 'boolean') {
+    merged.bypass_rearm_on_hand_exit = override.bypass_rearm_on_hand_exit;
+  }
+  if (
+    typeof override.min_peak_velocity === 'number' &&
+    Number.isFinite(override.min_peak_velocity) &&
+    override.min_peak_velocity >= 0
+  ) {
+    merged.min_peak_velocity = override.min_peak_velocity;
+  }
+  if (
+    typeof override.min_active_frames === 'number' &&
+    Number.isFinite(override.min_active_frames) &&
+    override.min_active_frames >= 0
+  ) {
+    merged.min_active_frames = Math.trunc(override.min_active_frames);
   }
   return merged;
 }
@@ -225,11 +290,12 @@ export class WordSegment {
     public readonly valid: boolean,
     public readonly attemptId: string,
     motionEndTimestampMs?: number,
+    emittedAtMs?: number,
   ) {
     const firstTs = frames[0]?.timestampMs ?? 0;
     const lastTs = frames[frames.length - 1]?.timestampMs ?? firstTs;
     this.startedAtMs = firstTs;
-    this.emittedAtMs = lastTs;
+    this.emittedAtMs = emittedAtMs ?? lastTs;
     this.motionEndTimestampMs = motionEndTimestampMs ?? lastTs;
   }
 
@@ -288,6 +354,16 @@ export class AutomaticWordSegmenter {
   private lostSince: number | null = null;
   private rearmSince: number | null = null;
   private dimensions: [number, number] | null = null;
+  private emaVelocity: number | null = null;
+  private quietSpikes = 0;
+  private lastHandTimestampMs: number | null = null;
+  private activeMotionFrames = 0;
+  private peakRawVelocity = 0;
+  private currentRawVelocity = 0;
+  private currentVelocity = 0;
+  private lastTimestampMs: number | null = null;
+  private lastHandPresent = false;
+  private lastBodyPresent = false;
 
   constructor(config?: Partial<SegmentationConfig> | null) {
     this.config = mergeSegmentationConfig(config);
@@ -299,6 +375,52 @@ export class AutomaticWordSegmenter {
 
   get frames(): ReadonlyArray<WordFrame> {
     return this.activeFrames;
+  }
+
+  get lastVelocity(): number {
+    return this.currentVelocity;
+  }
+
+  get lastRawVelocity(): number {
+    return this.currentRawVelocity;
+  }
+
+  get quietElapsedMs(): number {
+    if (this.currentState !== 'COLLECTING' || this.quietSince === null || this.lastTimestampMs === null) {
+      return 0;
+    }
+    return Math.max(0, this.lastTimestampMs - this.quietSince);
+  }
+
+  get quietProgress(): number {
+    if (this.currentState !== 'COLLECTING') return 0;
+    const endPauseMs = this.config.end_pause_ms;
+    const pausePct =
+      this.quietSince !== null && endPauseMs > 0
+        ? Math.min(1, this.quietElapsedMs / endPauseMs)
+        : 0;
+    const handExitMs = this.config.hand_exit_commit_ms ?? 0;
+    const exitAnchor =
+      this.config.hand_exit_anchor_last_hand && this.lastHandTimestampMs !== null
+        ? this.lastHandTimestampMs
+        : this.lostSince;
+    const exitPct =
+      this.lostSince !== null &&
+      exitAnchor !== null &&
+      handExitMs > 0 &&
+      !this.lastHandPresent &&
+      this.lastBodyPresent &&
+      this.lastTimestampMs !== null
+        ? Math.min(1, Math.max(0, this.lastTimestampMs - exitAnchor) / handExitMs)
+        : 0;
+    return Math.max(pausePct, exitPct);
+  }
+
+  get isHoldingQuiet(): boolean {
+    if (this.currentState !== 'COLLECTING') return false;
+    if (this.quietSince !== null) return true;
+    const handExitMs = this.config.hand_exit_commit_ms ?? 0;
+    return this.lostSince !== null && handExitMs > 0 && !this.lastHandPresent && this.lastBodyPresent;
   }
 
   getConfig(): SegmentationConfig {
@@ -316,6 +438,49 @@ export class AutomaticWordSegmenter {
     this.lostSince = null;
     this.rearmSince = null;
     this.dimensions = null;
+    this.emaVelocity = null;
+    this.quietSpikes = 0;
+    this.lastHandTimestampMs = null;
+    this.activeMotionFrames = 0;
+    this.peakRawVelocity = 0;
+    this.currentRawVelocity = 0;
+    this.currentVelocity = 0;
+    this.lastTimestampMs = null;
+    this.lastHandPresent = false;
+    this.lastBodyPresent = false;
+  }
+
+  private hasSufficientMotion(): boolean {
+    const minActive =
+      typeof this.config.min_active_frames === 'number' && Number.isFinite(this.config.min_active_frames)
+        ? Math.max(0, Math.trunc(this.config.min_active_frames))
+        : 0;
+    const minPeak =
+      typeof this.config.min_peak_velocity === 'number' && Number.isFinite(this.config.min_peak_velocity)
+        ? this.config.min_peak_velocity
+        : 0;
+    if (minActive > 0 && this.activeMotionFrames < minActive) {
+      return false;
+    }
+    if (minPeak > 0 && this.peakRawVelocity < minPeak) {
+      return false;
+    }
+    return true;
+  }
+
+  private discardToWaiting(): null {
+    this.activeFrames = [];
+    this.currentState = 'WAITING';
+    this.rearmSince = null;
+    this.quietSince = null;
+    this.lostSince = null;
+    this.lastHandTimestampMs = null;
+    this.startCount = 0;
+    this.presenceCount = 0;
+    this.quietSpikes = 0;
+    this.activeMotionFrames = 0;
+    this.peakRawVelocity = 0;
+    return null;
   }
 
   private trimForHandExit(): WordFrame[] | null {
@@ -349,24 +514,32 @@ export class AutomaticWordSegmenter {
     valid: boolean,
     frames?: WordFrame[],
     motionEndOverride?: number,
+    emittedAtOverride?: number,
   ): WordSegment {
     const chosen = frames ? [...frames] : [...this.activeFrames];
     const lastFrameTs = chosen[chosen.length - 1]?.timestampMs;
     const motionEndTs = motionEndOverride ?? this.quietSince ?? lastFrameTs;
+    const emittedAtTs = emittedAtOverride ?? lastFrameTs;
     const result = new WordSegment(
       chosen,
       reason,
       valid,
       crypto.randomUUID(),
       motionEndTs,
+      emittedAtTs,
     );
     this.activeFrames = [];
-    this.currentState = 'WAIT_REARM';
+    const bypassRearm = Boolean(this.config.bypass_rearm_on_hand_exit) && reason === 'hand_exit';
+    this.currentState = bypassRearm ? 'WAITING' : 'WAIT_REARM';
     this.rearmSince = null;
     this.quietSince = null;
     this.lostSince = null;
+    this.lastHandTimestampMs = null;
     this.startCount = 0;
     this.presenceCount = 0;
+    this.quietSpikes = 0;
+    this.activeMotionFrames = 0;
+    this.peakRawVelocity = 0;
     return result;
   }
 
@@ -404,7 +577,27 @@ export class AutomaticWordSegmenter {
     const previous = this.previous;
     const previousHand = previous !== null && observedHand(previous.mask);
     const currentBody = computeBodyHands(frame);
-    const velocity = hand ? computeHandVelocity(frame, currentBody, previous, previousHand) : 0;
+    const rawVelocity = hand ? computeHandVelocity(frame, currentBody, previous, previousHand) : 0;
+    const alpha =
+      typeof this.config.velocity_ema_alpha === 'number' &&
+      Number.isFinite(this.config.velocity_ema_alpha) &&
+      this.config.velocity_ema_alpha > 0 &&
+      this.config.velocity_ema_alpha <= 1
+        ? this.config.velocity_ema_alpha
+        : 1;
+    if (!hand || currentBody === null) {
+      this.emaVelocity = 0;
+    } else if (this.emaVelocity === null || alpha >= 1) {
+      this.emaVelocity = rawVelocity;
+    } else {
+      this.emaVelocity = alpha * rawVelocity + (1 - alpha) * this.emaVelocity;
+    }
+    const velocity = this.emaVelocity;
+    this.currentRawVelocity = rawVelocity;
+    this.currentVelocity = velocity;
+    this.lastTimestampMs = timestampMs;
+    this.lastHandPresent = hand;
+    this.lastBodyPresent = currentBody !== null;
 
     this.previous = frame;
     this.prebuffer.push(frame);
@@ -436,7 +629,7 @@ export class AutomaticWordSegmenter {
       } else if (!hand) {
         this.presenceCount = 0;
       }
-      this.startCount = hand && velocity >= this.config.start_velocity ? this.startCount + 1 : 0;
+      this.startCount = hand && rawVelocity >= this.config.start_velocity ? this.startCount + 1 : 0;
       if (
         currentBody !== null &&
         Math.max(this.startCount, this.presenceCount) >= this.config.start_frames
@@ -445,6 +638,12 @@ export class AutomaticWordSegmenter {
         this.activeFrames = [...this.prebuffer];
         this.startCount = 0;
         this.presenceCount = 0;
+        this.quietSince = null;
+        this.lostSince = null;
+        this.quietSpikes = 0;
+        this.lastHandTimestampMs = hand ? timestampMs : null;
+        this.activeMotionFrames = rawVelocity > this.config.stop_velocity ? 1 : 0;
+        this.peakRawVelocity = rawVelocity;
       }
       return null;
     }
@@ -452,6 +651,8 @@ export class AutomaticWordSegmenter {
     this.activeFrames.push(frame);
     const age = timestampMs - this.activeFrames[0].timestampMs;
     if (!hand || currentBody === null) {
+      this.quietSince = null;
+      this.quietSpikes = 0;
       this.lostSince ??= timestampMs;
       const handExitMs = this.config.hand_exit_commit_ms;
       if (
@@ -460,35 +661,79 @@ export class AutomaticWordSegmenter {
         !hand &&
         currentBody !== null
       ) {
-        if (timestampMs - this.lostSince >= handExitMs) {
+        const anchorTs =
+          this.config.hand_exit_anchor_last_hand && this.lastHandTimestampMs !== null
+            ? this.lastHandTimestampMs
+            : this.lostSince;
+        if (timestampMs - anchorTs >= handExitMs) {
           const trimmed = this.trimForHandExit();
-          if (trimmed !== null) {
+          if (trimmed !== null && this.hasSufficientMotion()) {
             return this.finish(
               'hand_exit',
               true,
               trimmed,
               trimmed[trimmed.length - 1].timestampMs,
+              timestampMs,
             );
           }
-          return this.finish('tracking_lost', false);
+          if (!this.hasSufficientMotion()) {
+            return this.discardToWaiting();
+          }
+          return this.finish('tracking_lost', false, undefined, undefined, timestampMs);
         }
         return null;
       }
       if (timestampMs - this.lostSince > this.config.tracking_gap_ms) {
-        return this.finish('tracking_lost', false);
+        return this.finish('tracking_lost', false, undefined, undefined, timestampMs);
       }
       return null;
     }
     this.lostSince = null;
-
-    if (age >= this.config.maximum_segment_ms) {
-      return this.finish('maximum_duration', false);
+    this.lastHandTimestampMs = timestampMs;
+    if (previousHand) {
+      if (rawVelocity > this.peakRawVelocity) {
+        this.peakRawVelocity = rawVelocity;
+      }
+      if (rawVelocity > this.config.stop_velocity) {
+        this.activeMotionFrames += 1;
+      }
     }
 
-    if (velocity <= this.config.stop_velocity) {
-      this.quietSince ??= timestampMs;
+    if (age >= this.config.maximum_segment_ms) {
+      return this.finish('maximum_duration', false, undefined, undefined, timestampMs);
+    }
+    if (!previousHand) {
+      this.quietSince = null;
+      this.quietSpikes = 0;
+      return null;
+    }
+
+    const stopVel = this.config.stop_velocity;
+    const resumeVel =
+      typeof this.config.resume_velocity === 'number' &&
+      Number.isFinite(this.config.resume_velocity) &&
+      this.config.resume_velocity >= stopVel
+        ? this.config.resume_velocity
+        : stopVel;
+    const maxSpikes =
+      typeof this.config.quiet_spike_grace === 'number' &&
+      Number.isFinite(this.config.quiet_spike_grace) &&
+      this.config.quiet_spike_grace >= 0
+        ? Math.trunc(this.config.quiet_spike_grace)
+        : 0;
+
+    if (this.quietSince === null) {
+      if (velocity <= stopVel) {
+        this.quietSince = timestampMs;
+        this.quietSpikes = 0;
+      }
+    } else if (velocity <= stopVel) {
+      this.quietSpikes = 0;
+    } else if (velocity <= resumeVel && this.quietSpikes < maxSpikes) {
+      this.quietSpikes += 1;
     } else {
       this.quietSince = null;
+      this.quietSpikes = 0;
     }
 
     if (
@@ -496,7 +741,10 @@ export class AutomaticWordSegmenter {
       this.quietSince !== null &&
       timestampMs - this.quietSince >= this.config.end_pause_ms
     ) {
-      return this.finish('end_pause', true);
+      if (!this.hasSufficientMotion()) {
+        return this.discardToWaiting();
+      }
+      return this.finish('end_pause', true, undefined, undefined, timestampMs);
     }
     return null;
   }

@@ -80,6 +80,7 @@ export interface BrowserWordInferenceResult {
   reason: string | null;
   top_k: WordTopKItem[];
   quality: WordSequenceQuality | null;
+  preprocess_ms: number;
   inference_ms: number;
   processing_ms: number;
 }
@@ -304,6 +305,8 @@ export async function runWordOnnxWithSession(
   }
 
   let preprocessed;
+  const preprocessStart = performance.now();
+  let preprocessMs = 0;
   try {
     preprocessed = preprocessWordSequence(
       request.landmarks,
@@ -313,8 +316,10 @@ export async function runWordOnnxWithSession(
       request.height,
       manifest.feature_version,
     );
+    preprocessMs = performance.now() - preprocessStart;
   } catch (error) {
     if (error instanceof InvalidWordSequenceError) {
+      const elapsed = performance.now() - started;
       return {
         ...base,
         decision: 'INVALID_INPUT',
@@ -326,8 +331,9 @@ export async function runWordOnnxWithSession(
         reason: error.code,
         top_k: [],
         quality: null,
+        preprocess_ms: Math.round((performance.now() - preprocessStart) * 1000) / 1000,
         inference_ms: 0,
-        processing_ms: Math.round((performance.now() - started) * 1000) / 1000,
+        processing_ms: Math.round(elapsed * 1000) / 1000,
       };
     }
     throw error;
@@ -371,6 +377,7 @@ export async function runWordOnnxWithSession(
     reason: scored.reason,
     top_k: scored.top_k,
     quality: preprocessed.quality,
+    preprocess_ms: Math.round(preprocessMs * 1000) / 1000,
     inference_ms: Math.round(inferenceMs * 1000) / 1000,
     processing_ms: Math.round((performance.now() - started) * 1000) / 1000,
   };

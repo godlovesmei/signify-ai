@@ -35,6 +35,7 @@ import {
 } from "@/hooks/useCameraStream";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { parseDelegatePreference } from "@/lib/words/extractorConfig";
 import { formatXy49Landmarks, formatXy49Mask } from "@/lib/words/landmarkMapping";
 import { DEFAULT_WORD_MODEL_VERSION } from "@/lib/words/wordCatalog";
 import type {
@@ -430,9 +431,13 @@ export default function WordEvalLabContent() {
 
       setCameraPhase("loading-extractor");
       const initStarted = performance.now();
+      const requestedDelegate =
+        typeof window !== "undefined"
+          ? parseDelegatePreference(new URLSearchParams(window.location.search).get("delegate"))
+          : "auto";
       try {
         const [extractor] = await Promise.all([
-          createWordExtractorRuntime({ delegate: "auto" }),
+          createWordExtractorRuntime({ delegate: requestedDelegate }),
           preloadWordOnnxSession().catch(() => null),
         ]);
         const coldStartMs = Math.max(0, performance.now() - initStarted);
@@ -1223,6 +1228,8 @@ export default function WordEvalLabContent() {
               showLandmarks
               showScanline
               liveCaption={liveCaption}
+              quietProgress={streamSnapshot.quietProgress}
+              isHoldingQuiet={streamSnapshot.isHoldingQuiet}
               practiceTargetWord={currentStep?.expectedLabel ?? null}
               onStartCamera={() => void startCameraSession({ deviceId: selectedDeviceId })}
               onStopCamera={stopCameraSession}

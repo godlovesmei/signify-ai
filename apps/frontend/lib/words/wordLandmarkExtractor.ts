@@ -12,7 +12,7 @@ import {
   MEDIAPIPE_WASM_PATH,
   WORD_FEATURE_CONTRACT,
   buildBrowserExtractorMetadata,
-  detectWebGL2Support,
+  probeWebGL2Support,
   type ExtractorDelegate,
   type ExtractorDelegatePreference,
 } from './extractorConfig';
@@ -27,6 +27,9 @@ type AssetKey = keyof typeof MEDIAPIPE_ASSETS;
 export interface WordLandmarkFrameResult extends MappedXy49Frame {
   timestampMs: number;
   detectMs: number;
+  bitmapIpcMs?: number;
+  poseStride?: number;
+  inputResolution?: string;
 }
 
 export interface WordLandmarkExtractorOptions {
@@ -42,6 +45,8 @@ export interface WordLandmarkExtractorOptions {
 export interface WordLandmarkExtractor {
   readonly delegate: ExtractorDelegate;
   readonly poseStride: number;
+  readonly webglRenderer: string | null;
+  readonly fallbackReason: string | null;
   readonly metadata: ReturnType<typeof buildBrowserExtractorMetadata>;
   detectFrame(source: ImageSource, timestampMs: number): WordLandmarkFrameResult;
   reset(): Promise<void>;
@@ -169,12 +174,57 @@ function resolvePoseStride(
   return EXTRACTOR_DEFAULTS_BY_DELEGATE[delegate].poseStride;
 }
 
+const ADAPTIVE_STRIDE_WINDOW = 12;
+const ADAPTIVE_STRIDE_1_TO_2_MS = 38;
+const ADAPTIVE_STRIDE_2_TO_1_MS = 22;
+const POSE_STRIDE_EMA_ALPHA = 0.5;
+
+function medianOf(values: ReadonlyArray<number>): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function smoothPoseLandmarks(
+  raw: PoseLandmarkerResultLike,
+  previous: PoseLandmarkerResultLike | null,
+  alpha: number,
+): PoseLandmarkerResultLike {
+  const curPose = raw.landmarks?.[0];
+  if (!curPose || curPose.length === 0) {
+    return raw;
+  }
+  const prevPose = previous?.landmarks?.[0];
+  if (!prevPose || prevPose.length === 0 || alpha >= 1) {
+    return {
+      landmarks: [curPose.map((pt) => ({ ...pt }))],
+    };
+  }
+  const threshold = WORD_FEATURE_CONTRACT.poseVisibilityThreshold;
+  const blended = curPose.map((pt, idx) => {
+    const prevPt = prevPose[idx];
+    const curVisible = typeof pt.visibility !== 'number' || pt.visibility >= threshold;
+    const prevVisible = prevPt && (typeof prevPt.visibility !== 'number' || prevPt.visibility >= threshold);
+    if (!prevPt || !curVisible || !prevVisible) {
+      return { ...pt };
+    }
+    return {
+      ...pt,
+      x: alpha * pt.x + (1 - alpha) * prevPt.x,
+      y: alpha * pt.y + (1 - alpha) * prevPt.y,
+    };
+  });
+  return { landmarks: [blended] };
+}
+
 export async function createWordLandmarkExtractor(
   options: WordLandmarkExtractorOptions = {},
 ): Promise<WordLandmarkExtractor> {
   const requestedDelegate: ExtractorDelegatePreference = options.delegate ?? 'auto';
   const wasmPath = options.wasmPath ?? MEDIAPIPE_WASM_PATH;
   const useCacheStorage = options.useCacheStorage ?? true;
+  const pinnedPoseStride =
+    typeof options.poseStride === 'number' && Number.isFinite(options.poseStride);
 
   const [wasmFileset, handBuffer, poseBuffer] = await Promise.all([
     FilesetResolver.forVisionTasks(wasmPath),
@@ -182,13 +232,18 @@ export async function createWordLandmarkExtractor(
     fetchVerifiedAsset('pose_landmarker_lite.task', options.assetBaseUrl, useCacheStorage),
   ]);
 
+  const webglProbe = requestedDelegate !== 'CPU' ? probeWebGL2Support() : null;
+  let webglRenderer: string | null = webglProbe?.renderer ?? null;
+  let fallbackReason: string | null =
+    requestedDelegate === 'auto' && webglProbe && !webglProbe.supported ? webglProbe.reason : null;
   let activeDelegate: ExtractorDelegate =
-    requestedDelegate === 'auto' ? (detectWebGL2Support() ? 'GPU' : 'CPU') : requestedDelegate;
+    requestedDelegate === 'auto' ? (webglProbe?.supported ? 'GPU' : 'CPU') : requestedDelegate;
   let handLandmarker: HandLandmarker | null = null;
   let poseLandmarker: PoseLandmarker | null = null;
   let lastTimestampMs: number | null = null;
   let frameIndex = 0;
   let lastPoseResult: PoseLandmarkerResultLike | null = null;
+  let adaptiveDetectWindow: number[] = [];
   let closed = false;
 
   const instantiateLandmarkers = async (targetDelegate: ExtractorDelegate) => {
@@ -214,6 +269,7 @@ export async function createWordLandmarkExtractor(
     await instantiateLandmarkers(activeDelegate);
   } catch (error) {
     if (requestedDelegate === 'auto' && activeDelegate === 'GPU') {
+      fallbackReason = 'gpu_init_failed';
       await instantiateLandmarkers('CPU');
     } else {
       throw error;
@@ -229,6 +285,12 @@ export async function createWordLandmarkExtractor(
     },
     get poseStride() {
       return effectivePoseStride;
+    },
+    get webglRenderer() {
+      return webglRenderer;
+    },
+    get fallbackReason() {
+      return fallbackReason;
     },
     get metadata() {
       return metadata;
@@ -251,7 +313,11 @@ export async function createWordLandmarkExtractor(
       const handResult = handLandmarker.detectForVideo(source, timestampMs);
       let poseResult: PoseLandmarkerResultLike;
       if (lastPoseResult === null || frameIndex % effectivePoseStride === 0) {
-        poseResult = poseLandmarker.detectForVideo(source, timestampMs);
+        const rawPose = poseLandmarker.detectForVideo(source, timestampMs);
+        poseResult =
+          effectivePoseStride > 1
+            ? smoothPoseLandmarks(rawPose, lastPoseResult, POSE_STRIDE_EMA_ALPHA)
+            : rawPose;
         lastPoseResult = poseResult;
       } else {
         poseResult = lastPoseResult;
@@ -259,11 +325,30 @@ export async function createWordLandmarkExtractor(
       frameIndex += 1;
       const detectMs = performance.now() - started;
 
+      if (!pinnedPoseStride && Number.isFinite(detectMs)) {
+        adaptiveDetectWindow.push(detectMs);
+        if (adaptiveDetectWindow.length >= ADAPTIVE_STRIDE_WINDOW) {
+          const med = medianOf(adaptiveDetectWindow);
+          const minStride = EXTRACTOR_DEFAULTS_BY_DELEGATE[activeDelegate].poseStride;
+          if (effectivePoseStride === 1 && med > ADAPTIVE_STRIDE_1_TO_2_MS) {
+            effectivePoseStride = 2;
+          } else if (
+            effectivePoseStride === 2 &&
+            minStride <= 1 &&
+            med < ADAPTIVE_STRIDE_2_TO_1_MS
+          ) {
+            effectivePoseStride = 1;
+          }
+          adaptiveDetectWindow = [];
+        }
+      }
+
       const mapped = mapMediaPipeResultsToXy49(handResult, poseResult);
       return {
         ...mapped,
         timestampMs,
         detectMs,
+        poseStride: effectivePoseStride,
       };
     },
     async reset(): Promise<void> {
@@ -273,6 +358,7 @@ export async function createWordLandmarkExtractor(
       lastTimestampMs = null;
       frameIndex = 0;
       lastPoseResult = null;
+      adaptiveDetectWindow = [];
       // tasks-vision 0.10.21 keeps an internal max timestamp (this.B) on Pose/HandLandmarker
       // that setOptions() does not reset, so resetting VIDEO tracking requires recreation.
       handLandmarker.close();
@@ -283,6 +369,7 @@ export async function createWordLandmarkExtractor(
         await instantiateLandmarkers(activeDelegate);
       } catch (error) {
         if (requestedDelegate === 'auto' && activeDelegate === 'GPU') {
+          fallbackReason = 'gpu_reset_failed';
           await instantiateLandmarkers('CPU');
           effectivePoseStride = resolvePoseStride(activeDelegate, options.poseStride);
           metadata = buildBrowserExtractorMetadata(activeDelegate);
@@ -296,6 +383,8 @@ export async function createWordLandmarkExtractor(
       closed = true;
       lastPoseResult = null;
       frameIndex = 0;
+      adaptiveDetectWindow = [];
+      webglRenderer = null;
       handLandmarker?.close();
       poseLandmarker?.close();
       handLandmarker = null;

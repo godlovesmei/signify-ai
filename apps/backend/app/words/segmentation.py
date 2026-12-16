@@ -19,6 +19,29 @@ SEGMENTATION = {
     "interaction": "one word at a time with a short neutral pause; no per-word button",
 }
 
+SEGMENTATION_V2 = {
+    "version": "motion-endpoint.v2",
+    "status": "webcam_replay_calibrated",
+    "prebuffer_ms": 200,
+    "start_frames": 2,
+    "start_velocity": 0.6,
+    "stop_velocity": 0.28,
+    "resume_velocity": 0.4,
+    "velocity_ema_alpha": 0.6,
+    "quiet_spike_grace": 1,
+    "end_pause_ms": 320,
+    "rearm_ms": 150,
+    "minimum_segment_ms": 600,
+    "maximum_segment_ms": 7000,
+    "tracking_gap_ms": 350,
+    "hand_exit_commit_ms": 300,
+    "hand_exit_anchor_last_hand": True,
+    "bypass_rearm_on_hand_exit": True,
+    "min_peak_velocity": 0.45,
+    "min_active_frames": 2,
+    "interaction": "one word at a time with a short neutral pause; no per-word button",
+}
+
 
 @dataclass
 class Frame:
@@ -36,6 +59,7 @@ class Segment:
     valid: bool
     attempt_id: str
     motion_end_ms: float | None = None
+    emitted_at_ms: float | None = None
 
     def request(self, model_version, extractor_id, feature_version=FEATURE_VERSION):
         first = self.frames[0]
@@ -59,6 +83,20 @@ class AutomaticSegmenter:
         self.start_count = self.presence_count = 0
         self.quiet_since = self.lost_since = self.rearm_since = None
         self.dimensions = None
+        self._ema_velocity: float | None = None
+        self._quiet_spikes = 0
+        self._last_hand_timestamp_ms: float | None = None
+        self._active_motion_frames = 0
+        self._peak_raw_velocity = 0.0
+        self.last_raw_velocity = 0.0
+        self.last_velocity = 0.0
+        self._last_timestamp_ms: float | None = None
+
+    @property
+    def quiet_elapsed_ms(self) -> float:
+        if self.state != "COLLECTING" or self.quiet_since is None or self._last_timestamp_ms is None:
+            return 0.0
+        return max(0.0, self._last_timestamp_ms - self.quiet_since)
 
     @staticmethod
     def observed_hand(frame):
@@ -109,20 +147,53 @@ class AutomaticSegmenter:
             return None
         return trimmed
 
-    def _finish(self, reason, valid, frames=None, motion_end=None):
+    def _finish(self, reason, valid, frames=None, motion_end=None, emitted_at=None):
         chosen = list(self.frames) if frames is None else list(frames)
+        last_ts = chosen[-1].timestamp_ms if chosen else None
         resolved_motion_end = motion_end if motion_end is not None else (
-            self.quiet_since if self.quiet_since is not None else (
-                chosen[-1].timestamp_ms if chosen else None
-            )
+            self.quiet_since if self.quiet_since is not None else last_ts
         )
-        result = Segment(chosen, reason, valid, str(uuid4()), motion_end_ms=resolved_motion_end)
+        resolved_emitted_at = float(emitted_at) if emitted_at is not None else last_ts
+        result = Segment(
+            chosen,
+            reason,
+            valid,
+            str(uuid4()),
+            motion_end_ms=resolved_motion_end,
+            emitted_at_ms=resolved_emitted_at,
+        )
         self.frames = []
-        self.state = "WAIT_REARM"
+        bypass_rearm = bool(self.config.get("bypass_rearm_on_hand_exit", False)) and reason == "hand_exit"
+        self.state = "WAITING" if bypass_rearm else "WAIT_REARM"
         self.rearm_since = None
         self.quiet_since = self.lost_since = None
+        self._last_hand_timestamp_ms = None
         self.start_count = self.presence_count = 0
+        self._quiet_spikes = 0
+        self._active_motion_frames = 0
+        self._peak_raw_velocity = 0.0
         return result
+
+    def _has_sufficient_motion(self) -> bool:
+        min_active = max(0, int(self.config.get("min_active_frames", 0) or 0))
+        min_peak = float(self.config.get("min_peak_velocity", 0.0) or 0.0)
+        if min_active > 0 and self._active_motion_frames < min_active:
+            return False
+        if np.isfinite(min_peak) and min_peak > 0.0 and self._peak_raw_velocity < min_peak:
+            return False
+        return True
+
+    def _discard_to_waiting(self):
+        self.frames = []
+        self.state = "WAITING"
+        self.rearm_since = None
+        self.quiet_since = self.lost_since = None
+        self._last_hand_timestamp_ms = None
+        self.start_count = self.presence_count = 0
+        self._quiet_spikes = 0
+        self._active_motion_frames = 0
+        self._peak_raw_velocity = 0.0
+        return None
 
     def push(self, timestamp_ms, landmarks, mask, width, height):
         xy, observed = np.asarray(landmarks, dtype=float), np.asarray(mask)
@@ -134,21 +205,36 @@ class AutomaticSegmenter:
         if self.dimensions and self.dimensions != (width, height):
             raise ValueError("Reset the stream after changing camera dimensions.")
         self.dimensions = width, height
-        frame = Frame(float(timestamp_ms), xy.copy(), observed.astype(np.uint8), width, height)
+        ts = float(timestamp_ms)
+        frame = Frame(ts, xy.copy(), observed.astype(np.uint8), width, height)
         hand, previous = self.observed_hand(frame), self.previous
+        previous_hand = previous is not None and self.observed_hand(previous)
         current_body = self.body_coordinates(frame)
-        velocity = 0.0
-        if previous and hand and self.observed_hand(previous):
+        raw_velocity = 0.0
+        if previous and hand and previous_hand:
             before = self.body_coordinates(previous)
-            velocity = self.hand_velocity(frame, current_body, previous, before)
+            raw_velocity = self.hand_velocity(frame, current_body, previous, before)
+        alpha = float(self.config.get("velocity_ema_alpha", 1.0))
+        if not np.isfinite(alpha) or alpha <= 0.0 or alpha > 1.0:
+            alpha = 1.0
+        if not hand or current_body is None:
+            self._ema_velocity = 0.0
+        elif self._ema_velocity is None or alpha >= 1.0:
+            self._ema_velocity = raw_velocity
+        else:
+            self._ema_velocity = alpha * raw_velocity + (1.0 - alpha) * self._ema_velocity
+        velocity = self._ema_velocity
+        self.last_raw_velocity = raw_velocity
+        self.last_velocity = velocity
+        self._last_timestamp_ms = ts
         self.previous = frame
         self.prebuffer.append(frame)
-        while self.prebuffer and timestamp_ms - self.prebuffer[0].timestamp_ms > self.config["prebuffer_ms"]:
+        while self.prebuffer and ts - self.prebuffer[0].timestamp_ms > self.config["prebuffer_ms"]:
             self.prebuffer.popleft()
         if self.state == "WAIT_REARM":
             if velocity <= self.config["stop_velocity"]:
-                self.rearm_since = self.rearm_since if self.rearm_since is not None else timestamp_ms
-                if timestamp_ms - self.rearm_since >= self.config["rearm_ms"]:
+                self.rearm_since = self.rearm_since if self.rearm_since is not None else ts
+                if ts - self.rearm_since >= self.config["rearm_ms"]:
                     self.state = "WAITING"
             else:
                 self.rearm_since = None
@@ -161,36 +247,82 @@ class AutomaticSegmenter:
                 self.presence_count += 1
             elif not hand:
                 self.presence_count = 0
-            self.start_count = self.start_count + 1 if hand and velocity >= self.config["start_velocity"] else 0
+            self.start_count = self.start_count + 1 if hand and raw_velocity >= self.config["start_velocity"] else 0
             if current_body is not None and max(self.start_count, self.presence_count) >= self.config["start_frames"]:
                 self.state = "COLLECTING"
                 self.frames = list(self.prebuffer)
                 self.start_count = self.presence_count = 0
+                self.quiet_since = self.lost_since = None
+                self._quiet_spikes = 0
+                self._last_hand_timestamp_ms = ts if hand else None
+                self._active_motion_frames = 1 if raw_velocity > self.config["stop_velocity"] else 0
+                self._peak_raw_velocity = raw_velocity
             return None
         self.frames.append(frame)
-        age = timestamp_ms - self.frames[0].timestamp_ms
+        age = ts - self.frames[0].timestamp_ms
         if not hand or current_body is None:
-            self.lost_since = self.lost_since if self.lost_since is not None else timestamp_ms
+            self.quiet_since = None
+            self._quiet_spikes = 0
+            self.lost_since = self.lost_since if self.lost_since is not None else ts
             hand_exit_ms = self.config.get("hand_exit_commit_ms")
             if (hand_exit_ms is not None and hand_exit_ms > 0
                     and not hand and current_body is not None):
-                if timestamp_ms - self.lost_since >= hand_exit_ms:
+                anchor_ts = (
+                    self._last_hand_timestamp_ms
+                    if bool(self.config.get("hand_exit_anchor_last_hand", False))
+                    and self._last_hand_timestamp_ms is not None
+                    else self.lost_since
+                )
+                if ts - anchor_ts >= hand_exit_ms:
                     trimmed = self._trim_for_hand_exit()
-                    if trimmed is not None:
-                        return self._finish("hand_exit", True, frames=trimmed, motion_end=trimmed[-1].timestamp_ms)
-                    return self._finish("tracking_lost", False)
+                    if trimmed is not None and self._has_sufficient_motion():
+                        return self._finish(
+                            "hand_exit",
+                            True,
+                            frames=trimmed,
+                            motion_end=trimmed[-1].timestamp_ms,
+                            emitted_at=ts,
+                        )
+                    if not self._has_sufficient_motion():
+                        return self._discard_to_waiting()
+                    return self._finish("tracking_lost", False, emitted_at=ts)
                 return None
-            if timestamp_ms - self.lost_since > self.config["tracking_gap_ms"]:
-                return self._finish("tracking_lost", False)
+            if ts - self.lost_since > self.config["tracking_gap_ms"]:
+                return self._finish("tracking_lost", False, emitted_at=ts)
             return None
         self.lost_since = None
+        self._last_hand_timestamp_ms = ts
+        if previous_hand:
+            if raw_velocity > self._peak_raw_velocity:
+                self._peak_raw_velocity = raw_velocity
+            if raw_velocity > self.config["stop_velocity"]:
+                self._active_motion_frames += 1
         if age >= self.config["maximum_segment_ms"]:
-            return self._finish("maximum_duration", False)
-        if velocity <= self.config["stop_velocity"]:
-            self.quiet_since = self.quiet_since if self.quiet_since is not None else timestamp_ms
-        else:
+            return self._finish("maximum_duration", False, emitted_at=ts)
+        if not previous_hand:
             self.quiet_since = None
+            self._quiet_spikes = 0
+            return None
+        stop_vel = float(self.config["stop_velocity"])
+        resume_vel = float(self.config.get("resume_velocity", stop_vel))
+        if not np.isfinite(resume_vel) or resume_vel < stop_vel:
+            resume_vel = stop_vel
+        max_spikes = max(0, int(self.config.get("quiet_spike_grace", 0)))
+        if self.quiet_since is None:
+            if velocity <= stop_vel:
+                self.quiet_since = ts
+                self._quiet_spikes = 0
+        else:
+            if velocity <= stop_vel:
+                self._quiet_spikes = 0
+            elif velocity <= resume_vel and self._quiet_spikes < max_spikes:
+                self._quiet_spikes += 1
+            else:
+                self.quiet_since = None
+                self._quiet_spikes = 0
         if (age >= self.config["minimum_segment_ms"] and self.quiet_since is not None
-                and timestamp_ms - self.quiet_since >= self.config["end_pause_ms"]):
-            return self._finish("end_pause", True)
+                and ts - self.quiet_since >= self.config["end_pause_ms"]):
+            if not self._has_sufficient_motion():
+                return self._discard_to_waiting()
+            return self._finish("end_pause", True, emitted_at=ts)
         return None

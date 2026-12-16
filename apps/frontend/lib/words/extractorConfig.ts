@@ -36,6 +36,16 @@ export const WORD_FEATURE_CONTRACT = {
 export type ExtractorDelegate = 'CPU' | 'GPU';
 export type ExtractorDelegatePreference = 'auto' | ExtractorDelegate;
 
+export function parseDelegatePreference(
+  raw: string | null | undefined,
+): ExtractorDelegatePreference {
+  if (typeof raw !== 'string') return 'auto';
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'cpu') return 'CPU';
+  if (normalized === 'gpu') return 'GPU';
+  return 'auto';
+}
+
 export const EXTRACTOR_DEFAULTS_BY_DELEGATE = {
   GPU: {
     maxInputWidth: 400,
@@ -48,6 +58,11 @@ export const EXTRACTOR_DEFAULTS_BY_DELEGATE = {
     poseStride: 2,
   },
 } as const;
+
+export const EXTRACTOR_RESOLUTION_LADDER = [
+  { maxWidth: 400, maxHeight: 300 },
+  { maxWidth: 320, maxHeight: 240 },
+] as const;
 
 export function computeAspectPreservingSize(
   srcWidth: number,
@@ -78,22 +93,34 @@ export function computeAspectPreservingSize(
 
 const SOFTWARE_WEBGL_RENDERER_RE =
   /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render driver|mesa offscreen/i;
+const SLOW_IGPU_WEBGL_RENDERER_RE = /\bintel(?:\(r\)|®)?\s+u?hd\s+graphics\b/i;
 
-function isHardwareWebGL2Context(gl: WebGL2RenderingContext | null): boolean {
-  if (!gl) return false;
+export interface WebGL2ProbeResult {
+  supported: boolean;
+  renderer: string | null;
+  reason: string | null;
+}
+
+function inspectWebGL2Context(gl: WebGL2RenderingContext | null): WebGL2ProbeResult {
+  if (!gl) {
+    return { supported: false, renderer: null, reason: 'no_webgl2_context' };
+  }
   try {
     const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = String(
+    const rendererRaw =
       (debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : null) ??
-        gl.getParameter(gl.RENDERER) ??
-        '',
-    );
+      gl.getParameter(gl.RENDERER) ??
+      '';
+    const renderer = String(rendererRaw).trim() || null;
     if (renderer && SOFTWARE_WEBGL_RENDERER_RE.test(renderer)) {
-      return false;
+      return { supported: false, renderer, reason: 'software_renderer' };
     }
-    return true;
+    if (renderer && SLOW_IGPU_WEBGL_RENDERER_RE.test(renderer)) {
+      return { supported: false, renderer, reason: 'igpu_prefer_cpu' };
+    }
+    return { supported: true, renderer, reason: null };
   } catch {
-    return false;
+    return { supported: false, renderer: null, reason: 'webgl_probe_error' };
   } finally {
     try {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -103,18 +130,32 @@ function isHardwareWebGL2Context(gl: WebGL2RenderingContext | null): boolean {
   }
 }
 
-export function detectWebGL2Support(): boolean {
-  const attrs: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true };
+export function probeWebGL2Support(): WebGL2ProbeResult {
+  const attrs: WebGLContextAttributes = {
+    failIfMajorPerformanceCaveat: true,
+    powerPreference: 'high-performance',
+  };
+  let lastProbe: WebGL2ProbeResult = {
+    supported: false,
+    renderer: null,
+    reason: 'webgl2_unavailable',
+  };
   try {
     if (typeof OffscreenCanvas !== 'undefined') {
       const canvas = new OffscreenCanvas(2, 2);
       const gl = canvas.getContext('webgl2', attrs) as WebGL2RenderingContext | null;
-      if (isHardwareWebGL2Context(gl)) {
-        return true;
+      const probe = inspectWebGL2Context(gl);
+      if (
+        probe.supported ||
+        probe.reason === 'software_renderer' ||
+        probe.reason === 'igpu_prefer_cpu'
+      ) {
+        return probe;
       }
+      lastProbe = probe;
     }
   } catch {
-    // Fall through to HTMLCanvasElement probe on main thread.
+    lastProbe = { supported: false, renderer: null, reason: 'offscreen_webgl_error' };
   }
   try {
     if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
@@ -122,14 +163,22 @@ export function detectWebGL2Support(): boolean {
       canvas.width = 2;
       canvas.height = 2;
       const gl = canvas.getContext('webgl2', attrs) as WebGL2RenderingContext | null;
-      if (isHardwareWebGL2Context(gl)) {
-        return true;
+      const probe = inspectWebGL2Context(gl);
+      if (probe.supported) {
+        return probe;
+      }
+      if (probe.renderer || lastProbe.reason === 'webgl2_unavailable') {
+        lastProbe = probe;
       }
     }
   } catch {
-    // WebGL2 unavailable.
+    // WebGL2 unavailable on document canvas.
   }
-  return false;
+  return lastProbe;
+}
+
+export function detectWebGL2Support(): boolean {
+  return probeWebGL2Support().supported;
 }
 
 export function buildBrowserExtractorMetadata(delegate: ExtractorDelegate) {

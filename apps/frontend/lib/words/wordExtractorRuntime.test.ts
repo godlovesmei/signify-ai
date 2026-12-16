@@ -8,7 +8,7 @@ vi.mock('./wordLandmarkExtractor', () => ({
   createWordLandmarkExtractor: extractorMock.createWordLandmarkExtractor,
 }));
 
-import { buildBrowserExtractorMetadata } from './extractorConfig';
+import { buildBrowserExtractorMetadata, parseDelegatePreference } from './extractorConfig';
 import { createWordExtractorRuntime } from './wordExtractorRuntime';
 
 afterEach(() => {
@@ -153,6 +153,8 @@ describe('createWordExtractorRuntime', () => {
               id: message.id,
               delegate: this.currentDelegate,
               poseStride: this.currentDelegate === 'CPU' ? 2 : 1,
+              webglRenderer: 'ANGLE (NVIDIA GeForce RTX 4050)',
+              fallbackReason: null,
               metadata: buildBrowserExtractorMetadata(this.currentDelegate),
             });
           } else if (message.type === 'detect') {
@@ -166,6 +168,7 @@ describe('createWordExtractorRuntime', () => {
               id: message.id,
               timestampMs: message.timestampMs,
               detectMs: 18,
+              poseStride: 2,
               landmarksBuffer: new Float32Array(98).buffer,
               maskBuffer: new Uint8Array(49).buffer,
             });
@@ -185,7 +188,12 @@ describe('createWordExtractorRuntime', () => {
     const videoSource = { videoWidth: 640, videoHeight: 480 } as unknown as TexImageSource;
     const frame = await runtime.detectFrame(videoSource, 100);
     expect(frame.timestampMs).toBe(100);
+    expect(frame.bitmapIpcMs).toBeGreaterThanOrEqual(0);
+    expect(frame.poseStride).toBe(2);
     expect(runtime.delegate).toBe('CPU');
+    expect(runtime.poseStride).toBe(2);
+    expect(runtime.webglRenderer).toBe('ANGLE (NVIDIA GeForce RTX 4050)');
+    expect(runtime.fallbackReason).toBe('gpu_runtime_failed');
     expect(initDelegates).toEqual(['auto', 'CPU']);
     expect(detectCalls).toBe(2);
     // First attempt on GPU resized 640x480 -> 400x300; CPU fallback resized 640x480 -> 320x240
@@ -200,5 +208,100 @@ describe('createWordExtractorRuntime', () => {
       resizeQuality: 'medium',
     });
     runtime.close();
+  });
+
+  it('adaptively downscales GPU worker bitmap resolution 400x300 -> 320x240 and locks at the 320x240 floor', async () => {
+    class SlowGpuWorker {
+      private listeners = new Map<string, Set<(event: Event) => void>>();
+      terminate = vi.fn();
+
+      addEventListener(type: string, listener: (event: Event) => void) {
+        if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+        this.listeners.get(type)!.add(listener);
+      }
+
+      removeEventListener(type: string, listener: (event: Event) => void) {
+        this.listeners.get(type)?.delete(listener);
+      }
+
+      postMessage(message: { type: string; id?: number; timestampMs?: number }) {
+        queueMicrotask(() => {
+          const dispatch = (data: unknown) => {
+            for (const listener of this.listeners.get('message') ?? []) {
+              listener({ data } as MessageEvent);
+            }
+          };
+          if (message.type === 'init') {
+            dispatch({
+              type: 'ready',
+              id: message.id,
+              delegate: 'GPU',
+              poseStride: 1,
+              webglRenderer: 'ANGLE (Intel UHD Graphics)',
+              fallbackReason: null,
+              metadata: buildBrowserExtractorMetadata('GPU'),
+            });
+          } else if (message.type === 'detect') {
+            dispatch({
+              type: 'result',
+              id: message.id,
+              timestampMs: message.timestampMs,
+              detectMs: 55,
+              poseStride: 2,
+              landmarksBuffer: new Float32Array(98).buffer,
+              maskBuffer: new Uint8Array(49).buffer,
+            });
+          }
+        });
+      }
+    }
+
+    const createBitmapMock = vi.fn(async () => ({ close: vi.fn() }));
+    vi.stubGlobal('Worker', SlowGpuWorker);
+    vi.stubGlobal('OffscreenCanvas', class {});
+    vi.stubGlobal('createImageBitmap', createBitmapMock);
+
+    const runtime = await createWordExtractorRuntime({ delegate: 'auto' });
+    expect(runtime.delegate).toBe('GPU');
+    expect(runtime.inputResolution).toBe('400×300');
+
+    const videoSource = { videoWidth: 640, videoHeight: 480 } as unknown as TexImageSource;
+    for (let i = 0; i < 12; i += 1) {
+      await runtime.detectFrame(videoSource, i * 67);
+    }
+    expect(runtime.inputResolution).toBe('320×240');
+
+    await runtime.detectFrame(videoSource, 12 * 67);
+    expect(createBitmapMock).toHaveBeenLastCalledWith(videoSource, {
+      resizeWidth: 320,
+      resizeHeight: 240,
+      resizeQuality: 'medium',
+    });
+
+    // Additional slow window must keep sharp 320x240 floor (never dropping to 256x192)
+    for (let i = 13; i < 24; i += 1) {
+      await runtime.detectFrame(videoSource, i * 67);
+    }
+    expect(runtime.inputResolution).toBe('320×240');
+
+    const finalFrame = await runtime.detectFrame(videoSource, 24 * 67);
+    expect(finalFrame.inputResolution).toBe('320×240');
+    expect(createBitmapMock).toHaveBeenLastCalledWith(videoSource, {
+      resizeWidth: 320,
+      resizeHeight: 240,
+      resizeQuality: 'medium',
+    });
+    runtime.close();
+  });
+
+  it('strictly allowlists delegate preference query strings', () => {
+    expect(parseDelegatePreference('cpu')).toBe('CPU');
+    expect(parseDelegatePreference(' CPU ')).toBe('CPU');
+    expect(parseDelegatePreference('gpu')).toBe('GPU');
+    expect(parseDelegatePreference('GPU')).toBe('GPU');
+    expect(parseDelegatePreference('auto')).toBe('auto');
+    expect(parseDelegatePreference(null)).toBe('auto');
+    expect(parseDelegatePreference(undefined)).toBe('auto');
+    expect(parseDelegatePreference('webgl<script>')).toBe('auto');
   });
 });

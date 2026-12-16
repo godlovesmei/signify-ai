@@ -22,7 +22,6 @@ import {
 import { StatsDrawer } from "@/components/features/practice/StatsDrawer";
 import { SuccessOverlay } from "@/components/features/practice/SuccessOverlay";
 import WordCameraConsole, {
-  type LiveLandmarksOverlay,
   type WordCameraConsoleHandle,
   type WordCameraPhase,
   type WordLiveCaption,
@@ -45,6 +44,7 @@ import {
 } from "@/hooks/useCameraStream";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { parseDelegatePreference } from "@/lib/words/extractorConfig";
 import {
   wordApi,
   type WordConfigResponse,
@@ -148,8 +148,6 @@ export default function WordPracticeView({
   const [cameraPhase, setCameraPhase] = useState<WordCameraPhase>("idle");
   const [streamSnapshot, setStreamSnapshot] =
     useState<WordStreamSnapshot>(INITIAL_SNAPSHOT);
-  const [liveLandmarks, setLiveLandmarks] =
-    useState<LiveLandmarksOverlay | null>(null);
   const [liveCaption, setLiveCaption] = useState<WordLiveCaption | null>(null);
   const [showLandmarks, setShowLandmarks] = useState(true);
 
@@ -404,7 +402,7 @@ export default function WordPracticeView({
 
     extractorRef.current?.close();
     extractorRef.current = null;
-    setLiveLandmarks(null);
+    cameraRef.current?.drawLandmarks(null);
     setLiveCaption(null);
     setSuccessFlash(false);
   }, [stopStream]);
@@ -450,9 +448,12 @@ export default function WordPracticeView({
             ) {
               return;
             }
-            const latest = controller.getRingBufferFrames().at(-1);
+            const latest =
+              typeof controller.getLatestRingBufferFrame === "function"
+                ? controller.getLatestRingBufferFrame()
+                : controller.getRingBufferFrames().at(-1);
             if (latest) {
-              setLiveLandmarks({
+              cameraRef.current?.drawLandmarks({
                 landmarks: latest.landmarks,
                 mask: latest.mask,
               });
@@ -593,7 +594,14 @@ export default function WordPracticeView({
 
       setCameraPhase("loading-extractor");
       try {
-        const extractor = await createWordExtractorRuntime({ delegate: "CPU" });
+        const rawDelegateParam =
+          typeof window !== "undefined"
+            ? new URLSearchParams(window.location.search).get("delegate")
+            : null;
+        const requestedDelegate = rawDelegateParam
+          ? parseDelegatePreference(rawDelegateParam)
+          : "CPU";
+        const extractor = await createWordExtractorRuntime({ delegate: requestedDelegate });
         if (!mountedRef.current || streamRef.current !== stream) {
           extractor.close();
           return;
@@ -646,7 +654,7 @@ export default function WordPracticeView({
     const onVisibilityChange = () => {
       if (document.hidden && controllerRef.current) {
         controllerRef.current.resetSession();
-        setLiveLandmarks(null);
+        cameraRef.current?.drawLandmarks(null);
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -987,11 +995,12 @@ export default function WordPracticeView({
               isMirrored={isMirrored}
               hasMultipleCameras={hasMultipleCameras}
               serviceReady={serviceReady}
-              liveLandmarks={liveLandmarks}
               showLandmarks={showLandmarks}
               showScanline={true}
               liveCaption={liveCaption}
               justRecognized={isSuccessFlash}
+              quietProgress={streamSnapshot.quietProgress}
+              isHoldingQuiet={streamSnapshot.isHoldingQuiet}
               practiceTargetWord={target}
               onStartCamera={() => void startCameraSession({ facingMode })}
               onStopCamera={stopCameraSession}

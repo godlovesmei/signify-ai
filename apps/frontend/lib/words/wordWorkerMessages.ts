@@ -34,6 +34,8 @@ export type WordExtractorWorkerResponse =
       id: number;
       delegate: ExtractorDelegate;
       poseStride: number;
+      webglRenderer?: string | null;
+      fallbackReason?: string | null;
       metadata: ReturnType<typeof buildBrowserExtractorMetadata>;
     }
   | {
@@ -41,6 +43,7 @@ export type WordExtractorWorkerResponse =
       id: number;
       timestampMs: number;
       detectMs: number;
+      poseStride?: number;
       landmarksBuffer: ArrayBuffer;
       maskBuffer: ArrayBuffer;
     }

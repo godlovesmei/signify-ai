@@ -56,6 +56,7 @@ function sampleInference(): BrowserWordInferenceResult {
     reason: null,
     top_k: [{ label: 'Halo', confidence: 0.96 }],
     quality: null,
+    preprocess_ms: 0.3,
     inference_ms: 1.4,
     processing_ms: 3.1,
   };

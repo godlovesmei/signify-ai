@@ -49,7 +49,15 @@ describe('wordOnnxSession', () => {
     expect(config.ready).toBe(true);
     expect(config.event_store_ready).toBe(true);
     expect(config.inference_device).toBe('browser-onnx');
+    expect(config.stream.segmentation.version).toBe('motion-endpoint.v2');
     expect(config.stream.segmentation.tracking_gap_ms).toBe(350);
+    expect(config.stream.segmentation.minimum_segment_ms).toBe(600);
+    expect(config.stream.segmentation.end_pause_ms).toBe(320);
+    expect(config.stream.segmentation.hand_exit_commit_ms).toBe(300);
+    expect(config.stream.segmentation.hand_exit_anchor_last_hand).toBe(true);
+    expect(config.stream.segmentation.bypass_rearm_on_hand_exit).toBe(true);
+    expect(config.stream.segmentation.min_peak_velocity).toBe(0.45);
+    expect(config.stream.segmentation.min_active_frames).toBe(2);
   });
 
   it('rejects tampered manifests and scores temperature + energy OOD thresholds accurately', () => {
@@ -150,6 +158,7 @@ describe('wordOnnxSession', () => {
     expect(result.decision).toBe('RECOGNIZED');
     expect(result.label).toBe(sample.label);
     expect(result.energy).not.toBeNull();
+    expect(result.preprocess_ms).toBeGreaterThanOrEqual(0);
     expect(runMock).toHaveBeenCalledTimes(1);
 
     // Invalid sequence (no hands) returns INVALID_INPUT without invoking ONNX session.

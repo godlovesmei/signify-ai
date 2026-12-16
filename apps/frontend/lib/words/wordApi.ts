@@ -23,12 +23,19 @@ export interface SegmentationConfig {
   start_frames: number;
   start_velocity: number;
   stop_velocity: number;
+  resume_velocity?: number;
+  velocity_ema_alpha?: number;
+  quiet_spike_grace?: number;
   end_pause_ms: number;
   rearm_ms: number;
   minimum_segment_ms: number;
   maximum_segment_ms: number;
   tracking_gap_ms: number;
   hand_exit_commit_ms?: number | null;
+  hand_exit_anchor_last_hand?: boolean;
+  bypass_rearm_on_hand_exit?: boolean;
+  min_peak_velocity?: number;
+  min_active_frames?: number;
   interaction: string;
 }
 
@@ -114,6 +121,7 @@ export interface WordPredictionResponse {
   reason: string | null;
   top_k: WordTopKItem[];
   quality: WordSequenceQuality | null;
+  preprocess_ms?: number;
   inference_ms: number;
   processing_ms: number;
 }
@@ -267,8 +275,6 @@ export const wordApi = {
     if (payload.final !== true || payload.orientation !== 'unmirrored') {
       throw new WordApiError(422, 'invalid_sequence', false);
     }
-    const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_WORD_MAX_BODY_BYTES;
-    const bodyText = serializedBody(payload, maxBodyBytes);
     if (getWordInferenceMode() === 'browser-onnx') {
       const inferred = await runBrowserWordPrediction(payload, options.signal);
       const immediateResponse: WordPredictionResponse = {
@@ -301,6 +307,8 @@ export const wordApi = {
       }
       return immediateResponse;
     }
+    const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_WORD_MAX_BODY_BYTES;
+    const bodyText = serializedBody(payload, maxBodyBytes);
     return request<WordPredictionResponse>('/api/v1/words/predict', {
       method: 'POST',
       bodyText,

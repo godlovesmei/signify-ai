@@ -182,8 +182,9 @@ describe('wordApi', () => {
       () => new Promise((_res, reject) => setTimeout(() => reject(new Error('network down')), 15)),
     );
 
-    const response = await wordApi.predict(payload, { onPersistError });
-    // Returned immediately before the 15ms background RPC even finished
+    const response = await wordApi.predict(payload, { maxBodyBytes: 64, onPersistError });
+    // Returned immediately before the 15ms background RPC even finished,
+    // and skipped HTTP serializedBody() size enforcement in browser-onnx mode.
     expect(response.decision).toBe('RECOGNIZED');
     expect(response.label).toBe('Makan');
     expect(response.event_id).toBe(payload.attempt_id);

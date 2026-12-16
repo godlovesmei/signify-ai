@@ -13,7 +13,7 @@ import {
   ScanLine,
   Video,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,8 @@ export interface WordDecisionPanelProps {
   failedAttempt: WordFailedAttempt | null;
   textScale?: number;
   activeSegmentFrames?: number;
+  quietProgress?: number;
+  isHoldingQuiet?: boolean;
   onRetryFailed: () => void;
   onDismissFailed: () => void;
   onReloadConfig: () => void;
@@ -74,6 +76,8 @@ export default function WordDecisionPanel({
   failedAttempt,
   textScale = 1,
   activeSegmentFrames = 0,
+  quietProgress = 0,
+  isHoldingQuiet = false,
   onRetryFailed,
   onDismissFailed,
   onReloadConfig,
@@ -86,11 +90,17 @@ export default function WordDecisionPanel({
   const reduceMotion = useReducedMotion();
   const clampedScale = Math.max(0.85, Math.min(1.3, textScale));
 
+  const clampedQuietPct = Math.round(Math.max(0, Math.min(1, quietProgress)) * 100);
+  const isCollecting = cameraActive && segmenterState === "COLLECTING";
+  const isClosingPause = isCollecting && isHoldingQuiet && clampedQuietPct > 0;
+
   const liveStreamLabel = isPredicting
     ? t("streamStates.PREDICTING")
-    : cameraActive
-      ? t(`streamStates.${segmenterState}`)
-      : t("decisionStatusEyebrow");
+    : isClosingPause
+      ? t("phaseClosingPause")
+      : cameraActive
+        ? t(`streamStates.${segmenterState}`)
+        : t("decisionStatusEyebrow");
 
   // 1. Service failure (strictly separated from model decisions)
   if (failedAttempt) {
@@ -176,7 +186,96 @@ export default function WordDecisionPanel({
     );
   }
 
-  // 2. Input quality / framing drop (strictly separated from UNRECOGNIZED, no contribute CTA)
+  // 2. Active live capture / matching — ALWAYS surfaces immediately even after prior words
+  if (cameraActive && (segmenterState === "COLLECTING" || isPredicting)) {
+    const capturePct = isClosingPause
+      ? Math.max(8, clampedQuietPct)
+      : Math.min(100, Math.max(15, Math.round((activeSegmentFrames / 12) * 100)));
+    const lastRecognizedWord =
+      latestPrediction?.decision === "RECOGNIZED" ? latestPrediction.label : null;
+
+    return (
+      <section aria-label={t("heroStageLabel")} className="flex w-full flex-col gap-2.5">
+        <div
+          className={cn(
+            "relative flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[14px] px-4 py-4 transition-colors duration-100 sm:min-h-[144px] sm:px-5 md:min-h-[152px]",
+            isPredicting
+              ? "border border-cohere-ink/30 bg-cohere-canvas"
+              : isClosingPause
+                ? "border border-emerald-500/60 bg-[var(--cohere-pale-green)]/45 dark:bg-[#0d2a23]/60"
+                : "border border-cohere-coral/70 bg-cohere-stone/75",
+          )}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-cohere-ink/80">
+              {isPredicting ? (
+                <Loader2 className="size-3 animate-spin text-cohere-ink" aria-hidden="true" />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    isClosingPause ? "bg-emerald-500" : "bg-cohere-coral",
+                    !isClosingPause && !reduceMotion && "animate-pulse",
+                  )}
+                />
+              )}
+              {liveStreamLabel}
+            </span>
+
+            <div className="flex items-center gap-1.5">
+              {lastRecognizedWord && (
+                <span className="rounded-full border border-cohere-hairline bg-cohere-canvas/85 px-2 py-0.5 text-[10px] font-medium text-cohere-body-muted">
+                  {t("lastWordCompact", { word: lastRecognizedWord })}
+                </span>
+              )}
+              {isCollecting && (
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums",
+                    isClosingPause
+                      ? "bg-emerald-500/15 text-cohere-green dark:text-emerald-200"
+                      : "bg-cohere-coral/15 text-cohere-ink dark:text-[#ffad9b]",
+                  )}
+                >
+                  {isClosingPause ? `${clampedQuietPct}%` : `${activeSegmentFrames}f`}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="my-auto flex flex-col items-center justify-center py-2 text-center">
+            <h3 className="font-display text-xl leading-snug tracking-[-0.02em] text-cohere-ink sm:text-2xl">
+              {isPredicting
+                ? t("streamStates.PREDICTING")
+                : isClosingPause
+                  ? t("phaseClosingPause")
+                  : t("steps.capturing")}
+            </h3>
+            <p className="mt-1 max-w-sm text-xs leading-relaxed text-cohere-body-muted sm:text-[13px]">
+              {isClosingPause ? t("decisionHoldingBody") : t("decisionCollectingBody")}
+            </p>
+          </div>
+
+          <div className="h-[3px] w-full overflow-hidden rounded-full bg-cohere-hairline">
+            <div
+              className={cn(
+                "h-full w-full origin-left transition-transform duration-100",
+                isPredicting
+                  ? "bg-cohere-ink"
+                  : isClosingPause
+                    ? "bg-[var(--cohere-green)] dark:bg-emerald-300"
+                    : "bg-cohere-coral",
+              )}
+              style={{ transform: `scaleX(${isPredicting ? 1 : capturePct / 100})` }}
+            />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // 3. Input quality / framing drop (strictly separated from UNRECOGNIZED, no contribute CTA)
   const invalidReason = lastDroppedSegment
     ? lastDroppedSegment.reason
     : latestPrediction?.decision === "INVALID_INPUT"
@@ -225,15 +324,14 @@ export default function WordDecisionPanel({
           {`${latestPrediction.label} (${confidencePct}%)`}
         </span>
 
-        {/* Architectural Hero Word Stage */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={latestPrediction.event_id}
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 5 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="@container relative overflow-hidden rounded-[14px] border border-[#b9dcb2] bg-[var(--cohere-pale-green)] px-4 py-3.5 text-[var(--cohere-green)] sm:px-5 sm:py-4 dark:border-[#1e5a49] dark:bg-[#0d2a23] dark:text-[#d5fbe3]"
-          >
+        {/* Architectural Hero Word Stage (instant swap, no exit wait) */}
+        <motion.div
+          key={latestPrediction.event_id}
+          initial={reduceMotion ? false : { opacity: 0.7, scale: 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="@container relative overflow-hidden rounded-[14px] border border-[#b9dcb2] bg-[var(--cohere-pale-green)] px-4 py-3.5 text-[var(--cohere-green)] sm:px-5 sm:py-4 dark:border-[#1e5a49] dark:bg-[#0d2a23] dark:text-[#d5fbe3]"
+        >
             {/* Stage top strip */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em]">
@@ -262,8 +360,7 @@ export default function WordDecisionPanel({
                 {t("recognizedAddedNote")}
               </span>
             </div>
-          </motion.div>
-        </AnimatePresence>
+        </motion.div>
 
         {/* Confidence Meter Bar (directly echoing A-Z PredictionBadge) */}
         <div className="flex flex-col gap-1.5">
@@ -298,7 +395,7 @@ export default function WordDecisionPanel({
           >
             <div
               key={latestPrediction.event_id}
-              className="h-full w-full origin-left bg-[var(--cohere-green)] transition-transform duration-500 ease-out dark:bg-emerald-300"
+              className="h-full w-full origin-left bg-[var(--cohere-green)] transition-transform duration-150 ease-out dark:bg-emerald-300"
               style={{ transform: `scaleX(${confidencePct / 100})` }}
             />
           </div>
@@ -339,85 +436,86 @@ export default function WordDecisionPanel({
     );
   }
 
-  // 4. UNRECOGNIZED — Clear Coral Rejection Stage + 1-Click Candidate Confirm
+  // 4. UNRECOGNIZED — Calm, honest status without raw softmax percentages (preserved in Diagnostics & JSON)
   if (latestPrediction?.decision === "UNRECOGNIZED") {
     const candidates = latestPrediction.top_k.slice(0, 2);
     const topGuess = candidates[0]?.label;
-    const confidencePct = clampPct(latestPrediction.confidence);
+    const topConfidence = latestPrediction.confidence ?? candidates[0]?.confidence ?? 0;
+    const topMargin =
+      typeof latestPrediction.margin === "number"
+        ? latestPrediction.margin
+        : candidates.length >= 2
+          ? candidates[0].confidence - candidates[1].confidence
+          : topConfidence;
+    const isNearMiss = Boolean(topGuess) && topConfidence >= 0.85 && topMargin >= 0.35;
 
     return (
       <section aria-label={t("heroStageLabel")} className="w-full">
         <div
           role="status"
           aria-live="polite"
-          className="rounded-[14px] border border-cohere-coral/65 bg-cohere-canvas p-4 text-cohere-ink sm:p-5"
+          className={cn(
+            "rounded-[14px] border bg-cohere-canvas p-4 text-cohere-ink sm:p-5",
+            isNearMiss ? "border-amber-500/60" : "border-cohere-coral/65",
+          )}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-cohere-coral/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-cohere-ink dark:text-[#ffad9b]">
-              <HelpCircle className="size-3.5 text-cohere-coral" aria-hidden="true" />
-              {t("unrecognizedEyebrow")}
-            </span>
-            <span className="font-mono text-[11px] tabular-nums text-cohere-body-muted">
-              {t("confidenceLabel")}: {formatPct(latestPrediction.confidence)}
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]",
+                isNearMiss
+                  ? "bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                  : "bg-cohere-coral/15 text-cohere-ink dark:text-[#ffad9b]",
+              )}
+            >
+              <HelpCircle
+                className={cn("size-3.5", isNearMiss ? "text-amber-600 dark:text-amber-300" : "text-cohere-coral")}
+                aria-hidden="true"
+              />
+              {isNearMiss ? t("nearMissEyebrow") : t("unrecognizedEyebrow")}
             </span>
           </div>
 
           <div className="mt-3 space-y-1">
             <h3 className="font-display text-2xl leading-tight tracking-[-0.02em] text-cohere-ink sm:text-[26px]">
-              {t("unrecognizedTitle")}
+              {isNearMiss && topGuess
+                ? t("nearMissTitle", { word: topGuess })
+                : t("unrecognizedTitle")}
             </h3>
             <p className="text-sm leading-relaxed text-cohere-body-muted">
-              {candidates.length > 0 ? t("unrecognizedConfirmBody") : t("unrecognizedBody")}
+              {isNearMiss ? t("nearMissBody") : t("unrecognizedBody")}
             </p>
           </div>
 
-          {/* Confidence track */}
-          <div
-            role="progressbar"
-            aria-valuenow={confidencePct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={t("confidenceMeterAria", { value: confidencePct })}
-            className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-cohere-hairline"
-          >
-            <div
-              className="h-full w-full origin-left bg-cohere-coral/75 transition-transform duration-300"
-              style={{ transform: `scaleX(${confidencePct / 100})` }}
-            />
-          </div>
-
-          {/* 1-click confirm candidate actions */}
-          <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            {onAcceptCandidate &&
-              candidates.map((item) => (
+          {/* 1-click confirm ONLY for plausible near-misses (never for vague low-confidence signs) */}
+          {(isNearMiss && topGuess && onAcceptCandidate) || onDismissPrediction ? (
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              {isNearMiss && topGuess && onAcceptCandidate && (
                 <Button
-                  key={item.label}
                   type="button"
-                  variant="outline"
+                  variant="primary"
                   size="xs"
-                  onClick={() => onAcceptCandidate(item.label)}
+                  onClick={() => onAcceptCandidate(topGuess)}
                   className="min-h-11 rounded-full sm:min-h-9"
                 >
                   <Plus className="size-3.5" aria-hidden="true" />
-                  <span>{t("confirmCandidate", { word: item.label })}</span>
-                  <span className="font-mono text-[10px] tabular-nums opacity-80">
-                    {Math.round(item.confidence * 100)}%
-                  </span>
+                  <span>{t("confirmCandidate", { word: topGuess })}</span>
                 </Button>
-              ))}
+              )}
 
-            {onDismissPrediction && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={onDismissPrediction}
-                className="min-h-11 sm:min-h-9"
-              >
-                {t("repeatHint")}
-              </Button>
-            )}
-          </div>
+              {onDismissPrediction && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={onDismissPrediction}
+                  className="min-h-11 sm:min-h-9"
+                >
+                  {t("repeatHint")}
+                </Button>
+              )}
+            </div>
+          ) : null}
 
           {/* Hairline-separated quiet handoff to /contributions/new */}
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-cohere-hairline pt-3">
@@ -446,78 +544,37 @@ export default function WordDecisionPanel({
     );
   }
 
-  // 5. Calm Standby / Ready / Capturing / Matching Hero Stage (mirrors A-Z architectural anchor)
-  const isCollecting = cameraActive && segmenterState === "COLLECTING";
-  const capturePct = Math.min(100, Math.max(12, Math.round((activeSegmentFrames / 30) * 100)));
-
+  // 5. Calm Standby / Ready Hero Stage (mirrors A-Z architectural anchor)
   return (
     <section aria-label={t("heroStageLabel")} className="flex w-full flex-col gap-2.5">
       <div
-        className={cn(
-          "relative flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[14px] px-4 py-4 transition-colors duration-200 sm:min-h-[144px] sm:px-5 md:min-h-[152px]",
-          isPredicting
-            ? "border border-cohere-ink/30 bg-cohere-canvas"
-            : isCollecting
-              ? "border border-cohere-coral/70 bg-cohere-stone/75"
-              : "border border-dashed border-cohere-hairline bg-cohere-stone/75",
-        )}
+        className="relative flex min-h-[124px] flex-col justify-between overflow-hidden rounded-[14px] border border-dashed border-cohere-hairline bg-cohere-stone/75 px-4 py-4 transition-colors duration-150 sm:min-h-[144px] sm:px-5 md:min-h-[152px]"
       >
         {/* Top micro-status row */}
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-cohere-muted">
-            {isPredicting ? (
-              <Loader2 className="size-3 animate-spin text-cohere-ink" aria-hidden="true" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "size-1.5 rounded-full",
-                  isCollecting
-                    ? "bg-cohere-coral"
-                    : cameraActive
-                      ? "bg-emerald-500"
-                      : "bg-cohere-ink/25",
-                  isCollecting && !reduceMotion && "animate-pulse",
-                )}
-              />
-            )}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-1.5 rounded-full",
+                cameraActive ? "bg-emerald-500" : "bg-cohere-ink/25",
+              )}
+            />
             {cameraActive ? liveStreamLabel : t("heroIdleBadge")}
           </span>
-
-          {isCollecting && (
-            <span className="rounded-full bg-cohere-coral/15 px-2 py-0.5 font-mono text-[10px] tabular-nums text-cohere-ink dark:text-[#ffad9b]">
-              {activeSegmentFrames}f
-            </span>
-          )}
         </div>
 
         {/* Centerpiece prompt */}
         <div className="my-auto flex flex-col items-center justify-center py-2 text-center">
           <h3 className="font-display text-xl leading-snug tracking-[-0.02em] text-cohere-ink sm:text-2xl">
-            {isPredicting
-              ? t("streamStates.PREDICTING")
-              : isCollecting
-                ? t("steps.capturing")
-                : cameraActive
-                  ? t("heroWaitingPrompt")
-                  : t("decisionIdleTitle")}
+            {cameraActive ? t("heroWaitingPrompt") : t("decisionIdleTitle")}
           </h3>
           <p className="mt-1 max-w-sm text-xs leading-relaxed text-cohere-body-muted sm:text-[13px]">
-            {isCollecting ? t("decisionCollectingBody") : t("decisionIdleBody")}
+            {t("decisionIdleBody")}
           </p>
         </div>
 
-        {/* Bottom flush progress bar while capturing motion */}
-        {isCollecting ? (
-          <div className="h-[2px] w-full overflow-hidden rounded-full bg-cohere-hairline">
-            <div
-              className="h-full w-full origin-left bg-cohere-coral transition-transform duration-150"
-              style={{ transform: `scaleX(${capturePct / 100})` }}
-            />
-          </div>
-        ) : (
-          <div className="h-[2px] w-full" aria-hidden="true" />
-        )}
+        <div className="h-[2px] w-full" aria-hidden="true" />
       </div>
     </section>
   );

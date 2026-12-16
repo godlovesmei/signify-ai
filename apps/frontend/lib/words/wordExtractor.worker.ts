@@ -36,6 +36,8 @@ self.onmessage = async (event: MessageEvent<WordExtractorWorkerRequest>) => {
         id: message.id,
         delegate: extractor.delegate,
         poseStride: extractor.poseStride,
+        webglRenderer: extractor.webglRenderer,
+        fallbackReason: extractor.fallbackReason,
         metadata: extractor.metadata,
       };
       self.postMessage(response);
@@ -73,6 +75,7 @@ self.onmessage = async (event: MessageEvent<WordExtractorWorkerRequest>) => {
         id: message.id,
         timestampMs: detected.timestampMs,
         detectMs: detected.detectMs,
+        poseStride: detected.poseStride ?? extractor.poseStride,
         landmarksBuffer,
         maskBuffer,
       };
