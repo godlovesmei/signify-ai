@@ -209,4 +209,46 @@ describe("curator preprocessing and export", () => {
     );
     expect(await screen.findByText(/Final label updated/)).toBeInTheDocument();
   });
+
+  it("paginates all export history archives, supports asc/desc sort, and filters by mini calendar date range", async () => {
+    const makeExport = (idx: number) => ({
+      ...READY_EXPORT,
+      id: `${String(idx + 1).padStart(8, "0")}-3333-4333-8333-333333333333`,
+      created_at: `2026-12-16T06:${String(idx).padStart(2, "0")}:00Z`,
+    });
+    const page1 = Array.from({ length: 10 }, (_, idx) => makeExport(idx));
+    const page2 = Array.from({ length: 3 }, (_, idx) => makeExport(idx + 10));
+
+    api.listExports.mockImplementation(async (offset = 0) =>
+      offset === 10
+        ? { items: page2, total: 13, next_offset: null }
+        : { items: page1, total: 13, next_offset: 10 },
+    );
+
+    render(ui());
+    const exportsSection = screen.getByRole("region", { name: "Dataset export history & downloads" });
+    expect(await within(exportsSection).findByText("13 archives")).toBeInTheDocument();
+    expect(within(exportsSection).getByText("Showing 1–10 of 13 archives · Page 1 of 2")).toBeInTheDocument();
+    expect(within(exportsSection).getByText("EXP-00000001")).toBeInTheDocument();
+
+    // Go to page 2 to view archives 11-13
+    fireEvent.click(within(exportsSection).getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(api.listExports).toHaveBeenLastCalledWith(10, expect.any(AbortSignal), { sort: "desc" }));
+    expect(await within(exportsSection).findByText("Showing 11–13 of 13 archives · Page 2 of 2")).toBeInTheDocument();
+    expect(within(exportsSection).getByText("EXP-00000011")).toBeInTheDocument();
+
+    // Switch sort to oldest first (resets offset to 0)
+    fireEvent.change(within(exportsSection).getByLabelText("Sort"), { target: { value: "asc" } });
+    await waitFor(() => expect(api.listExports).toHaveBeenLastCalledWith(0, expect.any(AbortSignal), { sort: "asc" }));
+
+    // Filter date range via mini calendar
+    fireEvent.click(within(exportsSection).getByRole("button", { name: "Date filter" }));
+    const cal = screen.getByRole("dialog", { name: "Date filter" });
+    fireEvent.click(within(cal).getByRole("button", { name: "Today" }));
+    await waitFor(() => {
+      const lastCall = api.listExports.mock.calls.at(-1);
+      expect(lastCall?.[0]).toBe(0);
+      expect(lastCall?.[2]).toMatchObject({ sort: "asc", dateFrom: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), dateTo: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) });
+    });
+  });
 });

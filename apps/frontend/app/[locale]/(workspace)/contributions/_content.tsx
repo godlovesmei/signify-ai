@@ -9,31 +9,56 @@ import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import PrivateContributionVideo from "@/components/features/dataset/PrivateContributionVideo";
 import EditProposedLabelForm from "@/components/features/dataset/EditProposedLabelForm";
+import DateRangePicker, { isValidIsoDate } from "@/components/features/dataset/DateRangePicker";
 import { ContributionStatus, ContributionReviewFeedback, DatasetErrorNotice, DatasetLoading } from "@/components/features/dataset/DatasetFeedback";
 import DatasetSummary from "@/components/features/dataset/DatasetSummary";
 import DatasetReviewNotice from "@/components/features/dataset/DatasetReviewNotice";
 import { datasetApi } from "@/lib/dataset/api";
 import { formatDuration, formatFileSize } from "@/lib/dataset/format";
 import { CONTRIBUTIONS_PAGE_SIZE } from "@/lib/dataset/types";
-import type { Contribution, ContributionCollectionPage, ContributionSummary, ContributionStatusValue, DatasetLabel } from "@/lib/dataset/types";
+import type { Contribution, ContributionCollectionPage, ContributionSummary, ContributionStatusValue, DatasetLabel, SortOrder } from "@/lib/dataset/types";
 
-type CollectionCriteria = { offset: number; q: string; status?: ContributionStatusValue };
+type CollectionCriteria = {
+  offset: number;
+  q: string;
+  status?: ContributionStatusValue;
+  dateFrom?: string;
+  dateTo?: string;
+  sort?: SortOrder;
+};
 
 function readCriteria(params: Pick<URLSearchParams, "get">): CollectionCriteria {
   const status = params.get("status");
   const page = Number(params.get("page"));
   const offset = (page - 1) * CONTRIBUTIONS_PAGE_SIZE;
+  const rawFrom = (params.get("from") || "").trim();
+  const rawTo = (params.get("to") || "").trim();
+  let dateFrom = isValidIsoDate(rawFrom) ? rawFrom : undefined;
+  let dateTo = isValidIsoDate(rawTo) ? rawTo : undefined;
+  if (dateFrom && dateTo && dateFrom > dateTo) {
+    [dateFrom, dateTo] = [dateTo, dateFrom];
+  }
+  const rawSort = params.get("sort");
+  const sort: SortOrder | undefined = rawSort === "asc" ? "asc" : undefined;
   return {
     q: (params.get("q") || "").trim().slice(0, 160),
     status: status === "PENDING" || status === "APPROVED" || status === "REJECTED" ? status : undefined,
     offset: Number.isInteger(page) && Number.isSafeInteger(offset) && offset > 0 ? offset : 0,
+    ...(dateFrom ? { dateFrom } : {}),
+    ...(dateTo ? { dateTo } : {}),
+    ...(sort ? { sort } : {}),
   };
 }
 
 function collectionUrl(criteria: CollectionCriteria) {
   const url = new URL(window.location.href);
   for (const [key, value] of Object.entries({
-    q: criteria.q, status: criteria.status, page: criteria.offset ? String(1 + criteria.offset / CONTRIBUTIONS_PAGE_SIZE) : undefined,
+    q: criteria.q,
+    status: criteria.status,
+    from: criteria.dateFrom,
+    to: criteria.dateTo,
+    sort: criteria.sort === "asc" ? "asc" : undefined,
+    page: criteria.offset ? String(1 + criteria.offset / CONTRIBUTIONS_PAGE_SIZE) : undefined,
   })) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
@@ -68,7 +93,13 @@ export default function ContributionsContent() {
     setLoading(true); setError(null);
     try {
       const [result, catalog, counts] = await Promise.all([
-        datasetApi.list(criteria.offset, signal, { q: criteria.q, status: criteria.status }),
+        datasetApi.list(criteria.offset, signal, {
+          q: criteria.q,
+          status: criteria.status,
+          ...(criteria.dateFrom ? { dateFrom: criteria.dateFrom } : {}),
+          ...(criteria.dateTo ? { dateTo: criteria.dateTo } : {}),
+          ...(criteria.sort ? { sort: criteria.sort } : {}),
+        }),
         datasetApi.labels(signal).catch(() => ({ items: [] })),
         datasetApi.summary(signal),
       ]);
@@ -108,21 +139,54 @@ export default function ContributionsContent() {
     <DatasetSummary counts={loading ? null : summary} />
     <DatasetReviewNotice collapsible />
     <form role="search" onSubmit={event => { event.preventDefault(); applyCriteria({ ...criteria, offset: 0, q: searchInput.current?.value.trim() ?? "" }); }}
-      className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:gap-3">
-      <div className="relative min-w-0 flex-1">
+      className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
+      <div className="relative min-w-0 flex-1 lg:min-w-[14rem]">
         <Search className="pointer-events-none absolute left-3 top-3 size-4 text-cohere-slate" aria-hidden="true" />
         <label htmlFor="collection-search" className="sr-only">{t("searchLabel")}</label>
         <input ref={searchInput} name="q" id="collection-search" type="search" maxLength={160} defaultValue={criteria.q}
           placeholder={t("searchPlaceholder")} className="min-h-10 w-full rounded-sm border border-cohere-hairline bg-cohere-canvas py-2 pl-9 pr-3 text-sm" />
       </div>
       <Button type="submit" variant="outline">{t("searchButton")}</Button>
-      <label className="sr-only" htmlFor="collection-status">{t("filterStatus")}</label>
-      <select id="collection-status" value={criteria.status || ""}
-        onChange={event => applyCriteria({ ...criteria, offset: 0, status: (event.target.value || undefined) as ContributionStatusValue | undefined })}
-        className="col-span-2 min-h-11 rounded-sm border border-cohere-hairline bg-cohere-canvas px-3 py-2 text-sm sm:w-48">
-        <option value="">{t("allStatuses")}</option>
-        {(["PENDING", "APPROVED", "REJECTED"] as const).map(status => <option value={status} key={status}>{t("status." + status)}</option>)}
-      </select>
+      <div className="col-span-2 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex lg:items-center lg:gap-2.5">
+        <DateRangePicker
+          id="collection-date-range"
+          align="end"
+          dateFrom={criteria.dateFrom || ""}
+          dateTo={criteria.dateTo || ""}
+          ariaLabel={t("dateRangeFilter")}
+          className="w-full lg:w-60"
+          onChange={({ dateFrom, dateTo }) =>
+            applyCriteria({
+              ...criteria,
+              offset: 0,
+              dateFrom: dateFrom || undefined,
+              dateTo: dateTo || undefined,
+            })
+          }
+        />
+        <div>
+          <label className="sr-only" htmlFor="collection-status">{t("filterStatus")}</label>
+          <select id="collection-status" value={criteria.status || ""}
+            onChange={event => applyCriteria({ ...criteria, offset: 0, status: (event.target.value || undefined) as ContributionStatusValue | undefined })}
+            className="min-h-11 w-full rounded-sm border border-cohere-hairline bg-cohere-canvas px-3 py-2 text-sm text-cohere-ink lg:w-44">
+            <option value="">{t("allStatuses")}</option>
+            {(["PENDING", "APPROVED", "REJECTED"] as const).map(status => <option value={status} key={status}>{t("status." + status)}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="sr-only" htmlFor="collection-sort">{t("sortLabel")}</label>
+          <select id="collection-sort" value={criteria.sort || "desc"}
+            onChange={event => applyCriteria({
+              ...criteria,
+              offset: 0,
+              sort: event.target.value === "asc" ? "asc" : undefined,
+            })}
+            className="min-h-11 w-full rounded-sm border border-cohere-hairline bg-cohere-canvas px-3 py-2 text-sm text-cohere-ink lg:w-40">
+            <option value="desc">{t("sortNewest")}</option>
+            <option value="asc">{t("sortOldest")}</option>
+          </select>
+        </div>
+      </div>
     </form>
     <section aria-label={t("recentTitle")} className="overflow-hidden rounded-sm border border-cohere-hairline">
       <div className="border-b border-cohere-hairline px-4 py-3">
@@ -131,9 +195,9 @@ export default function ContributionsContent() {
       {loading ? <DatasetLoading /> : error != null ? <div className="p-4"><DatasetErrorNotice error={error} retry={() => setAttempt(value => value + 1)} /></div> :
         !page.items.length ? <div className="flex flex-col items-center justify-center bg-cohere-stone/30 px-4 py-6 text-center">
           <Video className="mb-4 size-8 text-cohere-slate" aria-hidden="true" />
-          <h3 className="text-xl">{t(criteria.q || criteria.status ? "noResultsTitle" : "emptyTitle")}</h3>
-          <p className="mt-3 max-w-md text-sm leading-6 text-cohere-body-muted">{t(criteria.q || criteria.status ? "noResultsBody" : "emptyBody")}</p>
-          {(criteria.q || criteria.status) && <Button variant="outline" className="mt-4" onClick={() => {
+          <h3 className="text-xl">{t(criteria.q || criteria.status || criteria.dateFrom || criteria.dateTo ? "noResultsTitle" : "emptyTitle")}</h3>
+          <p className="mt-3 max-w-md text-sm leading-6 text-cohere-body-muted">{t(criteria.q || criteria.status || criteria.dateFrom || criteria.dateTo ? "noResultsBody" : "emptyBody")}</p>
+          {(criteria.q || criteria.status || criteria.dateFrom || criteria.dateTo) && <Button variant="outline" className="mt-4" onClick={() => {
             if (searchInput.current) searchInput.current.value = "";
             applyCriteria({ offset: 0, q: "" });
             searchInput.current?.focus();

@@ -69,6 +69,22 @@
   min-height: 44px;
   touch-action: manipulation;
 }
+.dataset-workflow .dataset-calendar-grid button {
+  min-width: 0;
+  min-height: 36px;
+}
+.dataset-workflow .dataset-calendar-chip {
+  min-width: 0;
+  min-height: 32px;
+}
+.dataset-workflow .dataset-calendar-nav {
+  min-width: 36px;
+  min-height: 36px;
+}
+.dataset-workflow .dataset-calendar-clear {
+  min-width: 36px;
+  min-height: 44px;
+}
 .dataset-workflow a { display: inline-flex; align-items: center; }
 .dataset-workflow summary { padding-block: 12px; line-height: 20px; }
 .dataset-workflow :is(button, a, summary, [tabindex="-1"]):focus-visible {

@@ -153,8 +153,20 @@ def list_dataset_exports(
     request: Request,
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
     offset: Annotated[int, Query(ge=0)] = 0,
+    sort: Literal["desc", "asc"] = "desc",
+    date_from: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}-\d{2}$")] = None,
+    date_to: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}-\d{2}$")] = None,
+    tz_offset_minutes: Annotated[int, Query(ge=-840, le=840)] = 0,
 ):
-    rows, total = request.app.state.dataset_gateway.list_exports(request.state.dataset_actor.token, limit, offset)
+    rows, total = request.app.state.dataset_gateway.list_exports(
+        request.state.dataset_actor.token,
+        limit,
+        offset,
+        sort=sort,
+        date_from=date_from,
+        date_to=date_to,
+        tz_offset_minutes=tz_offset_minutes,
+    )
     return {
         "items": [_public_export(row) for row in rows[:limit]],
         "total": total,
@@ -261,10 +273,17 @@ def upload_contribution(request: Request, file: Annotated[UploadFile, File()],
 def list_contributions(request: Request, limit: Annotated[int, Query(ge=1, le=100)] = 10,
                        offset: Annotated[int, Query(ge=0)] = 0,
                        status: Literal["PENDING", "APPROVED", "REJECTED"] | None = None,
-                       q: Annotated[str, Query(max_length=160)] = ""):
+                       q: Annotated[str, Query(max_length=160)] = "",
+                       sort: Literal["desc", "asc"] = "desc",
+                       date_from: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}-\d{2}$")] = None,
+                       date_to: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}-\d{2}$")] = None,
+                       tz_offset_minutes: Annotated[int, Query(ge=-840, le=840)] = 0):
     actor = request.state.dataset_actor
-    rows, total = request.app.state.dataset_gateway.list_rows(actor.id, actor.token, limit, offset,
-                                                       status=status, search=q.strip())
+    rows, total = request.app.state.dataset_gateway.list_rows(
+        actor.id, actor.token, limit, offset,
+        status=status, search=q.strip(), sort=sort,
+        date_from=date_from, date_to=date_to, tz_offset_minutes=tz_offset_minutes,
+    )
     days = _target_days(request)
     return {"items": [public_row(r, review_target_days=days) for r in rows[:limit]], "total": total,
             "next_offset": offset + limit if len(rows) > limit else None}

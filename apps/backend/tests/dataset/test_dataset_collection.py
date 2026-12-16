@@ -219,3 +219,52 @@ def test_update_proposed_label_forwards_owner_jwt_and_maps_business_errors(tmp_p
             "expected_revision": 2, "proposed_label_id": LABEL,
         })
         assert forbid.status_code == 403 and forbid.json()["error"]["code"] == "operation_forbidden"
+
+
+def test_collection_date_range_and_sort_keep_ownership_and_validate_bounds(collection):
+    client, reads, _ = collection
+    headers = {"Authorization": "Bearer " + token()}
+
+    # Both bounds with WIB (+420 min) timezone offset + ascending sort
+    resp = client.get(
+        "/api/v1/contributions",
+        params={"sort": "asc", "date_from": "2026-12-16", "date_to": "2026-12-16", "tz_offset_minutes": 420},
+        headers=headers,
+    )
+    assert resp.status_code == 200
+    query = dict(reads[-1].url.params)
+    assert query["user_id"] == "eq." + UID
+    assert query["order"] == "created_at.asc,id.asc"
+    assert query["and"] == "(created_at.gte.2026-12-15T17:00:00Z,created_at.lt.2026-12-16T17:00:00Z)"
+
+    # Single lower bound
+    resp_from = client.get(
+        "/api/v1/contributions",
+        params={"date_from": "2026-12-10"},
+        headers=headers,
+    )
+    assert resp_from.status_code == 200
+    assert dict(reads[-1].url.params)["created_at"] == "gte.2026-12-10T00:00:00Z"
+
+    # Single upper bound
+    resp_to = client.get(
+        "/api/v1/contributions",
+        params={"date_to": "2026-12-10"},
+        headers=headers,
+    )
+    assert resp_to.status_code == 200
+    assert dict(reads[-1].url.params)["created_at"] == "lt.2026-12-11T00:00:00Z"
+
+    # Invalid inputs rejected with 422 before hitting upstream
+    before = len(reads)
+    for bad in (
+        {"date_from": "2026-12-17", "date_to": "2026-12-16"},
+        {"date_from": "2026-02-31"},
+        {"date_from": "not-a-date"},
+        {"sort": "random"},
+        {"tz_offset_minutes": 999},
+    ):
+        r = client.get("/api/v1/contributions", params=bad, headers=headers)
+        assert r.status_code == 422
+    assert len(reads) == before
+

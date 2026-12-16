@@ -1,5 +1,5 @@
 """Configured Supabase HTTP adapter. No automatic retry, redirect, or proxy."""
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from uuid import UUID
@@ -108,12 +108,64 @@ class DatasetGateway:
             raise DatasetError(503, "invalid_upstream_response", "Respons layanan tidak valid.")
         return rows[0] if rows else None
 
-    def list_rows(self, uid, token, limit, offset, *, status=None, search=""):
+    @staticmethod
+    def _order_created_at(sort: str) -> str:
+        return "created_at.asc,id.asc" if sort == "asc" else "created_at.desc,id.desc"
+
+    @staticmethod
+    def _parse_iso_day(value: str | None) -> date | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cleaned):
+            raise DatasetError(422, "invalid_date_range", "Format tanggal tidak valid. Gunakan YYYY-MM-DD.")
+        try:
+            parsed = date.fromisoformat(cleaned)
+        except ValueError:
+            raise DatasetError(422, "invalid_date_range", "Tanggal yang dipilih tidak valid.") from None
+        if not (1970 <= parsed.year <= 2100):
+            raise DatasetError(422, "invalid_date_range", "Rentang tahun tanggal tidak didukung.")
+        return parsed
+
+    @classmethod
+    def _apply_date_range(
+        cls,
+        params: dict[str, str],
+        date_from: str | None = None,
+        date_to: str | None = None,
+        tz_offset_minutes: int = 0,
+    ) -> None:
+        parsed_from = cls._parse_iso_day(date_from)
+        parsed_to = cls._parse_iso_day(date_to)
+        if parsed_from is None and parsed_to is None:
+            return
+        if parsed_from is not None and parsed_to is not None and parsed_from > parsed_to:
+            raise DatasetError(422, "invalid_date_range", "Tanggal mulai tidak boleh lebih besar dari tanggal akhir.")
+        if not isinstance(tz_offset_minutes, int) or not (-840 <= tz_offset_minutes <= 840):
+            raise DatasetError(422, "invalid_date_range", "Offset zona waktu tidak valid.")
+        tz = timezone(timedelta(minutes=tz_offset_minutes))
+        clauses: list[str] = []
+        if parsed_from is not None:
+            start_utc = datetime(parsed_from.year, parsed_from.month, parsed_from.day, 0, 0, 0, tzinfo=tz).astimezone(timezone.utc)
+            clauses.append("created_at.gte." + start_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        if parsed_to is not None:
+            end_utc = (datetime(parsed_to.year, parsed_to.month, parsed_to.day, 0, 0, 0, tzinfo=tz) + timedelta(days=1)).astimezone(timezone.utc)
+            clauses.append("created_at.lt." + end_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        if len(clauses) == 2:
+            params["and"] = "(" + ",".join(clauses) + ")"
+        elif len(clauses) == 1:
+            params["created_at"] = clauses[0].removeprefix("created_at.")
+
+    def list_rows(self, uid, token, limit, offset, *, status=None, search="",
+                  sort="desc", date_from=None, date_to=None, tz_offset_minutes=0):
         params = {"user_id": "eq." + str(uid), "deleted_at": "is.null",
-                  "order": "created_at.desc,id.desc", "limit": str(limit + 1),
+                  "order": self._order_created_at(sort), "limit": str(limit + 1),
                   "offset": str(offset), "select": CONTRIBUTION_SELECT}
         if status:
             params["status"] = "eq." + status
+        self._apply_date_range(params, date_from, date_to, tz_offset_minutes)
         self._search_filter(params, token, search)
         response = self.request("GET", "/rest/v1/dataset_contributions", token=token,
                                 params=params, exact_count=True)
@@ -514,11 +566,27 @@ class DatasetGateway:
             },
         ).json()
 
-    def list_exports(self, token: str, limit: int, offset: int):
+    def list_exports(
+        self,
+        token: str,
+        limit: int,
+        offset: int,
+        *,
+        sort: str = "desc",
+        date_from: str | None = None,
+        date_to: str | None = None,
+        tz_offset_minutes: int = 0,
+    ):
+        params = {
+            "order": self._order_created_at(sort),
+            "limit": str(limit + 1),
+            "offset": str(offset),
+            "select": "*",
+        }
+        self._apply_date_range(params, date_from, date_to, tz_offset_minutes)
         response = self.request(
             "GET", "/rest/v1/dataset_exports", token=token, exact_count=True,
-            params={"order": "created_at.desc,id.desc", "limit": str(limit + 1),
-                    "offset": str(offset), "select": "*"},
+            params=params,
         )
         total = response.headers.get("content-range", "").rsplit("/", 1)[-1]
         if not total.isascii() or not total.isdigit():

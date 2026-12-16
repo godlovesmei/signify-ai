@@ -85,6 +85,28 @@ describe("contribution collection", () => {
     expect(input).toHaveFocus();
     await screen.findByText("Your collection starts here");
   });
+  it("filters user collection by mini calendar date range and sort order synced with URL", async () => {
+    window.history.replaceState(null, "", "/en/contributions?from=2026-12-15&to=2026-12-16&sort=asc");
+    render(ui(<ContributionsContent />));
+    await screen.findByRole("table");
+    expect(api.list).toHaveBeenCalledWith(0, expect.any(AbortSignal), {
+      q: "", status: undefined, dateFrom: "2026-12-15", dateTo: "2026-12-16", sort: "asc",
+    });
+
+    // Pick a new single-day range via the mini calendar
+    fireEvent.click(screen.getByRole("button", { name: "Date filter" }));
+    const cal = screen.getByRole("dialog", { name: "Date filter" });
+    fireEvent.click(within(cal).getByRole("button", { name: "December 16, 2026" }));
+    fireEvent.click(within(cal).getByRole("button", { name: "December 16, 2026" }));
+    await waitFor(() => expect(window.location.search).toContain("from=2026-12-16&to=2026-12-16"));
+    expect(api.list).toHaveBeenLastCalledWith(0, expect.any(AbortSignal), {
+      q: "", status: undefined, dateFrom: "2026-12-16", dateTo: "2026-12-16", sort: "asc",
+    });
+
+    // Clear dates via inline button
+    fireEvent.click(screen.getByRole("button", { name: "Clear dates" }));
+    await waitFor(() => expect(window.location.search).not.toContain("from="));
+  });
   it("prefills a rejected catalog word from both the preview and detail page", async () => {
     const row = { ...CONTRIBUTION, status: "REJECTED" };
     api.list.mockResolvedValue({ items: [row], next_offset: null, total: 1 });

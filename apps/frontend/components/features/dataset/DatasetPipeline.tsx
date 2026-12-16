@@ -9,6 +9,7 @@ import {
   ContributionStatus, DatasetErrorNotice, DatasetLoading,
   PreprocessingStatusBadge, RawRetentionBadge,
 } from "./DatasetFeedback";
+import DateRangePicker from "./DateRangePicker";
 import PrivateContributionVideo from "./PrivateContributionVideo";
 import { datasetApi } from "@/lib/dataset/api";
 import { buildExportBatches, EXPORT_BATCH_MAX_ITEMS } from "@/lib/dataset/exportBatches";
@@ -17,7 +18,7 @@ import { CONTRIBUTIONS_PAGE_SIZE } from "@/lib/dataset/types";
 import { useDatasetLiveUpdates } from "@/hooks/useDatasetLiveUpdates";
 import type {
   Contribution, ContributionCollectionPage, DatasetExportPage, DatasetExportRecord,
-  DatasetLabel, PreprocessingStatusValue, PreprocessingSummary, RawRetentionState,
+  DatasetLabel, PreprocessingStatusValue, PreprocessingSummary, RawRetentionState, SortOrder,
 } from "@/lib/dataset/types";
 
 function ExportStateBadge({ state }: { state: DatasetExportRecord["processing_state"] }) {
@@ -41,10 +42,14 @@ export default function DatasetPipeline() {
   const [criteria, setCriteria] = useState<{
     offset: number; q: string; status: PreprocessingStatusValue | "ALL"; retention: RawRetentionState | "ALL";
   }>({ offset: 0, q: "", status: "ALL", retention: "ALL" });
+  const [exportCriteria, setExportCriteria] = useState<{
+    offset: number; sort: SortOrder; dateFrom: string; dateTo: string;
+  }>({ offset: 0, sort: "desc", dateFrom: "", dateTo: "" });
   const [query, setQuery] = useState("");
   const [selectedItems, setSelectedItems] = useState<Record<string, number | null>>({});
   const [purgeRawOnVerify, setPurgeRawOnVerify] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [exportsLoading, setExportsLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [editTarget, setEditTarget] = useState<Contribution | null>(null);
   const [editLabelId, setEditLabelId] = useState("");
@@ -52,27 +57,27 @@ export default function DatasetPipeline() {
   const [editNotes, setEditNotes] = useState("");
   const [editError, setEditError] = useState<unknown>(null);
   const [error, setError] = useState<unknown>(null);
+  const [exportsError, setExportsError] = useState<unknown>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const requestSeq = useRef(0);
+  const exportRequestSeq = useRef(0);
 
-  const load = useCallback(async (signal?: AbortSignal, background = false) => {
+  const loadPreprocessing = useCallback(async (signal?: AbortSignal, background = false) => {
     const seq = ++requestSeq.current;
     if (!background) { setLoading(true); setError(null); }
     try {
-      const [sum, itemsPage, expPage, catalog] = await Promise.all([
+      const [sum, itemsPage, catalog] = await Promise.all([
         datasetApi.preprocessingSummary(signal),
         datasetApi.preprocessingList(criteria.offset, signal, {
           status: criteria.status === "ALL" ? undefined : criteria.status,
           retention: criteria.retention === "ALL" ? undefined : criteria.retention,
           q: criteria.q,
         }),
-        datasetApi.listExports(0, signal),
         datasetApi.labels(signal),
       ]);
       if (!signal?.aborted && seq === requestSeq.current) {
         setSummary(sum);
         setPage(itemsPage);
-        setExportsPage(expPage);
         setLabels(catalog.items);
         setError(null);
       }
@@ -83,15 +88,53 @@ export default function DatasetPipeline() {
     }
   }, [criteria]);
 
+  const loadExports = useCallback(async (signal?: AbortSignal, background = false) => {
+    const seq = ++exportRequestSeq.current;
+    if (!background) { setExportsLoading(true); setExportsError(null); }
+    try {
+      const expPage = await datasetApi.listExports(exportCriteria.offset, signal, {
+        sort: exportCriteria.sort,
+        ...(exportCriteria.dateFrom ? { dateFrom: exportCriteria.dateFrom } : {}),
+        ...(exportCriteria.dateTo ? { dateTo: exportCriteria.dateTo } : {}),
+      });
+      if (!signal?.aborted && seq === exportRequestSeq.current) {
+        if (exportCriteria.offset > 0 && expPage.total > 0 && exportCriteria.offset >= expPage.total) {
+          const lastOffset = Math.max(0, Math.ceil(expPage.total / CONTRIBUTIONS_PAGE_SIZE) - 1) * CONTRIBUTIONS_PAGE_SIZE;
+          setExportCriteria(current => ({ ...current, offset: lastOffset }));
+          return;
+        }
+        setExportsPage(expPage);
+        setExportsError(null);
+      }
+    } catch (cause) {
+      if (!signal?.aborted && seq === exportRequestSeq.current) setExportsError(cause);
+    } finally {
+      if (!signal?.aborted && !background && seq === exportRequestSeq.current) setExportsLoading(false);
+    }
+  }, [exportCriteria]);
+
+  const load = useCallback(async (signal?: AbortSignal, background = false) => {
+    await Promise.all([
+      loadPreprocessing(signal, background),
+      loadExports(signal, background),
+    ]);
+  }, [loadPreprocessing, loadExports]);
+
   useEffect(() => {
     const controller = new AbortController();
-    void load(controller.signal);
+    void loadPreprocessing(controller.signal);
     return () => { controller.abort(); requestSeq.current += 1; };
-  }, [load]);
+  }, [loadPreprocessing]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadExports(controller.signal);
+    return () => { controller.abort(); exportRequestSeq.current += 1; };
+  }, [loadExports]);
 
   useDatasetLiveUpdates(useCallback(() => {
-    if (!loading && !busyAction && !editTarget) void load(undefined, true);
-  }, [load, loading, busyAction, editTarget]));
+    if (!loading && !exportsLoading && !busyAction && !editTarget) void load(undefined, true);
+  }, [load, loading, exportsLoading, busyAction, editTarget]));
 
   const labelName = (item: Contribution) =>
     labels.find(label => label.id === (item.final_label_id || item.proposed_label_id))?.display_name
@@ -170,7 +213,12 @@ export default function DatasetPipeline() {
           ? t("adminExportQueued", { count: queuedItems })
           : t("adminExportBatchesQueued", { batches: queuedBatches, count: queuedItems }),
       );
-      await load();
+      if (exportCriteria.offset !== 0 && exportCriteria.sort === "desc") {
+        setExportCriteria(v => ({ ...v, offset: 0 }));
+        await loadPreprocessing();
+      } else {
+        await load();
+      }
     } catch (cause) {
       if (queuedBatches > 0) {
         setNotice(
@@ -255,7 +303,7 @@ export default function DatasetPipeline() {
     <PageHeader
       title={t("pipelinePanel")}
       description={t("adminDatasetDescription")}
-      actions={<Button variant="outline" disabled={loading || Boolean(busyAction)} onClick={() => void load()}>{t("refreshQueue")}</Button>}
+      actions={<Button variant="outline" disabled={loading || exportsLoading || Boolean(busyAction)} onClick={() => void load()}>{t("refreshQueue")}</Button>}
     />
 
     <section aria-label={t("adminSummaryLabel")} className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -498,11 +546,54 @@ export default function DatasetPipeline() {
     </section>
 
     <section className="rounded-sm border border-cohere-hairline" aria-label={t("adminExportsSection")}>
-      <div className="border-b border-cohere-hairline p-5">
-        <h2 className="text-lg">{t("adminExportsSection")}</h2>
-        <p className="mt-1 text-sm leading-5 text-cohere-body-muted">{t("adminExportsHint")}</p>
+      <div className="flex flex-col justify-between gap-4 border-b border-cohere-hairline p-5 lg:flex-row lg:items-end">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-lg">{t("adminExportsSection")}</h2>
+            {!exportsLoading && (
+              <span className="inline-flex items-center rounded-full border border-cohere-hairline bg-cohere-stone/50 px-2.5 py-0.5 text-xs tabular-nums text-cohere-body-muted">
+                {t("adminExportsCount", { count: numbers.format(exportsPage.total) })}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-sm leading-5 text-cohere-body-muted">{t("adminExportsHint")}</p>
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1 text-xs">
+            <label htmlFor="admin-exports-date-range">{t("dateRangeFilter")}</label>
+            <DateRangePicker
+              id="admin-exports-date-range"
+              align="end"
+              dateFrom={exportCriteria.dateFrom}
+              dateTo={exportCriteria.dateTo}
+              disabled={Boolean(busyAction)}
+              ariaLabel={t("dateRangeFilter")}
+              className="w-full sm:w-64"
+              onChange={({ dateFrom, dateTo }) =>
+                setExportCriteria(v => ({ ...v, offset: 0, dateFrom, dateTo }))
+              }
+            />
+          </div>
+          <label className="text-xs">
+            {t("sortLabel")}
+            <select
+              value={exportCriteria.sort}
+              disabled={Boolean(busyAction)}
+              onChange={event =>
+                setExportCriteria(v => ({ ...v, offset: 0, sort: event.target.value as SortOrder }))
+              }
+              className="mt-1 block rounded-sm border border-cohere-hairline bg-cohere-canvas px-3 py-2 text-sm text-cohere-ink"
+            >
+              <option value="desc">{t("sortNewest")}</option>
+              <option value="asc">{t("sortOldest")}</option>
+            </select>
+          </label>
+        </div>
       </div>
-      {loading ? <DatasetLoading /> : exportsPage.items.length ? (
+
+      {exportsError != null ? (
+        <div className="p-5"><DatasetErrorNotice error={exportsError} retry={() => void loadExports()} /></div>
+      ) : exportsLoading ? <DatasetLoading /> : exportsPage.items.length ? (
         <div className="dataset-table-container overflow-x-auto">
           <table className="dataset-table w-full min-w-[880px] text-left text-sm">
             <thead className="border-b border-cohere-hairline bg-cohere-stone/40 text-xs text-cohere-body-muted">
@@ -518,25 +609,25 @@ export default function DatasetPipeline() {
             <tbody>
               {exportsPage.items.map(exp => (
                 <tr key={exp.id} className="border-b border-cohere-hairline last:border-0 hover:bg-cohere-stone/30">
-                  <td className="px-4 py-4 font-mono text-xs" title={exp.id}>
-                    <div>EXP-{exp.id.slice(0, 8).toUpperCase()}</div>
-                    <div className="font-sans text-cohere-body-muted">{new Date(exp.created_at).toLocaleString(locale)}</div>
+                  <td data-primary="" data-label={t("adminExportIdColumn")} className="px-4 py-4 font-mono text-xs" title={exp.id}>
+                    <div translate="no">EXP-{exp.id.slice(0, 8).toUpperCase()}</div>
+                    <time dateTime={exp.created_at} className="font-sans text-cohere-body-muted">{new Date(exp.created_at).toLocaleString(locale)}</time>
                   </td>
-                  <td className="px-4 py-4 space-y-1">
+                  <td data-label={t("statusColumn")} className="px-4 py-4 space-y-1">
                     <ExportStateBadge state={exp.processing_state} />
                     {exp.error_message && <p className="max-w-xs break-words text-xs text-red-700 dark:text-red-300">{exp.error_message}</p>}
                   </td>
-                  <td className="px-4 py-4 text-xs">{t("adminExportSampleCount", { count: exp.item_count })}</td>
-                  <td className="px-4 py-4 text-xs text-cohere-body-muted">
+                  <td data-label={t("adminExportItemsColumn")} className="px-4 py-4 text-xs tabular-nums">{t("adminExportSampleCount", { count: exp.item_count })}</td>
+                  <td data-label={t("adminExportSizeColumn")} className="px-4 py-4 text-xs tabular-nums text-cohere-body-muted">
                     <div>{formatFileSize(exp.total_source_bytes, locale)} → {formatFileSize(exp.total_preprocessed_bytes, locale)}</div>
                     {exp.archive_size_bytes != null && <div className="font-medium text-cohere-ink">ZIP: {formatFileSize(exp.archive_size_bytes, locale)}</div>}
                   </td>
-                  <td className="px-4 py-4 text-xs text-cohere-body-muted">
+                  <td data-label={t("adminExportPurgeColumn")} className="px-4 py-4 text-xs text-cohere-body-muted">
                     {exp.purge_raw_on_verify
                       ? t("adminExportPurgeCount", { purged: exp.raw_purge_completed_count, total: exp.item_count })
                       : t("adminExportPurgeDisabled")}
                   </td>
-                  <td className="px-4 py-4">
+                  <td data-actions="" data-label={t("actionsColumn")} className="px-4 py-4">
                     {exp.processing_state === "READY" ? (
                       <Button
                         type="button"
@@ -546,7 +637,7 @@ export default function DatasetPipeline() {
                         isLoading={busyAction === "download:" + exp.id}
                         onClick={() => void handleDownloadExport(exp.id)}
                       >
-                        <Download className="size-3.5" />{t("adminDownloadZip")}
+                        <Download className="size-3.5" aria-hidden="true" />{t("adminDownloadZip")}
                       </Button>
                     ) : (
                       <span className="text-xs text-cohere-body-muted">—</span>
@@ -558,7 +649,56 @@ export default function DatasetPipeline() {
           </table>
         </div>
       ) : (
-        <p className="p-10 text-center text-sm text-cohere-body-muted">{t("adminExportsEmpty")}</p>
+        <div className="flex flex-col items-center justify-center p-10 text-center">
+          <p className="text-sm text-cohere-body-muted">
+            {exportCriteria.dateFrom || exportCriteria.dateTo ? t("adminExportsFilteredEmpty") : t("adminExportsEmpty")}
+          </p>
+          {(exportCriteria.dateFrom || exportCriteria.dateTo) && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              onClick={() => setExportCriteria(v => ({ ...v, offset: 0, dateFrom: "", dateTo: "" }))}
+            >
+              {t("clearFilters")}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {!exportsLoading && exportsError == null && exportsPage.total > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cohere-hairline px-5 py-3">
+          <p className="text-xs tabular-nums text-cohere-body-muted">
+            {t("adminExportsRangeSummary", {
+              start: numbers.format(exportCriteria.offset + 1),
+              end: numbers.format(exportCriteria.offset + exportsPage.items.length),
+              total: numbers.format(exportsPage.total),
+              number: Math.floor(exportCriteria.offset / CONTRIBUTIONS_PAGE_SIZE) + 1,
+              pages: Math.max(1, Math.ceil(exportsPage.total / CONTRIBUTIONS_PAGE_SIZE)),
+            })}
+          </p>
+          {(exportCriteria.offset > 0 || exportsPage.next_offset !== null) && (
+            <nav aria-label={t("adminExportsSection") + " " + t("pagination")} className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!exportCriteria.offset || Boolean(busyAction)}
+                onClick={() => setExportCriteria(v => ({ ...v, offset: Math.max(0, v.offset - CONTRIBUTIONS_PAGE_SIZE) }))}
+              >
+                {t("previous")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={exportsPage.next_offset === null || Boolean(busyAction)}
+                onClick={() => setExportCriteria(v => ({ ...v, offset: exportsPage.next_offset! }))}
+              >
+                {t("next")}
+              </Button>
+            </nav>
+          )}
+        </div>
       )}
     </section>
 

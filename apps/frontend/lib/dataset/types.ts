@@ -163,7 +163,19 @@ export interface DatasetExportCreateResult {
   item_count: number;
   purge_raw_on_verify: boolean;
 }
-export interface CollectionFilters { status?: ContributionStatusValue; q?: string }
+export type SortOrder = "desc" | "asc";
+export interface CollectionFilters {
+  status?: ContributionStatusValue;
+  q?: string;
+  sort?: SortOrder;
+  dateFrom?: string;
+  dateTo?: string;
+}
+export interface ExportListFilters {
+  sort?: SortOrder;
+  dateFrom?: string;
+  dateTo?: string;
+}
 export type ProposedLabelUpdateInput = { expected_revision: number } & (
   { proposed_label_id: string; proposed_label_text?: never } |
   { proposed_label_id?: never; proposed_label_text: string }

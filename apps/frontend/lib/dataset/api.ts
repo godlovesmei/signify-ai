@@ -6,7 +6,7 @@ import { CONTRIBUTIONS_PAGE_SIZE } from "./types";
 import type {
   CollectionFilters, DatasetAccess, Contribution, ContributionCollectionPage,
   ContributionSummary, DatasetExportCreateResult, DatasetExportPage, DatasetLabel,
-  PreprocessingRetryResult, PreprocessingStatusValue, PreprocessingSummary,
+  ExportListFilters, PreprocessingRetryResult, PreprocessingStatusValue, PreprocessingSummary,
   ProposedLabelUpdateInput, ProposedLabelUpdateResult, RawRetentionState,
   ReviewInfo, ReviewInput, ReviewResult, ReviewSlaSummary, UploadMetadata, UploadResult, VideoAccess, VideoPolicy,
 } from "./types";
@@ -137,8 +137,14 @@ export const datasetApi = {
       contribution_ids: contributionIds,
       purge_raw_on_verify: purgeRawOnVerify,
     }),
-  listExports: (offset = 0, signal?: AbortSignal) => {
+  listExports: (offset = 0, signal?: AbortSignal, filters: ExportListFilters = {}) => {
     const params = new URLSearchParams({ limit: String(CONTRIBUTIONS_PAGE_SIZE), offset: String(offset) });
+    if (filters.sort) params.set("sort", filters.sort);
+    if (filters.dateFrom) params.set("date_from", filters.dateFrom);
+    if (filters.dateTo) params.set("date_to", filters.dateTo);
+    if (filters.dateFrom || filters.dateTo) {
+      params.set("tz_offset_minutes", String(-new Date().getTimezoneOffset()));
+    }
     return request<DatasetExportPage>("/api/v1/dataset-exports?" + params, signal);
   },
   downloadExport: async (id: string, signal?: AbortSignal): Promise<{ blob: Blob; filename: string }> => {
@@ -167,6 +173,12 @@ export const datasetApi = {
     const params = new URLSearchParams({ limit: String(CONTRIBUTIONS_PAGE_SIZE), offset: String(offset) });
     if (filters.status) params.set("status", filters.status);
     if (filters.q?.trim()) params.set("q", filters.q.trim());
+    if (filters.sort) params.set("sort", filters.sort);
+    if (filters.dateFrom) params.set("date_from", filters.dateFrom);
+    if (filters.dateTo) params.set("date_to", filters.dateTo);
+    if (filters.dateFrom || filters.dateTo) {
+      params.set("tz_offset_minutes", String(-new Date().getTimezoneOffset()));
+    }
     return request<ContributionCollectionPage>("/api/v1/contributions?" + params, signal);
   },
   summary: (signal?: AbortSignal) => request<ContributionSummary>("/api/v1/contributions/summary", signal),
@@ -293,6 +305,7 @@ export function datasetErrorKey(error: unknown) {
     if (error.code === "video_too_small") return "tooSmall";
     if (error.code === "invalid_review") return "invalidInput";
     if (error.code === "invalid_proposed_label") return "invalidProposedLabel";
+    if (error.code === "invalid_date_range") return "invalidDateRange";
     if (error.code === "invalid_export_request") return "invalidExport";
     if (["export_archive_empty", "export_archive_too_large", "export_archive_corrupt", "export_archive_invalid", "export_items_invalid"].includes(error.code)) {
       return "exportArchiveInvalid";

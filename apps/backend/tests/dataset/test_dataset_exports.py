@@ -277,3 +277,54 @@ def test_failed_export_keeps_raw_and_users_cannot_export(tmp_path):
         assert state["failed_msg"] is not None
         assert state["purge_called"] is False
         assert BUCKET + "/" + raw_path in state["objects"]
+
+
+def test_list_exports_supports_pagination_sort_and_date_range_filtering(tmp_path):
+    queries = []
+    upstream = FakeSupabase()
+
+    def handle(request: httpx.Request):
+        if request.url.path == "/rest/v1/rpc/dataset_access_info":
+            return httpx.Response(200, json={"is_admin": False, "is_curator": True, "review_available": True})
+        if request.url.path == "/rest/v1/dataset_exports":
+            queries.append(dict(request.url.params))
+            rows = [{"id": str(uuid4()), "requested_by": UID, "processing_state": "READY",
+                     "manifest_version": "bisindo.frames.v2", "item_count": 10,
+                     "total_source_bytes": 100, "total_preprocessed_bytes": 80,
+                     "archive_size_bytes": 85, "archive_sha256": "a" * 64,
+                     "purge_raw_on_verify": False, "raw_purge_completed_count": 0,
+                     "raw_purge_failed_count": 0, "error_message": None,
+                     "created_at": "2026-12-16T06:00:00Z", "verified_at": "2026-12-16T06:01:00Z",
+                     "completed_at": "2026-12-16T06:01:00Z"} for _ in range(11)]
+            return httpx.Response(200, json=rows, headers={"Content-Range": "0-10/13"})
+        return upstream(request)
+
+    settings = DatasetSettings(
+        _env_file=None, anon_key="synthetic-public", service_role_key="synthetic-service",
+        jwt_hs256_secret=SECRET, work_dir=tmp_path,
+    )
+    headers = {"Authorization": "Bearer " + token()}
+    with TestClient(create_app(settings, httpx.MockTransport(handle), start_worker=False)) as client:
+        page1 = client.get(
+            "/api/v1/dataset-exports",
+            params={"limit": 10, "offset": 0, "sort": "asc", "date_from": "2026-12-15", "date_to": "2026-12-16", "tz_offset_minutes": 420},
+            headers=headers,
+        )
+        assert page1.status_code == 200
+        body = page1.json()
+        assert body["total"] == 13 and body["next_offset"] == 10 and len(body["items"]) == 10
+        assert queries[-1]["order"] == "created_at.asc,id.asc"
+        assert queries[-1]["limit"] == "11" and queries[-1]["offset"] == "0"
+        assert queries[-1]["and"] == "(created_at.gte.2026-12-14T17:00:00Z,created_at.lt.2026-12-16T17:00:00Z)"
+
+        # Inverted date range rejected cleanly
+        before = len(queries)
+        bad = client.get(
+            "/api/v1/dataset-exports",
+            params={"date_from": "2026-12-16", "date_to": "2026-12-15"},
+            headers=headers,
+        )
+        assert bad.status_code == 422
+        assert bad.json()["error"]["code"] == "invalid_date_range"
+        assert len(queries) == before
+

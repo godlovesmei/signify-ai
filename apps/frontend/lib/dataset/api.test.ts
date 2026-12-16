@@ -58,6 +58,27 @@ describe("dataset transport", () => {
     expect(fetcher).toHaveBeenCalledWith(
       "http://127.0.0.1:8001/api/v1/contributions?limit=10&offset=10&status=PENDING&q=word", expect.any(Object));
   });
+  it("forwards sort, date range, and timezone offset for contributions and export history", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [], next_offset: null, total: 0 })));
+    vi.stubGlobal("fetch", fetcher);
+    await datasetApi.list(0, undefined, { sort: "asc", dateFrom: "2026-12-15", dateTo: "2026-12-16" });
+    const contribUrl = new URL(fetcher.mock.calls[0][0] as string);
+    expect(contribUrl.pathname).toBe("/api/v1/contributions");
+    expect(contribUrl.searchParams.get("sort")).toBe("asc");
+    expect(contribUrl.searchParams.get("date_from")).toBe("2026-12-15");
+    expect(contribUrl.searchParams.get("date_to")).toBe("2026-12-16");
+    expect(contribUrl.searchParams.get("tz_offset_minutes")).toMatch(/^-?\d+$/);
+
+    await datasetApi.listExports(10, undefined, { sort: "asc", dateFrom: "2026-12-16", dateTo: "2026-12-16" });
+    const exportUrl = new URL(fetcher.mock.calls[1][0] as string);
+    expect(exportUrl.pathname).toBe("/api/v1/dataset-exports");
+    expect(exportUrl.searchParams.get("limit")).toBe("10");
+    expect(exportUrl.searchParams.get("offset")).toBe("10");
+    expect(exportUrl.searchParams.get("sort")).toBe("asc");
+    expect(exportUrl.searchParams.get("date_from")).toBe("2026-12-16");
+    expect(exportUrl.searchParams.get("date_to")).toBe("2026-12-16");
+    expect(exportUrl.searchParams.get("tz_offset_minutes")).toMatch(/^-?\d+$/);
+  });
   it("sends the real session token to a fixed local API without caching", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [LABEL] })));
     vi.stubGlobal("fetch", fetcher);
@@ -125,6 +146,7 @@ describe("upload validation feedback", () => {
     ["empty_video", "emptyVideo"],
     ["invalid_review", "invalidInput"],
     ["invalid_proposed_label", "invalidProposedLabel"],
+    ["invalid_date_range", "invalidDateRange"],
     ["invalid_export_request", "invalidExport"],
     ["export_archive_too_large", "exportArchiveInvalid"],
     ["invalid_metadata", "invalid"],
