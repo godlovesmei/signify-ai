@@ -141,7 +141,7 @@ test.describe("Word recognition U-04 Fault Injection & M-01..M-08", () => {
     const raw = readFileSync(downloadPath!, "utf8");
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     expect(parsed.format).toBe("signify-word-benchmark-v1");
-    expect(parsed.modelVersion).toBe("temporal-v2");
+    expect(parsed.modelVersion).toBe("temporal-v3-bigru");
     expect(parsed.featureVersion).toBe("bisindo.xy49.v2");
     // Security check: no PII email or JWT bearer token leaked into benchmark export.
     expect(raw).not.toContain("qa@signify.local");

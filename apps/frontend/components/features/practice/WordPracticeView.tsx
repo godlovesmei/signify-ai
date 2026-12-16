@@ -809,11 +809,7 @@ export default function WordPracticeView({
             </h2>
 
             <div className="overflow-hidden rounded-[18px] border border-cohere-hairline bg-cohere-canvas">
-              <WordReferenceVideo
-                label={target}
-                mode="target"
-                modelVersion={config?.model_version ?? DEFAULT_WORD_MODEL_VERSION}
-              />
+              <WordReferenceVideo label={target} mode="target" />
             </div>
 
             {/* Category filter + quick word selector */}

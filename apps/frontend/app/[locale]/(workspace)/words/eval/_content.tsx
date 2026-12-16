@@ -36,6 +36,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatXy49Landmarks, formatXy49Mask } from "@/lib/words/landmarkMapping";
+import { DEFAULT_WORD_MODEL_VERSION } from "@/lib/words/wordCatalog";
 import type {
   WordConfigResponse,
   WordPredictRequest,
@@ -815,7 +816,7 @@ export default function WordEvalLabContent() {
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#003c33] px-2.5 py-1 font-mono text-[11px] text-[#edfce9]">
                 <FlaskConical className="size-3" aria-hidden="true" />
                 <span>
-                  {config?.model_version ?? "temporal-v2"} · ONNX Lokal · Tidak Masuk Riwayat
+                  {config?.model_version ?? DEFAULT_WORD_MODEL_VERSION} · ONNX Lokal · Tidak Masuk Riwayat
                 </span>
               </span>
             </div>
@@ -836,7 +837,7 @@ export default function WordEvalLabContent() {
             role="alert"
             className="rounded-xl border border-cohere-coral/40 bg-cohere-coral/10 p-4 text-sm text-cohere-ink"
           >
-            Gagal memuat manifest model <code>temporal-v2</code>. Muat ulang halaman atau pastikan
+            Gagal memuat manifest model <code>{DEFAULT_WORD_MODEL_VERSION}</code>. Muat ulang halaman atau pastikan
             aset ONNX tersedia di <code>/models/bisindo-words/manifest.json</code>.
           </div>
         )}

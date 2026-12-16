@@ -3,6 +3,8 @@ import modelManifest from "@/public/models/bisindo-words/manifest.json";
 import referenceManifest from "@/public/models/bisindo-words/reference-manifest.json";
 import {
   BISINDO_WORD_LABELS,
+  DEFAULT_WORD_MODEL_VERSION,
+  WORD_REFERENCE_VIDEO_VERSION,
   WORD_SLUG_MAP,
   categorizeBisindoWord,
   getWordReferenceVideoUrl,
@@ -13,7 +15,10 @@ import {
 } from "./wordCatalog";
 
 describe("wordCatalog", () => {
-  it("stays in exact parity with the temporal-v2 model and reference manifests", () => {
+  it("stays in exact parity with the temporal-v3-bigru model and reference manifests", () => {
+    expect(DEFAULT_WORD_MODEL_VERSION).toBe("temporal-v3-bigru");
+    expect(WORD_REFERENCE_VIDEO_VERSION).toBe(referenceManifest.modelVersion);
+    expect(modelManifest.model_version).toBe(DEFAULT_WORD_MODEL_VERSION);
     expect(BISINDO_WORD_LABELS).toHaveLength(40);
     expect([...BISINDO_WORD_LABELS]).toEqual(modelManifest.labels);
     expect(referenceManifest.clipCount).toBe(40);

@@ -122,7 +122,7 @@ describe("wordPracticeData", () => {
 
     const fetched = await getWordPracticeStats({ labels: ["Halo"] });
     expect(mocks.rpc).toHaveBeenCalledWith("get_word_practice_stats", {
-      p_model_version: "temporal-v2",
+      p_model_version: "temporal-v3-bigru",
     });
     expect(fetched.byWord.Halo).toEqual({ attempts: 1, correct: 1 });
 
@@ -147,7 +147,7 @@ describe("wordPracticeData", () => {
       p_outcome: "matched",
       p_predicted_label: "Halo",
       p_confidence: 0.9612,
-      p_model_version: "temporal-v2",
+      p_model_version: "temporal-v3-bigru",
       p_attempted_at: "2026-12-07T03:00:00Z",
       p_source: "vocab_shortcut",
     });
@@ -155,7 +155,7 @@ describe("wordPracticeData", () => {
     await resetWordPracticeStats({ labels: ["Halo"] });
     expect(mocks.rpc).toHaveBeenCalledWith("reset_word_practice_stats", {
       p_expected_user_id: "user-123",
-      p_model_version: "temporal-v2",
+      p_model_version: "temporal-v3-bigru",
     });
   });
 });

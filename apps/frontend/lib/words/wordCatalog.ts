@@ -3,7 +3,13 @@ import type { AlphabetLetter } from "@/lib/userData";
 export const BISINDO_MODE_VALUES = ["alphabet", "words"] as const;
 export type BisindoMode = (typeof BISINDO_MODE_VALUES)[number];
 
-export const DEFAULT_WORD_MODEL_VERSION = "temporal-v2";
+export const DEFAULT_WORD_MODEL_VERSION = "temporal-v3-bigru";
+/**
+ * Supabase Storage object prefix for the 40 curated BISINDO reference MP4 clips
+ * (matches public/models/bisindo-words/reference-manifest.json). Kept decoupled
+ * from DEFAULT_WORD_MODEL_VERSION so upgrading the ONNX model never 404s video guides.
+ */
+export const WORD_REFERENCE_VIDEO_VERSION = "temporal-v2";
 export const WORD_REFERENCE_BUCKET_ID = "word-reference-videos";
 
 export const BISINDO_WORD_LABELS = [
@@ -275,7 +281,7 @@ export function getWordReferenceVideoUrl(
   if (!supabaseBase) return null;
 
   const modelVersion = (
-    options.modelVersion ?? DEFAULT_WORD_MODEL_VERSION
+    options.modelVersion ?? WORD_REFERENCE_VIDEO_VERSION
   ).trim();
   if (!SAFE_MODEL_VERSION_PATTERN.test(modelVersion)) return null;
 

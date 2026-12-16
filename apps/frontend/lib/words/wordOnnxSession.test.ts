@@ -18,20 +18,27 @@ const MANIFEST_PATH = resolve(
 );
 const ONNX_PATH = resolve(
   __dirname,
-  '../../public/models/bisindo-words/v2/model.onnx',
+  '../../public/models/bisindo-words/v3/model.onnx',
 );
 const PARITY_PATH = resolve(
   __dirname,
-  '../../tests/fixtures/word_v2_parity.json',
+  '../../tests/fixtures/word_v3_bigru_parity.json',
 );
 
 describe('wordOnnxSession', () => {
-  it('validates the published temporal-v2 manifest and matches the ONNX SHA-256 checksum on disk', () => {
+  it('validates the published temporal-v3-bigru manifest and matches the ONNX SHA-256 checksum on disk', () => {
     const rawManifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
     const manifest = validateBrowserManifest(rawManifest);
-    expect(manifest.model_version).toBe('temporal-v2');
+    expect(manifest.model_version).toBe('temporal-v3-bigru');
+    expect(manifest.architecture).toBe('bigru_attn');
+    expect(manifest.release_stage).toBe('validated');
     expect(manifest.feature_version).toBe('bisindo.xy49.v2');
     expect(manifest.input_size).toBe(337);
+    expect(manifest.policy.temperature).toBe(0.675);
+    expect(manifest.policy.threshold).toBe(0.5);
+    expect(manifest.policy.margin).toBe(0.0);
+    expect(manifest.policy.energy_threshold).toBe(-5.7943);
+    expect(manifest.policy.ood_validated).toBe(true);
 
     const onnxBytes = readFileSync(ONNX_PATH);
     expect(onnxBytes.byteLength).toBe(manifest.onnx_bytes);

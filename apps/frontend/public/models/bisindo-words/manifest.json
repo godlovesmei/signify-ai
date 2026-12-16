@@ -1,14 +1,14 @@
 {
-  "model_version": "temporal-v2",
-  "architecture": "lstm",
+  "model_version": "temporal-v3-bigru",
+  "architecture": "bigru_attn",
   "feature_version": "bisindo.xy49.v2",
   "input_size": 337,
-  "artifact_hash": "54264117d37e33b5eaa2b478e5fc278898bb8abbe5a2cdcac6eaf674bc3d07a1",
+  "artifact_hash": "b3172ebec2eb5d207b2c818f499feada3a85a59eb6258a602480ad8654a22ac5",
   "preprocess_hash": "77a0dd5e7fae81050e9720b5dfa5fa4eec5ffd8fcbd086453550c6e476a36538",
-  "onnx_path": "/models/bisindo-words/v2/model.onnx",
-  "onnx_sha256": "2c58736c651be074e9506f908e38ca885fd61e218bcf8133e3751ab979a1e5c8",
-  "onnx_bytes": 687579,
-  "release_stage": "experimental",
+  "onnx_path": "/models/bisindo-words/v3/model.onnx",
+  "onnx_sha256": "ef40b7367a65ecbb4720ad864bf3378402cdab58cffa33e92c6d5acb48bb3d27",
+  "onnx_bytes": 1363684,
+  "release_stage": "validated",
   "extractor_id": "21aa062c6af6ad7954101a843ae38481681b3a0973551b1c5dbfca0bb10b0366",
   "labels": [
     "Apa",
@@ -67,12 +67,12 @@
   "policy": {
     "threshold": 0.5,
     "margin": 0.0,
-    "temperature": 0.4,
-    "energy_threshold": -4.7915,
-    "status": "development_only",
-    "ood_validated": false,
-    "origin": "validation_search",
-    "note": "Calibrated on validation + synthetic negatives; evaluate against recorded non-target webcam clips for real OOD FAR."
+    "temperature": 0.675,
+    "energy_threshold": -5.7943,
+    "status": "ood_calibrated",
+    "ood_validated": true,
+    "origin": "real_ood_and_unseen_validation_search",
+    "note": "Calibrated jointly on validation, unseen-signer validation, and real OOD validation clips."
   },
   "segmentation": {
     "version": "motion-endpoint.v1",

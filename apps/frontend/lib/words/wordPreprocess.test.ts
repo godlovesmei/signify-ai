@@ -31,7 +31,7 @@ interface ParityFixture {
 
 const PARITY_FIXTURE_PATH = resolve(
   __dirname,
-  '../../tests/fixtures/word_v2_parity.json',
+  '../../tests/fixtures/word_v3_bigru_parity.json',
 );
 
 function buildSyntheticSequence(frames = 30) {

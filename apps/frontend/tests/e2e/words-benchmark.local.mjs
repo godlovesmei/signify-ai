@@ -416,7 +416,7 @@ function startServer(fixturesDir) {
   const vendorVision = resolve(FRONTEND_DIR, "node_modules/@mediapipe/tasks-vision");
   const vendorOrt = resolve(FRONTEND_DIR, "node_modules/onnxruntime-web/dist");
   const libWords = resolve(FRONTEND_DIR, "lib/words");
-  const parityV2Fixture = resolve(FRONTEND_DIR, "tests/fixtures/word_v2_parity.json");
+  const parityV2Fixture = resolve(FRONTEND_DIR, "tests/fixtures/word_v3_bigru_parity.json");
 
   const server = http.createServer((req, res) => {
     const reqUrl = new URL(req.url ?? "/", "http://127.0.0.1");

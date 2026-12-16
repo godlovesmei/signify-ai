@@ -21,7 +21,7 @@ import {
 import { mergeSegmentationConfig } from './wordSegmenter';
 
 export const WORD_MODEL_MANIFEST_URL = '/models/bisindo-words/manifest.json';
-export const WORD_MODEL_CACHE_NAME = 'signify:words-onnx:v2';
+export const WORD_MODEL_CACHE_NAME = 'signify:words-onnx:v3';
 
 export interface WordScoringPolicy {
   threshold: number;
