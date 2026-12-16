@@ -224,6 +224,20 @@ class ContributionReviewInput(BaseModel):
         return self
 
 
+class ContributionProposedLabelUpdateInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: int = Field(gt=0)
+    proposed_label_id: UUID | None = None
+    proposed_label_text: str | None = Field(default=None, min_length=1, max_length=160)
+
+    @model_validator(mode="after")
+    def one_proposal(self):
+        self.proposed_label_text = self.proposed_label_text.strip() if self.proposed_label_text else None
+        if bool(self.proposed_label_id) == bool(self.proposed_label_text):
+            raise ValueError("Pilih satu label katalog aktif atau tulis kata usulan baru.")
+        return self
+
+
 class CuratorGrantInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     email: str = Field(min_length=3, max_length=254)

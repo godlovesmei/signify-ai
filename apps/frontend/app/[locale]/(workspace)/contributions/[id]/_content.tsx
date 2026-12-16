@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import PageHeader from "@/components/layout/PageHeader";
 import PrivateContributionVideo from "@/components/features/dataset/PrivateContributionVideo";
+import EditProposedLabelForm from "@/components/features/dataset/EditProposedLabelForm";
 import {
   BackToContributions, ContributionStatus, ContributionReviewFeedback, DatasetErrorNotice,
   DatasetLoading, PreprocessingStatusBadge, RawRetentionBadge, ReviewSlaBadge,
@@ -51,6 +52,23 @@ export default function ContributionDetailContent() {
             {row.status === "APPROVED" && <PreprocessingStatusBadge status={row.preprocessing?.status} />}
             {row.raw_retention_state && row.raw_retention_state !== "RETAINED" && <RawRetentionBadge state={row.raw_retention_state} />}
           </div>
+          {row.status === "PENDING" && (
+            <div className="mt-3">
+              <EditProposedLabelForm
+                key={row.id + ":" + row.revision}
+                contribution={row}
+                labels={labels}
+                onSaved={updated => {
+                  setRow(current => current ? {
+                    ...current,
+                    proposed_label_id: updated.proposed_label_id,
+                    proposed_label_text: updated.proposed_label_text,
+                    revision: updated.revision,
+                  } : current);
+                }}
+              />
+            </div>
+          )}
           <ContributionReviewFeedback contribution={row} catalogWord={labels.find(label => label.id === row.proposed_label_id)?.display_name} />
           {row.status === "PENDING" && <DatasetReviewNotice />}
           <h2 className="mt-5 font-medium">{t("metadata")}</h2>

@@ -198,6 +198,16 @@ class DatasetGateway:
         return self.request("POST", "/rest/v1/rpc/dataset_review_contribution", token=token,
             operation="dataset_review_contribution", json=payload).json()
 
+    def update_proposed_label(self, cid, token, update_input):
+        payload = {
+            "p_contribution_id": str(cid),
+            "p_expected_revision": update_input.expected_revision,
+            "p_proposed_label_id": str(update_input.proposed_label_id) if update_input.proposed_label_id else None,
+            "p_proposed_label_text": update_input.proposed_label_text,
+        }
+        return self.request("POST", "/rest/v1/rpc/dataset_update_proposed_label", token=token,
+            operation="dataset_update_proposed_label", json=payload).json()
+
     def check_label(self, label: UUID | None, token):
         if label:
             rows = self.request("GET", "/rest/v1/dataset_labels", token=token,

@@ -5,7 +5,7 @@ import messages from "@/messages/en.json";
 import { CONTRIBUTION, LABEL } from "@/tests/datasetFixtures";
 import { DatasetApiError } from "@/lib/dataset/api";
 import DatasetCuration from "./DatasetCuration";
-const api = vi.hoisted(() => ({ reviewQueue: vi.fn(), review: vi.fn(), labels: vi.fn(), playback: vi.fn(), reviewSummary: vi.fn() }));
+const api = vi.hoisted(() => ({ reviewQueue: vi.fn(), review: vi.fn(), labels: vi.fn(), playback: vi.fn(), sequence: vi.fn(), reviewSummary: vi.fn() }));
 const live = vi.hoisted(() => ({ refresh: null as null | (() => void) }));
 vi.mock('@/hooks/useDatasetLiveUpdates', () => ({ useDatasetLiveUpdates: (refresh: () => void) => { live.refresh = refresh; } }));
 vi.mock("@/lib/dataset/api", async original => ({ ...await original<typeof import("@/lib/dataset/api")>(), datasetApi: api }));
@@ -16,6 +16,7 @@ beforeEach(() => {
   api.labels.mockReset().mockResolvedValue({ items: [LABEL] });
   api.review.mockReset().mockResolvedValue({ revision: 2, status: "REJECTED" });
   api.playback.mockReset().mockImplementation(() => new Promise(() => {}));
+  api.sequence.mockReset().mockImplementation(() => new Promise(() => {}));
 });
 async function inspect() {
   fireEvent.click(await screen.findByRole("button", { name: "Inspect contribution " + LABEL.display_name }));
@@ -204,5 +205,48 @@ describe("curator decisions", () => {
     const dialog = await inspect();
     expect(within(dialog).getByText("Landscape")).toBeInTheDocument();
     expect(within(dialog).getByText("Auto-analysis unavailable for this recording.")).toBeInTheDocument();
+  });
+
+  it("shows the Date column and allows curators to edit the final label of an APPROVED retained clip", async () => {
+    const secondLabel = { id: "66666666-6666-4666-8666-666666666666", code: "dimana", display_name: "Dimana" };
+    api.labels.mockResolvedValue({ items: [LABEL, secondLabel] });
+    api.reviewQueue.mockResolvedValue({
+      items: [{ ...CONTRIBUTION, status: "APPROVED", revision: 2, final_label_id: LABEL.id, raw_retention_state: "RETAINED" }],
+      next_offset: null,
+      total: 1,
+    });
+    api.review.mockResolvedValue({ revision: 3, status: "APPROVED" });
+
+    render(ui());
+    await screen.findByRole("table");
+    expect(screen.getByRole("columnheader", { name: "Date" })).toBeInTheDocument();
+
+    const dialog = await inspect();
+    expect(within(dialog).getByText("Submitted")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Edit final label" }));
+
+    expect(within(dialog).getByRole("button", { name: "Save final label" })).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText("Final label"), { target: { value: secondLabel.id } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save final label" }));
+
+    await waitFor(() =>
+      expect(api.review).toHaveBeenCalledWith(
+        CONTRIBUTION.id,
+        { expected_revision: 2, decision: "APPROVED", final_label_id: secondLabel.id },
+        expect.any(AbortSignal),
+      ),
+    );
+  });
+
+  it("disables final-label editing when raw video has already been purged", async () => {
+    api.reviewQueue.mockResolvedValue({
+      items: [{ ...CONTRIBUTION, status: "APPROVED", revision: 2, final_label_id: LABEL.id, raw_retention_state: "PURGED" }],
+      next_offset: null,
+      total: 1,
+    });
+    render(ui());
+    const dialog = await inspect();
+    expect(within(dialog).queryByRole("button", { name: "Edit final label" })).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/raw video has been purged/i)).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "@/messages/en.json";
@@ -10,6 +10,8 @@ const api = vi.hoisted(() => ({
   preprocessingSummary: vi.fn(),
   preprocessingList: vi.fn(),
   retryPreprocessing: vi.fn(),
+  review: vi.fn(),
+  playback: vi.fn(),
   createExport: vi.fn(),
   listExports: vi.fn(),
   downloadExport: vi.fn(),
@@ -111,6 +113,8 @@ beforeEach(() => {
   api.listExports.mockReset().mockResolvedValue({ items: [READY_EXPORT], total: 1, next_offset: null });
   api.labels.mockReset().mockResolvedValue({ items: [LABEL] });
   api.retryPreprocessing.mockReset().mockResolvedValue({ contribution_id: FAILED_ITEM.id, status: "QUEUED", attempt_count: 2, last_retry_at: "2026-12-02T00:00:00Z" });
+  api.review.mockReset().mockResolvedValue({ contribution_id: READY_ITEM.id, review_id: "rev-2", status: "APPROVED", revision: 2 });
+  api.playback.mockReset().mockImplementation(() => new Promise(() => {}));
   api.createExport.mockReset().mockResolvedValue({ id: "55555555-5555-4555-8555-555555555555", processing_state: "QUEUED", item_count: 1, purge_raw_on_verify: true });
   api.downloadExport.mockReset().mockResolvedValue({ blob: new Blob(["zip"]), filename: "export.zip" });
   vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:zip-download");
@@ -177,5 +181,32 @@ describe("curator preprocessing and export", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/at most 50 unique Approved contributions/i);
     expect(alert).not.toHaveTextContent(/record again/i);
+  });
+
+  it("displays the Date column and allows curators to edit the final label of an APPROVED retained clip", async () => {
+    const secondLabel = { id: "66666666-6666-4666-8666-666666666666", code: "dimana", display_name: "Dimana" };
+    api.labels.mockResolvedValue({ items: [LABEL, secondLabel] });
+
+    render(ui());
+    await screen.findByText("Frame extraction failed.");
+    expect(screen.getByRole("columnheader", { name: "Date" })).toBeInTheDocument();
+
+    // Select item first so we also verify editing clears it from the export selection
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select contribution " + LABEL.display_name + " for export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit final label for " + LABEL.display_name }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Save final label" })).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText("Final label"), { target: { value: secondLabel.id } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save final label" }));
+
+    await waitFor(() =>
+      expect(api.review).toHaveBeenCalledWith(READY_ITEM.id, {
+        expected_revision: READY_ITEM.revision,
+        decision: "APPROVED",
+        final_label_id: secondLabel.id,
+      }),
+    );
+    expect(await screen.findByText(/Final label updated/)).toBeInTheDocument();
   });
 });

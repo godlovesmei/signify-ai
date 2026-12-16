@@ -6,7 +6,8 @@ import { CONTRIBUTIONS_PAGE_SIZE } from "./types";
 import type {
   CollectionFilters, DatasetAccess, Contribution, ContributionCollectionPage,
   ContributionSummary, DatasetExportCreateResult, DatasetExportPage, DatasetLabel,
-  PreprocessingRetryResult, PreprocessingStatusValue, PreprocessingSummary, RawRetentionState,
+  PreprocessingRetryResult, PreprocessingStatusValue, PreprocessingSummary,
+  ProposedLabelUpdateInput, ProposedLabelUpdateResult, RawRetentionState,
   ReviewInfo, ReviewInput, ReviewResult, ReviewSlaSummary, UploadMetadata, UploadResult, VideoAccess, VideoPolicy,
 } from "./types";
 
@@ -170,6 +171,8 @@ export const datasetApi = {
   },
   summary: (signal?: AbortSignal) => request<ContributionSummary>("/api/v1/contributions/summary", signal),
   detail: (id: string, signal?: AbortSignal) => request<Contribution>("/api/v1/contributions/" + encodeURIComponent(id), signal),
+  updateProposedLabel: (id: string, input: ProposedLabelUpdateInput, signal?: AbortSignal) =>
+    request<ProposedLabelUpdateResult>("/api/v1/contributions/" + encodeURIComponent(id) + "/proposed-label", signal, "POST", input),
   video: (id: string, signal?: AbortSignal) => request<VideoAccess>("/api/v1/contributions/" + encodeURIComponent(id) + "/video-access", signal, "POST"),
 };
 
@@ -279,6 +282,8 @@ export function datasetErrorKey(error: unknown) {
   if (error.status === 404) return "notFound";
   if (error.status === 409) {
     if (error.code === "export_not_ready") return "exportNotReady";
+    if (error.code === "contribution_not_editable") return "contributionNotEditable";
+    if (error.code === "raw_video_already_purged") return "rawPurged";
     return "conflict";
   }
   if (error.status === 410) return "rawPurged";
@@ -287,6 +292,7 @@ export function datasetErrorKey(error: unknown) {
     if (error.code === "empty_video") return "emptyVideo";
     if (error.code === "video_too_small") return "tooSmall";
     if (error.code === "invalid_review") return "invalidInput";
+    if (error.code === "invalid_proposed_label") return "invalidProposedLabel";
     if (error.code === "invalid_export_request") return "invalidExport";
     if (["export_archive_empty", "export_archive_too_large", "export_archive_corrupt", "export_archive_invalid", "export_items_invalid"].includes(error.code)) {
       return "exportArchiveInvalid";

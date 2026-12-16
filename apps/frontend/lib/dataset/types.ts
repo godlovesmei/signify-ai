@@ -164,6 +164,17 @@ export interface DatasetExportCreateResult {
   purge_raw_on_verify: boolean;
 }
 export interface CollectionFilters { status?: ContributionStatusValue; q?: string }
+export type ProposedLabelUpdateInput = { expected_revision: number } & (
+  { proposed_label_id: string; proposed_label_text?: never } |
+  { proposed_label_id?: never; proposed_label_text: string }
+);
+export interface ProposedLabelUpdateResult {
+  id: string;
+  proposed_label_id: string | null;
+  proposed_label_text: string | null;
+  status: ContributionStatusValue;
+  revision: number;
+}
 export type UploadMetadata = {
   consent: true;
   consent_version: string;

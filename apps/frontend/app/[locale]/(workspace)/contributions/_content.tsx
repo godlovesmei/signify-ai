@@ -8,6 +8,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import PrivateContributionVideo from "@/components/features/dataset/PrivateContributionVideo";
+import EditProposedLabelForm from "@/components/features/dataset/EditProposedLabelForm";
 import { ContributionStatus, ContributionReviewFeedback, DatasetErrorNotice, DatasetLoading } from "@/components/features/dataset/DatasetFeedback";
 import DatasetSummary from "@/components/features/dataset/DatasetSummary";
 import DatasetReviewNotice from "@/components/features/dataset/DatasetReviewNotice";
@@ -169,7 +170,23 @@ export default function ContributionsContent() {
       {selected && <DialogContent className="dataset-dialog dataset-surface dataset-workflow max-h-[90dvh] overflow-y-auto sm:max-w-2xl" onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus(); }}>
         <DialogTitle className="pr-6">{name(selected)}</DialogTitle>
         <DialogDescription>{t("previewDescription")}</DialogDescription>
-        <div><ContributionStatus status={selected.status} /></div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <ContributionStatus status={selected.status} />
+        </div>
+        <EditProposedLabelForm
+          key={selected.id + ":" + selected.revision}
+          contribution={selected}
+          labels={labels}
+          onSaved={updated => {
+            setSelected(current => current && current.id === updated.id ? {
+              ...current,
+              proposed_label_id: updated.proposed_label_id,
+              proposed_label_text: updated.proposed_label_text,
+              revision: updated.revision,
+            } : current);
+            setAttempt(value => value + 1);
+          }}
+        />
         <PrivateContributionVideo key={selected.id} id={selected.id} rawRetentionState={selected.raw_retention_state} mimeType={selected.mime_type} autoLoad />
         <ContributionReviewFeedback contribution={selected} catalogWord={labels.find(label => label.id === selected.proposed_label_id)?.display_name} />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cohere-hairline pt-3 text-xs text-cohere-body-muted">

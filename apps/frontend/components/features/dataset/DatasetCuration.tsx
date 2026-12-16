@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, Check, Search, ShieldCheck, Video, X } from "lucide-react";
+import { AlertTriangle, Check, Pencil, Search, ShieldCheck, Video, X } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -18,12 +18,13 @@ import { CONTRIBUTIONS_PAGE_SIZE } from "@/lib/dataset/types";
 import { useDatasetLiveUpdates } from '@/hooks/useDatasetLiveUpdates';
 import type { Contribution, ContributionCollectionPage, ContributionSummary, DatasetLabel, ReviewInput, ReviewSlaSummary } from "@/lib/dataset/types";
 
-function ReviewForm({ row, word, labels, disabled, submit }: {
+function ReviewForm({ row, word, labels, disabled, submit, isRereview = false, onCancel }: {
   row: Contribution; word: string; labels: DatasetLabel[]; disabled: boolean; submit: (input: ReviewInput) => void;
+  isRereview?: boolean; onCancel?: () => void;
 }) {
   const t = useTranslations("workspace.contributions");
   const [reason, setReason] = useState("");
-  const [label, setLabel] = useState("");
+  const [label, setLabel] = useState(isRereview ? (row.final_label_id || "") : "");
   const [newWord, setNewWord] = useState(row.proposed_label_text || "");
   const [confirming, setConfirming] = useState(false);
   const previousStep = useRef(false);
@@ -34,7 +35,8 @@ function ReviewForm({ row, word, labels, disabled, submit }: {
     previousStep.current = confirming;
     (confirming ? confirmTitle.current : reasonInput.current)?.focus();
   }, [confirming]);
-  const approve = Boolean(label) && (label !== "__new__" || Boolean(newWord.trim()));
+  const unchangedFinalLabel = isRereview && row.status === "APPROVED" && label !== "__new__" && label === (row.final_label_id || "");
+  const approve = Boolean(label) && (label !== "__new__" || Boolean(newWord.trim())) && !unchangedFinalLabel;
   if (confirming) return <section aria-labelledby="reject-confirm-title" className="space-y-4">
     <h3 id="reject-confirm-title" ref={confirmTitle} tabIndex={-1} className="text-lg">{t("rejectConfirmTitle", { word })}</h3>
     <p className="text-sm text-cohere-body-muted">{t("rejectConfirmBody")}</p>
@@ -67,14 +69,24 @@ function ReviewForm({ row, word, labels, disabled, submit }: {
           className="mt-2 block w-full rounded-sm border border-cohere-hairline bg-cohere-canvas p-3" />
         <p id="review-reason-hint" className="mt-2 text-sm leading-5 text-cohere-body-muted">{t("reviewReasonHint")}</p>
       </div>
+      {isRereview && (
+        <p className="rounded-sm border border-amber-600/35 bg-amber-500/10 p-3 text-xs leading-5 text-amber-950 dark:text-amber-100">
+          {t("rereviewImpactNote")}
+        </p>
+      )}
       <div className="dataset-actions grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Button type="button" disabled={!approve || disabled} onClick={() => submit({ expected_revision: row.revision, decision: "APPROVED",
           ...(label === "__new__" ? { final_label_text: newWord.trim() } : { final_label_id: label }),
-          ...(reason.trim() ? { reason: reason.trim() } : {}) })}><Check className="size-4" />{t("approveAction")}</Button>
+          ...(reason.trim() ? { reason: reason.trim() } : {}) })}><Check className="size-4" />{isRereview ? t("saveFinalLabelAction") : t("approveAction")}</Button>
         <Button type="button" variant="destructive" disabled={!reason.trim() || disabled}
           onClick={() => setConfirming(true)}>
           <X className="size-4" />{t("rejectAction")}</Button>
       </div>
+      {isRereview && onCancel && (
+        <Button type="button" variant="outline" disabled={disabled} onClick={onCancel} className="w-full">
+          {t("cancelEditAction")}
+        </Button>
+      )}
       <p className="text-sm leading-5 text-cohere-body-muted">{t("curationDecisionNote")}</p>
     </fieldset>
   </form>;
@@ -93,6 +105,7 @@ export default function DatasetCuration() {
   const [status, setStatus] = useState<Contribution['status'] | 'ALL'>('PENDING');
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Contribution | null>(null);
+  const [editingReviewed, setEditingReviewed] = useState(false);
   const queueSection = useRef<HTMLElement>(null);
   const queueHeading = useRef<HTMLHeadingElement>(null);
   const focusRow = useRef({ id: "", nextId: "", index: 0 });
@@ -119,7 +132,7 @@ export default function DatasetCuration() {
         if (!queue.items.length && criteria.offset > 0) {
           setCriteria(value => ({ ...value, offset: Math.max(0, value.offset - CONTRIBUTIONS_PAGE_SIZE) }));
         } else if (!background) {
-          setSelected(null); setUncertain(false);
+          setSelected(null); setEditingReviewed(false); setUncertain(false);
         }
         setError(null);
       }
@@ -198,14 +211,28 @@ export default function DatasetCuration() {
           <Button type="submit" variant="outline" size="icon" disabled={saving || uncertain} aria-label={t("searchButton")}><Search className="size-4" /></Button>
         </form>
       </div>
-      {loading ? <DatasetLoading /> : page.items.length ? <div className="dataset-table-container overflow-x-auto"><table className="dataset-table w-full min-w-[880px] text-left text-sm">
+      {loading ? <DatasetLoading /> : page.items.length ? <div className="dataset-table-container overflow-x-auto"><table className="dataset-table w-full min-w-[960px] text-left text-sm">
         <thead className="border-b border-cohere-hairline bg-cohere-stone/40 text-xs text-cohere-body-muted"><tr>
-          {["contributionId", "proposedWord", "contributor", "durationColumn", "sizeColumn", "statusColumn", "actionsColumn"].map(key => <th key={key} scope="col" className="px-5 py-3 font-medium">{t(key)}</th>)}
+          {["contributionId", "proposedWord", "contributor", "dateColumn", "durationColumn", "sizeColumn", "statusColumn", "actionsColumn"].map(key => <th key={key} scope="col" className="px-5 py-3 font-medium">{t(key)}</th>)}
         </tr></thead>
         <tbody>{page.items.map((item, index) => <tr key={item.id} className="border-b border-cohere-hairline last:border-0 hover:bg-cohere-stone/30">
           <td data-label={t("contributionId")} className="px-5 py-4 font-mono text-xs" title={item.id}>KON-{item.id.slice(0, 8).toUpperCase()}</td>
-          <td data-primary="" data-label={t("proposedWord")} className="max-w-64 break-words px-5 py-4 font-medium">{name(item)}</td>
+          <td data-primary="" data-label={t("proposedWord")} className="max-w-64 break-words px-5 py-4 font-medium">
+            <div>{name(item)}</div>
+            {item.final_label_id && (
+              <div className="mt-0.5 text-xs font-normal text-cohere-body-muted">
+                {t("reviewFinalLabel")}: {labels.find(label => label.id === item.final_label_id)?.display_name || item.final_label_id}
+              </div>
+            )}
+          </td>
           <td data-label={t("contributor")} className="px-5 py-4 text-xs text-cohere-body-muted">{t("contributorCode", { id: item.user_id.slice(0, 8) })}</td>
+          <td data-label={t("dateColumn")} className="px-5 py-4 text-xs leading-5 text-cohere-body-muted">
+            <time dateTime={item.created_at}>
+              {new Date(item.created_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}
+              <br />
+              {new Date(item.created_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+            </time>
+          </td>
           <td data-label={t("durationColumn")} className="px-5 py-4 text-xs">{formatDuration(item.duration_ms, locale)}</td>
           <td data-label={t("sizeColumn")} className="px-5 py-4 text-xs">{formatFileSize(item.size_bytes, locale)}</td>
           <td data-wide="" data-label={t("statusColumn")} className="px-5 py-4">
@@ -219,7 +246,7 @@ export default function DatasetCuration() {
           <td data-actions="" data-label={t("actionsColumn")} className="px-5 py-4"><Button variant="outline" disabled={saving || uncertain}
             data-inspect-id={item.id} aria-label={t("inspectContribution", { word: name(item) })} onClick={() => {
               focusRow.current = { id: item.id, nextId: page.items[index + 1]?.id || "", index };
-              setSelected(item); setSuccess(false);
+              setSelected(item); setEditingReviewed(false); setSuccess(false);
             }}>
             <Video className="size-4" />{t("inspectAction")}</Button></td>
         </tr>)}</tbody>
@@ -236,7 +263,7 @@ export default function DatasetCuration() {
     <p className="flex items-start gap-3 rounded-sm border border-cohere-hairline bg-cohere-stone/40 p-4 text-sm leading-6 text-cohere-body-muted">
       <ShieldCheck className="mt-0.5 size-5 shrink-0 text-cohere-ink" aria-hidden="true" />{t("curationTechnicalNote")}
     </p>
-    <Dialog open={Boolean(row)} onOpenChange={value => { if (!value && !saving) setSelected(null); }}>
+    <Dialog open={Boolean(row)} onOpenChange={value => { if (!value && !saving) { setSelected(null); setEditingReviewed(false); } }}>
       {row && <DialogContent className="dataset-dialog dataset-surface dataset-workflow max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-5xl" showCloseButton={!saving}
         onEscapeKeyDown={event => { if (saving) event.preventDefault(); }} onInteractOutside={event => event.preventDefault()}
         onCloseAutoFocus={event => { event.preventDefault(); restoreQueueFocus(); }}>
@@ -249,7 +276,9 @@ export default function DatasetCuration() {
           <div className="min-w-0 space-y-5">
             {row.status === "PENDING" && row.is_review_overdue && <div className="flex items-center gap-2"><ReviewSlaBadge contribution={row} /></div>}
             <dl className="divide-y divide-cohere-hairline text-sm">{[
-              [t("proposedWord"), name(row)], [t("technicalValidation"), t("technicalPassed")],
+              [t("proposedWord"), name(row)],
+              [t("fields.created"), new Date(row.created_at).toLocaleString(locale)],
+              [t("technicalValidation"), t("technicalPassed")],
               [t("sizeColumn"), formatFileSize(row.size_bytes, locale)],
               [t("resolutionColumn"), row.width + " × " + row.height], [t("durationColumn"), formatDuration(row.duration_ms, locale)],
             ].map(([term, value]) => <div key={term} className="flex justify-between gap-4 py-2.5"><dt className="text-cohere-body-muted">{term}</dt><dd className="break-words text-right font-medium">{value}</dd></div>)}</dl>
@@ -257,14 +286,34 @@ export default function DatasetCuration() {
             {error != null && <DatasetErrorNotice error={error} />}
             {uncertain && <div role="alert" className="space-y-3 text-sm leading-6"><p>{t("reviewUncertain")}</p><Button variant="outline" disabled={loading || saving} onClick={() => void load()}>{t("refreshQueue")}</Button></div>}
             {row.status === 'PENDING' ? <ReviewForm key={row.id + ":" + row.revision} row={row} word={name(row)} labels={labels} disabled={saving || uncertain} submit={input => void submit(input)} /> :
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <ContributionStatus status={row.status} />
-                  {row.status === "APPROVED" && <PreprocessingStatusBadge status={row.preprocessing?.status} />}
+              editingReviewed ? (
+                <ReviewForm
+                  key={row.id + ":" + row.revision + ":edit"}
+                  row={row}
+                  word={name(row)}
+                  labels={labels}
+                  disabled={saving || uncertain}
+                  isRereview
+                  onCancel={() => setEditingReviewed(false)}
+                  submit={input => void submit(input)}
+                />
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ContributionStatus status={row.status} />
+                    {row.status === "APPROVED" && <PreprocessingStatusBadge status={row.preprocessing?.status} />}
+                  </div>
+                  {row.rejection_reason && <p className="whitespace-pre-line text-sm">{row.rejection_reason}</p>}
+                  {row.final_label_id && <p className="text-sm">{t('reviewFinalLabel')}: {labels.find(label => label.id === row.final_label_id)?.display_name || row.final_label_id}</p>}
+                  {(row.raw_retention_state ?? "RETAINED") === "RETAINED" ? (
+                    <Button type="button" variant="outline" size="sm" disabled={saving || uncertain} onClick={() => setEditingReviewed(true)}>
+                      <Pencil className="size-3.5" aria-hidden="true" />{t("editFinalLabelAction")}
+                    </Button>
+                  ) : (
+                    <p className="text-xs leading-5 text-cohere-body-muted">{t("editFinalLabelPurgedNote")}</p>
+                  )}
                 </div>
-                {row.rejection_reason && <p className="whitespace-pre-line text-sm">{row.rejection_reason}</p>}
-                {row.final_label_id && <p className="text-sm">{t('reviewFinalLabel')}: {labels.find(label => label.id === row.final_label_id)?.display_name || row.final_label_id}</p>}
-              </div>}
+              )}
           </div>
         </div>
       </DialogContent>}

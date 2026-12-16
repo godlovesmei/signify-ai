@@ -87,12 +87,19 @@ select throws_ok($$select public.dataset_create_export(array['77000000-0000-4000
 select throws_ok($$select public.dataset_retry_preprocessing('77000000-0000-4000-8000-000000000030')$$,'42501',null,'User cannot retry');
 select throws_ok($$select public.dataset_activate_approved_policy(auth.uid())$$,'42501',null,'Browser cannot activate policy');
 select throws_ok($$select public.dataset_configure_serverless_worker('https://signifygesture.me/api/internal/dataset-worker',repeat('x',64),true)$$,'42501',null,'Browser cannot configure worker');
+select throws_ok($$select public.dataset_update_proposed_label('77000000-0000-4000-8000-000000000030',1,null,null)$$,'22023',null,'Proposed label update rejects empty label and text');
+select is((public.dataset_update_proposed_label('77000000-0000-4000-8000-000000000030',1,(select id from public.dataset_labels where code='berapa'),null)->>'revision'),'2','Owner can edit proposed label while PENDING');
+select throws_ok($$select public.dataset_update_proposed_label('77000000-0000-4000-8000-000000000030',1,null,'Stale edit')$$,'40001',null,'Stale revision is rejected on proposed label edit');
 
 select set_config('request.jwt.claims','{"sub":"77000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 select ok(private.is_dataset_curator(),'Database profile authorizes curator');
 select is((select count(*)::int from public.dataset_contributions),1,'Curator sees cross-owner queue');
+select throws_ok($$select public.dataset_update_proposed_label('77000000-0000-4000-8000-000000000030',2,null,'Not owner')$$,'42501',null,'Non-owner curator cannot edit contributor proposed label');
 select throws_ok($$select public.dataset_create_export(array['77000000-0000-4000-8000-000000000030'::uuid])$$,'23514',null,'PENDING cannot enter export');
-select is((public.dataset_review_contribution('77000000-0000-4000-8000-000000000030',1,'APPROVED',null,null,'Final word')->>'status'),'APPROVED','Approval works immediately without waiting seven days');
+select is((public.dataset_review_contribution('77000000-0000-4000-8000-000000000030',2,'APPROVED',null,null,'Final word')->>'status'),'APPROVED','Approval works immediately without waiting seven days');
+select set_config('request.jwt.claims','{"sub":"77000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
+select throws_ok($$select public.dataset_update_proposed_label('77000000-0000-4000-8000-000000000030',3,null,'Late edit')$$,'23514',null,'Owner cannot edit proposed label once APPROVED');
+select set_config('request.jwt.claims','{"sub":"77000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 select is((select status from public.dataset_preprocessing_jobs where contribution_id='77000000-0000-4000-8000-000000000030'),'QUEUED','Approval atomically queues preprocessing');
 select throws_ok($$select public.dataset_create_export(array['77000000-0000-4000-8000-000000000030'::uuid])$$,'23514',null,'APPROVED without READY cannot enter export');
 reset role;
@@ -110,6 +117,13 @@ select is((select metadata_snapshot->>'lighting_bucket' from public.dataset_expo
 select is((select metadata_snapshot->>'frame_orientation' from public.dataset_export_items limit 1),'landscape','Export item snapshot captures authoritative frame orientation');
 select is((select count(*)::int from public.dataset_exports),1,'Curator sees export history');
 select is((select raw_retention_state from public.dataset_contributions where id='77000000-0000-4000-8000-000000000030'),'RETAINED','Queued export does not purge raw video');
+select is((public.dataset_review_contribution('77000000-0000-4000-8000-000000000030',3,'APPROVED',(select id from public.dataset_labels where code='dimana'),null,null)->>'revision'),'4','Curator can edit final label on an APPROVED retained contribution');
+select is((select status from public.dataset_preprocessing_jobs where contribution_id='77000000-0000-4000-8000-000000000030'),'QUEUED','Curator final-label correction re-queues preprocessing');
+select is((select count(*)::int from public.dataset_curation_reviews where contribution_id='77000000-0000-4000-8000-000000000030'),2,'Curator final-label edit preserves immutable review history');
+reset role;
+update public.dataset_contributions set raw_retention_state='PURGED', raw_video_purged_at=now(), raw_video_purged_by_export_id=(select id from public.dataset_exports limit 1) where id='77000000-0000-4000-8000-000000000030';
+set local role authenticated;
+select throws_ok($$select public.dataset_review_contribution('77000000-0000-4000-8000-000000000030',4,'APPROVED',(select id from public.dataset_labels where code='halo'),null,null)$$,'23514',null,'Curator cannot re-approve to QUEUED after raw video purge');
 select throws_ok($$update public.profiles set role='curator' where user_id='77000000-0000-4000-8000-000000000002'$$,'42501',null,'Curator cannot promote other accounts');
 reset role;
 update public.profiles set role='user' where user_id='77000000-0000-4000-8000-000000000001';

@@ -13,7 +13,7 @@ def upstream_error(status: int, body: dict, operation: str = "") -> DatasetError
     # Existing RPCs intentionally RAISE 40001 for stale revisions. Do not confuse
     # that business condition with arbitrary PostgreSQL serialization failures.
     if (code == "40001" and body.get("message") == "Contribution revision changed"
-            and operation in ("dataset_review_contribution", "dataset_soft_delete_contribution")):
+            and operation in ("dataset_review_contribution", "dataset_soft_delete_contribution", "dataset_update_proposed_label")):
         return DatasetError(409, "candidate_revision_conflict", "Kandidat telah berubah; muat ulang datanya.")
     if code == "40001" and operation == "dataset_curator_access":
         return DatasetError(409, "curator_access_changed", "Akses kurator telah berubah; muat ulang daftar.")
@@ -23,6 +23,13 @@ def upstream_error(status: int, body: dict, operation: str = "") -> DatasetError
         return DatasetError(503, "database_serialization_failure", "Transaksi belum dapat diselesaikan.", True)
     if code == "22023" and operation == "dataset_review_contribution":
         return DatasetError(422, "invalid_review", "Keputusan, label final, atau alasan penolakan tidak valid.")
+    if code == "23514" and operation == "dataset_review_contribution":
+        if "purged" in str(body.get("message", "")).lower():
+            return DatasetError(409, "raw_video_already_purged", "Video mentah sudah dihapus sesuai kebijakan retensi sehingga label tidak dapat diproses ulang.")
+    if code == "22023" and operation == "dataset_update_proposed_label":
+        return DatasetError(422, "invalid_proposed_label", "Pilih satu label katalog aktif atau tulis kata usulan yang valid.")
+    if code == "23514" and operation == "dataset_update_proposed_label":
+        return DatasetError(409, "contribution_not_editable", "Kata usulan hanya dapat diubah selama status masih menunggu peninjauan.")
     if code == "22023" and operation == "dataset_retry_preprocessing":
         return DatasetError(422, "preprocessing_retry_invalid", "Kontribusi aktif berstatus APPROVED diperlukan untuk retry preprocessing.")
     if code == "23514" and operation == "dataset_retry_preprocessing":

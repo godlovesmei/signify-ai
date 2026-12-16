@@ -161,6 +161,10 @@ def create_app(settings=None, transport=None, *, start_worker: bool | None = Non
             code = "invalid_export_request"
             message = f"Pilih 1 sampai {settings.export_max_items} kontribusi unik untuk setiap paket ekspor."
             details = {"max_items": settings.export_max_items}
+        elif path.endswith("/proposed-label"):
+            code = "invalid_proposed_label"
+            message = "Pilih satu label katalog aktif atau tulis kata usulan yang valid."
+            details = None
         else:
             code = "invalid_request"
             message = "Request tidak lengkap."

@@ -124,6 +124,7 @@ describe("upload validation feedback", () => {
     ["video_metadata_incomplete", "invalidVideo"],
     ["empty_video", "emptyVideo"],
     ["invalid_review", "invalidInput"],
+    ["invalid_proposed_label", "invalidProposedLabel"],
     ["invalid_export_request", "invalidExport"],
     ["export_archive_too_large", "exportArchiveInvalid"],
     ["invalid_metadata", "invalid"],
@@ -132,8 +133,10 @@ describe("upload validation feedback", () => {
     expect(datasetErrorKey(new DatasetApiError(422, code))).toBe(expected);
   });
 
-  it("maps 409 export_not_ready to exportNotReady", () => {
+  it("maps 409 export_not_ready, contribution_not_editable, and raw_video_already_purged", () => {
     expect(datasetErrorKey(new DatasetApiError(409, "export_not_ready"))).toBe("exportNotReady");
+    expect(datasetErrorKey(new DatasetApiError(409, "contribution_not_editable"))).toBe("contributionNotEditable");
+    expect(datasetErrorKey(new DatasetApiError(409, "raw_video_already_purged"))).toBe("rawPurged");
   });
 });
 

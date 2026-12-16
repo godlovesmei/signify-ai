@@ -142,3 +142,80 @@ def test_collection_refuses_unknown_page_counts(collection, content_range):
     client, _, state = collection
     state["range"] = content_range
     assert client.get("/api/v1/contributions", headers={"Authorization": "Bearer " + token()}).status_code == 503
+
+
+def test_update_proposed_label_forwards_owner_jwt_and_maps_business_errors(tmp_path):
+    from uuid import uuid4
+    cid = str(uuid4())
+    upstream = FakeSupabase()
+    state = {"mode": "ok", "calls": []}
+
+    def handle(request):
+        if request.url.path == "/rest/v1/rpc/dataset_update_proposed_label":
+            body = json.loads(request.read())
+            state["calls"].append(body)
+            assert request.headers["apikey"] == "synthetic-public"
+            if state["mode"] == "stale":
+                return httpx.Response(400, json={"code": "40001", "message": "Contribution revision changed"})
+            if state["mode"] == "approved":
+                return httpx.Response(400, json={"code": "23514", "message": "Only PENDING contributions can update their proposed label"})
+            if state["mode"] == "forbidden":
+                return httpx.Response(403, json={"code": "42501", "message": "Owned active contribution not found"})
+            return httpx.Response(200, json={
+                "id": cid,
+                "proposed_label_id": body["p_proposed_label_id"],
+                "proposed_label_text": body["p_proposed_label_text"],
+                "status": "PENDING",
+                "revision": body["p_expected_revision"] + 1,
+            })
+        return upstream(request)
+
+    settings = DatasetSettings(_env_file=None, anon_key="synthetic-public", service_role_key="synthetic-service",
+                               jwt_hs256_secret=SECRET, work_dir=tmp_path)
+    headers = {"Authorization": "Bearer " + token()}
+    with TestClient(create_app(settings, httpx.MockTransport(handle), start_worker=False)) as client:
+        # 422 on invalid XOR payload (neither id nor text, or both)
+        bad_empty = client.post(f"/api/v1/contributions/{cid}/proposed-label", headers=headers, json={"expected_revision": 1})
+        assert bad_empty.status_code == 422 and bad_empty.json()["error"]["code"] == "invalid_proposed_label"
+        bad_both = client.post(f"/api/v1/contributions/{cid}/proposed-label", headers=headers, json={
+            "expected_revision": 1, "proposed_label_id": LABEL, "proposed_label_text": "Dimana",
+        })
+        assert bad_both.status_code == 422 and bad_both.json()["error"]["code"] == "invalid_proposed_label"
+        assert not state["calls"]
+
+        # Valid update using catalog label ID
+        ok_id = client.post(f"/api/v1/contributions/{cid}/proposed-label", headers=headers, json={
+            "expected_revision": 1, "proposed_label_id": LABEL,
+        })
+        assert ok_id.status_code == 200 and ok_id.json()["revision"] == 2
+        assert state["calls"][-1] == {
+            "p_contribution_id": cid,
+            "p_expected_revision": 1,
+            "p_proposed_label_id": LABEL,
+            "p_proposed_label_text": None,
+        }
+
+        # Valid update using trimmed custom word text
+        ok_text = client.post(f"/api/v1/contributions/{cid}/proposed-label", headers=headers, json={
+            "expected_revision": 2, "proposed_label_text": "  Dimana  ",
+        })
+        assert ok_text.status_code == 200 and ok_text.json()["proposed_label_text"] == "Dimana"
+
+        # Business errors mapped cleanly
+        state["mode"] = "stale"
+        stale = client.post(f"/api/v1/contributions/{cid}/proposed-label", headers=headers, json={
+            "expected_revision": 1, "proposed_label_id": LABEL,
+        })
+        assert stale.status_code == 409 and stale.json()["error"]["code"] == "candidate_revision_conflict"
+
+        state["mode"] = "approved"
+        approved = client.post(f"/api/v1/contributions/{cid}/proposed-label", headers=headers, json={
+            "expected_revision": 2, "proposed_label_id": LABEL,
+        })
+        assert approved.status_code == 409 and approved.json()["error"]["code"] == "contribution_not_editable"
+
+        state["mode"] = "forbidden"
+        forbid = client.post(f"/api/v1/contributions/{cid}/proposed-label", headers=headers, json={
+            "expected_revision": 2, "proposed_label_id": LABEL,
+        })
+        assert forbid.status_code == 403 and forbid.json()["error"]["code"] == "operation_forbidden"

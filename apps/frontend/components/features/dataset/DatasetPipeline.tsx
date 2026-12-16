@@ -1,13 +1,15 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Archive, CheckCircle2, Clock3, Database, Download, Loader2, PackageCheck, RotateCcw, Search, XCircle } from "lucide-react";
+import { Archive, Check, CheckCircle2, Clock3, Database, Download, Loader2, PackageCheck, Pencil, RotateCcw, Search, XCircle } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   ContributionStatus, DatasetErrorNotice, DatasetLoading,
   PreprocessingStatusBadge, RawRetentionBadge,
 } from "./DatasetFeedback";
+import PrivateContributionVideo from "./PrivateContributionVideo";
 import { datasetApi } from "@/lib/dataset/api";
 import { buildExportBatches, EXPORT_BATCH_MAX_ITEMS } from "@/lib/dataset/exportBatches";
 import { formatFileSize } from "@/lib/dataset/format";
@@ -44,6 +46,11 @@ export default function DatasetPipeline() {
   const [purgeRawOnVerify, setPurgeRawOnVerify] = useState(true);
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [editTarget, setEditTarget] = useState<Contribution | null>(null);
+  const [editLabelId, setEditLabelId] = useState("");
+  const [editNewWord, setEditNewWord] = useState("");
+  const [editNotes, setEditNotes] = useState("");
+  const [editError, setEditError] = useState<unknown>(null);
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const requestSeq = useRef(0);
@@ -83,8 +90,8 @@ export default function DatasetPipeline() {
   }, [load]);
 
   useDatasetLiveUpdates(useCallback(() => {
-    if (!loading && !busyAction) void load(undefined, true);
-  }, [load, loading, busyAction]));
+    if (!loading && !busyAction && !editTarget) void load(undefined, true);
+  }, [load, loading, busyAction, editTarget]));
 
   const labelName = (item: Contribution) =>
     labels.find(label => label.id === (item.final_label_id || item.proposed_label_id))?.display_name
@@ -174,6 +181,49 @@ export default function DatasetPipeline() {
         await load(undefined, true);
       }
       setError(cause);
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  function openEditLabel(item: Contribution) {
+    setEditTarget(item);
+    setEditLabelId(item.final_label_id || "");
+    setEditNewWord(item.proposed_label_text || "");
+    setEditNotes("");
+    setEditError(null);
+  }
+
+  async function handleSaveEditedLabel(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editTarget || busyAction) return;
+    const isNew = editLabelId === "__new__";
+    const trimmedNew = editNewWord.trim();
+    if (!editLabelId || (isNew && !trimmedNew)) return;
+    if (!isNew && editLabelId === (editTarget.final_label_id || "")) return;
+    setBusyAction("relabel:" + editTarget.id);
+    setEditError(null);
+    setError(null);
+    setNotice(null);
+    try {
+      await datasetApi.review(editTarget.id, {
+        expected_revision: editTarget.revision,
+        decision: "APPROVED",
+        ...(isNew ? { final_label_text: trimmedNew } : { final_label_id: editLabelId }),
+        ...(editNotes.trim() ? { reason: editNotes.trim() } : {}),
+      });
+      const editedId = editTarget.id;
+      setSelectedItems(current => {
+        if (!Object.prototype.hasOwnProperty.call(current, editedId)) return current;
+        const next = { ...current };
+        delete next[editedId];
+        return next;
+      });
+      setEditTarget(null);
+      setNotice(t("finalLabelUpdated"));
+      await load();
+    } catch (cause) {
+      setEditError(cause);
     } finally {
       setBusyAction(null);
     }
@@ -329,12 +379,13 @@ export default function DatasetPipeline() {
 
       {loading ? <DatasetLoading /> : page.items.length ? (
         <div className="dataset-table-container overflow-x-auto">
-          <table className="dataset-table w-full min-w-[980px] text-left text-sm">
+          <table className="dataset-table w-full min-w-[1080px] text-left text-sm">
             <thead className="border-b border-cohere-hairline bg-cohere-stone/40 text-xs text-cohere-body-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">{t("adminSelectColumn")}</th>
                 <th scope="col" className="px-4 py-3 font-medium">{t("contributionId")}</th>
                 <th scope="col" className="px-4 py-3 font-medium">{t("reviewFinalLabel")}</th>
+                <th scope="col" className="px-4 py-3 font-medium">{t("dateColumn")}</th>
                 <th scope="col" className="px-4 py-3 font-medium">{t("adminCurationStatusColumn")}</th>
                 <th scope="col" className="px-4 py-3 font-medium">{t("adminPreprocessingStatusColumn")}</th>
                 <th scope="col" className="px-4 py-3 font-medium">{t("adminFramesSizeColumn")}</th>
@@ -347,6 +398,7 @@ export default function DatasetPipeline() {
                 const prep = item.preprocessing;
                 const canExport = item.status === "APPROVED" && prep?.status === "READY";
                 const canRetry = prep?.status === "FAILED" && (item.raw_retention_state ?? "RETAINED") === "RETAINED";
+                const canEditLabel = item.status === "APPROVED" && (item.raw_retention_state ?? "RETAINED") === "RETAINED";
                 const checked = Object.prototype.hasOwnProperty.call(selectedItems, item.id);
                 return (
                   <tr key={item.id} className="border-b border-cohere-hairline last:border-0 hover:bg-cohere-stone/30">
@@ -361,6 +413,13 @@ export default function DatasetPipeline() {
                     </td>
                     <td className="px-4 py-4 font-mono text-xs" title={item.id}>KON-{item.id.slice(0, 8).toUpperCase()}</td>
                     <td className="max-w-48 break-words px-4 py-4 font-medium">{labelName(item)}</td>
+                    <td className="px-4 py-4 text-xs leading-5 text-cohere-body-muted">
+                      <time dateTime={item.created_at}>
+                        {new Date(item.created_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}
+                        <br />
+                        {new Date(item.created_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+                      </time>
+                    </td>
                     <td className="px-4 py-4"><ContributionStatus status={item.status} /></td>
                     <td className="px-4 py-4 space-y-1">
                       <PreprocessingStatusBadge status={prep?.status} />
@@ -383,20 +442,35 @@ export default function DatasetPipeline() {
                     </td>
                     <td className="px-4 py-4"><RawRetentionBadge state={item.raw_retention_state} /></td>
                     <td className="px-4 py-4">
-                      {canRetry ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={Boolean(busyAction)}
-                          isLoading={busyAction === "retry:" + item.id}
-                          onClick={() => void handleRetry(item.id)}
-                        >
-                          <RotateCcw className="size-3.5" />{t("adminRetryAction")}
-                        </Button>
-                      ) : (
-                        <span className="text-xs text-cohere-body-muted">—</span>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {canRetry && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={Boolean(busyAction)}
+                            isLoading={busyAction === "retry:" + item.id}
+                            onClick={() => void handleRetry(item.id)}
+                          >
+                            <RotateCcw className="size-3.5" />{t("adminRetryAction")}
+                          </Button>
+                        )}
+                        {canEditLabel && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            aria-label={t("adminEditLabelAria", { word: labelName(item) })}
+                            disabled={Boolean(busyAction)}
+                            onClick={() => openEditLabel(item)}
+                          >
+                            <Pencil className="size-3.5" />{t("adminEditLabelAction")}
+                          </Button>
+                        )}
+                        {!canRetry && !canEditLabel && (
+                          <span className="text-xs text-cohere-body-muted">—</span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
@@ -487,5 +561,101 @@ export default function DatasetPipeline() {
         <p className="p-10 text-center text-sm text-cohere-body-muted">{t("adminExportsEmpty")}</p>
       )}
     </section>
+
+    <Dialog open={Boolean(editTarget)} onOpenChange={open => { if (!open && !busyAction) setEditTarget(null); }}>
+      {editTarget && (
+        <DialogContent
+          className="dataset-dialog dataset-surface dataset-workflow max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl"
+          showCloseButton={!busyAction}
+          onEscapeKeyDown={event => { if (busyAction) event.preventDefault(); }}
+          onInteractOutside={event => event.preventDefault()}
+        >
+          <DialogTitle>{t("editFinalLabelTitle")} · KON-{editTarget.id.slice(0, 8).toUpperCase()}</DialogTitle>
+          <DialogDescription>{t("editFinalLabelDescription")}</DialogDescription>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="min-w-0">
+              <PrivateContributionVideo
+                key={editTarget.id}
+                id={editTarget.id}
+                autoLoad
+                rawRetentionState={editTarget.raw_retention_state}
+                mimeType={editTarget.mime_type}
+              />
+            </div>
+            <form onSubmit={event => void handleSaveEditedLabel(event)} className="min-w-0 space-y-4">
+              <dl className="divide-y divide-cohere-hairline text-sm">
+                <div className="flex justify-between gap-4 py-2">
+                  <dt className="text-cohere-body-muted">{t("reviewFinalLabel")}</dt>
+                  <dd className="font-medium">{labelName(editTarget)}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-2">
+                  <dt className="text-cohere-body-muted">{t("fields.created")}</dt>
+                  <dd className="text-right font-medium">{new Date(editTarget.created_at).toLocaleString(locale)}</dd>
+                </div>
+              </dl>
+              <label className="block text-sm font-medium">
+                {t("reviewFinalLabel")}
+                <select
+                  value={editLabelId}
+                  disabled={Boolean(busyAction)}
+                  onChange={event => setEditLabelId(event.target.value)}
+                  className="mt-2 block w-full rounded-sm border border-cohere-hairline bg-cohere-canvas p-3 font-normal"
+                >
+                  <option value="">{t("chooseLabel")}</option>
+                  {labels.map(item => <option value={item.id} key={item.id}>{item.display_name}</option>)}
+                  <option value="__new__">{t("newFinalLabel")}</option>
+                </select>
+              </label>
+              {editLabelId === "__new__" && (
+                <label className="block text-sm">
+                  {t("newFinalWord")}
+                  <input
+                    type="text"
+                    maxLength={160}
+                    disabled={Boolean(busyAction)}
+                    value={editNewWord}
+                    onChange={event => setEditNewWord(event.target.value)}
+                    className="mt-2 block w-full rounded-sm border border-cohere-hairline bg-cohere-canvas p-3"
+                  />
+                </label>
+              )}
+              <label className="block text-sm font-medium">
+                {t("curationNotes")}
+                <textarea
+                  maxLength={2000}
+                  rows={3}
+                  disabled={Boolean(busyAction)}
+                  value={editNotes}
+                  onChange={event => setEditNotes(event.target.value)}
+                  placeholder={t("editFinalLabelNotesPlaceholder")}
+                  className="mt-2 block w-full rounded-sm border border-cohere-hairline bg-cohere-canvas p-3 font-normal"
+                />
+              </label>
+              <p className="rounded-sm border border-amber-600/35 bg-amber-500/10 p-3 text-xs leading-5 text-amber-950 dark:text-amber-100">
+                {t("rereviewImpactNote")}
+              </p>
+              {editError != null && <DatasetErrorNotice error={editError} />}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="submit"
+                  disabled={
+                    Boolean(busyAction)
+                    || !editLabelId
+                    || (editLabelId === "__new__" && !editNewWord.trim())
+                    || (editLabelId !== "__new__" && editLabelId === (editTarget.final_label_id || ""))
+                  }
+                  isLoading={busyAction === "relabel:" + editTarget.id}
+                >
+                  <Check className="size-4" />{t("saveFinalLabelAction")}
+                </Button>
+                <Button type="button" variant="outline" disabled={Boolean(busyAction)} onClick={() => setEditTarget(null)}>
+                  {t("cancelEditAction")}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </DialogContent>
+      )}
+    </Dialog>
   </div>;
 }

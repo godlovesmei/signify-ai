@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPBearer
 from pydantic import ValidationError
 from app.schemas.dataset import (
-    ContributionInput, ContributionReviewInput, DatasetExportCreateInput,
+    ContributionInput, ContributionProposedLabelUpdateInput, ContributionReviewInput, DatasetExportCreateInput,
     DirectUploadInput, DirectUploadCompleteInput,
 )
 from app.services.dataset_errors import DatasetError
@@ -283,6 +283,12 @@ def contribution_detail(request: Request, contribution_id: UUID):
     if row is None:
         raise DatasetError(404, "contribution_not_found", "Kontribusi tidak ditemukan.")
     return public_row(row, review_target_days=_target_days(request))
+
+
+@router.post("/api/v1/contributions/{contribution_id}/proposed-label")
+def update_proposed_label(request: Request, contribution_id: UUID, payload: ContributionProposedLabelUpdateInput):
+    actor = request.state.dataset_actor
+    return request.app.state.dataset_gateway.update_proposed_label(contribution_id, actor.token, payload)
 
 
 @router.post("/api/v1/contributions/{contribution_id}/video-access")
