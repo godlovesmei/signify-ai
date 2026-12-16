@@ -308,3 +308,117 @@ def test_preprocessing_embeds_assessment_metadata_in_frames_json(tmp_path):
     assert doc["assessment"]["client_advisory"]["lighting_bucket"] == "backlit"
     assert doc["assessment"]["client_advisory"]["quality_tier"] == "challenging_usable"
 
+
+def test_repreprocessing_after_label_edit_uses_unique_content_addressed_path_and_signed_cdn_fallback(tmp_path):
+    settings = DatasetSettings(
+        _env_file=None, anon_key="synthetic-public", service_role_key="synthetic-service",
+        jwt_hs256_secret=SECRET, idempotency_secret="synthetic-idempotency-secret-at-least-32",
+        work_dir=tmp_path, ffmpeg=FFMPEG, ffprobe=FFPROBE,
+        preprocess_min_frames=10, max_parallel_uploads=1,
+    )
+    inspector = VideoInspector(settings)
+    video_file = _make_synthetic_video(inspector, tmp_path / "clip-reedit.webm", size="480x360", fps="15", duration="2")
+    raw_bytes = video_file.read_bytes()
+    raw_sha = hashlib.sha256(raw_bytes).hexdigest()
+    cid = str(uuid4())
+    raw_path = f"{UID}/{cid}/video"
+
+    state = {
+        "objects": {BUCKET + "/" + raw_path: raw_bytes},
+        "stale_cdn_hit": False,
+        "corrupt_origin": False,
+        "signed_reads": 0,
+        "job": {
+            "contribution_id": cid, "review_id": str(uuid4()), "status": "QUEUED",
+            "preprocess_version": "bisindo.frames.v1", "video_bucket_id": BUCKET,
+            "video_object_path": raw_path, "size_bytes": len(raw_bytes),
+            "duration_ms": 2000, "width": 480, "height": 360, "fps": 15.0,
+            "mime_type": "video/webm", "container": "matroska,webm", "codec": "vp8",
+            "source_sha256": raw_sha, "signer_pseudonym": "pseudo-reedit",
+            "final_label_id": LABEL, "final_label_code": "berapa", "final_label_display_name": "Berapa",
+        },
+        "completed_runs": [],
+        "failed": None,
+    }
+    upstream = FakeSupabase()
+
+    def handle(request: httpx.Request):
+        path = request.url.path
+        if path == "/rest/v1/rpc/dataset_claim_next_preprocessing_job":
+            body = json.loads(request.read())
+            if state["job"]["status"] == "QUEUED":
+                state["job"]["status"] = "PROCESSING"
+                state["job"]["worker_lease_id"] = body["p_lease_id"]
+                return httpx.Response(200, json=state["job"])
+            return httpx.Response(200, json=None)
+        if path == "/rest/v1/rpc/dataset_claim_next_export_job":
+            return httpx.Response(200, json=None)
+        if path == "/rest/v1/rpc/dataset_complete_preprocessing_job":
+            payload = json.loads(request.read())
+            state["completed_runs"].append(payload)
+            state["job"]["status"] = "READY"
+            return httpx.Response(200, json=True)
+        if path == "/rest/v1/rpc/dataset_fail_preprocessing_job":
+            state["failed"] = json.loads(request.read())
+            state["job"]["status"] = "FAILED"
+            return httpx.Response(200, json=True)
+        if path.startswith("/storage/v1/object/sign/"):
+            rel = path.split("/storage/v1/object/sign/", 1)[1]
+            if request.method == "POST":
+                return httpx.Response(200, json={"signedURL": f"/object/sign/{rel}?token=fresh-origin"})
+            state["signed_reads"] += 1
+            if state["corrupt_origin"]:
+                return httpx.Response(200, content=b"genuinely-corrupted-origin")
+            return httpx.Response(200, content=state["objects"][rel], headers={"cf-cache-status": "MISS"})
+        if path.startswith("/storage/v1/object/"):
+            rel = path.split("/storage/v1/object/", 1)[1]
+            if request.method == "POST":
+                state["objects"][rel] = request.read()
+                return httpx.Response(200, json={})
+            if rel in state["objects"]:
+                if state["stale_cdn_hit"] and rel.startswith(PREPROCESSED_BUCKET + "/"):
+                    return httpx.Response(200, content=b"stale-cloudflare-edge-copy", headers={"cf-cache-status": "HIT"})
+                return httpx.Response(200, content=state["objects"][rel], headers={"cf-cache-status": "MISS"})
+            return httpx.Response(404, json={"error": "NoSuchKey"})
+        return upstream(request)
+
+    app = create_app(settings, httpx.MockTransport(handle), start_worker=False)
+    try:
+        # Run 1: initial approval with label 'Berapa'
+        assert app.state.dataset_worker.run_once() is True
+        assert state["job"]["status"] == "READY"
+        first = state["completed_runs"][-1]
+        assert first["p_artifact_object_path"] == f"{cid}/bisindo.frames.v1/{first['p_artifact_sha256'][:16]}/preprocessed.tar.gz"
+        assert state["signed_reads"] == 0
+
+        # Run 2: curator edits label to 'Dimana' -> new immutable path never collides with Run 1
+        state["job"].update({
+            "review_id": str(uuid4()),
+            "status": "QUEUED",
+            "final_label_code": "dimana",
+            "final_label_display_name": "Dimana",
+        })
+        assert app.state.dataset_worker.run_once() is True
+        assert state["job"]["status"] == "READY"
+        second = state["completed_runs"][-1]
+        assert second["p_artifact_object_path"] == f"{cid}/bisindo.frames.v1/{second['p_artifact_sha256'][:16]}/preprocessed.tar.gz"
+        assert second["p_artifact_object_path"] != first["p_artifact_object_path"]
+
+        # Run 3: even if a CDN returns a stale HIT on standard GET, signed-URL fallback verifies fresh origin
+        state["stale_cdn_hit"] = True
+        state["job"].update({"review_id": str(uuid4()), "status": "QUEUED"})
+        assert app.state.dataset_worker.run_once() is True
+        assert state["job"]["status"] == "READY"
+        assert state["signed_reads"] == 1
+
+        # Run 4: genuinely corrupted origin STILL fails closed with preprocess_upload_integrity_mismatch
+        state["corrupt_origin"] = True
+        state["job"].update({"review_id": str(uuid4()), "status": "QUEUED"})
+        assert app.state.dataset_worker.run_once() is True
+        assert state["job"]["status"] == "FAILED"
+        assert state["failed"]["p_error_code"] == "preprocess_upload_integrity_mismatch"
+        assert state["signed_reads"] == 2
+    finally:
+        app.state.dataset_gateway.close()
+
+

@@ -280,7 +280,9 @@ class DatasetPreprocessor:
 
         verify_preprocessed_bundle(bundle_path, expected_frames_json_sha256=frames_json_sha256)
 
-        artifact_object_path = f"{cid}/{version}/preprocessed.tar.gz"
+        # Content-addressed immutable key so re-preprocessing after a label edit
+        # or retry never overwrites a CDN-cached storage object path.
+        artifact_object_path = f"{cid}/{version}/{artifact_sha256[:16]}/preprocessed.tar.gz"
         return PreprocessResult(
             bundle_path=bundle_path,
             artifact_object_path=artifact_object_path,
@@ -318,8 +320,16 @@ class DatasetPreprocessor:
                     result.artifact_object_path,
                     self.settings.preprocess_max_artifact_bytes,
                     bucket=PREPROCESSED_BUCKET,
+                    expected_digest=result.artifact_sha256,
                 )
                 if remote_digest != result.artifact_sha256:
+                    logger.warning(
+                        "dataset_preprocessing_digest_mismatch contribution_id=%s expected_prefix=%s actual_prefix=%s size=%s",
+                        cid,
+                        result.artifact_sha256[:12],
+                        (remote_digest or "none")[:12],
+                        result.artifact_size_bytes,
+                    )
                     raise DatasetError(503, "preprocess_upload_integrity_mismatch", "Verifikasi checksum artefak preprocessing gagal.")
                 committed = self.gateway.complete_preprocessing_job(
                     contribution_id=cid,

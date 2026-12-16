@@ -17,7 +17,11 @@ def unavailable():
 
 
 def prepare_sequence(gateway, row, directory: Path):
-    job = _normalize_preprocessing(row.get("preprocessing"))
+    raw_prep = row.get("preprocessing")
+    if isinstance(raw_prep, list):
+        raw_prep = raw_prep[0] if raw_prep else None
+    raw_artifact_path = raw_prep.get("artifact_object_path") if isinstance(raw_prep, dict) else None
+    job = _normalize_preprocessing(raw_prep)
     if row.get("deleted_at") or not row.get("consent_version") or not row.get("consented_at"):
         raise DatasetError(403, "operation_forbidden", "Persetujuan kontribusi tidak tersedia.")
     if (row.get("raw_retention_state") != "PURGED" or row.get("status") != "APPROVED"
@@ -29,11 +33,19 @@ def prepare_sequence(gateway, row, directory: Path):
             or not re.fullmatch(r"[a-f0-9]{64}", job["artifact_sha256"] or "")
             or not re.fullmatch(r"[a-f0-9]{64}", job["frames_json_sha256"] or "")):
         raise unavailable()
-    # The DB constrains the object key to this template. The ID/version come
-    # from the caller's RLS-visible row, never from a client-supplied path.
+    # The DB constrains the object key to either the legacy template or the
+    # content-addressed template bound to left(artifact_sha256, 16).
+    legacy_path = f"{row['id']}/{version}/preprocessed.tar.gz"
+    hashed_path = f"{row['id']}/{version}/{job['artifact_sha256'][:16]}/preprocessed.tar.gz"
+    if raw_artifact_path is None:
+        object_path = legacy_path
+    elif raw_artifact_path in (legacy_path, hashed_path):
+        object_path = raw_artifact_path
+    else:
+        raise unavailable()
     bundle = directory / "preview.tar.gz"
     gateway.download_bucket_object(
-        PREPROCESSED_BUCKET, f"{row['id']}/{version}/preprocessed.tar.gz", bundle,
+        PREPROCESSED_BUCKET, object_path, bundle,
         max_bytes=gateway.settings.preprocess_max_artifact_bytes,
         expected_size=job["artifact_size_bytes"], expected_sha256=job["artifact_sha256"], service=True,
     )

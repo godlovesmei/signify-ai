@@ -19,7 +19,7 @@ EXPORT_BUCKET = "dataset-export-archives"
 CONTRIBUTION_SELECT = (
     "*,policy:dataset_video_policies(review_target_days),preprocessing:dataset_preprocessing_jobs("
     "status,preprocess_version,attempt_count,frame_count,target_fps,"
-    "output_width,output_height,frame_format,artifact_size_bytes,"
+    "output_width,output_height,frame_format,artifact_object_path,artifact_size_bytes,"
     "artifact_sha256,frames_json_sha256,integrity_verified_at,"
     "error_code,error_message,started_at,completed_at,last_retry_at,updated_at)"
 )
@@ -253,66 +253,143 @@ class DatasetGateway:
         # No upsert: a retry must never overwrite an already committed source.
         self.upload_bucket_object(BUCKET, path, source, mime, upsert=False)
 
-    def object_digest(self, path, maximum, *, bucket: str = BUCKET):
+    def _signed_read_url(self, bucket: str, path: str) -> str | None:
+        expected_prefix = f"/storage/v1/object/sign/{bucket}/{path}"
         try:
-            with self.client.stream("GET", self.url("/storage/v1/object/" + bucket + "/" + path),
-                                    headers=self.headers(service=True),
-                                    timeout=self._storage_timeout()) as response:
-                if response.status_code in (400, 404):
+            response = self.client.post(
+                self.url("/storage/v1/object/sign/" + bucket + "/" + path),
+                headers={**self.headers(service=True), "Content-Type": "application/json"},
+                json={"expiresIn": 60},
+                timeout=self._storage_timeout(),
+            )
+        except httpx.HTTPError:
+            return None
+        if response.status_code != 200 or response.is_redirect:
+            return None
+        try:
+            body = response.json()
+        except ValueError:
+            return None
+        if not isinstance(body, dict):
+            return None
+        signed_rel = body.get("signedURL") or body.get("signedUrl")
+        if not isinstance(signed_rel, str):
+            return None
+        if signed_rel.startswith("/object/sign/"):
+            signed_path = "/storage/v1" + signed_rel
+        elif signed_rel.startswith("/storage/v1/object/sign/"):
+            signed_path = signed_rel
+        else:
+            return None
+        path_only, sep, query = signed_path.partition("?")
+        if path_only != expected_prefix or not sep or not query:
+            return None
+        try:
+            return self.url(signed_path)
+        except DatasetError:
+            return None
+
+    def _stream_object_digest(self, url: str, maximum: int, *, headers: dict | None = None):
+        req_headers = {"Accept-Encoding": "identity", **(headers or {})}
+        with self.client.stream("GET", url, headers=req_headers, timeout=self._storage_timeout()) as response:
+            if response.status_code in (400, 404):
+                if response.status_code == 404:
+                    return None, ""
+                raw = response.read()
+                try:
+                    body = json.loads(raw)
+                except ValueError:
+                    body = {}
+                if body.get("error") == "NoSuchKey" or str(body.get("statusCode")) == "404":
+                    return None, ""
+                raise DatasetError(503, "storage_read_uncertain", "Keadaan objek belum dapat dipastikan.", True)
+            if response.status_code != 200:
+                raise DatasetError(503, "storage_read_uncertain", "Keadaan objek belum dapat dipastikan.", True)
+            digest, total = hashlib.sha256(), 0
+            for block in response.iter_bytes(65536):
+                total += len(block)
+                if total > maximum:
+                    raise DatasetError(409, "idempotency_conflict", "Idempotency key sudah dipakai untuk data berbeda.")
+                digest.update(block)
+            return digest.hexdigest(), response.headers.get("cf-cache-status", "")
+
+    def object_digest(self, path, maximum, *, bucket: str = BUCKET, expected_digest: str | None = None):
+        try:
+            digest, cf_cache = self._stream_object_digest(
+                self.url("/storage/v1/object/" + bucket + "/" + path),
+                maximum,
+                headers=self.headers(service=True),
+            )
+            if expected_digest is not None and digest != expected_digest:
+                logger.warning(
+                    "storage_digest_mismatch_retrying_signed bucket=%s cf_cache=%s",
+                    bucket, cf_cache or "unknown",
+                )
+                signed_url = self._signed_read_url(bucket, path)
+                if signed_url:
                     try:
-                        code = response.json().get("error")
-                    except (ValueError, httpx.ResponseNotRead):
-                        code = None
-                    # Storage frequently masks missing objects as HTTP 400.
-                    if response.status_code == 404:
-                        return None
-                    raw = response.read()
-                    try:
-                        body = json.loads(raw)
-                    except ValueError:
-                        body = {}
-                    if body.get("error") == "NoSuchKey" or str(body.get("statusCode")) == "404":
-                        return None
-                    raise DatasetError(503, "storage_read_uncertain", "Keadaan objek belum dapat dipastikan.", True)
-                if response.status_code != 200:
-                    raise DatasetError(503, "storage_read_uncertain", "Keadaan objek belum dapat dipastikan.", True)
-                digest, total = hashlib.sha256(), 0
-                for block in response.iter_bytes(65536):
-                    total += len(block)
-                    if total > maximum:
-                        raise DatasetError(409, "idempotency_conflict", "Idempotency key sudah dipakai untuk data berbeda.")
-                    digest.update(block)
-                return digest.hexdigest()
+                        fresh_digest, _ = self._stream_object_digest(signed_url, maximum)
+                        if fresh_digest is not None:
+                            return fresh_digest
+                    except (DatasetError, httpx.HTTPError):
+                        pass
+            return digest
         except httpx.HTTPError:
             raise DatasetError(503, "storage_read_uncertain", "Keadaan objek belum dapat dipastikan.", True) from None
 
     def delete_object(self, path, *, bucket: str = BUCKET):
         self.request("DELETE", "/storage/v1/object/" + bucket, service=True, json={"prefixes": [path]})
 
+    def _stream_download_to_file(self, url: str, target: Path, *, max_bytes: int, headers: dict | None = None):
+        req_headers = {"Accept-Encoding": "identity", **(headers or {})}
+        with self.client.stream("GET", url, headers=req_headers, timeout=self._storage_timeout()) as response:
+            if response.status_code != 200:
+                raise DatasetError(403 if response.status_code in (400, 401, 403, 404) else 503,
+                                   "storage_object_unavailable", "Berkas penyimpanan belum dapat dimuat.")
+            size, digest = 0, hashlib.sha256()
+            with target.open("wb") as output:
+                for block in response.iter_bytes(65536):
+                    size += len(block)
+                    if size > max_bytes:
+                        raise DatasetError(413, "storage_object_too_large", "Ukuran berkas melebihi batas pemrosesan.")
+                    digest.update(block)
+                    output.write(block)
+            if not size:
+                raise DatasetError(422, "storage_object_empty", "Berkas penyimpanan kosong.")
+            return digest.hexdigest(), size, response.headers.get("cf-cache-status", "")
+
     def download_bucket_object(self, bucket: str, path: str, target: Path, *, max_bytes: int,
                                expected_size: int | None = None, expected_sha256: str | None = None,
                                token: str | None = None, service: bool = False):
         try:
-            with self.client.stream("GET", self.url("/storage/v1/object/" + bucket + "/" + path),
-                                    headers=self.headers(token, service=service)) as response:
-                if response.status_code != 200:
-                    raise DatasetError(403 if response.status_code in (400, 401, 403, 404) else 503,
-                                       "storage_object_unavailable", "Berkas penyimpanan belum dapat dimuat.")
-                size, digest = 0, hashlib.sha256()
-                with target.open("wb") as output:
-                    for block in response.iter_bytes(65536):
-                        size += len(block)
-                        if size > max_bytes:
-                            raise DatasetError(413, "storage_object_too_large", "Ukuran berkas melebihi batas pemrosesan.")
-                        digest.update(block)
-                        output.write(block)
-                if not size:
-                    raise DatasetError(422, "storage_object_empty", "Berkas penyimpanan kosong.")
-                if expected_size is not None and size != expected_size:
-                    raise DatasetError(422, "storage_integrity_mismatch", "Ukuran berkas tidak sesuai catatan integritas.")
-                if expected_sha256 is not None and digest.hexdigest() != expected_sha256:
-                    raise DatasetError(422, "storage_integrity_mismatch", "Checksum berkas tidak sesuai catatan integritas.")
-                return digest.hexdigest(), size
+            digest_hex, size, cf_cache = self._stream_download_to_file(
+                self.url("/storage/v1/object/" + bucket + "/" + path),
+                target,
+                max_bytes=max_bytes,
+                headers=self.headers(token, service=service),
+            )
+            size_mismatch = expected_size is not None and size != expected_size
+            sha_mismatch = expected_sha256 is not None and digest_hex != expected_sha256
+            if service and (size_mismatch or sha_mismatch):
+                logger.warning(
+                    "storage_download_integrity_mismatch_retrying_signed bucket=%s cf_cache=%s",
+                    bucket, cf_cache or "unknown",
+                )
+                signed_url = self._signed_read_url(bucket, path)
+                if signed_url:
+                    try:
+                        digest_hex, size, _ = self._stream_download_to_file(
+                            signed_url, target, max_bytes=max_bytes,
+                        )
+                        size_mismatch = expected_size is not None and size != expected_size
+                        sha_mismatch = expected_sha256 is not None and digest_hex != expected_sha256
+                    except (DatasetError, httpx.HTTPError):
+                        pass
+            if size_mismatch:
+                raise DatasetError(422, "storage_integrity_mismatch", "Ukuran berkas tidak sesuai catatan integritas.")
+            if sha_mismatch:
+                raise DatasetError(422, "storage_integrity_mismatch", "Checksum berkas tidak sesuai catatan integritas.")
+            return digest_hex, size
         except httpx.HTTPError:
             raise DatasetError(503, "storage_object_unavailable", "Berkas penyimpanan belum dapat dimuat.", True) from None
 
@@ -348,7 +425,7 @@ class DatasetGateway:
         select = (
             "*,policy:dataset_video_policies(review_target_days),preprocessing:dataset_preprocessing_jobs!inner("
             "status,preprocess_version,attempt_count,frame_count,target_fps,"
-            "output_width,output_height,frame_format,artifact_size_bytes,"
+            "output_width,output_height,frame_format,artifact_object_path,artifact_size_bytes,"
             "artifact_sha256,frames_json_sha256,integrity_verified_at,"
             "error_code,error_message,started_at,completed_at,last_retry_at,updated_at)"
             if status else CONTRIBUTION_SELECT

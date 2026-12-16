@@ -375,6 +375,7 @@ class DatasetExporter:
                     archive_object_path,
                     self.settings.export_max_archive_bytes,
                     bucket=EXPORT_BUCKET,
+                    expected_digest=archive_sha256,
                 )
                 if remote_digest != archive_sha256:
                     raise DatasetError(503, "export_upload_integrity_mismatch", "Verifikasi checksum arsip ekspor gagal.")

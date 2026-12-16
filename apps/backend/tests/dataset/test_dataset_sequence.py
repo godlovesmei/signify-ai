@@ -96,3 +96,67 @@ def test_corrupted_bundle_returns_safe_error_before_stream(preview):
     r = client.get(url, headers={"Authorization": "Bearer " + token()})
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "storage_integrity_mismatch"
+
+
+def test_content_addressed_sequence_path_validation_and_signed_cdn_recovery(tmp_path):
+    cid = str(uuid4())
+    version = "bisindo.frames.v1"
+    pictures = [b"\xff\xd8first\xff\xd9", b"\xff\xd8second\xff\xd9"]
+    sha = lambda data: hashlib.sha256(data).hexdigest()
+    frames = [{"index": i, "timestamp_ms": [0, 175][i], "path": f"frames/frame_{i+1:04d}.jpg",
+               "size_bytes": len(data), "sha256": sha(data)} for i, data in enumerate(pictures)]
+    doc = json.dumps({"contribution_id": cid, "frames": frames, "preprocessing": {"sampling_hz": 10}}).encode()
+    compressed = io.BytesIO()
+    with tarfile.open(fileobj=compressed, mode="w:gz") as archive:
+        for name, data in [("frames.json", doc), *((f["path"], p) for f, p in zip(frames, pictures))]:
+            member = tarfile.TarInfo(name)
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+    bundle = compressed.getvalue()
+    bundle_sha = sha(bundle)
+    hashed_path = f"{cid}/{version}/{bundle_sha[:16]}/preprocessed.tar.gz"
+    job = {"status": "READY", "integrity_verified_at": "2026-12-01", "preprocess_version": version,
+           "artifact_object_path": hashed_path, "artifact_sha256": bundle_sha,
+           "artifact_size_bytes": len(bundle), "frames_json_sha256": sha(doc), "frame_count": 2}
+    row = {"id": cid, "user_id": UID, "consented_at": "2026-12-01", "consent_version": "v1",
+           "status": "APPROVED", "raw_retention_state": "PURGED", "preprocessing": job}
+    state = {"stale_cdn": True, "signed_reads": 0, "object_reads": 0}
+    upstream = FakeSupabase()
+
+    def handle(request):
+        if request.url.path == "/auth/v1/user":
+            return httpx.Response(200, json={"id": UID})
+        if request.url.path == "/rest/v1/dataset_contributions":
+            return httpx.Response(200, json=[row])
+        if request.url.path == f"/storage/v1/object/sign/{PREPROCESSED_BUCKET}/{hashed_path}":
+            if request.method == "POST":
+                return httpx.Response(200, json={"signedURL": f"/object/sign/{PREPROCESSED_BUCKET}/{hashed_path}?token=fresh"})
+            state["signed_reads"] += 1
+            return httpx.Response(200, content=bundle, headers={"cf-cache-status": "MISS"})
+        if request.url.path == f"/storage/v1/object/{PREPROCESSED_BUCKET}/{hashed_path}":
+            state["object_reads"] += 1
+            if state["stale_cdn"]:
+                return httpx.Response(200, content=b"stale-cached-bundle", headers={"cf-cache-status": "HIT"})
+            return httpx.Response(200, content=bundle, headers={"cf-cache-status": "MISS"})
+        return upstream(request)
+
+    settings = DatasetSettings(_env_file=None, anon_key="public", service_role_key="private",
+                               jwt_hs256_secret=SECRET, work_dir=tmp_path)
+    with TestClient(create_app(settings, httpx.MockTransport(handle))) as client:
+        # Stale CDN HIT recovers cleanly via signed origin fetch
+        ok = client.get(f"/api/v1/contributions/{cid}/sequence", headers={"Authorization": "Bearer " + token()})
+        assert ok.status_code == 200
+        assert state["object_reads"] == 1 and state["signed_reads"] == 1
+
+        # Public row endpoint never exposes artifact_object_path
+        detail = client.get(f"/api/v1/contributions/{cid}", headers={"Authorization": "Bearer " + token()})
+        assert detail.status_code == 200
+        assert "artifact_object_path" not in detail.json()["preprocessing"]
+
+        # Tampered artifact_object_path is rejected before touching storage
+        job["artifact_object_path"] = f"{cid}/{version}/0000000000000000/preprocessed.tar.gz"
+        bad = client.get(f"/api/v1/contributions/{cid}/sequence", headers={"Authorization": "Bearer " + token()})
+        assert bad.status_code == 422
+        assert bad.json()["error"]["code"] == "sequence_unavailable"
+        assert state["object_reads"] == 1
+
