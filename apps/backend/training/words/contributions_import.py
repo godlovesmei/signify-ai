@@ -273,20 +273,46 @@ def _decode_jpeg_rgb(raw_bytes: bytes) -> np.ndarray:
     return cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
 
 
-def extract_sample_from_export_zip(
-    zf: zipfile.ZipFile,
+def read_dir_member_bounded(export_dir: Path, member_name: str, max_bytes: int) -> bytes:
+    """Safely read a bounded file inside an unpacked export directory (no traversal or symlink escape)."""
+    safe_name = validate_zip_member_path(member_name)
+    resolved_root = Path(export_dir).resolve()
+    raw_target = resolved_root / safe_name
+    # Reject symlinks anywhere along the relative path before resolving.
+    probe = resolved_root
+    for part in Path(safe_name).parts:
+        probe = probe / part
+        if probe.is_symlink():
+            raise ValueError(f"Symlink rejected in export directory: {safe_name}")
+    target = ensure_within(resolved_root, raw_target)
+    if not target.exists():
+        raise ValueError(f"Missing export file: {safe_name}")
+    if not target.is_file():
+        raise ValueError(f"Expected file, got non-file in export directory: {safe_name}")
+    file_size = target.stat().st_size
+    if file_size > max_bytes:
+        raise ValueError(f"Export file exceeds byte limit ({file_size} > {max_bytes}): {safe_name}")
+    with target.open("rb") as handle:
+        data = handle.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError(f"Export file exceeds byte limit: {safe_name}")
+    return data
+
+
+def _extract_sample_from_reader(
+    read_member,
     row: dict,
     assets_dir: Path,
 ) -> dict:
-    """Extract MediaPipe xy49 landmarks directly from verified JPEG frames inside a Bunga export ZIP."""
+    """Extract MediaPipe xy49 landmarks directly from verified JPEG frames via a bounded member reader."""
     import mediapipe as mp
 
     frames_json_path = validate_zip_member_path(str(row.get("frames_json_path") or ""))
     sample_dir = str(Path(frames_json_path).parent.as_posix())
-    frames_json_bytes = read_zip_member_bounded(zf, frames_json_path, MAX_FRAMES_JSON_BYTES)
+    frames_json_bytes = read_member(frames_json_path, MAX_FRAMES_JSON_BYTES)
     expected_json_sha = str(row.get("frames_json_sha256") or "").strip().lower()
     if expected_json_sha and hashlib.sha256(frames_json_bytes).hexdigest() != expected_json_sha:
-        raise ValueError("frames.json SHA-256 mismatch inside export ZIP.")
+        raise ValueError("frames.json SHA-256 mismatch inside export archive.")
 
     frames_doc = json.loads(frames_json_bytes.decode("utf-8"))
     declared_frames = frames_doc.get("frames")
@@ -304,7 +330,7 @@ def extract_sample_from_export_zip(
                 if not rel_frame.startswith("frames/") or not rel_frame.endswith(".jpg"):
                     raise ValueError(f"Unexpected frame path in frames.json: {rel_frame}")
                 member_path = validate_zip_member_path(f"{sample_dir}/{rel_frame}")
-                jpeg_bytes = read_zip_member_bounded(zf, member_path, MAX_JPEG_BYTES)
+                jpeg_bytes = read_member(member_path, MAX_JPEG_BYTES)
                 expected_sha = str(entry.get("sha256") or "").strip().lower()
                 if expected_sha and hashlib.sha256(jpeg_bytes).hexdigest() != expected_sha:
                     raise ValueError(f"Frame SHA-256 mismatch for {member_path}")
@@ -344,6 +370,55 @@ def extract_sample_from_export_zip(
     }
 
 
+def extract_sample_from_export_zip(
+    zf: zipfile.ZipFile,
+    row: dict,
+    assets_dir: Path,
+) -> dict:
+    """Extract MediaPipe xy49 landmarks directly from verified JPEG frames inside a Bunga export ZIP."""
+    return _extract_sample_from_reader(
+        lambda member, limit: read_zip_member_bounded(zf, member, limit),
+        row,
+        assets_dir,
+    )
+
+
+def extract_sample_from_export_dir(
+    export_dir: Path,
+    row: dict,
+    assets_dir: Path,
+) -> dict:
+    """Extract MediaPipe xy49 landmarks directly from verified JPEG frames inside an unpacked export directory."""
+    return _extract_sample_from_reader(
+        lambda member, limit: read_dir_member_bounded(export_dir, member, limit),
+        row,
+        assets_dir,
+    )
+
+
+def _discover_export_sources(exports_path: Path) -> list[tuple[str, Path]]:
+    """Discover export ZIP files and/or unpacked export directories containing manifest.csv."""
+    if exports_path.is_file() and exports_path.suffix.lower() == ".zip":
+        return [("zip", exports_path)]
+    if exports_path.is_dir():
+        if (exports_path / "manifest.csv").is_file() and not (exports_path / "manifest.csv").is_symlink():
+            return [("dir", exports_path)]
+        sources: list[tuple[str, Path]] = []
+        for entry in sorted(exports_path.iterdir(), key=lambda p: p.name):
+            if entry.is_symlink():
+                continue
+            if entry.is_file() and entry.suffix.lower() == ".zip":
+                sources.append(("zip", entry))
+            elif entry.is_dir():
+                manifest_file = entry / "manifest.csv"
+                if manifest_file.is_file() and not manifest_file.is_symlink():
+                    sources.append(("dir", entry))
+        if not sources:
+            raise ValueError(f"No .zip export archives or unpacked export directories found at {exports_path}")
+        return sources
+    raise ValueError(f"Expected a .zip file or directory of export .zip/folders: {exports_path}")
+
+
 def import_export_zips(
     exports_path: Path,
     output_dir: Path,
@@ -352,21 +427,14 @@ def import_export_zips(
     feature_version: str = FEATURE_VERSION_V2,
     reject_mirrored: bool = True,
 ) -> dict:
-    """Import one ZIP file or a directory of Bunga export ZIPs into verified .npz feature caches."""
+    """Import export ZIP file(s) and/or unpacked export directories into verified .npz feature caches."""
     exports_path = Path(exports_path).resolve()
     output_dir = Path(output_dir).resolve()
     assets_dir = Path(assets_dir).resolve()
     spec = get_feature_spec(feature_version)
     identity = extractor_identity(assets_dir)
 
-    if exports_path.is_file() and exports_path.suffix.lower() == ".zip":
-        zip_files = [exports_path]
-    elif exports_path.is_dir():
-        zip_files = sorted(p for p in exports_path.glob("*.zip") if p.is_file())
-    else:
-        raise ValueError(f"Expected a .zip file or directory of .zip files: {exports_path}")
-    if not zip_files:
-        raise ValueError(f"No .zip export archives found at {exports_path}")
+    export_sources = _discover_export_sources(exports_path)
 
     features_dir = output_dir / "features"
     features_dir.mkdir(parents=True, exist_ok=True)
@@ -377,25 +445,37 @@ def import_export_zips(
     skipped_non_canonical: list[dict] = []
     skipped_duplicates: list[dict] = []
 
-    for zip_path in zip_files:
-        zip_sha = file_hash(zip_path)
-        with zipfile.ZipFile(zip_path, "r") as zf:
-            for member_name in zf.namelist():
-                validate_zip_member_path(member_name)
-            manifest_bytes = read_zip_member_bounded(zf, "manifest.csv", MAX_MANIFEST_BYTES)
+    for source_kind, source_path in export_sources:
+        if source_kind == "zip":
+            source_sha_digest = file_hash(source_path)
+            zf_ctx = zipfile.ZipFile(source_path, "r")
+        else:
+            source_sha_digest = file_hash(ensure_within(source_path, source_path / "manifest.csv"))
+            zf_ctx = None
+
+        try:
+            if zf_ctx is not None:
+                for member_name in zf_ctx.namelist():
+                    validate_zip_member_path(member_name)
+                manifest_bytes = read_zip_member_bounded(zf_ctx, "manifest.csv", MAX_MANIFEST_BYTES)
+                read_member = lambda member, limit, _zf=zf_ctx: read_zip_member_bounded(_zf, member, limit)
+            else:
+                manifest_bytes = read_dir_member_bounded(source_path, "manifest.csv", MAX_MANIFEST_BYTES)
+                read_member = lambda member, limit, _dir=source_path: read_dir_member_bounded(_dir, member, limit)
+
             reader = csv.DictReader(io.StringIO(manifest_bytes.decode("utf-8")))
             manifest_rows = list(reader)
 
             for row in manifest_rows:
                 cid = str(row.get("contribution_id") or "").strip()
                 if not SAFE_ID_RE.fullmatch(cid):
-                    raise ValueError(f"Invalid contribution_id in {zip_path.name}: {cid!r}")
+                    raise ValueError(f"Invalid contribution_id in {source_path.name}: {cid!r}")
                 raw_label = str(row.get("label_display_name") or row.get("label_code") or "").strip()
                 canonical_label = CANONICAL_LABEL_MAP.get(_normalize_label_text(raw_label))
                 if canonical_label is None:
                     skipped_non_canonical.append({
                         "contribution_id": cid,
-                        "zip_file": zip_path.name,
+                        "zip_file": source_path.name,
                         "raw_label": raw_label,
                     })
                     continue
@@ -404,7 +484,7 @@ def import_export_zips(
                 if cid in seen_cids or (source_sha and source_sha in seen_source_hashes):
                     skipped_duplicates.append({
                         "contribution_id": cid,
-                        "zip_file": zip_path.name,
+                        "zip_file": source_path.name,
                         "label": canonical_label,
                     })
                     continue
@@ -432,8 +512,9 @@ def import_export_zips(
                     "id": cid,
                     "contribution_id": cid,
                     "source": "contribution_export",
-                    "zip_file": zip_path.name,
-                    "zip_sha256": zip_sha,
+                    "export_kind": source_kind,
+                    "zip_file": source_path.name,
+                    "zip_sha256": source_sha_digest,
                     "source_sha256": source_sha or None,
                     "signer_id": signer_id,
                     "label": canonical_label,
@@ -444,7 +525,7 @@ def import_export_zips(
                 }
 
                 try:
-                    extracted = extract_sample_from_export_zip(zf, row, assets_dir)
+                    extracted = _extract_sample_from_reader(read_member, row, assets_dir)
                     trimmed_lm, trimmed_mk, trimmed_times, trim_info = trim_boundary_hand_bursts(
                         extracted["landmarks"],
                         extracted["mask"],
@@ -494,6 +575,9 @@ def import_export_zips(
 
                 write_json(meta_path, info)
                 rows_out.append(info)
+        finally:
+            if zf_ctx is not None:
+                zf_ctx.close()
 
     usable_rows = [r for r in rows_out if r.get("usable")]
     mirrored_count = sum(1 for r in rows_out if (r.get("orientation_check") or {}).get("likely_mirrored"))
@@ -504,7 +588,8 @@ def import_export_zips(
         "feature_version": spec["feature_version"],
         "preprocess_hash": spec["preprocess_hash"],
         "extractor": identity,
-        "zip_files": [p.name for p in zip_files],
+        "zip_files": [p.name for _, p in export_sources],
+        "export_sources": [{"kind": kind, "name": p.name} for kind, p in export_sources],
         "total_canonical": len(rows_out),
         "usable": len(usable_rows),
         "unusable": len(rows_out) - len(usable_rows),
@@ -640,8 +725,14 @@ def prepare_multisigner_dataset(
         split = row["split"]
         inner_split = row.get("inner_split")
         if mode == "cross_signer":
-            # In cross-signer mode, the holdout signer is the 40-class test set; Kaggle train+val stay out of test.
-            split = "train" if row["split"] in ("train", "test") else "validation"
+            # In cross-signer mode, the holdout signer is the 40-class test set; Kaggle train+test feed fit/train
+            # consistently (test clips enter inner_split='fit'), while Kaggle selection & validation remain intact.
+            if row["split"] == "test":
+                split, inner_split = "train", "fit"
+            elif row["split"] == "train":
+                split = "train"
+            else:
+                split, inner_split = "validation", None
         samples.append({
             "id": f"kaggle:{row['id']}",
             "source": "kaggle_bisindo_40",
@@ -656,15 +747,25 @@ def prepare_multisigner_dataset(
         })
 
     contrib_signers: set[str] = set()
+    holdout_excluded: list[dict] = []
     if contributions_report is not None:
         report_path = Path(contributions_report).resolve()
         contrib_doc = json.loads(report_path.read_text(encoding="utf-8"))
         if contrib_doc.get("preprocess_hash") != spec["preprocess_hash"]:
             raise ValueError("Contribution extraction preprocess_hash does not match target feature_version.")
         for row in contrib_doc.get("rows", []):
-            if not row.get("usable"):
-                continue
             sid = str(row["signer_id"])
+            if not row.get("usable"):
+                if mode == "cross_signer" and sid == holdout_signer:
+                    holdout_excluded.append({
+                        "id": f"contrib:{row['id']}",
+                        "signer_id": sid,
+                        "label": row["label"],
+                        "class_index": int(row["class_index"]),
+                        "reason": str(row.get("reason") or "unusable"),
+                        "multi_segment_detected": bool(row.get("multi_segment_detected", False)),
+                    })
+                continue
             contrib_signers.add(sid)
             if mode == "cross_signer" and sid == holdout_signer:
                 split, inner = "test", None
@@ -723,6 +824,8 @@ def prepare_multisigner_dataset(
         "counts_by_signer": dict(Counter(s["signer_id"] for s in samples)),
         "unseen_val_count": len(unseen_val_samples),
         "ood_val_count": len(ood_val_samples),
+        "holdout_unusable_count": len(holdout_excluded),
+        "holdout_excluded": holdout_excluded,
         "samples": samples,
         "unseen_val_samples": unseen_val_samples,
         "ood_val_samples": ood_val_samples,

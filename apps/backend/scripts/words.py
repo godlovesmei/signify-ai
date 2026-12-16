@@ -90,13 +90,26 @@ def main():
     train_v3.add_argument("--augment-profile", choices=("v2", "v3"), default="v3")
     train_v3.add_argument("--label-smoothing", type=float, default=0.1)
     train_v3.add_argument("--no-signer-balanced", action="store_true")
+    train_v3.add_argument(
+        "--fixed-refit-epochs",
+        type=int,
+        default=None,
+        help="Skip candidate selection and directly refit a single CV-locked architecture for this many epochs.",
+    )
     eval_v3 = commands.add_parser(
         "evaluate-v3",
-        help="Evaluate a cross-signer temporal-v3 artifact on its held-out 40-class signer test split.",
+        help="Evaluate a frozen artifact on a cross-signer 40-class held-out test split.",
     )
     eval_v3.add_argument("--work", type=Path, default=ROOT / "data/bisindo_kata/temporal_v3")
     eval_v3.add_argument("--artifact", type=Path, default=ROOT / "models/words/temporal-v3")
     eval_v3.add_argument("--device", default="cuda:0")
+    eval_v3.add_argument(
+        "--allow-cross-manifest",
+        action="store_true",
+        help="Read-only evaluation of a frozen baseline artifact (e.g. temporal-v2) against a different manifest; requires --report-out.",
+    )
+    eval_v3.add_argument("--report-out", type=Path)
+    eval_v3.add_argument("--predictions-out", type=Path)
     export = commands.add_parser("export-onnx")
     export.add_argument("--work", type=Path, default=ROOT / "data/bisindo_kata/temporal_v2")
     export.add_argument("--artifact", type=Path, default=ROOT / "models/words/temporal-v2")
@@ -224,6 +237,7 @@ def main():
             "counts_by_signer": manifest["counts_by_signer"],
             "unseen_val_count": manifest["unseen_val_count"],
             "ood_val_count": manifest["ood_val_count"],
+            "holdout_unusable_count": manifest["holdout_unusable_count"],
             "manifest_hash": manifest["manifest_hash"],
         }, indent=2))
     elif args.command == "train-v3":
@@ -240,6 +254,7 @@ def main():
             augment_profile=args.augment_profile,
             label_smoothing=args.label_smoothing,
             signer_balanced=not args.no_signer_balanced,
+            fixed_refit_epochs=args.fixed_refit_epochs,
         )
         print(json.dumps({
             "model_version": meta["model_version"],
@@ -250,13 +265,29 @@ def main():
         }, indent=2))
     elif args.command == "evaluate-v3":
         from training.words.training import evaluate_multisigner_test
-        report = evaluate_multisigner_test(args.work, args.artifact, device=args.device)
+        report = evaluate_multisigner_test(
+            args.work,
+            args.artifact,
+            device=args.device,
+            allow_cross_manifest=args.allow_cross_manifest,
+            report_path=args.report_out,
+            predictions_path=args.predictions_out,
+        )
         print(json.dumps({
+            "model_version": report["model_version"],
             "holdout_signer": report["holdout_signer"],
             "signer_independent": report["signer_independent"],
+            "cross_manifest_eval": report["cross_manifest_eval"],
+            "usable_test_samples": report["usable_test_samples"],
+            "all_test_attempts": report["all_test_attempts"],
+            "invalid_input_count": report["invalid_input_count"],
             "accuracy": report["classifier_on_usable_input"]["accuracy"],
             "macro_f1": report["classifier_on_usable_input"]["macro_f1"],
-            "final_success": report["final_success_all_attempts"],
+            "covered_classes": report["classifier_on_usable_input"]["covered_classes"],
+            "covered_class_macro_f1": report["classifier_on_usable_input"]["covered_class_macro_f1"],
+            "final_success_on_usable_input": report["final_success_on_usable_input"],
+            "final_success_all_attempts": report["final_success_all_attempts"],
+            "false_reject_on_usable_input": report["false_reject_on_usable_input"],
             "accepted_precision": report["accepted_precision"],
         }, indent=2))
     elif args.command == "export-onnx":

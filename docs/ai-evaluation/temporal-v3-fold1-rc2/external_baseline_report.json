@@ -1,0 +1,2934 @@
+{
+  "generated_at": "2026-12-16T13:20:26.568312+00:00",
+  "evaluation_kind": "frozen_external_baseline_audit",
+  "model_version": "temporal-v3-fold1-rc2",
+  "architecture": "bigru_attn",
+  "feature_version": "bisindo.xy49.v2",
+  "artifact_hash": "f85b681af3c2c493a75a90ee17dcf3e10698cf0c602a746cb90a8bfdbc87b173",
+  "signer_independent": true,
+  "policy": {
+    "threshold": 0.5,
+    "margin": 0.0,
+    "temperature": 0.99,
+    "energy_threshold": -5.8714,
+    "known_coverage": 0.9178571428571428,
+    "known_accepted_precision": 1.0,
+    "known_final_success": 0.9178571428571428,
+    "unseen_val_coverage": 0.06666666666666667,
+    "unseen_val_final_success": 0.06666666666666667,
+    "synthetic_prefix_acceptance": 0.14939434724091522,
+    "real_ood_val_far": 0.07725321888412018,
+    "constraints_met": true,
+    "status": "ood_calibrated",
+    "ood_validated": true,
+    "validation_samples": 280,
+    "unseen_validation_samples": 45,
+    "real_ood_validation_samples": 233,
+    "synthetic_prefix_samples": 743,
+    "origin": "real_ood_and_unseen_validation_search",
+    "note": "Calibrated jointly on validation, unseen-signer validation, and real OOD validation clips."
+  },
+  "scope_and_anti_leakage": {
+    "weights_or_policy_modified": false,
+    "reserve_clips_excluded": 425,
+    "quarantined_dialect_mismatch_excluded": 200,
+    "ood_val_clips_untouched": 251,
+    "evaluated_total_clips": 1132
+  },
+  "approved_positive_unseen_signer": {
+    "approved_classes": [
+      "Belajar",
+      "Kapan",
+      "Makan",
+      "Saya",
+      "Siapa"
+    ],
+    "overall": {
+      "total_attempts": 250,
+      "usable_attempts": 245,
+      "invalid_input": {
+        "numerator": 5,
+        "denominator": 250,
+        "rate": 0.02,
+        "ci_low": 0.008572,
+        "ci_high": 0.045956
+      },
+      "invalid_reasons": {
+        "insufficient_observation": 5
+      },
+      "top1_classifier_accuracy_usable": {
+        "numerator": 220,
+        "denominator": 245,
+        "rate": 0.897959,
+        "ci_low": 0.853707,
+        "ci_high": 0.929924
+      },
+      "top3_classifier_accuracy_usable": {
+        "numerator": 234,
+        "denominator": 245,
+        "rate": 0.955102,
+        "ci_low": 0.921405,
+        "ci_high": 0.974748
+      },
+      "final_success_usable": {
+        "numerator": 176,
+        "denominator": 245,
+        "rate": 0.718367,
+        "ci_low": 0.659009,
+        "ci_high": 0.770984
+      },
+      "final_success_all_attempts": {
+        "numerator": 176,
+        "denominator": 250,
+        "rate": 0.704,
+        "ci_low": 0.644672,
+        "ci_high": 0.757154
+      },
+      "false_accept_wrong_class_usable": {
+        "numerator": 0,
+        "denominator": 245,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.015437
+      },
+      "false_reject_unrecognized_usable": {
+        "numerator": 69,
+        "denominator": 245,
+        "rate": 0.281633,
+        "ci_low": 0.229016,
+        "ci_high": 0.340991
+      },
+      "unrecognized_breakdown": {
+        "total_unrecognized": 69,
+        "when_top1_correct": 44,
+        "when_top1_wrong": 25,
+        "runtime_reason": {
+          "high_ood_energy": 43,
+          "insufficient_score_or_margin": 26
+        },
+        "gate_failure": {
+          "energy_only": 43,
+          "low_confidence_or_margin_only": 0,
+          "both_energy_and_low_confidence": 26
+        }
+      },
+      "confidence_percentiles": {
+        "count": 245,
+        "min": 0.1701,
+        "p5": 0.3721,
+        "p25": 0.8915,
+        "median": 0.9222,
+        "mean": 0.8328,
+        "p75": 0.9344,
+        "p95": 0.9426,
+        "max": 0.9591
+      },
+      "energy_percentiles": {
+        "count": 245,
+        "min": -6.7073,
+        "p5": -6.4254,
+        "p25": -6.2121,
+        "median": -6.0254,
+        "mean": -5.8041,
+        "p75": -5.8326,
+        "p95": -4.4155,
+        "max": -4.1046
+      },
+      "mean_left_hand_frac": 0.1733,
+      "mean_right_hand_frac": 0.5902,
+      "top_predicted_labels": [
+        {
+          "label": "Siapa",
+          "count": 50
+        },
+        {
+          "label": "Belajar",
+          "count": 46
+        },
+        {
+          "label": "Kapan",
+          "count": 44
+        },
+        {
+          "label": "Makan",
+          "count": 40
+        },
+        {
+          "label": "Saya",
+          "count": 40
+        }
+      ]
+    },
+    "per_class": {
+      "Belajar": {
+        "total_attempts": 50,
+        "usable_attempts": 46,
+        "invalid_input": {
+          "numerator": 4,
+          "denominator": 50,
+          "rate": 0.08,
+          "ci_low": 0.03155,
+          "ci_high": 0.188382
+        },
+        "invalid_reasons": {
+          "insufficient_observation": 4
+        },
+        "top1_classifier_accuracy_usable": {
+          "numerator": 46,
+          "denominator": 46,
+          "rate": 1.0,
+          "ci_low": 0.922926,
+          "ci_high": 1.0
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 46,
+          "denominator": 46,
+          "rate": 1.0,
+          "ci_low": 0.922926,
+          "ci_high": 1.0
+        },
+        "final_success_usable": {
+          "numerator": 41,
+          "denominator": 46,
+          "rate": 0.891304,
+          "ci_low": 0.769622,
+          "ci_high": 0.952669
+        },
+        "final_success_all_attempts": {
+          "numerator": 41,
+          "denominator": 50,
+          "rate": 0.82,
+          "ci_low": 0.692039,
+          "ci_high": 0.902298
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 46,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.077074
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 5,
+          "denominator": 46,
+          "rate": 0.108696,
+          "ci_low": 0.047331,
+          "ci_high": 0.230378
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 5,
+          "when_top1_correct": 5,
+          "when_top1_wrong": 0,
+          "runtime_reason": {
+            "high_ood_energy": 5,
+            "insufficient_score_or_margin": 0
+          },
+          "gate_failure": {
+            "energy_only": 5,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 0
+          }
+        },
+        "confidence_percentiles": {
+          "count": 46,
+          "min": 0.8943,
+          "p5": 0.9019,
+          "p25": 0.9131,
+          "median": 0.9177,
+          "mean": 0.9163,
+          "p75": 0.9212,
+          "p95": 0.9255,
+          "max": 0.9295
+        },
+        "energy_percentiles": {
+          "count": 46,
+          "min": -6.1067,
+          "p5": -6.0434,
+          "p25": -6.0081,
+          "median": -5.9519,
+          "mean": -5.9496,
+          "p75": -5.9078,
+          "p95": -5.8383,
+          "max": -5.7723
+        },
+        "mean_left_hand_frac": 0.0121,
+        "mean_right_hand_frac": 0.5687,
+        "top_predicted_labels": [
+          {
+            "label": "Belajar",
+            "count": 46
+          }
+        ]
+      },
+      "Kapan": {
+        "total_attempts": 50,
+        "usable_attempts": 50,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 44,
+          "denominator": 50,
+          "rate": 0.88,
+          "ci_low": 0.761952,
+          "ci_high": 0.943824
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 47,
+          "denominator": 50,
+          "rate": 0.94,
+          "ci_low": 0.837829,
+          "ci_high": 0.979385
+        },
+        "final_success_usable": {
+          "numerator": 36,
+          "denominator": 50,
+          "rate": 0.72,
+          "ci_low": 0.583349,
+          "ci_high": 0.825258
+        },
+        "final_success_all_attempts": {
+          "numerator": 36,
+          "denominator": 50,
+          "rate": 0.72,
+          "ci_low": 0.583349,
+          "ci_high": 0.825258
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 14,
+          "denominator": 50,
+          "rate": 0.28,
+          "ci_low": 0.174742,
+          "ci_high": 0.416651
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 14,
+          "when_top1_correct": 8,
+          "when_top1_wrong": 6,
+          "runtime_reason": {
+            "high_ood_energy": 7,
+            "insufficient_score_or_margin": 7
+          },
+          "gate_failure": {
+            "energy_only": 7,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 7
+          }
+        },
+        "confidence_percentiles": {
+          "count": 50,
+          "min": 0.1701,
+          "p5": 0.3294,
+          "p25": 0.9092,
+          "median": 0.9264,
+          "mean": 0.8281,
+          "p75": 0.9312,
+          "p95": 0.9348,
+          "max": 0.9356
+        },
+        "energy_percentiles": {
+          "count": 50,
+          "min": -6.1349,
+          "p5": -6.1065,
+          "p25": -6.0806,
+          "median": -6.0308,
+          "mean": -5.7293,
+          "p75": -5.8389,
+          "p95": -4.3983,
+          "max": -4.2546
+        },
+        "mean_left_hand_frac": 0.313,
+        "mean_right_hand_frac": 0.5863,
+        "top_predicted_labels": [
+          {
+            "label": "Kapan",
+            "count": 44
+          },
+          {
+            "label": "Berapa",
+            "count": 6
+          }
+        ]
+      },
+      "Makan": {
+        "total_attempts": 50,
+        "usable_attempts": 49,
+        "invalid_input": {
+          "numerator": 1,
+          "denominator": 50,
+          "rate": 0.02,
+          "ci_low": 0.003539,
+          "ci_high": 0.104954
+        },
+        "invalid_reasons": {
+          "insufficient_observation": 1
+        },
+        "top1_classifier_accuracy_usable": {
+          "numerator": 40,
+          "denominator": 49,
+          "rate": 0.816327,
+          "ci_low": 0.686424,
+          "ci_high": 0.900237
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 42,
+          "denominator": 49,
+          "rate": 0.857143,
+          "ci_low": 0.733323,
+          "ci_high": 0.929036
+        },
+        "final_success_usable": {
+          "numerator": 29,
+          "denominator": 49,
+          "rate": 0.591837,
+          "ci_low": 0.452473,
+          "ci_high": 0.717848
+        },
+        "final_success_all_attempts": {
+          "numerator": 29,
+          "denominator": 50,
+          "rate": 0.58,
+          "ci_low": 0.442334,
+          "ci_high": 0.70625
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 49,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.072698
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 20,
+          "denominator": 49,
+          "rate": 0.408163,
+          "ci_low": 0.282152,
+          "ci_high": 0.547527
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 20,
+          "when_top1_correct": 11,
+          "when_top1_wrong": 9,
+          "runtime_reason": {
+            "high_ood_energy": 14,
+            "insufficient_score_or_margin": 6
+          },
+          "gate_failure": {
+            "energy_only": 14,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 6
+          }
+        },
+        "confidence_percentiles": {
+          "count": 49,
+          "min": 0.1808,
+          "p5": 0.2925,
+          "p25": 0.6471,
+          "median": 0.9122,
+          "mean": 0.7831,
+          "p75": 0.9329,
+          "p95": 0.9417,
+          "max": 0.9434
+        },
+        "energy_percentiles": {
+          "count": 49,
+          "min": -6.4594,
+          "p5": -6.418,
+          "p25": -6.3042,
+          "median": -6.0635,
+          "mean": -5.6825,
+          "p75": -4.922,
+          "p95": -4.29,
+          "max": -4.1046
+        },
+        "mean_left_hand_frac": 0.0897,
+        "mean_right_hand_frac": 0.5408,
+        "top_predicted_labels": [
+          {
+            "label": "Makan",
+            "count": 40
+          },
+          {
+            "label": "Pendek",
+            "count": 8
+          },
+          {
+            "label": "Apa Kabar",
+            "count": 1
+          }
+        ]
+      },
+      "Saya": {
+        "total_attempts": 50,
+        "usable_attempts": 50,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 40,
+          "denominator": 50,
+          "rate": 0.8,
+          "ci_low": 0.669629,
+          "ci_high": 0.887562
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 49,
+          "denominator": 50,
+          "rate": 0.98,
+          "ci_low": 0.895046,
+          "ci_high": 0.996461
+        },
+        "final_success_usable": {
+          "numerator": 31,
+          "denominator": 50,
+          "rate": 0.62,
+          "ci_low": 0.481504,
+          "ci_high": 0.741372
+        },
+        "final_success_all_attempts": {
+          "numerator": 31,
+          "denominator": 50,
+          "rate": 0.62,
+          "ci_low": 0.481504,
+          "ci_high": 0.741372
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 19,
+          "denominator": 50,
+          "rate": 0.38,
+          "ci_low": 0.258628,
+          "ci_high": 0.518496
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 19,
+          "when_top1_correct": 9,
+          "when_top1_wrong": 10,
+          "runtime_reason": {
+            "high_ood_energy": 13,
+            "insufficient_score_or_margin": 6
+          },
+          "gate_failure": {
+            "energy_only": 13,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 6
+          }
+        },
+        "confidence_percentiles": {
+          "count": 50,
+          "min": 0.3061,
+          "p5": 0.4182,
+          "p25": 0.7178,
+          "median": 0.9253,
+          "mean": 0.8071,
+          "p75": 0.9395,
+          "p95": 0.9494,
+          "max": 0.9591
+        },
+        "energy_percentiles": {
+          "count": 50,
+          "min": -6.7073,
+          "p5": -6.5404,
+          "p25": -6.3997,
+          "median": -6.2306,
+          "mean": -5.8221,
+          "p75": -5.1195,
+          "p95": -4.5508,
+          "max": -4.3279
+        },
+        "mean_left_hand_frac": 0.2245,
+        "mean_right_hand_frac": 0.6013,
+        "top_predicted_labels": [
+          {
+            "label": "Saya",
+            "count": 40
+          },
+          {
+            "label": "Sabar",
+            "count": 9
+          },
+          {
+            "label": "Berapa",
+            "count": 1
+          }
+        ]
+      },
+      "Siapa": {
+        "total_attempts": 50,
+        "usable_attempts": 50,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 50,
+          "denominator": 50,
+          "rate": 1.0,
+          "ci_low": 0.928652,
+          "ci_high": 1.0
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 50,
+          "denominator": 50,
+          "rate": 1.0,
+          "ci_low": 0.928652,
+          "ci_high": 1.0
+        },
+        "final_success_usable": {
+          "numerator": 39,
+          "denominator": 50,
+          "rate": 0.78,
+          "ci_low": 0.647585,
+          "ci_high": 0.872461
+        },
+        "final_success_all_attempts": {
+          "numerator": 39,
+          "denominator": 50,
+          "rate": 0.78,
+          "ci_low": 0.647585,
+          "ci_high": 0.872461
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 11,
+          "denominator": 50,
+          "rate": 0.22,
+          "ci_low": 0.127539,
+          "ci_high": 0.352415
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 11,
+          "when_top1_correct": 11,
+          "when_top1_wrong": 0,
+          "runtime_reason": {
+            "high_ood_energy": 4,
+            "insufficient_score_or_margin": 7
+          },
+          "gate_failure": {
+            "energy_only": 4,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 7
+          }
+        },
+        "confidence_percentiles": {
+          "count": 50,
+          "min": 0.2554,
+          "p5": 0.3744,
+          "p25": 0.9248,
+          "median": 0.9354,
+          "mean": 0.8351,
+          "p75": 0.9409,
+          "p95": 0.9433,
+          "max": 0.9446
+        },
+        "energy_percentiles": {
+          "count": 50,
+          "min": -6.3545,
+          "p5": -6.3185,
+          "p25": -6.2495,
+          "median": -6.158,
+          "mean": -5.8463,
+          "p75": -6.0428,
+          "p95": -4.4062,
+          "max": -4.3352
+        },
+        "mean_left_hand_frac": 0.2129,
+        "mean_right_hand_frac": 0.651,
+        "top_predicted_labels": [
+          {
+            "label": "Siapa",
+            "count": 50
+          }
+        ]
+      }
+    },
+    "by_signer": {
+      "wl_signer_00": {
+        "total_attempts": 30,
+        "usable_attempts": 30,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 30,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.113513
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 30,
+          "denominator": 30,
+          "rate": 1.0,
+          "ci_low": 0.886487,
+          "ci_high": 1.0
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 30,
+          "denominator": 30,
+          "rate": 1.0,
+          "ci_low": 0.886487,
+          "ci_high": 1.0
+        },
+        "final_success_usable": {
+          "numerator": 30,
+          "denominator": 30,
+          "rate": 1.0,
+          "ci_low": 0.886487,
+          "ci_high": 1.0
+        },
+        "final_success_all_attempts": {
+          "numerator": 30,
+          "denominator": 30,
+          "rate": 1.0,
+          "ci_low": 0.886487,
+          "ci_high": 1.0
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 30,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.113513
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 0,
+          "denominator": 30,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.113513
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 0,
+          "when_top1_correct": 0,
+          "when_top1_wrong": 0,
+          "runtime_reason": {
+            "high_ood_energy": 0,
+            "insufficient_score_or_margin": 0
+          },
+          "gate_failure": {
+            "energy_only": 0,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 0
+          }
+        },
+        "confidence_percentiles": {
+          "count": 30,
+          "min": 0.9154,
+          "p5": 0.9199,
+          "p25": 0.9231,
+          "median": 0.9308,
+          "mean": 0.9307,
+          "p75": 0.9363,
+          "p95": 0.9444,
+          "max": 0.9463
+        },
+        "energy_percentiles": {
+          "count": 30,
+          "min": -6.5024,
+          "p5": -6.4413,
+          "p25": -6.3563,
+          "median": -6.2979,
+          "mean": -6.2276,
+          "p75": -6.0514,
+          "p95": -5.998,
+          "max": -5.9902
+        },
+        "mean_left_hand_frac": 0.0196,
+        "mean_right_hand_frac": 0.5535,
+        "top_predicted_labels": [
+          {
+            "label": "Belajar",
+            "count": 10
+          },
+          {
+            "label": "Makan",
+            "count": 10
+          },
+          {
+            "label": "Saya",
+            "count": 10
+          }
+        ]
+      },
+      "wl_signer_01": {
+        "total_attempts": 60,
+        "usable_attempts": 60,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 60,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.060172
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 60,
+          "denominator": 60,
+          "rate": 1.0,
+          "ci_low": 0.939828,
+          "ci_high": 1.0
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 60,
+          "denominator": 60,
+          "rate": 1.0,
+          "ci_low": 0.939828,
+          "ci_high": 1.0
+        },
+        "final_success_usable": {
+          "numerator": 58,
+          "denominator": 60,
+          "rate": 0.966667,
+          "ci_low": 0.886362,
+          "ci_high": 0.990811
+        },
+        "final_success_all_attempts": {
+          "numerator": 58,
+          "denominator": 60,
+          "rate": 0.966667,
+          "ci_low": 0.886362,
+          "ci_high": 0.990811
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 60,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.060172
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 2,
+          "denominator": 60,
+          "rate": 0.033333,
+          "ci_low": 0.009189,
+          "ci_high": 0.113638
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 2,
+          "when_top1_correct": 2,
+          "when_top1_wrong": 0,
+          "runtime_reason": {
+            "high_ood_energy": 2,
+            "insufficient_score_or_margin": 0
+          },
+          "gate_failure": {
+            "energy_only": 2,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 0
+          }
+        },
+        "confidence_percentiles": {
+          "count": 60,
+          "min": 0.6205,
+          "p5": 0.9125,
+          "p25": 0.925,
+          "median": 0.9346,
+          "mean": 0.9243,
+          "p75": 0.9397,
+          "p95": 0.9475,
+          "max": 0.9591
+        },
+        "energy_percentiles": {
+          "count": 60,
+          "min": -6.7073,
+          "p5": -6.5236,
+          "p25": -6.2874,
+          "median": -6.1482,
+          "mean": -6.1512,
+          "p75": -6.0259,
+          "p95": -5.9359,
+          "max": -4.7914
+        },
+        "mean_left_hand_frac": 0.0566,
+        "mean_right_hand_frac": 0.5967,
+        "top_predicted_labels": [
+          {
+            "label": "Kapan",
+            "count": 15
+          },
+          {
+            "label": "Siapa",
+            "count": 15
+          },
+          {
+            "label": "Belajar",
+            "count": 10
+          },
+          {
+            "label": "Makan",
+            "count": 10
+          },
+          {
+            "label": "Saya",
+            "count": 10
+          }
+        ]
+      },
+      "wl_signer_02": {
+        "total_attempts": 60,
+        "usable_attempts": 60,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 60,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.060172
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 60,
+          "denominator": 60,
+          "rate": 1.0,
+          "ci_low": 0.939828,
+          "ci_high": 1.0
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 60,
+          "denominator": 60,
+          "rate": 1.0,
+          "ci_low": 0.939828,
+          "ci_high": 1.0
+        },
+        "final_success_usable": {
+          "numerator": 55,
+          "denominator": 60,
+          "rate": 0.916667,
+          "ci_low": 0.819311,
+          "ci_high": 0.96388
+        },
+        "final_success_all_attempts": {
+          "numerator": 55,
+          "denominator": 60,
+          "rate": 0.916667,
+          "ci_low": 0.819311,
+          "ci_high": 0.96388
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 60,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.060172
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 5,
+          "denominator": 60,
+          "rate": 0.083333,
+          "ci_low": 0.03612,
+          "ci_high": 0.180689
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 5,
+          "when_top1_correct": 5,
+          "when_top1_wrong": 0,
+          "runtime_reason": {
+            "high_ood_energy": 5,
+            "insufficient_score_or_margin": 0
+          },
+          "gate_failure": {
+            "energy_only": 5,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 0
+          }
+        },
+        "confidence_percentiles": {
+          "count": 60,
+          "min": 0.8067,
+          "p5": 0.8859,
+          "p25": 0.9167,
+          "median": 0.9277,
+          "mean": 0.9213,
+          "p75": 0.9354,
+          "p95": 0.9425,
+          "max": 0.9446
+        },
+        "energy_percentiles": {
+          "count": 60,
+          "min": -6.4599,
+          "p5": -6.3837,
+          "p25": -6.2638,
+          "median": -6.0815,
+          "mean": -6.0922,
+          "p75": -5.9666,
+          "p95": -5.8491,
+          "max": -5.2907
+        },
+        "mean_left_hand_frac": 0.058,
+        "mean_right_hand_frac": 0.6159,
+        "top_predicted_labels": [
+          {
+            "label": "Kapan",
+            "count": 15
+          },
+          {
+            "label": "Siapa",
+            "count": 15
+          },
+          {
+            "label": "Belajar",
+            "count": 10
+          },
+          {
+            "label": "Makan",
+            "count": 10
+          },
+          {
+            "label": "Saya",
+            "count": 10
+          }
+        ]
+      },
+      "wl_signer_03": {
+        "total_attempts": 50,
+        "usable_attempts": 45,
+        "invalid_input": {
+          "numerator": 5,
+          "denominator": 50,
+          "rate": 0.1,
+          "ci_low": 0.043476,
+          "ci_high": 0.213602
+        },
+        "invalid_reasons": {
+          "insufficient_observation": 5
+        },
+        "top1_classifier_accuracy_usable": {
+          "numerator": 21,
+          "denominator": 45,
+          "rate": 0.466667,
+          "ci_low": 0.329351,
+          "ci_high": 0.609225
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 34,
+          "denominator": 45,
+          "rate": 0.755556,
+          "ci_low": 0.613266,
+          "ci_high": 0.857645
+        },
+        "final_success_usable": {
+          "numerator": 3,
+          "denominator": 45,
+          "rate": 0.066667,
+          "ci_low": 0.022932,
+          "ci_high": 0.178566
+        },
+        "final_success_all_attempts": {
+          "numerator": 3,
+          "denominator": 50,
+          "rate": 0.06,
+          "ci_low": 0.020615,
+          "ci_high": 0.162171
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 45,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.078652
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 42,
+          "denominator": 45,
+          "rate": 0.933333,
+          "ci_low": 0.821434,
+          "ci_high": 0.977068
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 42,
+          "when_top1_correct": 18,
+          "when_top1_wrong": 24,
+          "runtime_reason": {
+            "high_ood_energy": 20,
+            "insufficient_score_or_margin": 22
+          },
+          "gate_failure": {
+            "energy_only": 20,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 22
+          }
+        },
+        "confidence_percentiles": {
+          "count": 45,
+          "min": 0.1701,
+          "p5": 0.2378,
+          "p25": 0.3882,
+          "median": 0.5011,
+          "mean": 0.5256,
+          "p75": 0.6537,
+          "p95": 0.9035,
+          "max": 0.91
+        },
+        "energy_percentiles": {
+          "count": 45,
+          "min": -5.9127,
+          "p5": -5.8652,
+          "p25": -4.8704,
+          "median": -4.5769,
+          "mean": -4.7524,
+          "p75": -4.425,
+          "p95": -4.267,
+          "max": -4.1046
+        },
+        "mean_left_hand_frac": 0.7228,
+        "mean_right_hand_frac": 0.7385,
+        "top_predicted_labels": [
+          {
+            "label": "Siapa",
+            "count": 10
+          },
+          {
+            "label": "Sabar",
+            "count": 9
+          },
+          {
+            "label": "Pendek",
+            "count": 8
+          },
+          {
+            "label": "Belajar",
+            "count": 6
+          },
+          {
+            "label": "Berapa",
+            "count": 6
+          }
+        ]
+      },
+      "wl_signer_04": {
+        "total_attempts": 50,
+        "usable_attempts": 50,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 49,
+          "denominator": 50,
+          "rate": 0.98,
+          "ci_low": 0.895046,
+          "ci_high": 0.996461
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 50,
+          "denominator": 50,
+          "rate": 1.0,
+          "ci_low": 0.928652,
+          "ci_high": 1.0
+        },
+        "final_success_usable": {
+          "numerator": 30,
+          "denominator": 50,
+          "rate": 0.6,
+          "ci_low": 0.461814,
+          "ci_high": 0.723916
+        },
+        "final_success_all_attempts": {
+          "numerator": 30,
+          "denominator": 50,
+          "rate": 0.6,
+          "ci_low": 0.461814,
+          "ci_high": 0.723916
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 20,
+          "denominator": 50,
+          "rate": 0.4,
+          "ci_low": 0.276084,
+          "ci_high": 0.538186
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 20,
+          "when_top1_correct": 19,
+          "when_top1_wrong": 1,
+          "runtime_reason": {
+            "high_ood_energy": 16,
+            "insufficient_score_or_margin": 4
+          },
+          "gate_failure": {
+            "energy_only": 16,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 4
+          }
+        },
+        "confidence_percentiles": {
+          "count": 50,
+          "min": 0.2662,
+          "p5": 0.4303,
+          "p25": 0.8679,
+          "median": 0.9128,
+          "mean": 0.8345,
+          "p75": 0.9268,
+          "p95": 0.9335,
+          "max": 0.9356
+        },
+        "energy_percentiles": {
+          "count": 50,
+          "min": -6.3187,
+          "p5": -6.1469,
+          "p25": -6.0493,
+          "median": -5.9015,
+          "mean": -5.7344,
+          "p75": -5.7708,
+          "p95": -4.5603,
+          "max": -4.2723
+        },
+        "mean_left_hand_frac": 0.0495,
+        "mean_right_hand_frac": 0.4399,
+        "top_predicted_labels": [
+          {
+            "label": "Belajar",
+            "count": 10
+          },
+          {
+            "label": "Kapan",
+            "count": 10
+          },
+          {
+            "label": "Makan",
+            "count": 10
+          },
+          {
+            "label": "Siapa",
+            "count": 10
+          },
+          {
+            "label": "Saya",
+            "count": 9
+          }
+        ]
+      }
+    },
+    "by_positive_split": {
+      "locked_unseen_test": {
+        "total_attempts": 50,
+        "usable_attempts": 50,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 49,
+          "denominator": 50,
+          "rate": 0.98,
+          "ci_low": 0.895046,
+          "ci_high": 0.996461
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 50,
+          "denominator": 50,
+          "rate": 1.0,
+          "ci_low": 0.928652,
+          "ci_high": 1.0
+        },
+        "final_success_usable": {
+          "numerator": 30,
+          "denominator": 50,
+          "rate": 0.6,
+          "ci_low": 0.461814,
+          "ci_high": 0.723916
+        },
+        "final_success_all_attempts": {
+          "numerator": 30,
+          "denominator": 50,
+          "rate": 0.6,
+          "ci_low": 0.461814,
+          "ci_high": 0.723916
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 50,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.071348
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 20,
+          "denominator": 50,
+          "rate": 0.4,
+          "ci_low": 0.276084,
+          "ci_high": 0.538186
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 20,
+          "when_top1_correct": 19,
+          "when_top1_wrong": 1,
+          "runtime_reason": {
+            "high_ood_energy": 16,
+            "insufficient_score_or_margin": 4
+          },
+          "gate_failure": {
+            "energy_only": 16,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 4
+          }
+        },
+        "confidence_percentiles": {
+          "count": 50,
+          "min": 0.2662,
+          "p5": 0.4303,
+          "p25": 0.8679,
+          "median": 0.9128,
+          "mean": 0.8345,
+          "p75": 0.9268,
+          "p95": 0.9335,
+          "max": 0.9356
+        },
+        "energy_percentiles": {
+          "count": 50,
+          "min": -6.3187,
+          "p5": -6.1469,
+          "p25": -6.0493,
+          "median": -5.9015,
+          "mean": -5.7344,
+          "p75": -5.7708,
+          "p95": -4.5603,
+          "max": -4.2723
+        },
+        "mean_left_hand_frac": 0.0495,
+        "mean_right_hand_frac": 0.4399,
+        "top_predicted_labels": [
+          {
+            "label": "Belajar",
+            "count": 10
+          },
+          {
+            "label": "Kapan",
+            "count": 10
+          },
+          {
+            "label": "Makan",
+            "count": 10
+          },
+          {
+            "label": "Siapa",
+            "count": 10
+          },
+          {
+            "label": "Saya",
+            "count": 9
+          }
+        ]
+      },
+      "retrain_candidate": {
+        "total_attempts": 150,
+        "usable_attempts": 150,
+        "invalid_input": {
+          "numerator": 0,
+          "denominator": 150,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.02497
+        },
+        "invalid_reasons": {},
+        "top1_classifier_accuracy_usable": {
+          "numerator": 150,
+          "denominator": 150,
+          "rate": 1.0,
+          "ci_low": 0.97503,
+          "ci_high": 1.0
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 150,
+          "denominator": 150,
+          "rate": 1.0,
+          "ci_low": 0.97503,
+          "ci_high": 1.0
+        },
+        "final_success_usable": {
+          "numerator": 143,
+          "denominator": 150,
+          "rate": 0.953333,
+          "ci_low": 0.906814,
+          "ci_high": 0.977213
+        },
+        "final_success_all_attempts": {
+          "numerator": 143,
+          "denominator": 150,
+          "rate": 0.953333,
+          "ci_low": 0.906814,
+          "ci_high": 0.977213
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 150,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.02497
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 7,
+          "denominator": 150,
+          "rate": 0.046667,
+          "ci_low": 0.022787,
+          "ci_high": 0.093186
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 7,
+          "when_top1_correct": 7,
+          "when_top1_wrong": 0,
+          "runtime_reason": {
+            "high_ood_energy": 7,
+            "insufficient_score_or_margin": 0
+          },
+          "gate_failure": {
+            "energy_only": 7,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 0
+          }
+        },
+        "confidence_percentiles": {
+          "count": 150,
+          "min": 0.6205,
+          "p5": 0.8948,
+          "p25": 0.9212,
+          "median": 0.931,
+          "mean": 0.9244,
+          "p75": 0.9379,
+          "p95": 0.9444,
+          "max": 0.9591
+        },
+        "energy_percentiles": {
+          "count": 150,
+          "min": -6.7073,
+          "p5": -6.4589,
+          "p25": -6.3098,
+          "median": -6.1292,
+          "mean": -6.1429,
+          "p75": -6.0126,
+          "p95": -5.8868,
+          "max": -4.7914
+        },
+        "mean_left_hand_frac": 0.0498,
+        "mean_right_hand_frac": 0.5958,
+        "top_predicted_labels": [
+          {
+            "label": "Belajar",
+            "count": 30
+          },
+          {
+            "label": "Kapan",
+            "count": 30
+          },
+          {
+            "label": "Makan",
+            "count": 30
+          },
+          {
+            "label": "Saya",
+            "count": 30
+          },
+          {
+            "label": "Siapa",
+            "count": 30
+          }
+        ]
+      },
+      "unseen_val": {
+        "total_attempts": 50,
+        "usable_attempts": 45,
+        "invalid_input": {
+          "numerator": 5,
+          "denominator": 50,
+          "rate": 0.1,
+          "ci_low": 0.043476,
+          "ci_high": 0.213602
+        },
+        "invalid_reasons": {
+          "insufficient_observation": 5
+        },
+        "top1_classifier_accuracy_usable": {
+          "numerator": 21,
+          "denominator": 45,
+          "rate": 0.466667,
+          "ci_low": 0.329351,
+          "ci_high": 0.609225
+        },
+        "top3_classifier_accuracy_usable": {
+          "numerator": 34,
+          "denominator": 45,
+          "rate": 0.755556,
+          "ci_low": 0.613266,
+          "ci_high": 0.857645
+        },
+        "final_success_usable": {
+          "numerator": 3,
+          "denominator": 45,
+          "rate": 0.066667,
+          "ci_low": 0.022932,
+          "ci_high": 0.178566
+        },
+        "final_success_all_attempts": {
+          "numerator": 3,
+          "denominator": 50,
+          "rate": 0.06,
+          "ci_low": 0.020615,
+          "ci_high": 0.162171
+        },
+        "false_accept_wrong_class_usable": {
+          "numerator": 0,
+          "denominator": 45,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.078652
+        },
+        "false_reject_unrecognized_usable": {
+          "numerator": 42,
+          "denominator": 45,
+          "rate": 0.933333,
+          "ci_low": 0.821434,
+          "ci_high": 0.977068
+        },
+        "unrecognized_breakdown": {
+          "total_unrecognized": 42,
+          "when_top1_correct": 18,
+          "when_top1_wrong": 24,
+          "runtime_reason": {
+            "high_ood_energy": 20,
+            "insufficient_score_or_margin": 22
+          },
+          "gate_failure": {
+            "energy_only": 20,
+            "low_confidence_or_margin_only": 0,
+            "both_energy_and_low_confidence": 22
+          }
+        },
+        "confidence_percentiles": {
+          "count": 45,
+          "min": 0.1701,
+          "p5": 0.2378,
+          "p25": 0.3882,
+          "median": 0.5011,
+          "mean": 0.5256,
+          "p75": 0.6537,
+          "p95": 0.9035,
+          "max": 0.91
+        },
+        "energy_percentiles": {
+          "count": 45,
+          "min": -5.9127,
+          "p5": -5.8652,
+          "p25": -4.8704,
+          "median": -4.5769,
+          "mean": -4.7524,
+          "p75": -4.425,
+          "p95": -4.267,
+          "max": -4.1046
+        },
+        "mean_left_hand_frac": 0.7228,
+        "mean_right_hand_frac": 0.7385,
+        "top_predicted_labels": [
+          {
+            "label": "Siapa",
+            "count": 10
+          },
+          {
+            "label": "Sabar",
+            "count": 9
+          },
+          {
+            "label": "Pendek",
+            "count": 8
+          },
+          {
+            "label": "Belajar",
+            "count": 6
+          },
+          {
+            "label": "Berapa",
+            "count": 6
+          }
+        ]
+      }
+    }
+  },
+  "ood_test_hard": {
+    "total_attempts": 400,
+    "usable_attempts": 391,
+    "invalid_input": {
+      "numerator": 9,
+      "denominator": 400,
+      "rate": 0.0225,
+      "ci_low": 0.011882,
+      "ci_high": 0.042203
+    },
+    "invalid_reasons": {
+      "insufficient_observation": 6,
+      "missing_frames": 2,
+      "sequence_too_short": 1
+    },
+    "false_accept_rate_usable": {
+      "numerator": 17,
+      "denominator": 391,
+      "rate": 0.043478,
+      "ci_low": 0.02732,
+      "ci_high": 0.068519
+    },
+    "semantic_rejection_rate_usable": {
+      "numerator": 374,
+      "denominator": 391,
+      "rate": 0.956522,
+      "ci_low": 0.931481,
+      "ci_high": 0.97268
+    },
+    "false_accept_rate_all_attempts": {
+      "numerator": 17,
+      "denominator": 400,
+      "rate": 0.0425,
+      "ci_low": 0.026702,
+      "ci_high": 0.067002
+    },
+    "total_safe_rejection_rate_all_attempts": {
+      "numerator": 383,
+      "denominator": 400,
+      "rate": 0.9575,
+      "ci_low": 0.932998,
+      "ci_high": 0.973298
+    },
+    "rejection_breakdown": {
+      "runtime_reason": {
+        "high_ood_energy": 183,
+        "insufficient_score_or_margin": 191
+      },
+      "gate_failure": {
+        "energy_only": 183,
+        "low_confidence_or_margin_only": 0,
+        "both_energy_and_low_confidence": 191
+      }
+    },
+    "confidence_percentiles": {
+      "count": 391,
+      "min": 0.0731,
+      "p5": 0.1292,
+      "p25": 0.2836,
+      "median": 0.5318,
+      "mean": 0.5313,
+      "p75": 0.7949,
+      "p95": 0.9006,
+      "max": 0.9345
+    },
+    "energy_percentiles": {
+      "count": 391,
+      "min": -6.1545,
+      "p5": -5.8553,
+      "p25": -5.241,
+      "median": -4.634,
+      "mean": -4.7794,
+      "p75": -4.2841,
+      "p95": -4.0248,
+      "max": -3.9248
+    },
+    "top_false_accept_labels": [
+      {
+        "label": "Siapa",
+        "count": 8
+      },
+      {
+        "label": "Menulis",
+        "count": 8
+      },
+      {
+        "label": "Berapa",
+        "count": 1
+      }
+    ],
+    "per_group": {
+      "Air": {
+        "total_attempts": 30,
+        "usable_attempts": 30,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 30,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.113513
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 30,
+          "denominator": 30,
+          "rate": 1.0,
+          "ci_low": 0.886487,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Berangkat": {
+        "total_attempts": 35,
+        "usable_attempts": 34,
+        "invalid_input": 1,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 34,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.101515
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 34,
+          "denominator": 34,
+          "rate": 1.0,
+          "ci_low": 0.898485,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Datang": {
+        "total_attempts": 35,
+        "usable_attempts": 32,
+        "invalid_input": 3,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 32,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.107179
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 32,
+          "denominator": 32,
+          "rate": 1.0,
+          "ci_low": 0.892821,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Hitam": {
+        "total_attempts": 35,
+        "usable_attempts": 31,
+        "invalid_input": 4,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 31,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.110255
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 31,
+          "denominator": 31,
+          "rate": 1.0,
+          "ci_low": 0.889745,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Keluarga": {
+        "total_attempts": 35,
+        "usable_attempts": 35,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 35,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.098901
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 35,
+          "denominator": 35,
+          "rate": 1.0,
+          "ci_low": 0.901099,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Maaf": {
+        "total_attempts": 30,
+        "usable_attempts": 30,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 30,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.113513
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 30,
+          "denominator": 30,
+          "rate": 1.0,
+          "ci_low": 0.886487,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Mengapa": {
+        "total_attempts": 35,
+        "usable_attempts": 35,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 1,
+          "denominator": 35,
+          "rate": 0.028571,
+          "ci_low": 0.005061,
+          "ci_high": 0.145331
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.971429,
+          "ci_low": 0.854669,
+          "ci_high": 0.994939
+        },
+        "top_false_accept_labels": [
+          {
+            "label": "Berapa",
+            "count": 1
+          }
+        ]
+      },
+      "Merah": {
+        "total_attempts": 35,
+        "usable_attempts": 35,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 8,
+          "denominator": 35,
+          "rate": 0.228571,
+          "ci_low": 0.120659,
+          "ci_high": 0.390173
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 27,
+          "denominator": 35,
+          "rate": 0.771429,
+          "ci_low": 0.609827,
+          "ci_high": 0.879341
+        },
+        "top_false_accept_labels": [
+          {
+            "label": "Siapa",
+            "count": 8
+          }
+        ]
+      },
+      "Motor": {
+        "total_attempts": 30,
+        "usable_attempts": 30,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 30,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.113513
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 30,
+          "denominator": 30,
+          "rate": 1.0,
+          "ci_low": 0.886487,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Rumah": {
+        "total_attempts": 35,
+        "usable_attempts": 35,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 35,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.098901
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 35,
+          "denominator": 35,
+          "rate": 1.0,
+          "ci_low": 0.901099,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Teman": {
+        "total_attempts": 35,
+        "usable_attempts": 35,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 8,
+          "denominator": 35,
+          "rate": 0.228571,
+          "ci_low": 0.120659,
+          "ci_high": 0.390173
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 27,
+          "denominator": 35,
+          "rate": 0.771429,
+          "ci_low": 0.609827,
+          "ci_high": 0.879341
+        },
+        "top_false_accept_labels": [
+          {
+            "label": "Menulis",
+            "count": 8
+          }
+        ]
+      },
+      "Tuli": {
+        "total_attempts": 30,
+        "usable_attempts": 29,
+        "invalid_input": 1,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 29,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.11697
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 29,
+          "denominator": 29,
+          "rate": 1.0,
+          "ci_low": 0.88303,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      }
+    }
+  },
+  "ood_test_natural": {
+    "total_attempts": 234,
+    "usable_attempts": 220,
+    "invalid_input": {
+      "numerator": 14,
+      "denominator": 234,
+      "rate": 0.059829,
+      "ci_low": 0.03597,
+      "ci_high": 0.097907
+    },
+    "invalid_reasons": {
+      "insufficient_observation": 6,
+      "missing_frames": 3,
+      "no_hands": 3,
+      "sequence_too_short": 2
+    },
+    "false_accept_rate_usable": {
+      "numerator": 3,
+      "denominator": 220,
+      "rate": 0.013636,
+      "ci_low": 0.004648,
+      "ci_high": 0.039318
+    },
+    "semantic_rejection_rate_usable": {
+      "numerator": 217,
+      "denominator": 220,
+      "rate": 0.986364,
+      "ci_low": 0.960682,
+      "ci_high": 0.995352
+    },
+    "false_accept_rate_all_attempts": {
+      "numerator": 3,
+      "denominator": 234,
+      "rate": 0.012821,
+      "ci_low": 0.00437,
+      "ci_high": 0.037009
+    },
+    "total_safe_rejection_rate_all_attempts": {
+      "numerator": 231,
+      "denominator": 234,
+      "rate": 0.987179,
+      "ci_low": 0.962991,
+      "ci_high": 0.99563
+    },
+    "rejection_breakdown": {
+      "runtime_reason": {
+        "high_ood_energy": 131,
+        "insufficient_score_or_margin": 86
+      },
+      "gate_failure": {
+        "energy_only": 131,
+        "low_confidence_or_margin_only": 0,
+        "both_energy_and_low_confidence": 86
+      }
+    },
+    "confidence_percentiles": {
+      "count": 220,
+      "min": 0.1165,
+      "p5": 0.1586,
+      "p25": 0.3441,
+      "median": 0.615,
+      "mean": 0.5668,
+      "p75": 0.7894,
+      "p95": 0.8861,
+      "max": 0.9215
+    },
+    "energy_percentiles": {
+      "count": 220,
+      "min": -6.0021,
+      "p5": -5.7333,
+      "p25": -5.2177,
+      "median": -4.7354,
+      "mean": -4.7977,
+      "p75": -4.343,
+      "p95": -4.1009,
+      "max": -3.9467
+    },
+    "top_false_accept_labels": [
+      {
+        "label": "Dia",
+        "count": 2
+      },
+      {
+        "label": "Siapa",
+        "count": 1
+      }
+    ],
+    "per_group": {
+      "D0X:non_gesture": {
+        "total_attempts": 24,
+        "usable_attempts": 11,
+        "invalid_input": 13,
+        "false_accept_rate_usable": {
+          "numerator": 1,
+          "denominator": 11,
+          "rate": 0.090909,
+          "ci_low": 0.016232,
+          "ci_high": 0.377358
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 10,
+          "denominator": 11,
+          "rate": 0.909091,
+          "ci_low": 0.622642,
+          "ci_high": 0.983768
+        },
+        "top_false_accept_labels": [
+          {
+            "label": "Siapa",
+            "count": 1
+          }
+        ]
+      },
+      "G01:click_one_finger": {
+        "total_attempts": 23,
+        "usable_attempts": 23,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 1,
+          "denominator": 23,
+          "rate": 0.043478,
+          "ci_low": 0.007717,
+          "ci_high": 0.209912
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 22,
+          "denominator": 23,
+          "rate": 0.956522,
+          "ci_low": 0.790088,
+          "ci_high": 0.992283
+        },
+        "top_false_accept_labels": [
+          {
+            "label": "Dia",
+            "count": 1
+          }
+        ]
+      },
+      "G02:click_two_fingers": {
+        "total_attempts": 24,
+        "usable_attempts": 24,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 24,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.137976
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 24,
+          "denominator": 24,
+          "rate": 1.0,
+          "ci_low": 0.862024,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "G03:throw_up": {
+        "total_attempts": 26,
+        "usable_attempts": 26,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 26,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.128729
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 26,
+          "denominator": 26,
+          "rate": 1.0,
+          "ci_low": 0.871271,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "G04:throw_down": {
+        "total_attempts": 25,
+        "usable_attempts": 25,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 25,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.133192
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 25,
+          "denominator": 25,
+          "rate": 1.0,
+          "ci_low": 0.866808,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "G05:throw_left": {
+        "total_attempts": 25,
+        "usable_attempts": 25,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 25,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.133192
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 25,
+          "denominator": 25,
+          "rate": 1.0,
+          "ci_low": 0.866808,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "G06:throw_right": {
+        "total_attempts": 19,
+        "usable_attempts": 19,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 19,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.168179
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 19,
+          "denominator": 19,
+          "rate": 1.0,
+          "ci_low": 0.831821,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "G07:open_twice": {
+        "total_attempts": 16,
+        "usable_attempts": 16,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 16,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.193608
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0,
+          "ci_low": 0.806392,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "G08:double_click_one_finger": {
+        "total_attempts": 14,
+        "usable_attempts": 13,
+        "invalid_input": 1,
+        "false_accept_rate_usable": {
+          "numerator": 1,
+          "denominator": 13,
+          "rate": 0.076923,
+          "ci_low": 0.01371,
+          "ci_high": 0.33314
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 12,
+          "denominator": 13,
+          "rate": 0.923077,
+          "ci_low": 0.66686,
+          "ci_high": 0.98629
+        },
+        "top_false_accept_labels": [
+          {
+            "label": "Dia",
+            "count": 1
+          }
+        ]
+      },
+      "G09:double_click_two_fingers": {
+        "total_attempts": 14,
+        "usable_attempts": 14,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 14,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.215311
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 14,
+          "denominator": 14,
+          "rate": 1.0,
+          "ci_low": 0.784689,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "G10:zoom_in": {
+        "total_attempts": 12,
+        "usable_attempts": 12,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 12,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.242494
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 12,
+          "denominator": 12,
+          "rate": 1.0,
+          "ci_low": 0.757506,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "G11:zoom_out": {
+        "total_attempts": 12,
+        "usable_attempts": 12,
+        "invalid_input": 0,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 12,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.242494
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 12,
+          "denominator": 12,
+          "rate": 1.0,
+          "ci_low": 0.757506,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      }
+    }
+  },
+  "ood_test_combined": {
+    "total_attempts": 634,
+    "usable_attempts": 611,
+    "invalid_input": {
+      "numerator": 23,
+      "denominator": 634,
+      "rate": 0.036278,
+      "ci_low": 0.024293,
+      "ci_high": 0.053847
+    },
+    "invalid_reasons": {
+      "insufficient_observation": 12,
+      "missing_frames": 5,
+      "no_hands": 3,
+      "sequence_too_short": 3
+    },
+    "false_accept_rate_usable": {
+      "numerator": 20,
+      "denominator": 611,
+      "rate": 0.032733,
+      "ci_low": 0.021288,
+      "ci_high": 0.050017
+    },
+    "semantic_rejection_rate_usable": {
+      "numerator": 591,
+      "denominator": 611,
+      "rate": 0.967267,
+      "ci_low": 0.949983,
+      "ci_high": 0.978712
+    },
+    "false_accept_rate_all_attempts": {
+      "numerator": 20,
+      "denominator": 634,
+      "rate": 0.031546,
+      "ci_low": 0.020512,
+      "ci_high": 0.048222
+    },
+    "total_safe_rejection_rate_all_attempts": {
+      "numerator": 614,
+      "denominator": 634,
+      "rate": 0.968454,
+      "ci_low": 0.951778,
+      "ci_high": 0.979488
+    },
+    "rejection_breakdown": {
+      "runtime_reason": {
+        "high_ood_energy": 314,
+        "insufficient_score_or_margin": 277
+      },
+      "gate_failure": {
+        "energy_only": 314,
+        "low_confidence_or_margin_only": 0,
+        "both_energy_and_low_confidence": 277
+      }
+    },
+    "confidence_percentiles": {
+      "count": 611,
+      "min": 0.0731,
+      "p5": 0.1424,
+      "p25": 0.302,
+      "median": 0.5586,
+      "mean": 0.5441,
+      "p75": 0.7922,
+      "p95": 0.8977,
+      "max": 0.9345
+    },
+    "energy_percentiles": {
+      "count": 611,
+      "min": -6.1545,
+      "p5": -5.8179,
+      "p25": -5.2363,
+      "median": -4.6679,
+      "mean": -4.786,
+      "p75": -4.3067,
+      "p95": -4.0446,
+      "max": -3.9248
+    },
+    "top_false_accept_labels": [
+      {
+        "label": "Siapa",
+        "count": 9
+      },
+      {
+        "label": "Menulis",
+        "count": 8
+      },
+      {
+        "label": "Dia",
+        "count": 2
+      },
+      {
+        "label": "Berapa",
+        "count": 1
+      }
+    ],
+    "per_group": {
+      "ipn_hand": {
+        "total_attempts": 234,
+        "usable_attempts": 220,
+        "invalid_input": 14,
+        "false_accept_rate_usable": {
+          "numerator": 3,
+          "denominator": 220,
+          "rate": 0.013636,
+          "ci_low": 0.004648,
+          "ci_high": 0.039318
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 217,
+          "denominator": 220,
+          "rate": 0.986364,
+          "ci_low": 0.960682,
+          "ci_high": 0.995352
+        },
+        "top_false_accept_labels": [
+          {
+            "label": "Dia",
+            "count": 2
+          },
+          {
+            "label": "Siapa",
+            "count": 1
+          }
+        ]
+      },
+      "wl_bisindo": {
+        "total_attempts": 400,
+        "usable_attempts": 391,
+        "invalid_input": 9,
+        "false_accept_rate_usable": {
+          "numerator": 17,
+          "denominator": 391,
+          "rate": 0.043478,
+          "ci_low": 0.02732,
+          "ci_high": 0.068519
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 374,
+          "denominator": 391,
+          "rate": 0.956522,
+          "ci_low": 0.931481,
+          "ci_high": 0.97268
+        },
+        "top_false_accept_labels": [
+          {
+            "label": "Siapa",
+            "count": 8
+          },
+          {
+            "label": "Menulis",
+            "count": 8
+          },
+          {
+            "label": "Berapa",
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "ood_ambiguous_partial": {
+    "total_attempts": 200,
+    "usable_attempts": 192,
+    "invalid_input": {
+      "numerator": 8,
+      "denominator": 200,
+      "rate": 0.04,
+      "ci_low": 0.020406,
+      "ci_high": 0.076932
+    },
+    "invalid_reasons": {
+      "insufficient_observation": 3,
+      "missing_frames": 5
+    },
+    "false_accept_rate_usable": {
+      "numerator": 0,
+      "denominator": 192,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.019615
+    },
+    "semantic_rejection_rate_usable": {
+      "numerator": 192,
+      "denominator": 192,
+      "rate": 1.0,
+      "ci_low": 0.980385,
+      "ci_high": 1.0
+    },
+    "false_accept_rate_all_attempts": {
+      "numerator": 0,
+      "denominator": 200,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.018845
+    },
+    "total_safe_rejection_rate_all_attempts": {
+      "numerator": 200,
+      "denominator": 200,
+      "rate": 1.0,
+      "ci_low": 0.981155,
+      "ci_high": 1.0
+    },
+    "rejection_breakdown": {
+      "runtime_reason": {
+        "high_ood_energy": 113,
+        "insufficient_score_or_margin": 79
+      },
+      "gate_failure": {
+        "energy_only": 113,
+        "low_confidence_or_margin_only": 0,
+        "both_energy_and_low_confidence": 79
+      }
+    },
+    "confidence_percentiles": {
+      "count": 192,
+      "min": 0.1152,
+      "p5": 0.1714,
+      "p25": 0.3203,
+      "median": 0.5663,
+      "mean": 0.5253,
+      "p75": 0.7192,
+      "p95": 0.8173,
+      "max": 0.8421
+    },
+    "energy_percentiles": {
+      "count": 192,
+      "min": -5.5421,
+      "p5": -5.3201,
+      "p25": -4.9718,
+      "median": -4.6447,
+      "mean": -4.6667,
+      "p75": -4.3127,
+      "p95": -4.1309,
+      "max": -4.0471
+    },
+    "top_false_accept_labels": [],
+    "per_group": {
+      "Malam": {
+        "total_attempts": 50,
+        "usable_attempts": 49,
+        "invalid_input": 1,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 49,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.072698
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 49,
+          "denominator": 49,
+          "rate": 1.0,
+          "ci_low": 0.927302,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Pagi": {
+        "total_attempts": 50,
+        "usable_attempts": 47,
+        "invalid_input": 3,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 47,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.075558
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 47,
+          "denominator": 47,
+          "rate": 1.0,
+          "ci_low": 0.924442,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Siang": {
+        "total_attempts": 50,
+        "usable_attempts": 47,
+        "invalid_input": 3,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 47,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.075558
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 47,
+          "denominator": 47,
+          "rate": 1.0,
+          "ci_low": 0.924442,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      },
+      "Sore": {
+        "total_attempts": 50,
+        "usable_attempts": 49,
+        "invalid_input": 1,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 49,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.072698
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 49,
+          "denominator": 49,
+          "rate": 1.0,
+          "ci_low": 0.927302,
+          "ci_high": 1.0
+        },
+        "top_false_accept_labels": []
+      }
+    },
+    "compound_greeting_alignment": {
+      "top1_matches_expected_selamat": {
+        "numerator": 119,
+        "denominator": 192,
+        "rate": 0.619792,
+        "ci_low": 0.549414,
+        "ci_high": 0.68547
+      },
+      "recognized_as_expected_selamat": {
+        "numerator": 0,
+        "denominator": 192,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.019615
+      },
+      "per_class": {
+        "Malam": {
+          "expected_compound_greeting": "Selamat Malam",
+          "total_attempts": 50,
+          "usable_attempts": 49,
+          "recognized_any": {
+            "numerator": 0,
+            "denominator": 49,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.072698
+          },
+          "recognized_as_compound_greeting": {
+            "numerator": 0,
+            "denominator": 49,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.072698
+          },
+          "recognized_as_other_class": {
+            "numerator": 0,
+            "denominator": 49,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.072698
+          },
+          "top1_matches_compound_greeting": {
+            "numerator": 45,
+            "denominator": 49,
+            "rate": 0.918367,
+            "ci_low": 0.808109,
+            "ci_high": 0.967797
+          },
+          "unrecognized": {
+            "numerator": 49,
+            "denominator": 49,
+            "rate": 1.0,
+            "ci_low": 0.927302,
+            "ci_high": 1.0
+          },
+          "top_predicted_labels": [
+            {
+              "label": "Selamat Malam",
+              "count": 45
+            },
+            {
+              "label": "Pendek",
+              "count": 2
+            },
+            {
+              "label": "Kami",
+              "count": 1
+            },
+            {
+              "label": "Dimana",
+              "count": 1
+            }
+          ]
+        },
+        "Pagi": {
+          "expected_compound_greeting": "Selamat Pagi",
+          "total_attempts": 50,
+          "usable_attempts": 47,
+          "recognized_any": {
+            "numerator": 0,
+            "denominator": 47,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.075558
+          },
+          "recognized_as_compound_greeting": {
+            "numerator": 0,
+            "denominator": 47,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.075558
+          },
+          "recognized_as_other_class": {
+            "numerator": 0,
+            "denominator": 47,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.075558
+          },
+          "top1_matches_compound_greeting": {
+            "numerator": 34,
+            "denominator": 47,
+            "rate": 0.723404,
+            "ci_low": 0.582414,
+            "ci_high": 0.830634
+          },
+          "unrecognized": {
+            "numerator": 47,
+            "denominator": 47,
+            "rate": 1.0,
+            "ci_low": 0.924442,
+            "ci_high": 1.0
+          },
+          "top_predicted_labels": [
+            {
+              "label": "Selamat Pagi",
+              "count": 34
+            },
+            {
+              "label": "Saya",
+              "count": 12
+            },
+            {
+              "label": "Pendek",
+              "count": 1
+            }
+          ]
+        },
+        "Siang": {
+          "expected_compound_greeting": "Selamat Siang",
+          "total_attempts": 50,
+          "usable_attempts": 47,
+          "recognized_any": {
+            "numerator": 0,
+            "denominator": 47,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.075558
+          },
+          "recognized_as_compound_greeting": {
+            "numerator": 0,
+            "denominator": 47,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.075558
+          },
+          "recognized_as_other_class": {
+            "numerator": 0,
+            "denominator": 47,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.075558
+          },
+          "top1_matches_compound_greeting": {
+            "numerator": 17,
+            "denominator": 47,
+            "rate": 0.361702,
+            "ci_low": 0.239662,
+            "ci_high": 0.504641
+          },
+          "unrecognized": {
+            "numerator": 47,
+            "denominator": 47,
+            "rate": 1.0,
+            "ci_low": 0.924442,
+            "ci_high": 1.0
+          },
+          "top_predicted_labels": [
+            {
+              "label": "Halo",
+              "count": 21
+            },
+            {
+              "label": "Selamat Siang",
+              "count": 17
+            },
+            {
+              "label": "Tinggi",
+              "count": 7
+            },
+            {
+              "label": "Tidur",
+              "count": 1
+            },
+            {
+              "label": "Selamat Sore",
+              "count": 1
+            }
+          ]
+        },
+        "Sore": {
+          "expected_compound_greeting": "Selamat Sore",
+          "total_attempts": 50,
+          "usable_attempts": 49,
+          "recognized_any": {
+            "numerator": 0,
+            "denominator": 49,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.072698
+          },
+          "recognized_as_compound_greeting": {
+            "numerator": 0,
+            "denominator": 49,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.072698
+          },
+          "recognized_as_other_class": {
+            "numerator": 0,
+            "denominator": 49,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.072698
+          },
+          "top1_matches_compound_greeting": {
+            "numerator": 23,
+            "denominator": 49,
+            "rate": 0.469388,
+            "ci_low": 0.337035,
+            "ci_high": 0.606191
+          },
+          "unrecognized": {
+            "numerator": 49,
+            "denominator": 49,
+            "rate": 1.0,
+            "ci_low": 0.927302,
+            "ci_high": 1.0
+          },
+          "top_predicted_labels": [
+            {
+              "label": "Selamat Sore",
+              "count": 23
+            },
+            {
+              "label": "Tinggi",
+              "count": 14
+            },
+            {
+              "label": "Halo",
+              "count": 11
+            },
+            {
+              "label": "Tidur",
+              "count": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ood_no_hand_u03": {
+    "total_attempts": 48,
+    "usable_attempts": 0,
+    "invalid_input": {
+      "numerator": 48,
+      "denominator": 48,
+      "rate": 1.0,
+      "ci_low": 0.9259,
+      "ci_high": 1.0
+    },
+    "invalid_reasons": {
+      "insufficient_observation": 2,
+      "missing_frames": 1,
+      "no_hands": 43,
+      "sequence_too_short": 2
+    },
+    "false_accept_rate_usable": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    "semantic_rejection_rate_usable": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null,
+      "ci_low": null,
+      "ci_high": null
+    },
+    "false_accept_rate_all_attempts": {
+      "numerator": 0,
+      "denominator": 48,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0741
+    },
+    "total_safe_rejection_rate_all_attempts": {
+      "numerator": 48,
+      "denominator": 48,
+      "rate": 1.0,
+      "ci_low": 0.9259,
+      "ci_high": 1.0
+    },
+    "rejection_breakdown": {
+      "runtime_reason": {
+        "high_ood_energy": 0,
+        "insufficient_score_or_margin": 0
+      },
+      "gate_failure": {
+        "energy_only": 0,
+        "low_confidence_or_margin_only": 0,
+        "both_energy_and_low_confidence": 0
+      }
+    },
+    "confidence_percentiles": null,
+    "energy_percentiles": null,
+    "top_false_accept_labels": [],
+    "per_group": {
+      "speech_no_hand": {
+        "total_attempts": 48,
+        "usable_attempts": 0,
+        "invalid_input": 48,
+        "false_accept_rate_usable": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null,
+          "ci_low": null,
+          "ci_high": null
+        },
+        "semantic_rejection_rate_usable": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null,
+          "ci_low": null,
+          "ci_high": null
+        },
+        "top_false_accept_labels": []
+      }
+    }
+  }
+}

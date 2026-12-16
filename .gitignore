@@ -24,6 +24,7 @@ dmypy.json
 data/bisindo
 data/bisindo_kata
 data/external_staging/
+data/contribution/
 
 # Model checkpoints & hasil training
 models/*

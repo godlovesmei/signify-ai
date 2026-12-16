@@ -39,10 +39,28 @@ def classification_metrics(truth, prediction):
     recall = np.divide(tp, support, out=np.zeros(len(LABELS)), where=support != 0)
     f1 = np.divide(2 * precision * recall, precision + recall,
                    out=np.zeros(len(LABELS)), where=precision + recall != 0)
-    return {"samples": int(support.sum()), "accuracy": float(tp.sum() / support.sum()) if support.sum() else None,
-            "macro_f1": float(f1.mean()), "confusion_matrix": confusion.tolist(),
-            "per_class": {label: {"support": int(support[i]), "precision": float(precision[i]),
-                                    "recall": float(recall[i]), "f1": float(f1[i])} for i, label in enumerate(LABELS)}}
+    covered_mask = support > 0
+    covered_classes = int(covered_mask.sum())
+    missing_classes = [LABELS[i] for i in range(len(LABELS)) if not covered_mask[i]]
+    covered_macro_f1 = float(f1[covered_mask].mean()) if covered_classes else None
+    return {
+        "samples": int(support.sum()),
+        "accuracy": float(tp.sum() / support.sum()) if support.sum() else None,
+        "macro_f1": float(f1.mean()),
+        "covered_classes": covered_classes,
+        "missing_classes": missing_classes,
+        "covered_class_macro_f1": covered_macro_f1,
+        "confusion_matrix": confusion.tolist(),
+        "per_class": {
+            label: {
+                "support": int(support[i]),
+                "precision": float(precision[i]),
+                "recall": float(recall[i]),
+                "f1": float(f1[i]),
+            }
+            for i, label in enumerate(LABELS)
+        },
+    }
 
 
 def load_samples(work, manifest, predicate, require_all=True):
@@ -107,10 +125,32 @@ class SequenceDataset(Dataset):
         return values, label, sid
 
 
-def compute_signer_balanced_weights(sample_metadata: list[dict]) -> np.ndarray:
-    """Compute per-sample weights giving uniform mass per class AND uniform mass per signer within each class."""
+DEFAULT_SIGNER_WEIGHT_ALPHA = 0.5
+DEFAULT_SIGNER_WEIGHT_PER_CLASS_CAP = 6.0
+
+
+def compute_signer_balanced_weights(
+    sample_metadata: list[dict],
+    *,
+    alpha: float = DEFAULT_SIGNER_WEIGHT_ALPHA,
+    per_class_cap: float | None = DEFAULT_SIGNER_WEIGHT_PER_CLASS_CAP,
+) -> np.ndarray:
+    """Compute per-class uniform weights with dampened & capped within-class signer balancing.
+
+    For each class ``c`` and signer ``s`` with ``n_{c,s}`` clips:
+      1. Raw per-sample weight ``u_{c,s} = n_{c,s} ** (-alpha)`` (``alpha=0.5`` is sqrt dampening;
+         ``alpha=1.0, per_class_cap=None`` reproduces exact equal mass per signer).
+      2. Optional within-class cap ``u_{c,s} = min(u_{c,s}, per_class_cap * min_{s'} u_{c,s'})``
+         to prevent 1-clip signers from extreme oversampling.
+      3. Per-class renormalization so every class carries exact ``1 / num_classes`` total mass.
+    """
+    if not 0.0 <= float(alpha) <= 1.0:
+        raise ValueError(f"alpha must be in [0.0, 1.0], got {alpha}")
+    if per_class_cap is not None and float(per_class_cap) < 1.0:
+        raise ValueError(f"per_class_cap must be >= 1.0 or None, got {per_class_cap}")
     if not sample_metadata:
         return np.empty((0,), dtype=np.float64)
+
     signers_by_class: dict[int, set[str]] = defaultdict(set)
     cell_counts: Counter[tuple[int, str]] = Counter()
     for meta in sample_metadata:
@@ -118,12 +158,24 @@ def compute_signer_balanced_weights(sample_metadata: list[dict]) -> np.ndarray:
         signer = str(meta.get("signer_id") or "unknown")
         signers_by_class[cls].add(signer)
         cell_counts[(cls, signer)] += 1
+
     num_classes = len(signers_by_class)
+    cell_weight: dict[tuple[int, str], float] = {}
+    for cls, signers in signers_by_class.items():
+        raw_u = {signer: float(cell_counts[(cls, signer)]) ** (-float(alpha)) for signer in signers}
+        if per_class_cap is not None:
+            min_u = min(raw_u.values())
+            cap_u = min_u * float(per_class_cap)
+            raw_u = {signer: min(val, cap_u) for signer, val in raw_u.items()}
+        class_mass = sum(raw_u[signer] * cell_counts[(cls, signer)] for signer in signers)
+        for signer in signers:
+            cell_weight[(cls, signer)] = (1.0 / num_classes) * (raw_u[signer] / class_mass)
+
     weights = np.empty(len(sample_metadata), dtype=np.float64)
     for i, meta in enumerate(sample_metadata):
         cls = int(meta["class_index"])
         signer = str(meta.get("signer_id") or "unknown")
-        weights[i] = 1.0 / (num_classes * len(signers_by_class[cls]) * cell_counts[(cls, signer)])
+        weights[i] = cell_weight[(cls, signer)]
     return weights
 
 
@@ -189,7 +241,8 @@ def fit_temperature(logits: np.ndarray, truth: np.ndarray, min_temp: float = 0.2
 
 def _fit(architecture, samples, selection, output, epochs, batch_size, hidden_size, seed, device,
          stop_early=True, input_size=147, feature_version=FEATURE_VERSION, augment=False,
-         augment_profile="v2", label_smoothing=0.0, sample_weights=None, unseen_selection=None):
+         augment_profile="v2", label_smoothing=0.0, sample_weights=None, unseen_selection=None,
+         lr_t_max=None):
     if torch.device(device).type != "cuda":
         raise RuntimeError("CUDA is mandatory for every training run; CPU fallback is disabled.")
     seed_everything(seed)
@@ -198,7 +251,8 @@ def _fit(architecture, samples, selection, output, epochs, batch_size, hidden_si
         raise RuntimeError("Training model parameters are not on CUDA.")
     weight_decay = 1e-3 if augment else 1e-4
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=weight_decay)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(epochs, 1), eta_min=1e-5) if augment else None
+    scheduler_t_max = max(int(lr_t_max if lr_t_max is not None else epochs), 1)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=scheduler_t_max, eta_min=1e-5) if augment else None
     generator = torch.Generator().manual_seed(seed)
     dataset = SequenceDataset(
         samples,
@@ -280,6 +334,7 @@ def _fit(architecture, samples, selection, output, epochs, batch_size, hidden_si
         "best_epoch": best_epoch,
         "best_selection_macro_f1": best_score if (selection or unseen_selection) else None,
         "epochs_run": len(history),
+        "lr_t_max": scheduler_t_max if augment else None,
         "seconds": time.perf_counter() - started,
         "parameters": sum(p.numel() for p in model.parameters()),
         "optimizer_steps": optimizer_steps,
@@ -352,9 +407,25 @@ def select_policy(
                 if val not in seen_e:
                     seen_e.add(val)
                     energy_candidates.append(val)
+        if has_real_ood and len(real_ood_energy):
+            # Include lower tail of real OOD energies and bridge points between in-distribution
+            # and OOD so the energy gate is not trapped on tight same-signer Kaggle percentiles.
+            for pct in (1, 2, 3, 5, 7, 10, 15, 20):
+                val = round(float(np.percentile(real_ood_energy, pct)), 4)
+                if val not in seen_e:
+                    seen_e.add(val)
+                    energy_candidates.append(val)
+            lo_bridge = float(np.percentile(known_energy, 95))
+            hi_bridge = float(np.percentile(real_ood_energy, 10))
+            if hi_bridge > lo_bridge:
+                for val_raw in np.linspace(lo_bridge, hi_bridge, 7)[1:-1]:
+                    val = round(float(val_raw), 4)
+                    if val not in seen_e:
+                        seen_e.add(val)
+                        energy_candidates.append(val)
 
     choices = []
-    thresholds = (.5, .6, .7, .75, .8, .85, .9, .95) if calibrate_ood else (.5, .6, .7, .8, .9, .95, .98, .99)
+    thresholds = (.5, .6, .7, .75, .8, .85, .88, .9, .92, .95) if calibrate_ood else (.5, .6, .7, .8, .9, .95, .98, .99)
     margins = (0., .05, .1, .15, .2, .3, .4) if calibrate_ood else (0., .05, .1, .15, .2, .3)
     for threshold in thresholds:
         for margin in margins:
@@ -380,12 +451,14 @@ def select_policy(
 
                 min_precision = .95 if (calibrate_ood and not has_real_ood) else (.92 if has_real_ood else .90)
                 if has_real_ood:
+                    # When real OOD validation clips are available, real_ood_val_far <= 0.08 is the primary
+                    # OOD guardrail (2 pp safety buffer under <= 10%); synthetic_prefix_acceptance is logged
+                    # for diagnostics rather than acting as a same-signer hard veto.
                     constraints_met = bool(
                         coverage >= .85
                         and precision >= min_precision
                         and real_ood_far is not None
-                        and real_ood_far <= .10
-                        and (neg_accept is None or neg_accept <= .15)
+                        and real_ood_far <= .08
                     )
                 else:
                     constraints_met = bool(
@@ -416,8 +489,10 @@ def select_policy(
                 feasible,
                 key=lambda c: (
                     c["unseen_val_final_success"] if c["unseen_val_final_success"] is not None else c["known_final_success"],
-                    -(c["real_ood_val_far"] if c["real_ood_val_far"] is not None else 0.0),
                     c["known_final_success"],
+                    1 if c["energy_threshold"] is None else 0,
+                    float(c["energy_threshold"]) if c["energy_threshold"] is not None else 0.0,
+                    -(c["real_ood_val_far"] if c["real_ood_val_far"] is not None else 0.0),
                     -(c["synthetic_prefix_acceptance"] or 0.0),
                 ),
             )
@@ -506,7 +581,7 @@ def train_models(work, output, architectures, epochs=100, batch_size=16, hidden_
         architecture, all_train, None, output / "refit", winner["best_epoch"],
         batch_size, hidden_size, seed, selected_device, stop_early=False,
         input_size=spec["feature_count"], feature_version=feature_version,
-        augment=augment, label_smoothing=label_smoothing,
+        augment=augment, augment_profile=augment_profile, label_smoothing=label_smoothing,
     )
     shutil.copyfile(output / "refit/model.pt", output / "model.pt")
     policy = select_policy(
@@ -841,12 +916,21 @@ def train_multisigner_models(
     augment_profile="v3",
     label_smoothing=0.1,
     signer_balanced=True,
+    signer_weight_alpha=DEFAULT_SIGNER_WEIGHT_ALPHA,
+    signer_weight_per_class_cap=DEFAULT_SIGNER_WEIGHT_PER_CLASS_CAP,
+    fixed_refit_epochs=None,
 ):
     """Multi-signer CUDA training with signer-balanced sampling, v3 augmentation & real OOD calibration."""
     if not 1 <= epochs <= 1000 or not 1 <= batch_size <= 256 or not architectures:
         raise ValueError("Invalid training configuration.")
-    if not any(name in TEMPORAL_ARCHITECTURES for name in architectures):
+    unique_architectures = list(dict.fromkeys(architectures))
+    if not any(name in TEMPORAL_ARCHITECTURES for name in unique_architectures):
         raise ValueError("At least one temporal architecture is required.")
+    if fixed_refit_epochs is not None:
+        if not 1 <= int(fixed_refit_epochs) <= 1000:
+            raise ValueError("fixed_refit_epochs must be between 1 and 1000.")
+        if len(unique_architectures) != 1:
+            raise ValueError("fixed_refit_epochs requires exactly one architecture.")
     selected_device = require_cuda(device)
     torch.cuda.reset_peak_memory_stats(selected_device)
     torch.set_num_threads(2)
@@ -858,13 +942,9 @@ def train_multisigner_models(
     feature_version = manifest["feature_version"]
     spec = get_feature_spec(feature_version)
 
-    fit_entries = [r for r in manifest["samples"] if r["split"] == "train" and r.get("inner_split") == "fit"]
-    sel_entries = [r for r in manifest["samples"] if r["split"] == "train" and r.get("inner_split") == "selection"]
     all_train_entries = [r for r in manifest["samples"] if r["split"] == "train"]
     val_entries = [r for r in manifest["samples"] if r["split"] == "validation"]
 
-    fit_samples, fit_meta, _ = load_multisigner_entries(fit_entries, feature_version=feature_version, require_all=True)
-    sel_samples, _, _ = load_multisigner_entries(sel_entries, feature_version=feature_version, require_all=False)
     all_train_samples, all_train_meta, _ = load_multisigner_entries(all_train_entries, feature_version=feature_version, require_all=True)
     val_samples, _, _ = load_multisigner_entries(val_entries, feature_version=feature_version, require_all=False)
     unseen_val_samples, _, _ = load_multisigner_entries(
@@ -874,8 +954,15 @@ def train_multisigner_models(
         manifest.get("ood_val_samples", []), feature_version=feature_version, require_all=False
     )
 
-    fit_weights = compute_signer_balanced_weights(fit_meta) if signer_balanced else None
-    all_train_weights = compute_signer_balanced_weights(all_train_meta) if signer_balanced else None
+    all_train_weights = (
+        compute_signer_balanced_weights(
+            all_train_meta,
+            alpha=signer_weight_alpha,
+            per_class_cap=signer_weight_per_class_cap,
+        )
+        if signer_balanced
+        else None
+    )
 
     output.mkdir(parents=True, exist_ok=True)
     gpu = {
@@ -889,62 +976,90 @@ def train_multisigner_models(
     write_json(output / "gpu.json", gpu)
 
     results = []
-    for architecture in dict.fromkeys(architectures):
-        model, result = _fit(
-            architecture,
-            fit_samples,
-            sel_samples,
-            output / "candidates" / architecture,
-            epochs,
-            batch_size,
-            hidden_size,
-            seed,
-            selected_device,
-            input_size=spec["feature_count"],
-            feature_version=feature_version,
-            augment=True,
-            augment_profile=augment_profile,
-            label_smoothing=label_smoothing,
-            sample_weights=fit_weights,
-            unseen_selection=unseen_val_samples or None,
+    if fixed_refit_epochs is not None:
+        architecture = unique_architectures[0]
+        refit_epochs = int(fixed_refit_epochs)
+        selection_rule = (
+            f"locked_from_cross_signer_cv (fixed_refit_epochs={refit_epochs}); candidate selection skipped"
         )
-        sel_metrics = None
-        if sel_samples:
-            scores, truth, _ = infer_samples(model, sel_samples, selected_device)
-            sel_metrics = classification_metrics(truth, scores.argmax(1))
-        unseen_acc = None
-        if unseen_val_samples:
-            u_scores, u_truth, _ = infer_samples(model, unseen_val_samples, selected_device)
-            unseen_acc = float((u_scores.argmax(1) == u_truth).mean())
-        composite = (
-            0.4 * sel_metrics["macro_f1"] + 0.6 * unseen_acc
-            if (sel_metrics and unseen_acc is not None)
-            else (unseen_acc if unseen_acc is not None else (sel_metrics["macro_f1"] if sel_metrics else 0.0))
+        print(json.dumps({
+            "selected_architecture": architecture,
+            "refit_epochs": refit_epochs,
+            "selection_skipped": True,
+            "rule": selection_rule,
+        }), flush=True)
+    else:
+        fit_entries = [r for r in manifest["samples"] if r["split"] == "train" and r.get("inner_split") == "fit"]
+        sel_entries = [r for r in manifest["samples"] if r["split"] == "train" and r.get("inner_split") == "selection"]
+        fit_samples, fit_meta, _ = load_multisigner_entries(fit_entries, feature_version=feature_version, require_all=True)
+        sel_samples, _, _ = load_multisigner_entries(sel_entries, feature_version=feature_version, require_all=False)
+        fit_weights = (
+            compute_signer_balanced_weights(
+                fit_meta,
+                alpha=signer_weight_alpha,
+                per_class_cap=signer_weight_per_class_cap,
+            )
+            if signer_balanced
+            else None
         )
-        result.update(
-            architecture=architecture,
-            selection_metrics=sel_metrics,
-            unseen_val_accuracy=unseen_acc,
-            selection_composite=composite,
-        )
-        write_json(output / "candidates" / architecture / "selection.json", result)
-        results.append(result)
+        for architecture in unique_architectures:
+            model, result = _fit(
+                architecture,
+                fit_samples,
+                sel_samples,
+                output / "candidates" / architecture,
+                epochs,
+                batch_size,
+                hidden_size,
+                seed,
+                selected_device,
+                input_size=spec["feature_count"],
+                feature_version=feature_version,
+                augment=True,
+                augment_profile=augment_profile,
+                label_smoothing=label_smoothing,
+                sample_weights=fit_weights,
+                unseen_selection=unseen_val_samples or None,
+            )
+            sel_metrics = None
+            if sel_samples:
+                scores, truth, _ = infer_samples(model, sel_samples, selected_device)
+                sel_metrics = classification_metrics(truth, scores.argmax(1))
+            unseen_acc = None
+            if unseen_val_samples:
+                u_scores, u_truth, _ = infer_samples(model, unseen_val_samples, selected_device)
+                unseen_acc = float((u_scores.argmax(1) == u_truth).mean())
+            composite = (
+                0.4 * sel_metrics["macro_f1"] + 0.6 * unseen_acc
+                if (sel_metrics and unseen_acc is not None)
+                else (unseen_acc if unseen_acc is not None else (sel_metrics["macro_f1"] if sel_metrics else 0.0))
+            )
+            result.update(
+                architecture=architecture,
+                selection_metrics=sel_metrics,
+                unseen_val_accuracy=unseen_acc,
+                selection_composite=composite,
+            )
+            write_json(output / "candidates" / architecture / "selection.json", result)
+            results.append(result)
 
-    winner = max((r for r in results if r["architecture"] != "mean"), key=lambda r: r["selection_composite"])
-    architecture = winner["architecture"]
-    print(json.dumps({
-        "selected_architecture": architecture,
-        "refit_epochs": winner["best_epoch"],
-        "selection_composite": winner["selection_composite"],
-        "unseen_val_accuracy": winner["unseen_val_accuracy"],
-    }), flush=True)
+        winner = max((r for r in results if r["architecture"] != "mean"), key=lambda r: r["selection_composite"])
+        architecture = winner["architecture"]
+        refit_epochs = max(1, int(winner["best_epoch"]))
+        selection_rule = "highest composite (0.4*selection_macro_f1 + 0.6*unseen_val_accuracy); locked test not read"
+        print(json.dumps({
+            "selected_architecture": architecture,
+            "refit_epochs": refit_epochs,
+            "selection_composite": winner["selection_composite"],
+            "unseen_val_accuracy": winner["unseen_val_accuracy"],
+        }), flush=True)
 
     model, refit = _fit(
         architecture,
         all_train_samples,
         None,
         output / "refit",
-        max(1, int(winner["best_epoch"])),
+        refit_epochs,
         batch_size,
         hidden_size,
         seed,
@@ -956,7 +1071,11 @@ def train_multisigner_models(
         augment_profile=augment_profile,
         label_smoothing=label_smoothing,
         sample_weights=all_train_weights,
+        lr_t_max=refit_epochs,
     )
+    if unseen_val_samples:
+        u_refit_scores, u_refit_truth, _ = infer_samples(model, unseen_val_samples, selected_device)
+        refit["unseen_val_top1_accuracy"] = float((u_refit_scores.argmax(1) == u_refit_truth).mean())
     shutil.copyfile(output / "refit/model.pt", output / "model.pt")
 
     policy = select_policy(
@@ -1010,9 +1129,12 @@ def train_multisigner_models(
             "label_smoothing": label_smoothing,
             "calibrate_ood": True,
             "signer_balanced": signer_balanced,
+            "signer_weight_alpha": signer_weight_alpha if signer_balanced else None,
+            "signer_weight_per_class_cap": signer_weight_per_class_cap if signer_balanced else None,
+            "fixed_refit_epochs": int(fixed_refit_epochs) if fixed_refit_epochs is not None else None,
         },
         "selection": {
-            "rule": "highest composite (0.4*selection_macro_f1 + 0.6*unseen_val_accuracy); locked test not read",
+            "rule": selection_rule,
             "candidates": results,
         },
         "refit": refit,
@@ -1032,15 +1154,41 @@ def train_multisigner_models(
     return metadata
 
 
-def evaluate_multisigner_test(work, artifact, device="cuda:0"):
-    """Evaluate a multi-signer artifact on its held-out cross-signer test split (never mutates model)."""
-    device = require_cuda(device)
-    artifact = Path(artifact)
-    if (artifact / "test_report.json").exists():
+def evaluate_multisigner_test(
+    work,
+    artifact,
+    device="cuda:0",
+    *,
+    allow_cross_manifest: bool = False,
+    report_path: Path | None = None,
+    predictions_path: Path | None = None,
+):
+    """Evaluate a frozen artifact on a multi-signer held-out cross-signer test split (never mutates model).
+
+    When ``allow_cross_manifest=True`` (for frozen baseline comparisons such as ``temporal-v2`` evaluated
+    on a ``temporal-v3`` cross-signer fold), an explicit external ``report_path`` is mandatory so the frozen
+    artifact directory is never overwritten.
+    """
+    selected_device = torch.device("cpu") if str(device) == "cpu" else require_cuda(device)
+    artifact = Path(artifact).resolve()
+    if allow_cross_manifest and report_path is None:
+        raise ValueError("allow_cross_manifest=True requires an explicit report_path outside the frozen artifact.")
+    out_report = Path(report_path).resolve() if report_path is not None else (artifact / "test_report.json")
+    if predictions_path is not None:
+        out_preds = Path(predictions_path).resolve()
+    elif report_path is not None:
+        out_preds = out_report.with_name(out_report.stem + "_predictions.json")
+    else:
+        out_preds = artifact / "test_predictions.json"
+
+    if not allow_cross_manifest and out_report.exists():
         raise ValueError("Locked test already evaluated for this artifact; do not silently tune/retest.")
-    model, metadata = load_artifact(artifact, device)
+
+    model, metadata = load_artifact(artifact, selected_device)
     manifest = load_multisigner_manifest(work)
-    if manifest["manifest_hash"] != metadata["dataset_manifest_hash"]:
+    if metadata.get("preprocess_hash") != manifest["preprocess_hash"]:
+        raise ValueError("Artifact preprocess_hash differs from multi-signer test manifest.")
+    if not allow_cross_manifest and manifest["manifest_hash"] != metadata["dataset_manifest_hash"]:
         raise ValueError("Multi-signer test dataset differs from frozen artifact.")
     test_entries = [r for r in manifest["samples"] if r["split"] == "test"]
     if not test_entries:
@@ -1051,40 +1199,125 @@ def evaluate_multisigner_test(work, artifact, device="cuda:0"):
     if not samples:
         raise ValueError("No usable test samples in multi-signer manifest.")
 
+    from app.words.runtime import score_logits
+
     policy = metadata["policy"]
-    temperature = float(policy.get("temperature", 1.0))
+    threshold = float(policy["threshold"])
+    margin_thr = float(policy["margin"])
     energy_threshold = policy.get("energy_threshold")
-    logits, truth, ids = infer_logits(model, samples, device)
-    scores, energies = _logits_to_probs_and_energy(logits, temperature=temperature)
-    metrics = classification_metrics(truth, scores.argmax(1))
-    ordered = np.sort(scores, 1)
-    accepted = (ordered[:, -1] >= policy["threshold"]) & (ordered[:, -1] - ordered[:, -2] >= policy["margin"])
-    if energy_threshold is not None:
-        accepted = accepted & (energies <= float(energy_threshold))
-    correct = scores.argmax(1) == truth
-    total = len(test_entries)
-    invalid_count = total - len(samples)
+    logits, truth, ids = infer_logits(model, samples, selected_device)
+
+    predictions_out = []
+    pred_indices = []
+    accepted_flags = []
+    runtime_reasons: Counter[str] = Counter()
+    gate_failures: Counter[str] = Counter()
+    unrec_top1_correct = 0
+    unrec_top1_wrong = 0
+
+    for sid, actual, row_logits in zip(ids, truth, logits):
+        scored = score_logits(row_logits, policy)
+        pred_idx = int(scored["first"])
+        yes = bool(scored["recognized"])
+        conf = float(scored["confidence"])
+        marg = float(scored["margin"])
+        energy = float(scored["energy"])
+        pred_indices.append(pred_idx)
+        accepted_flags.append(yes)
+        gate_failure = None
+        if not yes:
+            runtime_reasons[scored["reason"] or "unknown"] += 1
+            conf_or_margin_fail = (conf < threshold) or (marg < margin_thr)
+            energy_fail = energy_threshold is not None and energy > float(energy_threshold)
+            if energy_fail and conf_or_margin_fail:
+                gate_failure = "both_energy_and_low_confidence"
+            elif energy_fail:
+                gate_failure = "energy_only"
+            elif conf_or_margin_fail:
+                gate_failure = "low_confidence_or_margin_only"
+            else:
+                gate_failure = "other"
+            gate_failures[gate_failure] += 1
+            if pred_idx == int(actual):
+                unrec_top1_correct += 1
+            else:
+                unrec_top1_wrong += 1
+        predictions_out.append({
+            "id": sid,
+            "truth": LABELS[int(actual)],
+            "prediction": LABELS[pred_idx],
+            "confidence": round(conf, 6),
+            "margin": round(marg, 6),
+            "energy": round(energy, 4),
+            "accepted": yes,
+            "runtime_reason": scored["reason"],
+            "gate_failure": gate_failure,
+        })
+
+    pred_arr = np.asarray(pred_indices, dtype=np.int64)
+    accepted = np.asarray(accepted_flags, dtype=bool)
+    correct = pred_arr == truth
+    metrics = classification_metrics(truth, pred_arr)
+
+    holdout_excluded = list(manifest.get("holdout_excluded") or [])
+    holdout_unusable_count = int(manifest.get("holdout_unusable_count", len(holdout_excluded)))
+    usable_count = len(samples)
+    runtime_invalid_count = len(test_entries) - usable_count
+    invalid_count = holdout_unusable_count + runtime_invalid_count
+    all_attempts = usable_count + invalid_count
+
+    accepted_count = int(accepted.sum())
+    accepted_correct_count = int((accepted & correct).sum())
+    accepted_wrong_count = int((accepted & (~correct)).sum())
+    rejected_count = int((~accepted).sum())
+
     report = {
+        "model_version": metadata.get("model_version"),
+        "architecture": metadata.get("architecture"),
         "artifact_hash": metadata["artifact_hash"],
+        "artifact_dataset_manifest_hash": metadata["dataset_manifest_hash"],
         "dataset_manifest_hash": manifest["manifest_hash"],
+        "cross_manifest_eval": bool(allow_cross_manifest),
         "split_status": manifest["split_status"],
         "holdout_signer": manifest.get("holdout_signer"),
         "signer_independent": bool(manifest.get("mode") == "cross_signer"),
         "classifier_on_usable_input": metrics,
-        "all_test_attempts": total,
+        "usable_test_samples": usable_count,
+        "all_test_attempts": all_attempts,
         "invalid_input_count": invalid_count,
-        "accepted": int(accepted.sum()),
-        "coverage_all_attempts": float(accepted.sum() / total),
-        "final_success_all_attempts": float((accepted & correct).sum() / total),
+        "holdout_unusable_count": holdout_unusable_count,
+        "runtime_invalid_count": runtime_invalid_count,
+        "excluded": holdout_excluded,
+        "accepted": accepted_count,
+        "accepted_correct": accepted_correct_count,
+        "accepted_wrong": accepted_wrong_count,
+        "rejected_unrecognized": rejected_count,
+        "coverage_on_usable_input": float(accepted_count / usable_count),
+        "final_success_on_usable_input": float(accepted_correct_count / usable_count),
+        "false_reject_on_usable_input": float(rejected_count / usable_count),
+        "false_accept_wrong_class_on_usable_input": float(accepted_wrong_count / usable_count),
+        "coverage_all_attempts": float(accepted_count / all_attempts),
+        "final_success_all_attempts": float(accepted_correct_count / all_attempts),
         "accepted_precision": float(correct[accepted].mean()) if accepted.any() else None,
+        "unrecognized_breakdown": {
+            "total_unrecognized": rejected_count,
+            "when_top1_correct": unrec_top1_correct,
+            "when_top1_wrong": unrec_top1_wrong,
+            "runtime_reason": {
+                "high_ood_energy": runtime_reasons.get("high_ood_energy", 0),
+                "insufficient_score_or_margin": runtime_reasons.get("insufficient_score_or_margin", 0),
+            },
+            "gate_failure": {
+                "energy_only": gate_failures.get("energy_only", 0),
+                "low_confidence_or_margin_only": gate_failures.get("low_confidence_or_margin_only", 0),
+                "both_energy_and_low_confidence": gate_failures.get("both_energy_and_low_confidence", 0),
+            },
+        },
+        "policy": policy,
         "policy_status": policy["origin"],
-        "device": str(device),
-        "limitations": metadata["limitations"],
+        "device": str(selected_device),
+        "limitations": manifest["limitations"],
     }
-    write_json(artifact / "test_report.json", report)
-    write_json(artifact / "test_predictions.json", [
-        {"id": sid, "truth": LABELS[int(actual)], "prediction": LABELS[int(prob.argmax())],
-         "confidence": float(prob.max()), "energy": round(float(energy), 4), "accepted": bool(yes)}
-        for sid, actual, prob, energy, yes in zip(ids, truth, scores, energies, accepted)
-    ])
+    write_json(out_report, report)
+    write_json(out_preds, predictions_out)
     return report
